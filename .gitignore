@@ -1,0 +1,4 @@
+node_modules
+projects/*/src/types
+projects/*/dist
+projects/*/src/schema
