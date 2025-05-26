@@ -8,12 +8,12 @@ export const Vaults: Record<string, VaultConfig> = {
   },
   HyperBeatUltraUBTC: {
     tokenAddress: "0xc061d38903b99aC12713B550C2CB44B221674F94",
-    vaultType: "Upshift",
+    vaultType: "UpShift",
     oracleAddress: "0xc061d38903b99aC12713B550C2CB44B221674F94",
   },
   HyperBeatUltraHYPE: {
     tokenAddress: "0x96C6cBB6251Ee1c257b2162ca0f39AA5Fa44B1FB",
-    vaultType: "Upshift",
+    vaultType: "UpShift",
     oracleAddress: "0x96C6cBB6251Ee1c257b2162ca0f39AA5Fa44B1FB",
   },
 };

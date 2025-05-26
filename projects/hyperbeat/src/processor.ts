@@ -4,27 +4,39 @@ import {
   FeedAggregatorProcessorTemplate,
   getFeedAggregatorContractOnContext,
 } from "./types/eth/feedaggregator.js";
-import { TokenizedAccountProcessorTemplate } from "./types/eth/tokenizedaccount.js";
+import {
+  getTokenizedAccountContractOnContext,
+  TokenizedAccountProcessorTemplate,
+} from "./types/eth/tokenizedaccount.js";
 import { LogLevel } from "@sentio/sdk";
 
 const midasTemplate = new FeedAggregatorProcessorTemplate()
-  .onEventAnswerUpdated((event, ctx) => {
+  .onEventAnswerUpdated(async (event, ctx) => {
     const { data, roundId, timestamp } = event.args;
-    midasApr(ctx, "test", "0x00", ctx.address, "AnswerUpdated");
+    await midasApr(ctx, "test", "0x00", ctx.address, "AnswerUpdated");
   })
   .onTimeInterval(
     async (_, ctx) => {
-      midasApr(ctx, "test", "0x00", ctx.address, "TimeInterval");
+      await midasApr(ctx, "test", "0x00", ctx.address, "TimeInterval");
+    },
+    24 * 60,
+    24 * 60,
+  );
+
+const upshiftTemplate = new TokenizedAccountProcessorTemplate()
+  .onEventFeesCollected(async (event, ctx) => {
+    upShiftApr(ctx, "test", ctx.address, "FeesCollected");
+  })
+  .onTrace("0x1f4f519c", async (trace, ctx) => {
+    upShiftApr(ctx, "test", ctx.address, "updateTotalAssets");
+  })
+  .onTimeInterval(
+    async (_, ctx) => {
+      upShiftApr(ctx, "test", ctx.address, "FeesCollected");
     },
     4 * 60,
     4 * 60,
   );
-
-// const upshiftTemplate = new TokenizedAccountProcessorTemplate()
-//   .on((event) => {
-//     const { data, roundId, timestamp } = event.args;
-//   })
-//   .onTimeInterval(async (_, ctx) => {}, 4 * 60, 4 * 60);
 
 let flag = 1; // Set to 1 to enable processing, 0 to disable
 const startBlock = 3270686; // Replace with the actual start block number
@@ -51,16 +63,17 @@ GlobalProcessor.bind({
         );
       }
 
-      // if (vaultType === "Upshift") {
-      //   FeedAggregatorProcessor.bind(
-      //     {
-      //       address: oracleAddress,
-      //       startBlock: startBlock, // Start processing from the current block
-      //     },
-      //     ctx,
-      //   );
-      // }
+      if (vaultType === "UpShift") {
+        upshiftTemplate.bind(
+          {
+            address: oracleAddress,
+            startBlock: startBlock, // Start processing from the current block
+          },
+          ctx,
+        );
+      }
     }
+    flag = 0; // Set to 0 to disable further processing
   },
   24 * 60,
   24 * 60,
@@ -101,11 +114,49 @@ async function midasApr(
   });
 
   ctx.eventLogger.emit("yieldAPR", {
+    vaultType: "Midas",
     vaultName,
     vaultAddress,
     oracleAddress,
     eventName,
     lastUpdatedAt: Number(updatedAt),
-    apr: annualizedApr,
+    lastApr: annualizedApr,
+    lastRate: Number(answer),
+  });
+}
+
+async function upShiftApr(
+  ctx: EthContext,
+  vaultName: string,
+  vaultAddress: string,
+  eventName: string,
+) {
+  const tokenizedaccount = getTokenizedAccountContractOnContext(
+    ctx,
+    vaultAddress,
+  );
+  const rate = await tokenizedaccount.convertToAssets(1e18);
+  // Implement the logic for calculating APR for Upshift vaults
+  // This is a placeholder function; you need to replace it with actual logic
+  const apr = 0; // Replace with actual APR calculation logic
+  // const rate =0 ; // Replace with actual rate calculation logic
+
+  ctx.eventLogger.emit("upshiftAprDebug", {
+    vaultName,
+    vaultAddress,
+    eventName,
+    apr,
+    rate,
+    severity: LogLevel.DEBUG,
+  });
+
+  ctx.eventLogger.emit("yieldAPR", {
+    vaultType: "UpShift",
+    vaultName,
+    vaultAddress,
+    eventName,
+    lastUpdatedAt: Date.now(),
+    lastApr: apr,
+    lastRate: rate,
   });
 }

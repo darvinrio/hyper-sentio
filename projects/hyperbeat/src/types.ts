@@ -1,5 +1,7 @@
 export interface VaultConfig {
   tokenAddress: string;
-  vaultType: "Midas" | "Upshift";
+  vaultType: VaultType;
   oracleAddress: string;
 }
+
+export type VaultType = "Midas" | "UpShift";
