@@ -1,0 +1,15 @@
+{
+  "private": false,
+  "name": "@swell-network/swentio-utils",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "version": "1.0.0",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "sentio gen && tsc",
+    "gen": "sentio gen"
+  }
+}
