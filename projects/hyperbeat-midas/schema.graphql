@@ -1,0 +1,7 @@
+type AprState @entity {
+  id: ID!
+  roundId: BigInt!
+  data: BigInt!
+  timestamp: BigInt!
+  apr: BigDecimal!
+}
