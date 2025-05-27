@@ -11,10 +11,10 @@ import {
 import { LogLevel } from "@sentio/sdk";
 
 const midasTemplate = new FeedAggregatorProcessorTemplate()
-  .onEventAnswerUpdated(async (event, ctx) => {
-    const { data, roundId, timestamp } = event.args;
-    await midasApr(ctx, "test", "0x00", ctx.address, "AnswerUpdated");
-  })
+  // .onEventAnswerUpdated(async (event, ctx) => {
+  //   const { data, roundId, timestamp } = event.args;
+  //   await midasApr(ctx, "test", "0x00", ctx.address, "AnswerUpdated");
+  // })
   .onTimeInterval(
     async (_, ctx) => {
       await midasApr(ctx, "test", "0x00", ctx.address, "TimeInterval");
@@ -24,22 +24,22 @@ const midasTemplate = new FeedAggregatorProcessorTemplate()
   );
 
 const upshiftTemplate = new TokenizedAccountProcessorTemplate()
-  .onEventFeesCollected(async (event, ctx) => {
-    upShiftApr(ctx, "test", ctx.address, "FeesCollected");
-  })
-  .onTrace("0x1f4f519c", async (trace, ctx) => {
-    upShiftApr(ctx, "test", ctx.address, "updateTotalAssets");
-  })
+  // .onEventFeesCollected(async (event, ctx) => {
+  //   await upShiftApr(ctx, "test", ctx.address, "FeesCollected");
+  // })
+  // .onTrace("0x1f4f519c", async (trace, ctx) => {
+  //   await upShiftApr(ctx, "test", ctx.address, "updateTotalAssets");
+  // })
   .onTimeInterval(
     async (_, ctx) => {
-      upShiftApr(ctx, "test", ctx.address, "FeesCollected");
+      await upShiftApr(ctx, "test", ctx.address, "FeesCollected");
     },
-    4 * 60,
-    4 * 60,
+    24 * 60,
+    24 * 60,
   );
 
 let flag = 1; // Set to 1 to enable processing, 0 to disable
-const startBlock = 3270686; // Replace with the actual start block number
+const startBlock = 2027830; // Replace with the actual start block number
 
 GlobalProcessor.bind({
   network: EthChainId.HYPER_EVM,
@@ -121,7 +121,7 @@ async function midasApr(
     eventName,
     lastUpdatedAt: Number(updatedAt),
     lastApr: annualizedApr,
-    lastRate: Number(answer),
+    lastRate: answer.scaleDown(8),
   });
 }
 
@@ -135,7 +135,7 @@ async function upShiftApr(
     ctx,
     vaultAddress,
   );
-  const rate = await tokenizedaccount.convertToAssets(1e18);
+  const rate = await tokenizedaccount.convertToAssets("1000000000000000000"); // Convert 1 token to assets
   // Implement the logic for calculating APR for Upshift vaults
   // This is a placeholder function; you need to replace it with actual logic
   const apr = 0; // Replace with actual APR calculation logic
@@ -157,6 +157,6 @@ async function upShiftApr(
     eventName,
     lastUpdatedAt: Date.now(),
     lastApr: apr,
-    lastRate: rate,
+    lastRate: rate.scaleDown(18),
   });
 }
