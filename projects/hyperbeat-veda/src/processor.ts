@@ -3,11 +3,10 @@ import { deploymentID } from "./deployment.js";
 import {
   AccountantWithRateProvidersProcessor,
   getAccountantWithRateProvidersContract,
-  getAccountantWithRateProvidersContractOnContext,
 } from "./types/eth/accountantwithrateproviders.js";
-import { EthContext } from "@sentio/sdk/eth";
-import { getOldBlock } from "@swell-network/swentio-utils/dist/utils.js";
+import { EthChainId, EthContext, getProvider } from "@sentio/sdk/eth";
 import { BigDecimal } from "@sentio/sdk";
+import { estimateBlockNumberAtDate } from "@sentio/sdk/utils";
 
 const config = configs[deploymentID];
 const vaultType = "Veda";
@@ -16,25 +15,33 @@ AccountantWithRateProvidersProcessor.bind({
   address: config.accountantAddress,
   network: config.network,
   startBlock: config.startBlock,
-}).onTimeInterval(
-  async (_, ctx) => {
-    const { lastUpdateTimestamp, currentIndex, annualizedApr } =
-      await getAccountantRates(ctx, config.accountantAddress, config.decimals);
+})
+  .onEventExchangeRateUpdated(async (event, ctx) => {
+    await logRates(ctx, event.name);
+  })
+  .onTimeInterval(
+    async (_, ctx) => {
+      await logRates(ctx, "TimeInterval");
+    },
+    4 * 60,
+    4 * 60,
+  );
 
-    ctx.eventLogger.emit("yieldAPR", {
-      vaultType: vaultType,
-      vaultName: config.vaultName,
-      vaultAddress: config.vaultAddress,
-      oracleAddress: config.accountantAddress,
-      eventName: "TimeInterval",
-      lastUpdatedAt: Number(lastUpdateTimestamp),
-      lastApr: annualizedApr,
-      lastRate: currentIndex.scaleDown(config.decimals),
-    });
-  },
-  4 * 60,
-  4 * 60,
-);
+async function logRates(ctx: EthContext, eventName: string) {
+  const { lastUpdateTimestamp, currentIndex, annualizedApr } =
+    await getAccountantRates(ctx, config.accountantAddress, config.decimals);
+
+  ctx.eventLogger.emit("yieldAPR", {
+    vaultType: vaultType,
+    vaultName: config.vaultName,
+    vaultAddress: config.vaultAddress,
+    oracleAddress: config.accountantAddress,
+    eventName: eventName,
+    lastUpdatedAt: Number(lastUpdateTimestamp),
+    lastApr: annualizedApr,
+    lastRate: currentIndex.scaleDown(config.decimals),
+  });
+}
 
 async function getAccountantRates(
   ctx: EthContext,
@@ -52,24 +59,56 @@ async function getAccountantRates(
   const lastUpdateTimestamp = currentStatus.lastUpdateTimestamp;
   const currentIndex = currentStatus.exchangeRate;
 
-  const lastUpdateBlocks = await getOldBlock(ctx, lastUpdateTimestamp);
-  const lastUpdateBlock = lastUpdateBlocks.ethereum;
-
-  const prevStatus = await accountantContract.accountantState({
-    blockTag: lastUpdateBlock,
-  });
-  const prevUpdateTimestamp = prevStatus.lastUpdateTimestamp;
-  const prevIndex = prevStatus.exchangeRate;
-
-  const apr = BigDecimal(1).minus(
-    currentIndex.scaleDown(decimals).div(prevIndex.scaleDown(decimals)),
+  const ethProvider = getProvider(EthChainId.ETHEREUM);
+  const lastUpdateBlock = await estimateBlockNumberAtDate(
+    ethProvider,
+    new Date(Number(lastUpdateTimestamp) * 1000),
+    21089577,
   );
+
+  let prevUpdateTimestamp = BigInt(ctx.timestamp.getTime());
+  let prevIndex = 10n ** BigInt(decimals);
+  let prevStatus = undefined;
+  try {
+    // trying to catch errors where the accountant is not deployed
+    prevStatus = await accountantContract.accountantState({
+      blockTag: lastUpdateBlock - 10,
+    });
+    prevUpdateTimestamp = prevStatus.lastUpdateTimestamp;
+    prevIndex = prevStatus.exchangeRate;
+  } catch (error) {
+    ctx.eventLogger.emit("vedaPrevStatusError", {
+      lastUpdateBlock,
+      lastUpdateTimestamp,
+    });
+  }
+
+  const apr = currentIndex
+    .scaleDown(decimals)
+    .div(prevIndex.scaleDown(decimals))
+    .minus(1);
   const timeDuration = lastUpdateTimestamp - prevUpdateTimestamp;
 
   const annualizedApr =
     timeDuration == 0n
       ? BigDecimal(0)
-      : apr.div(timeDuration.asBigDecimal()).times(365 * 24 * 60 * 60);
+      : apr
+          .div(timeDuration.asBigDecimal())
+          .times(365 * 24 * 60 * 60)
+          .times(100);
+
+  ctx.eventLogger.emit("vedaAprDebug", {
+    currentStatus: JSON.stringify(currentStatus),
+    currentIndex,
+    lastUpdateTimestamp,
+    lastUpdateBlock,
+    prevStatus: JSON.stringify(prevStatus ?? {}),
+    prevUpdateTimestamp,
+    prevIndex,
+    apr,
+    timeDuration,
+    annualizedApr,
+  });
 
   return {
     lastUpdateTimestamp,
