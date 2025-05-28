@@ -5,6 +5,7 @@ import {
   MAINNET_TOKEN_ADDRESSES,
   SWELLCHAIN_TOKEN_ADDRESSES,
   VAULT_RATE_PROVIDERS,
+  EARN_ACCOUNTANTS,
 } from "./constants.js";
 import { getBalancerRateApr, getBlock, getOldBlock } from "./utils.js";
 import { getSUSDEContract } from "./types/eth/susde.js";
@@ -128,6 +129,24 @@ export async function getAPR(
     ].includes(token)
   ) {
     return await getBalancerRateApr(ctx, VAULT_RATE_PROVIDERS.WSTETH, decimals);
+  }
+
+  if (
+    [
+      SWELLCHAIN_TOKEN_ADDRESSES.EARNBTC,
+      MAINNET_TOKEN_ADDRESSES.EARNBTC,
+    ].includes(token)
+  ) {
+    return await getBalancerRateApr(ctx, EARN_ACCOUNTANTS.EARNBTC, decimals);
+  }
+
+  if (
+    [
+      SWELLCHAIN_TOKEN_ADDRESSES.EARNETH,
+      MAINNET_TOKEN_ADDRESSES.EARNETH,
+    ].includes(token)
+  ) {
+    return await getBalancerRateApr(ctx, EARN_ACCOUNTANTS.EARNETH, decimals);
   }
 
   if (
