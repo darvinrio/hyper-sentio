@@ -15,6 +15,7 @@ import {
 import {
   getBlock,
   getCurveOraclePrice,
+  getEarnAssetUsdPrice,
   getEthPrice,
   getRedstonePrice,
   getSlot0Price,
@@ -230,9 +231,12 @@ export async function getEthExchangeRate(
       SWELLCHAIN_TOKEN_ADDRESSES.USDE,
       SWELLCHAIN_TOKEN_ADDRESSES.SUSDE,
       SWELLCHAIN_TOKEN_ADDRESSES.XVELO,
+      MAINNET_TOKEN_ADDRESSES.EARNETH,
+      SWELLCHAIN_TOKEN_ADDRESSES.EARNETH,
+      MAINNET_TOKEN_ADDRESSES.EARNBTC,
+      SWELLCHAIN_TOKEN_ADDRESSES.EARNBTC,
       SWELLCHAIN_TOKEN_ADDRESSES.RUSDC,
       SWELLCHAIN_TOKEN_ADDRESSES.USDT0,
-      SWELLCHAIN_TOKEN_ADDRESSES.USDK,
     ].includes(token)
   ) {
     const usdPrice = await getUsdExchangeRate(ctx, token);
@@ -319,12 +323,7 @@ export async function getUsdExchangeRate(
       EthChainId.SWELL_MAINNET,
     );
   }
-  if (
-    [
-      SWELLCHAIN_TOKEN_ADDRESSES.USDT0,
-      SWELLCHAIN_TOKEN_ADDRESSES.USDK,
-    ].includes(token)
-  ) {
+  if ([SWELLCHAIN_TOKEN_ADDRESSES.USDT0].includes(token)) {
     return await getRedstonePrice(
       ctx,
       REDSTONE_ORACLES.USDT,
@@ -358,6 +357,16 @@ export async function getUsdExchangeRate(
   }
   if ([SWELLCHAIN_TOKEN_ADDRESSES.XVELO].includes(token)) {
     return await getUsdPrice(ctx, "VELO");
+  }
+  if (
+    [
+      MAINNET_TOKEN_ADDRESSES.EARNETH,
+      SWELLCHAIN_TOKEN_ADDRESSES.EARNETH,
+      MAINNET_TOKEN_ADDRESSES.EARNBTC,
+      SWELLCHAIN_TOKEN_ADDRESSES.EARNBTC,
+    ].includes(token)
+  ) {
+    return await getEarnAssetUsdPrice(ctx, token);
   }
   throw new Error(
     `Unsupported token at getUsdExchangeRate: ${token} (block: ${ctx.blockNumber}, tx: ${ctx.transactionHash})`,
