@@ -46,16 +46,26 @@ export async function getBlock(ctx: EthContext): Promise<Blocks> {
 export async function getOldBlock(
   ctx: EthContext,
   oldTimestamp: bigint,
+  swellchainStartBlock: number = 0,
+  ethStartBlock: number = 21169780,
 ): Promise<Blocks> {
   const oldDate = new Date(Number(oldTimestamp) * 1000);
   if (ctx.chainId === EthChainId.ETHEREUM) {
     return {
       ethereum: ctx.blockNumber,
-      swellchain: await estimateBlockNumberAtDate(swellProvider, oldDate),
+      swellchain: await estimateBlockNumberAtDate(
+        swellProvider,
+        oldDate,
+        swellchainStartBlock,
+      ),
     };
   }
   return {
-    ethereum: await estimateBlockNumberAtDate(ethProvider, oldDate, 21169780),
+    ethereum: await estimateBlockNumberAtDate(
+      ethProvider,
+      oldDate,
+      ethStartBlock,
+    ),
     swellchain: ctx.blockNumber,
   };
 }
