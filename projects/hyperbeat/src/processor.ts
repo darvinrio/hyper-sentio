@@ -10,28 +10,30 @@ import {
 } from "./types/eth/tokenizedaccount.js";
 import { LogLevel } from "@sentio/sdk";
 
-const midasTemplate = new FeedAggregatorProcessorTemplate()
-  .onEventAnswerUpdated(async (event, ctx) => {
-    const { data, roundId, timestamp } = event.args;
-    ctx.eventLogger.emit("midasAprDebug", {
-      vaultName: "test",
-      vaultAddress: "0x00",
-      oracleAddress: ctx.address,
-      eventName: "AnswerUpdated",
-      roundId: roundId,
-      answer: data.scaleDown(8),
-      startedAt: timestamp,
-      updatedAt: timestamp,
-      answeredInRound: roundId,
-    })
-  })
-  // .onTimeInterval(
-  //   async (_, ctx) => {
-  //     await midasApr(ctx, "test", "0x00", ctx.address, "TimeInterval");
-  //   },
-  //   24 * 60,
-  //   24 * 60,
-  // );
+const midasTemplate =
+  new FeedAggregatorProcessorTemplate().onEventAnswerUpdated(
+    async (event, ctx) => {
+      const { data, roundId, timestamp } = event.args;
+      ctx.eventLogger.emit("midasAprDebug", {
+        vaultName: "test",
+        vaultAddress: "0x00",
+        oracleAddress: ctx.address,
+        eventName: "AnswerUpdated",
+        roundId: roundId,
+        answer: data.scaleDown(8),
+        startedAt: timestamp,
+        updatedAt: timestamp,
+        answeredInRound: roundId,
+      });
+    },
+  );
+// .onTimeInterval(
+//   async (_, ctx) => {
+//     await midasApr(ctx, "test", "0x00", ctx.address, "TimeInterval");
+//   },
+//   24 * 60,
+//   24 * 60,
+// );
 
 const upshiftTemplate = new TokenizedAccountProcessorTemplate()
   .onEventDeposit(async (event, ctx) => {
@@ -44,7 +46,7 @@ const upshiftTemplate = new TokenizedAccountProcessorTemplate()
       owner: owner,
       sender: sender,
       shares: shares.scaleDown(18),
-    })
+    });
   })
   .onEventWithdrawalRequested(async (event, ctx) => {
     const { assets, ownerAddr, receiverAddr, shares } = event.args;
@@ -56,21 +58,21 @@ const upshiftTemplate = new TokenizedAccountProcessorTemplate()
       ownerAddr,
       receiverAddr,
       shares: shares.scaleDown(18),
-    })
-  })
-  // .onEventFeesCollected(async (event, ctx) => {
-  //   await upShiftApr(ctx, "test", ctx.address, "FeesCollected");
-  // })
-  // .onTrace("0x1f4f519c", async (trace, ctx) => {
-  //   await upShiftApr(ctx, "test", ctx.address, "updateTotalAssets");
-  // })
-  // .onTimeInterval(
-  //   async (_, ctx) => {
-  //     await upShiftApr(ctx, "test", ctx.address, "FeesCollected");
-  //   },
-  //   24 * 60,
-  //   24 * 60,
-  // );
+    });
+  });
+// .onEventFeesCollected(async (event, ctx) => {
+//   await upShiftApr(ctx, "test", ctx.address, "FeesCollected");
+// })
+// .onTrace("0x1f4f519c", async (trace, ctx) => {
+//   await upShiftApr(ctx, "test", ctx.address, "updateTotalAssets");
+// })
+// .onTimeInterval(
+//   async (_, ctx) => {
+//     await upShiftApr(ctx, "test", ctx.address, "FeesCollected");
+//   },
+//   24 * 60,
+//   24 * 60,
+// );
 
 let flag = 1; // Set to 1 to enable processing, 0 to disable
 const startBlock = 2027830; // Replace with the actual start block number

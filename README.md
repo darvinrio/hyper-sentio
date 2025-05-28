@@ -1,7 +1,6 @@
-# Swell Points + Portfolio
+# Swell Hyper Liquid Yields
 
-Repo contains Sentio Processors tracking points emission and historical snapshots of user positions.
-Used for preparing Airdrop distributions, and Portfolio tracking.
+Repo contains Sentio Processors tracking yields of different HyperEVM vaults
 Has `@swell-network/swentio-utils`, which provides sentio function and contants that can be reused, and act as source of truth for Swell ecosystem partners.
 
 ## Instructions
