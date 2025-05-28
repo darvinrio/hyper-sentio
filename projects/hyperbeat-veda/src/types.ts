@@ -16,4 +16,6 @@ export type Id =
   | "hyperbeat_hypebtc"
   | "test_earnbtc";
 
+// additions here will require additons in processor.ts -> L52 
+// `const accountantContract =`
 export type vaultType = "Veda" | "Nucleus";

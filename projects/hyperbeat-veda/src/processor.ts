@@ -1,17 +1,18 @@
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
-import {
-  AccountantWithRateProvidersProcessor,
-  getAccountantWithRateProvidersContract,
-} from "./types/eth/accountantwithrateproviders.js";
 import { EthChainId, EthContext, getProvider } from "@sentio/sdk/eth";
 import { BigDecimal } from "@sentio/sdk";
 import { estimateBlockNumberAtDate } from "@sentio/sdk/utils";
+import {
+  getVedaAccountantWithRateProvidersContract,
+  VedaAccountantWithRateProvidersProcessor,
+} from "./types/eth/vedaaccountantwithrateproviders.js";
+import { getNucleusAccountantWithRateProvidersContract } from "./types/eth/nucleusaccountantwithrateproviders.js";
 
 const config = configs[deploymentID];
 const vaultType = config.vaultType;
 
-AccountantWithRateProvidersProcessor.bind({
+VedaAccountantWithRateProvidersProcessor.bind({
   address: config.accountantAddress,
   network: config.network,
   startBlock: config.startBlock,
@@ -48,10 +49,16 @@ async function getAccountantRates(
   accountantAddress: string,
   decimals: number,
 ) {
-  const accountantContract = getAccountantWithRateProvidersContract(
-    ctx.chainId,
-    accountantAddress,
-  );
+  const accountantContract =
+    vaultType == "Veda"
+      ? getVedaAccountantWithRateProvidersContract(
+          ctx.chainId,
+          accountantAddress,
+        )
+      : getNucleusAccountantWithRateProvidersContract(
+          ctx.chainId,
+          accountantAddress,
+        );
   const currentStatus = await accountantContract.accountantState({
     blockTag: ctx.blockNumber,
   });
@@ -66,7 +73,7 @@ async function getAccountantRates(
     21089577,
   );
 
-  let prevUpdateTimestamp = BigInt(ctx.timestamp.getTime());
+  let prevUpdateTimestamp = BigInt(ctx.timestamp.getTime()) / 1000n;
   let prevIndex = 10n ** BigInt(decimals);
   let prevStatus = undefined;
   try {
