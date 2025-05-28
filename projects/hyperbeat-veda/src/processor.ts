@@ -9,7 +9,7 @@ import { BigDecimal } from "@sentio/sdk";
 import { estimateBlockNumberAtDate } from "@sentio/sdk/utils";
 
 const config = configs[deploymentID];
-const vaultType = "Veda";
+const vaultType = config.vaultType;
 
 AccountantWithRateProvidersProcessor.bind({
   address: config.accountantAddress,
