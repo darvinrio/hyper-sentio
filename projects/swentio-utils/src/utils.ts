@@ -9,6 +9,7 @@ import { getUniswapV3PoolContract } from "./types/eth/uniswapv3pool.js";
 import { Blocks } from "./types.js";
 import {
   CHAINLINK_ORACLES,
+  EARN_ACCOUNTANTS,
   MAINNET_TOKEN_ADDRESSES,
   MAINNET_TOKENS,
   SWELLCHAIN_TOKEN_ADDRESSES,
@@ -45,16 +46,26 @@ export async function getBlock(ctx: EthContext): Promise<Blocks> {
 export async function getOldBlock(
   ctx: EthContext,
   oldTimestamp: bigint,
+  swellchainStartBlock: number = 0,
+  ethStartBlock: number = 21169780,
 ): Promise<Blocks> {
   const oldDate = new Date(Number(oldTimestamp) * 1000);
   if (ctx.chainId === EthChainId.ETHEREUM) {
     return {
       ethereum: ctx.blockNumber,
-      swellchain: await estimateBlockNumberAtDate(swellProvider, oldDate),
+      swellchain: await estimateBlockNumberAtDate(
+        swellProvider,
+        oldDate,
+        swellchainStartBlock,
+      ),
     };
   }
   return {
-    ethereum: await estimateBlockNumberAtDate(ethProvider, oldDate, 21169780),
+    ethereum: await estimateBlockNumberAtDate(
+      ethProvider,
+      oldDate,
+      ethStartBlock,
+    ),
     swellchain: ctx.blockNumber,
   };
 }
@@ -335,4 +346,23 @@ export async function getBalancerRateApr(
           .times(365 * 100)
           .div(timeDiff);
   return apr;
+}
+
+export async function getEarnAssetUsdPrice(
+  ctx: EthContext,
+  token: string,
+): Promise<BigDecimal> {
+  const blocks = await getBlock(ctx);
+  const [accountant, decimals, underlying]: [string, number, "BTC" | "ETH"] = [
+    MAINNET_TOKEN_ADDRESSES.EARNBTC,
+  ].includes(token)
+    ? [EARN_ACCOUNTANTS.EARNBTC, 8, "BTC"]
+    : [EARN_ACCOUNTANTS.EARNETH, 18, "ETH"];
+
+  const earnPrice = await getBalancerRateProviderContract(
+    EthChainId.ETHEREUM,
+    accountant,
+  ).getRate({ blockTag: blocks.ethereum });
+  const underlyingPrice = await getUsdPrice(ctx, underlying);
+  return earnPrice.scaleDown(decimals).multipliedBy(underlyingPrice);
 }
