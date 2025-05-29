@@ -41,7 +41,7 @@ async function updateApr(
       timestamp: 0n,
       apr: BigDecimal(0),
     });
-    ctx.store.upsert(lastState);
+    await ctx.store.upsert(lastState);
   }
   const apr = newData.data - lastState.data;
   const duration = newData.timestamp - lastState.timestamp;
@@ -60,7 +60,7 @@ async function updateApr(
     timestamp: newData.timestamp,
     apr: annualizedApr,
   });
-  ctx.store.upsert(newState);
+  await ctx.store.upsert(newState);
 
   const { data, roundId, timestamp } = newData;
   ctx.eventLogger.emit("midasAprDebug", {
@@ -74,14 +74,15 @@ async function updateApr(
     answeredInRound: roundId,
   });
 
-  ctx.eventLogger.emit("Apr", {
-    vaultName: config.vaultName,
+  ctx.eventLogger.emit("yieldAPR", {
     vaultType: vaultType,
+    vaultName: config.vaultName,
     vaultAddress: config.vaultAddress,
     oracleAddress: config.oracleAddress,
     eventName: eventName,
-    apr: annualizedApr,
-    updatedAt: timestamp,
+    lastUpdatedAt: timestamp,
+    lastApr: annualizedApr,
+    lastRate: data.scaleDown(8),
   });
 }
 
@@ -95,16 +96,17 @@ async function logApr(ctx: EthContext, eventName: string) {
       timestamp: 0n,
       apr: BigDecimal(0),
     });
-    ctx.store.upsert(lastState);
+    await ctx.store.upsert(lastState);
   }
 
-  ctx.eventLogger.emit("Apr", {
-    vaultName: config.vaultName,
+  ctx.eventLogger.emit("yieldAPR", {
     vaultType: vaultType,
+    vaultName: config.vaultName,
     vaultAddress: config.vaultAddress,
     oracleAddress: config.oracleAddress,
     eventName: eventName,
-    apr: lastState.apr,
-    updatedAt: lastState.timestamp,
+    lastUpdatedAt: lastState.timestamp,
+    lastApr: lastState.apr,
+    lastRate: lastState.data.scaleDown(8),
   });
 }
