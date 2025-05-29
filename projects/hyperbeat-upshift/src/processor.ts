@@ -1,11 +1,39 @@
-import { Counter } from "@sentio/sdk";
-import { ERC20Processor } from "@sentio/sdk/eth/builtin";
+import {
+  DepositEvent,
+  TokenizedAccountContext,
+  TokenizedAccountProcessor,
+  WithdrawalRequestedEvent,
+} from "./types/eth/tokenizedaccount.js";
 
-const tokenCounter = Counter.register("token");
+import { deploymentID } from "./deployment.js";
+import { configs } from "./config.js";
 
-const address = "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2";
+const config = configs[deploymentID];
+const vaultType = "Upshift";
 
-ERC20Processor.bind({ address }).onEventTransfer(async (event, ctx) => {
-  const val = event.args.value.scaleDown(18);
-  tokenCounter.add(ctx, val);
-});
+TokenizedAccountProcessor.bind({
+  network: config.network,
+  startBlock: config.startBlock,
+  address: config.oracleAddress,
+})
+  .onEventDeposit(logRate)
+  .onEventWithdrawalRequested(logRate);
+
+async function logRate(
+  event: DepositEvent | WithdrawalRequestedEvent,
+  ctx: TokenizedAccountContext,
+) {
+  const { shares, assets } = event.args;
+  const rate = assets
+    .scaleDown(config.decimals)
+    .div(shares.scaleDown(config.decimals));
+  ctx.eventLogger.emit("upshiftAprDebug", {
+    vaultName: config.vaultName,
+    vaultAddress: config.vaultAddress,
+    oracleAddress: config.oracleAddress,
+    eventName: event.name,
+    shares: shares,
+    assets: assets,
+    rate: rate,
+  });
+}
