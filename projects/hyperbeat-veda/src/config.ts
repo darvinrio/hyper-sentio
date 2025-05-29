@@ -29,7 +29,16 @@ export const configs: Record<Id, VaultConfig> = {
     accountantAddress: "0xE7168910FAd153C123160AE87A84E0edbC393872",
     startBlock: 21875838,
   },
-  test_earnbtc: {
+  swell_earneth: {
+    network: EthChainId.ETHEREUM,
+    vaultName: "Swell earnETH",
+    vaultType: "Nucleus",
+    vaultAddress: "0x9Ed15383940CC380fAEF0a75edacE507cC775f22",
+    decimals: 18,
+    accountantAddress: "0x411c78BC8c36c3c66784514f28c56209e1DF2755",
+    startBlock: 20731885,
+  },
+  swell_earnbtc: {
     network: EthChainId.ETHEREUM,
     vaultName: "Swell earnBTC",
     vaultType: "Nucleus",

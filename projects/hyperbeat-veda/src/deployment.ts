@@ -1,2 +1,2 @@
 import { Id } from "./types.js";
-export const deploymentID: Id = "hyperbeat_hypebtc";
+export const deploymentID: Id = "swell_earneth";
