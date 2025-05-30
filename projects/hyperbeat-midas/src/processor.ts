@@ -48,7 +48,8 @@ async function updateApr(
   let annualizedApr = apr
     .scaleDown(8)
     .div(duration.asBigDecimal())
-    .times(365 * 24 * 60 * 60);
+    .times(365 * 24 * 60 * 60)
+    .times(100);
   if (lastState.timestamp == 0n) {
     annualizedApr = BigDecimal(0);
   }

@@ -7,6 +7,6 @@ export const configs: Record<Id, VaultConfig> = {
     vaultName: "HyperBeat USDT",
     vaultAddress: "0x5e105266db42f78FA814322Bce7f388B4C2e61eb",
     oracleAddress: "0xAc3d811f5ff30Aa3ab4b26760d0560faf379536A",
-    startBlock: 2027830,
+    startBlock: 3270686,
   },
 };
