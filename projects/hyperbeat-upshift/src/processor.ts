@@ -7,6 +7,7 @@ import {
 
 import { deploymentID } from "./deployment.js";
 import { configs } from "./config.js";
+import { BigDecimal } from "@sentio/sdk";
 
 const config = configs[deploymentID];
 const vaultType = "Upshift";
@@ -26,7 +27,8 @@ async function logRate(
   const { shares, assets } = event.args;
   const rate = assets
     .scaleDown(config.decimals)
-    .div(shares.scaleDown(config.decimals));
+    .div(shares.scaleDown(config.decimals))
+    .decimalPlaces(config.decimals, BigDecimal.ROUND_DOWN);
   ctx.eventLogger.emit("upshiftAprDebug", {
     vaultName: config.vaultName,
     vaultAddress: config.vaultAddress,
