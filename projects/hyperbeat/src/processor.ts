@@ -11,10 +11,21 @@ import {
 import { LogLevel } from "@sentio/sdk";
 
 const midasTemplate = new FeedAggregatorProcessorTemplate()
-  // .onEventAnswerUpdated(async (event, ctx) => {
-  //   const { data, roundId, timestamp } = event.args;
-  //   await midasApr(ctx, "test", "0x00", ctx.address, "AnswerUpdated");
-  // })
+  .onEventAnswerUpdated(async (event, ctx) => {
+    await midasApr(ctx, "test", "0x00", ctx.address, "TimeInterval");
+    // const { data, roundId, timestamp } = event.args;
+    // ctx.eventLogger.emit("midasAprDebug", {
+    //   vaultName: "test",
+    //   vaultAddress: "0x00",
+    //   oracleAddress: ctx.address,
+    //   eventName: "AnswerUpdated",
+    //   roundId: roundId,
+    //   answer: data.scaleDown(8),
+    //   startedAt: timestamp,
+    //   updatedAt: timestamp,
+    //   answeredInRound: roundId,
+    // });
+  })
   .onTimeInterval(
     async (_, ctx) => {
       await midasApr(ctx, "test", "0x00", ctx.address, "TimeInterval");
@@ -24,12 +35,36 @@ const midasTemplate = new FeedAggregatorProcessorTemplate()
   );
 
 const upshiftTemplate = new TokenizedAccountProcessorTemplate()
+  // .onEventDeposit(async (event, ctx) => {
+  //   const { assets, owner, sender, shares } = event.args;
+  //   ctx.eventLogger.emit("upshiftAprDebug", {
+  //     vaultName: "test",
+  //     vaultAddress: ctx.address,
+  //     eventName: "Deposit",
+  //     assets: assets.scaleDown(18),
+  //     owner: owner,
+  //     sender: sender,
+  //     shares: shares.scaleDown(18),
+  //   });
+  // })
+  // .onEventWithdrawalRequested(async (event, ctx) => {
+  //   const { assets, ownerAddr, receiverAddr, shares } = event.args;
+  //   ctx.eventLogger.emit("upshiftAprDebug", {
+  //     vaultName: "test",
+  //     vaultAddress: ctx.address,
+  //     eventName: "WithdrawalRequested",
+  //     assets: assets.scaleDown(18),
+  //     ownerAddr,
+  //     receiverAddr,
+  //     shares: shares.scaleDown(18),
+  //   });
+  // });
   // .onEventFeesCollected(async (event, ctx) => {
   //   await upShiftApr(ctx, "test", ctx.address, "FeesCollected");
   // })
-  // .onTrace("0x1f4f519c", async (trace, ctx) => {
-  //   await upShiftApr(ctx, "test", ctx.address, "updateTotalAssets");
-  // })
+  .onTrace("0x1f4f519c", async (trace, ctx) => {
+    await upShiftApr(ctx, "test", ctx.address, "updateTotalAssets");
+  })
   .onTimeInterval(
     async (_, ctx) => {
       await upShiftApr(ctx, "test", ctx.address, "FeesCollected");
