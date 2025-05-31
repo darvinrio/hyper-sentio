@@ -23,8 +23,8 @@ FeedAggregatorProcessor.bind({
     async (_, ctx) => {
       await logApr(ctx, "TimeInterval");
     },
-    24 * 60,
-    24 * 60,
+    4 * 60,
+    4 * 60,
   );
 
 async function updateApr(
