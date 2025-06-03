@@ -4,9 +4,11 @@ import { deploymentID } from "./deployment.js";
 import { OverseerProcessor, RebaseEventObject } from "./types/eth/overseer.js";
 import { AprState } from "./schema/schema.js";
 import { getStHYPEContractOnContext } from "./types/eth/sthype.js";
+import { BigDecimal } from "@sentio/sdk";
 
 const config = configs[deploymentID];
 const vaultType = "Thunderhead";
+const decimalAdj = 1000000000000000000n; // 1e18
 
 OverseerProcessor.bind({
   network: config.network,
@@ -29,17 +31,6 @@ async function updateApr(
   newData: RebaseEventObject,
   eventName: string,
 ) {
-  let lastState = await ctx.store.get(AprState, "lastUpdate");
-  if (!lastState) {
-    lastState = new AprState({
-      id: "lastUpdate",
-      supply: 0n,
-      apr: 0n,
-      currentShareRate: 0n,
-      timestamp: 0n,
-    });
-    await ctx.store.upsert(lastState);
-  }
   const {
     currentSupply,
     newSupply,
@@ -48,17 +39,13 @@ async function updateApr(
     currentShareRate,
     timeElapsed,
   } = newData;
-  let annualizedApr = (apr / timeElapsed) * (365n * 24n * 60n * 60n) * 100n;
-  if (lastState.timestamp === 0n) {
-    annualizedApr = 0n;
-  }
 
   const newState = new AprState({
     id: "lastUpdate",
-    supply: newData.newSupply,
-    apr: annualizedApr,
-    currentShareRate: newData.currentShareRate,
-    timestamp: BigInt(ctx.timestamp.getTime()),
+    supply: newSupply,
+    apr: apr,
+    currentShareRate: currentShareRate,
+    timestamp: BigInt(ctx.timestamp.getTime() / 1000),
   });
   await ctx.store.upsert(newState);
 
@@ -81,8 +68,8 @@ async function updateApr(
     vaultAddress: config.vaultAddress,
     oracleAddress: config.overseerAddress,
     eventName: eventName,
-    lastUpdatedAt: BigInt(ctx.timestamp.getTime()),
-    lastApr: annualizedApr,
+    lastUpdatedAt: BigInt(ctx.timestamp.getTime() / 1000),
+    lastApr: apr.scaleDown(2),
     lastRate: currentShareRate.scaleDown(config.decimals),
   });
 }
@@ -94,8 +81,8 @@ async function logApr(ctx: EthContext, eventName: string) {
       id: "lastUpdate",
       supply: 0n,
       apr: 0n,
-      currentShareRate: 0n,
-      timestamp: 0n,
+      currentShareRate: decimalAdj,
+      timestamp: BigInt(ctx.timestamp.getTime() / 1000),
     });
     await ctx.store.upsert(lastState);
   }
@@ -107,20 +94,7 @@ async function logApr(ctx: EthContext, eventName: string) {
     oracleAddress: config.overseerAddress,
     eventName: eventName,
     lastUpdatedAt: lastState.timestamp,
-    lastApr: lastState.apr,
+    lastApr: lastState.apr.scaleDown(2),
     lastRate: lastState.currentShareRate.scaleDown(config.decimals),
-  });
-
-  const stHypeContract = getStHYPEContractOnContext(ctx, config.vaultAddress);
-  const latestRate = await stHypeContract.balancePerShare();
-  ctx.eventLogger.emit("yieldAPRTest", {
-    vaultType: vaultType,
-    vaultName: config.vaultName,
-    vaultAddress: config.vaultAddress,
-    oracleAddress: config.overseerAddress,
-    eventName: eventName,
-    lastUpdatedAt: BigInt(ctx.timestamp.getTime()),
-    lastApr: lastState.apr,
-    lastRate: latestRate.scaleDown(config.decimals),
   });
 }
