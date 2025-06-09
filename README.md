@@ -29,6 +29,8 @@ Has `@swell-network/swentio-utils`, which provides sentio function and contants 
    - adds sentio utils to new processor
 
 4. run `yarn install` to add the sentio utils
+5. add necessary abis and schema and run `yarn sentio gen` to generate types for these
+6. add `swell-network/` to project in `sentio.yml`
 
 ### Swentio utils
 
