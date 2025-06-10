@@ -212,7 +212,10 @@ async function processAccount(
       startTimestamp < prevUpdatedAt ? prevUpdatedAt : startTimestamp;
     const calcEndTimestamp =
       endTimestamp > newUpdatedAt ? newUpdatedAt : endTimestamp;
-    const pointSeconds = (calcEndTimestamp - calcStartTimestamp) / 1000n;
+    const pointSeconds =
+      calcEndTimestamp > calcStartTimestamp
+        ? (calcEndTimestamp - calcStartTimestamp) / 1000n
+        : 0n;
     const pointHours = pointSeconds.asBigDecimal().div(3600);
 
     const pointsEarned = prevBalance
