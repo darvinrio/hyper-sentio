@@ -136,7 +136,7 @@ async function processStateUpdate(
   ctx.eventLogger.emit("protocol_state", {
     triggerEvent,
     prevExchangeRate: prevState.exchangeRate.scaleDown(config.decimals),
-    newExchangeRate: newRate.scaleDown(config.decimals),
+    newExchangeRate: newState.exchangeRate.scaleDown(config.decimals),
     prevUpdatedAt: prevState.updatedAt,
     newUpdatedAt: newState.updatedAt,
     oldTotalSupply: prevState.totalSupply.scaleDown(config.decimals),
