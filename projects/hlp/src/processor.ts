@@ -1,10 +1,16 @@
 import { ERC20Processor } from "@sentio/sdk/eth/builtin";
-import { configs } from "./config.js";
-import { deploymentID } from "./deployment.js";
 import { ERC20Context } from "@sentio/sdk/eth/builtin/erc20";
 import { isNullAddress } from "@sentio/sdk/eth";
-import { Account } from "./schema/schema.js";
 import { BigDecimal } from "@sentio/sdk";
+
+import { Account, ProtocolState } from "./schema/schema.js";
+import {
+  NucleusAccountantWithRateProvidersContext,
+  NucleusAccountantWithRateProvidersProcessor,
+} from "./types/eth/nucleusaccountantwithrateproviders.js";
+
+import { configs } from "./config.js";
+import { deploymentID } from "./deployment.js";
 import { GroupedPoints, PointOutput } from "./types.js";
 
 const config = configs[deploymentID];
@@ -16,6 +22,12 @@ ERC20Processor.bind({
   startBlock: config.startBlock,
 }).onEventTransfer(async (event, ctx) => {
   const { from, to, value } = event.args;
+  if (isNullAddress(from)) {
+    await processStateUpdate(ctx, value, 0n, event.name);
+  }
+  if (isNullAddress(to)) {
+    await processStateUpdate(ctx, -value, 0n, event.name);
+  }
   if (from === to) {
     await processTransfer(ctx, from, 0n);
     return;
@@ -25,6 +37,59 @@ ERC20Processor.bind({
     processTransfer(ctx, to, value),
   ]);
 });
+
+NucleusAccountantWithRateProvidersProcessor.bind({
+  address: config.accountantAddress,
+  network: config.network,
+  startBlock: config.startBlock,
+}).onEventExchangeRateUpdated(async (event, ctx) => {
+  const { currentTime, oldRate, newRate } = event.args;
+  await processStateUpdate(ctx, 0n, newRate, event.name);
+});
+
+async function processStateUpdate(
+  ctx: NucleusAccountantWithRateProvidersContext | ERC20Context,
+  supplyDelta: bigint,
+  newRate: bigint,
+  triggerEvent: string,
+) {
+  const prevState = await ctx.store.get(ProtocolState, "latest");
+  if (!prevState) {
+    const initialState = new ProtocolState({
+      id: "latest",
+      updatedAt: BigInt(ctx.timestamp.getTime()),
+      exchangeRate: 10n ** BigInt(config.decimals),
+      totalSupply: 0n,
+    });
+    await ctx.store.upsert(initialState);
+    return;
+  }
+  if (newRate === 0n) {
+    newRate = prevState.exchangeRate;
+  }
+  const newState = new ProtocolState({
+    id: "latest",
+    updatedAt: BigInt(ctx.timestamp.getTime()),
+    exchangeRate: newRate,
+    totalSupply: prevState.totalSupply + supplyDelta,
+  });
+
+  const supplyUSD = newState.totalSupply
+    .scaleDown(config.decimals)
+    .times(newState.exchangeRate.scaleDown(config.decimals));
+
+  ctx.eventLogger.emit("protocol_state", {
+    triggerEvent,
+    prevExchangeRate: prevState.exchangeRate.scaleDown(config.decimals),
+    prevUpdatedAt: prevState.updatedAt,
+    newExchangeRate: newRate.scaleDown(config.decimals),
+    newUpdatedAt: newState.updatedAt,
+    oldTotalSupply: prevState.totalSupply.scaleDown(config.decimals),
+    newTotalSupply: newState.totalSupply.scaleDown(config.decimals),
+    supplyUSD: supplyUSD,
+  });
+  await ctx.store.upsert(newState);
+}
 
 async function processTransfer(
   ctx: ERC20Context,
@@ -107,6 +172,12 @@ async function processAccount(
     };
   });
 
+  const latestState = await ctx.store.get(ProtocolState, "latest");
+  const rate = latestState
+    ? latestState.exchangeRate.scaleDown(config.decimals)
+    : BigDecimal(1);
+  const newBalanceUSD = newBalance.times(rate);
+
   ctx.eventLogger.emit("account_snapshot", {
     account: oldAccount.id,
     triggerEvent,
@@ -117,6 +188,8 @@ async function processAccount(
     prevUpdatedAt,
     newUpdatedAt,
     balanceHours,
+    rate,
+    newBalanceUSD,
   });
 }
 
