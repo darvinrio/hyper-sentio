@@ -183,12 +183,11 @@ async function processAccount(
       multiplier,
     } = point;
 
-    const minTimestamp =
-      endTimestamp < newUpdatedAt ? endTimestamp : newUpdatedAt;
-    const maxTimestamp =
-      startTimestamp > prevUpdatedAt ? startTimestamp : prevUpdatedAt;
-    const pointSeconds =
-      minTimestamp > maxTimestamp ? minTimestamp - maxTimestamp : 0n;
+    const calcStartTimestamp =
+      startTimestamp < prevUpdatedAt ? prevUpdatedAt : startTimestamp;
+    const calcEndTimestamp =
+      endTimestamp > newUpdatedAt ? newUpdatedAt : endTimestamp;
+    const pointSeconds = (calcEndTimestamp - calcStartTimestamp) / 1000n;
     const pointHours = pointSeconds.asBigDecimal().div(3600);
 
     const pointsEarned = prevBalance
@@ -202,6 +201,8 @@ async function processAccount(
       pointName,
       pointSeconds,
       pointsEarned,
+      calcStartTimestamp,
+      calcEndTimestamp,
     };
   });
 
