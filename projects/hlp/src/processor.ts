@@ -7,37 +7,30 @@ import { Account } from "./schema/schema.js";
 import { BigDecimal } from "@sentio/sdk";
 import { GroupedPoints, PointOutput } from "./types.js";
 
-
 const config = configs[deploymentID];
 const vaultType = config.vaultType;
-
 
 ERC20Processor.bind({
   address: config.vaultAddress,
   network: config.network,
   startBlock: config.startBlock,
-})
-  .onEventTransfer(async (event, ctx) => {
-    const { from, to, value } = event.args;
-    if (from === to) {
-      await processTransfer(
-        ctx,
-        from,
-        0n,
-      );
-      return;
-    }
-    await Promise.all([
-      processTransfer(ctx, from, -value),
-      processTransfer(ctx, to, value),
-    ]);
-  })
+}).onEventTransfer(async (event, ctx) => {
+  const { from, to, value } = event.args;
+  if (from === to) {
+    await processTransfer(ctx, from, 0n);
+    return;
+  }
+  await Promise.all([
+    processTransfer(ctx, from, -value),
+    processTransfer(ctx, to, value),
+  ]);
+});
 
 async function processTransfer(
   ctx: ERC20Context,
   address: string,
   amountDelta: bigint,
-){
+) {
   if (isNullAddress(address)) {
     return;
   }
@@ -62,7 +55,7 @@ async function processTransfer(
     await ctx.store.upsert(newAccount);
   }
 
-  await processAccount(ctx, account, newAccount, 'Transfer');
+  await processAccount(ctx, account, newAccount, "Transfer");
 }
 
 async function processAccount(
@@ -71,7 +64,7 @@ async function processAccount(
   newAccount: Account,
   triggerEvent: string,
 ) {
-  const prevUpdatedAt = oldAccount.updatedAt
+  const prevUpdatedAt = oldAccount.updatedAt;
   const prevBalance = oldAccount.balance.scaleDown(config.decimals);
 
   const newUpdatedAt = newAccount.updatedAt;
@@ -81,15 +74,29 @@ async function processAccount(
   const hoursElapsed = deltaSeconds.asBigDecimal().div(3600);
   const balanceHours = prevBalance.times(hoursElapsed);
 
-  const points: PointOutput[] = config.points.map(point => {
-    const { campaignId, pointId, pointName, startTimestamp, endTimestamp, baseRatePerHour, multiplier } = point;
+  const points: PointOutput[] = config.points.map((point) => {
+    const {
+      campaignId,
+      pointId,
+      pointName,
+      startTimestamp,
+      endTimestamp,
+      baseRatePerHour,
+      multiplier,
+    } = point;
 
-    const minTimestamp = endTimestamp < newUpdatedAt ? endTimestamp : newUpdatedAt;
-    const maxTimestamp = startTimestamp > prevUpdatedAt ? startTimestamp : prevUpdatedAt;
-    const pointSeconds = minTimestamp > maxTimestamp ? minTimestamp - maxTimestamp : 0n;
+    const minTimestamp =
+      endTimestamp < newUpdatedAt ? endTimestamp : newUpdatedAt;
+    const maxTimestamp =
+      startTimestamp > prevUpdatedAt ? startTimestamp : prevUpdatedAt;
+    const pointSeconds =
+      minTimestamp > maxTimestamp ? minTimestamp - maxTimestamp : 0n;
     const pointHours = pointSeconds.asBigDecimal().div(3600);
 
-    const pointsEarned = prevBalance.times(pointHours).times(baseRatePerHour).times(multiplier);
+    const pointsEarned = prevBalance
+      .times(pointHours)
+      .times(baseRatePerHour)
+      .times(multiplier);
 
     return {
       campaignId,
@@ -97,36 +104,38 @@ async function processAccount(
       pointName,
       pointSeconds,
       pointsEarned,
-    }
-  })
+    };
+  });
 
   ctx.eventLogger.emit("account_snapshot", {
     account: oldAccount.id,
     triggerEvent,
     points: JSON.stringify(groupAndSumPoints(points)),
-    pointsBreakDown : JSON.stringify(points),
+    pointsBreakDown: JSON.stringify(points),
     prevBalance,
     newBalance,
     prevUpdatedAt,
     newUpdatedAt,
     balanceHours,
-  })
+  });
 }
 
 function groupAndSumPoints(points: PointOutput[]): GroupedPoints[] {
   const groupedMap = new Map<string, GroupedPoints>();
 
-  points.forEach(point => {
+  points.forEach((point) => {
     const key = `${point.pointId}-${point.pointName}`;
-    
+
     if (groupedMap.has(key)) {
       const existing = groupedMap.get(key)!;
-      existing.totalPointsEarned = existing.totalPointsEarned.plus(point.pointsEarned);
+      existing.totalPointsEarned = existing.totalPointsEarned.plus(
+        point.pointsEarned,
+      );
     } else {
       groupedMap.set(key, {
         pointId: point.pointId,
         pointName: point.pointName,
-        totalPointsEarned: point.pointsEarned
+        totalPointsEarned: point.pointsEarned,
       });
     }
   });

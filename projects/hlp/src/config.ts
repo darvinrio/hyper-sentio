@@ -10,6 +10,26 @@ export const configs: Record<Id, VaultConfig> = {
     vaultAddress: "0x5748ae796AE46A4F1348a1693de4b50560485562",
     accountantAddress: "0xcE621a3CA6F72706678cFF0572ae8d15e5F001c3",
     startBlock: 8486,
-    points: []
-  }
+    points: [],
+  },
+  whlp_test: {
+    network: EthChainId.HYPER_EVM,
+    vaultName: "whlp_test",
+    vaultType: "Nucleus",
+    decimals: 18,
+    vaultAddress: "0x1b94752487465dD62b6B2782b83B9e631f6A870A",
+    accountantAddress: "0xCE5DB2c1C1deEffe26D18F64AAbD8F00877EC116",
+    startBlock: 4853490,
+    points: [
+      {
+        campaignId: "whlp_base",
+        pointId: "wave",
+        pointName: "Wave",
+        startTimestamp: BigInt(0), // from beginning
+        endTimestamp: BigInt(1749148200), // 2025-06-06T00:00:00Z
+        baseRatePerHour: 10,
+        multiplier: 1,
+      },
+    ],
+  },
 };

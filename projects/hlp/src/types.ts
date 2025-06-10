@@ -12,8 +12,7 @@ export interface VaultConfig {
   points: PointInfo[];
 }
 
-export type Id =
-  | "lhype"
+export type Id = "whlp_test" | "lhype";
 
 // additions here will require additons in processor.ts -> L52
 // `const accountantContract =`
@@ -31,7 +30,7 @@ export interface PointInfo {
 }
 
 export interface PointOutput {
-  campaignId: string
+  campaignId: string;
   pointId: string;
   pointName: string;
   pointSeconds: bigint;
