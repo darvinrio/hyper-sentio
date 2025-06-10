@@ -35,6 +35,8 @@ export interface PointOutput {
   pointName: string;
   pointSeconds: bigint;
   pointsEarned: BigDecimal;
+  calcStartTimestamp: bigint;
+  calcEndTimestamp: bigint;
 }
 
 export interface GroupedPoints {

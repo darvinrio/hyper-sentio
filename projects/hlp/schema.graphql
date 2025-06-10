@@ -9,4 +9,7 @@ type ProtocolState @entity {
   updatedAt: BigInt!
   totalSupply: BigInt!
   exchangeRate: BigInt!
+  rateUpdatedAt: BigInt!
+  supplyUpdatedAt: BigInt!
+  apr: BigDecimal!
 }

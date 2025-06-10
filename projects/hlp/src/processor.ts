@@ -93,18 +93,40 @@ async function processStateUpdate(
       updatedAt: BigInt(ctx.timestamp.getTime()),
       exchangeRate: 10n ** BigInt(config.decimals),
       totalSupply: 0n,
+      rateUpdatedAt: BigInt(ctx.timestamp.getTime()),
+      supplyUpdatedAt: BigInt(ctx.timestamp.getTime()),
+      apr: BigDecimal(0),
     });
     await ctx.store.upsert(initialState);
     return;
   }
-  if (newRate === 0n) {
-    newRate = prevState.exchangeRate;
+  let apr = prevState.apr;
+  if (newRate != 0n) {
+    // APR calculation
+    const rateChange = newRate
+      .scaleDown(config.decimals)
+      .div(prevState.exchangeRate.scaleDown(config.decimals));
+    const timeElapsed =
+      (BigInt(ctx.timestamp.getTime()) - prevState.rateUpdatedAt) / 1000n; // in seconds
+    apr = rateChange
+      .minus(1)
+      .div(timeElapsed.asBigDecimal().div(365 * 24 * 3600))
+      .times(100);
   }
   const newState = new ProtocolState({
     id: "latest",
     updatedAt: BigInt(ctx.timestamp.getTime()),
-    exchangeRate: newRate,
+    exchangeRate: newRate === 0n ? prevState.exchangeRate : newRate,
     totalSupply: prevState.totalSupply + supplyDelta,
+    rateUpdatedAt:
+      newRate === 0n
+        ? prevState.rateUpdatedAt
+        : BigInt(ctx.timestamp.getTime()),
+    supplyUpdatedAt:
+      supplyDelta === 0n
+        ? prevState.supplyUpdatedAt
+        : BigInt(ctx.timestamp.getTime()),
+    apr: apr,
   });
 
   const supplyUSD = newState.totalSupply
@@ -114,12 +136,15 @@ async function processStateUpdate(
   ctx.eventLogger.emit("protocol_state", {
     triggerEvent,
     prevExchangeRate: prevState.exchangeRate.scaleDown(config.decimals),
-    prevUpdatedAt: prevState.updatedAt,
     newExchangeRate: newRate.scaleDown(config.decimals),
+    prevUpdatedAt: prevState.updatedAt,
     newUpdatedAt: newState.updatedAt,
     oldTotalSupply: prevState.totalSupply.scaleDown(config.decimals),
     newTotalSupply: newState.totalSupply.scaleDown(config.decimals),
+    rateUpdatedAt: newState.rateUpdatedAt,
+    prevRateUpdatedAt: prevState.rateUpdatedAt,
     supplyUSD: supplyUSD,
+    apr: newState.apr,
   });
   await ctx.store.upsert(newState);
 }
