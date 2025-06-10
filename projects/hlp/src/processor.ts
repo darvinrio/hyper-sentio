@@ -20,23 +20,31 @@ ERC20Processor.bind({
   address: config.vaultAddress,
   network: config.network,
   startBlock: config.startBlock,
-}).onEventTransfer(async (event, ctx) => {
-  const { from, to, value } = event.args;
-  if (isNullAddress(from)) {
-    await processStateUpdate(ctx, value, 0n, event.name);
-  }
-  if (isNullAddress(to)) {
-    await processStateUpdate(ctx, -value, 0n, event.name);
-  }
-  if (from === to) {
-    await processTransfer(ctx, from, 0n);
-    return;
-  }
-  await Promise.all([
-    processTransfer(ctx, from, -value),
-    processTransfer(ctx, to, value),
-  ]);
-});
+})
+  .onEventTransfer(async (event, ctx) => {
+    const { from, to, value } = event.args;
+    if (isNullAddress(from)) {
+      await processStateUpdate(ctx, value, 0n, event.name);
+    }
+    if (isNullAddress(to)) {
+      await processStateUpdate(ctx, -value, 0n, event.name);
+    }
+    if (from === to) {
+      await processTransfer(ctx, from, 0n);
+      return;
+    }
+    await Promise.all([
+      processTransfer(ctx, from, -value),
+      processTransfer(ctx, to, value),
+    ]);
+  })
+  .onTimeInterval(
+    async (_, ctx) => {
+      await updateAllAccounts(ctx, "TimeInterval");
+    },
+    4 * 60, // 4 hours
+    4 * 60, // 4 hours
+  );
 
 NucleusAccountantWithRateProvidersProcessor.bind({
   address: config.accountantAddress,
@@ -45,7 +53,32 @@ NucleusAccountantWithRateProvidersProcessor.bind({
 }).onEventExchangeRateUpdated(async (event, ctx) => {
   const { currentTime, oldRate, newRate } = event.args;
   await processStateUpdate(ctx, 0n, newRate, event.name);
+  await updateAllAccounts(ctx, event.name);
 });
+
+async function updateAllAccounts(
+  ctx: NucleusAccountantWithRateProvidersContext | ERC20Context,
+  triggerEvent: string,
+) {
+  const accounts = await ctx.store.list(Account);
+  if (accounts.length === 0) {
+    return;
+  }
+  let newAccounts: Account[] = [];
+  let accountUpdatePromises: Promise<void>[] = [];
+  accounts.map(async (account) => {
+    const newAccount = new Account({
+      id: account.id,
+      updatedAt: BigInt(ctx.timestamp.getTime()),
+      balance: account.balance,
+    });
+    newAccounts.push(newAccount);
+    accountUpdatePromises.push(
+      processAccount(ctx, account, newAccount, triggerEvent),
+    );
+  });
+  await Promise.all([...accountUpdatePromises, ctx.store.upsert(newAccounts)]);
+}
 
 async function processStateUpdate(
   ctx: NucleusAccountantWithRateProvidersContext | ERC20Context,
@@ -124,7 +157,7 @@ async function processTransfer(
 }
 
 async function processAccount(
-  ctx: ERC20Context,
+  ctx: ERC20Context | NucleusAccountantWithRateProvidersContext,
   oldAccount: Account,
   newAccount: Account,
   triggerEvent: string,
