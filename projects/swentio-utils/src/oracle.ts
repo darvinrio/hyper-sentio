@@ -6,6 +6,7 @@ import { getRswETHContract } from "./types/eth/rsweth.js";
 import {
   BALANCER_HELPERS,
   CURVE_POOLS,
+  HYPEREVM_TOKEN_ADDRESSES,
   MAINNET_TOKEN_ADDRESSES,
   MAINNET_TOKENS,
   REDSTONE_ORACLES,
@@ -229,6 +230,7 @@ export async function getEthExchangeRate(
   if (
     [
       SWELLCHAIN_TOKEN_ADDRESSES.USDE,
+      HYPEREVM_TOKEN_ADDRESSES.USDE,
       SWELLCHAIN_TOKEN_ADDRESSES.SUSDE,
       SWELLCHAIN_TOKEN_ADDRESSES.XVELO,
       MAINNET_TOKEN_ADDRESSES.EARNETH,
@@ -330,7 +332,11 @@ export async function getUsdExchangeRate(
       EthChainId.SWELL_MAINNET,
     );
   }
-  if ([SWELLCHAIN_TOKEN_ADDRESSES.USDE].includes(token)) {
+  if (
+    [SWELLCHAIN_TOKEN_ADDRESSES.USDE, HYPEREVM_TOKEN_ADDRESSES.USDE].includes(
+      token,
+    )
+  ) {
     return await getRedstonePrice(ctx, REDSTONE_ORACLES.USDE);
   }
   if ([SWELLCHAIN_TOKEN_ADDRESSES.SUSDE].includes(token)) {
