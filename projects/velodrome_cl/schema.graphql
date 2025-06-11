@@ -1,0 +1,18 @@
+type Position @entity {
+  id: ID!
+  updatedAt: BigInt!
+  owner: String!
+  tickLower: BigInt!
+  tickUpper: BigInt!
+  balance0: BigDecimal!
+  balance1: BigDecimal!
+}
+
+type ProtocolState @entity {
+  id: ID!
+  balance0: BigDecimal!
+  balance1: BigDecimal!
+  sqrtRatioX96: BigInt!
+  liquidity: BigInt!
+  activeTick: BigInt!
+}
