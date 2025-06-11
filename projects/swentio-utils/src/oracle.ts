@@ -332,12 +332,15 @@ export async function getUsdExchangeRate(
       EthChainId.SWELL_MAINNET,
     );
   }
-  if (
-    [SWELLCHAIN_TOKEN_ADDRESSES.USDE, HYPEREVM_TOKEN_ADDRESSES.USDE].includes(
-      token,
-    )
-  ) {
+  if ([SWELLCHAIN_TOKEN_ADDRESSES.USDE].includes(token)) {
     return await getRedstonePrice(ctx, REDSTONE_ORACLES.USDE);
+  }
+  if ([HYPEREVM_TOKEN_ADDRESSES.USDE].includes(token)) {
+    return await getRedstonePrice(
+      ctx,
+      REDSTONE_ORACLES.HYPEREVM_USDE,
+      EthChainId.HYPER_EVM,
+    );
   }
   if ([SWELLCHAIN_TOKEN_ADDRESSES.SUSDE].includes(token)) {
     return await getRedstonePrice(ctx, REDSTONE_ORACLES.SUSDE);

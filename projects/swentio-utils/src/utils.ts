@@ -126,11 +126,11 @@ export async function getChainlinkPrice(
 export async function getRedstonePrice(
   ctx: EthContext,
   oracleAddress: string,
-  chainId: EthChainId = EthChainId.ETHEREUM,
+  deployedChainId: EthChainId = EthChainId.ETHEREUM,
 ): Promise<BigDecimal> {
-  const block = await getChainBlockAtTimestamp(ctx, chainId);
+  const block = await getChainBlockAtTimestamp(ctx, deployedChainId);
   const redstoneOracle = getRedstoneOraclePriceFeedContract(
-    chainId,
+    deployedChainId,
     oracleAddress,
   );
   const [priceRaw, decimals] = await Promise.all([
