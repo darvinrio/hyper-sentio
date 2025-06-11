@@ -23,8 +23,8 @@ export interface ERCConfig {
 export interface ERC20State {
   supply: BigDecimal;
   exchangeRate: BigDecimal;
-  ethPrice: BigDecimal;
   usdPrice: BigDecimal;
+  // ethPrice: BigDecimal;
 }
 
 // POINTS (might want to move to swentio-utils)

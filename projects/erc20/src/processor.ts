@@ -6,6 +6,7 @@ import { deploymentID } from "./deployment.js";
 import { ERC20State, GroupedPoints, PointOutput } from "./types.js";
 import { Account } from "./schema/schema.js";
 import { getProtocolState } from "./state.js";
+import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
 
 const config = configs[deploymentID];
 
@@ -18,12 +19,12 @@ ERC20Processor.bind({
     const protocolState = await getProtocolState(ctx, "Transfer");
     const { from, to, value } = event.args;
     if (from === to) {
-      await processTransfer(ctx, protocolState, from, 0n);
+      await processTransfer(ctx, protocolState, from);
       return;
     }
     await Promise.all([
-      processTransfer(ctx, protocolState, from, -value),
-      processTransfer(ctx, protocolState, to, value),
+      processTransfer(ctx, protocolState, from),
+      processTransfer(ctx, protocolState, to),
     ]);
   })
   .onTimeInterval(
@@ -57,7 +58,6 @@ async function processTransfer(
   ctx: EthContext,
   protocolState: ERC20State,
   address: string,
-  value: bigint,
 ) {
   if (isNullAddress(address)) {
     return;
@@ -70,10 +70,14 @@ async function processTransfer(
       balance: 0n,
     });
   }
+  const newBalance = await getERC20ContractOnContext(
+    ctx,
+    config.tokenAddress,
+  ).balanceOf(address);
   const newAccount = new Account({
     id: account.id,
     updatedAt: BigInt(ctx.timestamp.getTime()),
-    balance: account.balance + value,
+    balance: newBalance,
   });
   if (newAccount.balance === 0n) {
     await ctx.store.delete(Account, account.id as string);
