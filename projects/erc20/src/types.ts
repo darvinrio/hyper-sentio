@@ -50,3 +50,8 @@ export interface GroupedPoints {
   pointId: string;
   totalPointsEarned: BigDecimal;
 }
+
+export interface AprOutput {
+  aprId: "supply" | "reward" | "underlying" | "borrow";
+  apr: BigDecimal;
+}
