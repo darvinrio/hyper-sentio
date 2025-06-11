@@ -25,7 +25,7 @@ export async function getProtocolState(
     getAaveLendingPoolContractOnContext(
       ctx,
       config.lendingPool,
-    ).getReserveDataExtended(config.tokenAddress),
+    ).getReserveDataExtended(config.underlyingAddress),
   ]);
   const protocolState = {
     supply: supply.scaleDown(config.decimals),
