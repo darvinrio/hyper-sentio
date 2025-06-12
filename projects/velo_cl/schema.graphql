@@ -10,9 +10,9 @@ type Position @entity {
 
 type ProtocolState @entity {
   id: ID!
+  liquidity: BigInt!
   balance0: BigDecimal!
   balance1: BigDecimal!
-  sqrtRatioX96: BigInt!
-  liquidity: BigInt!
   activeTick: BigInt!
+  sqrtPriceX96: BigInt!
 }

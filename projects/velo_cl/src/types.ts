@@ -1,0 +1,51 @@
+import { BigDecimal } from "@sentio/sdk";
+import { EthChainId, EthContext } from "@sentio/sdk/eth";
+import { Token } from "@uniswap/sdk-core";
+
+export type Id = "kittenswap_whype_lhype_999";
+
+export interface VeloConcentratedConfig {
+  network: EthChainId;
+  poolAddress: string;
+  gaugeAddress?: string;
+  startBlock: number;
+  factory: string;
+  tickSpacing: bigint;
+  nftManager: string;
+  token0: TokenConfig;
+  token1: TokenConfig;
+}
+
+interface TokenConfig {
+  token: Token;
+  points: PointInfo[];
+}
+
+// POINTS (might want to move to swentio-utils)
+export interface PointInfo {
+  campaignId: string;
+  pointId: string;
+  startTimestamp: bigint;
+  endTimestamp: bigint;
+  baseRatePerHour: number;
+  multiplier: number;
+}
+
+export interface PointOutput {
+  campaignId: string;
+  pointId: string;
+  pointSeconds: bigint;
+  pointsEarned: BigDecimal;
+  calcStartTimestamp: bigint;
+  calcEndTimestamp: bigint;
+}
+
+export interface GroupedPoints {
+  pointId: string;
+  totalPointsEarned: BigDecimal;
+}
+
+export interface AprOutput {
+  aprId: "supply" | "reward" | "underlying" | "borrow";
+  apr: BigDecimal;
+}
