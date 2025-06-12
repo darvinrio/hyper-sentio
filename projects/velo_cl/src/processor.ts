@@ -30,25 +30,25 @@ CLPoolProcessor.bind({
   .onEventMint(async (event, ctx) => {
     const { owner, tickLower, tickUpper, amount, amount0, amount1 } =
       event.args;
+    await updatePoolState(ctx, amount, amount0, amount1, 0n, 0n, "PoolMint");
     if (owner === config.nftManager) {
       return;
     }
-    await updatePoolState(ctx, amount, amount0, amount1, 0n, 0n, "PoolMint");
   })
   .onEventBurn(async (event, ctx) => {
     const { owner, tickLower, tickUpper, amount, amount0, amount1 } =
       event.args;
+    // no token balance update in Burn, its automatically handled by Collect
     if (owner === config.nftManager) {
       return;
     }
-    await updatePoolState(ctx, -amount, -amount0, -amount1, 0n, 0n, "PoolBurn");
   })
   .onEventCollect(async (event, ctx) => {
     const { owner, tickLower, tickUpper, amount0, amount1 } = event.args;
+    await updatePoolState(ctx, 0n, -amount0, -amount1, 0n, 0n, "PoolCollect");
     if (owner === config.nftManager) {
       return;
     }
-    await updatePoolState(ctx, 0n, -amount0, -amount1, 0n, 0n, "PoolCollect");
   })
   .onEventSwap(async (event, ctx) => {
     const { liquidity, amount0, amount1, sqrtPriceX96, tick } = event.args;
@@ -90,31 +90,12 @@ NFTManagerProcessor.bind({
 })
   .onEventIncreaseLiquidity(async (event, ctx) => {
     const { tokenId, amount0, amount1, liquidity } = event.args;
-    await updatePoolState(
-      ctx,
-      liquidity,
-      amount0,
-      amount1,
-      0n,
-      0n,
-      "NFTIncreaseLiquidity",
-    );
   })
   .onEventDecreaseLiquidity(async (event, ctx) => {
     const { tokenId, amount0, amount1, liquidity } = event.args;
-    await updatePoolState(
-      ctx,
-      -liquidity,
-      -amount0,
-      -amount1,
-      0n,
-      0n,
-      "NFTDecreaseLiquidity",
-    );
   })
   .onEventCollect(async (event, ctx) => {
     const { tokenId, amount0, amount1 } = event.args;
-    await updatePoolState(ctx, 0n, -amount0, -amount1, 0n, 0n, "NFTCollect");
   });
 
 async function updateAll(ctx: EthContext, triggerEvent: string) {}
@@ -158,18 +139,22 @@ async function updatePoolState(
     token1balance: newState.balance1,
     activeTick: newState.activeTick,
     sqrtPriceX96: newState.sqrtPriceX96,
-    price: tickToPrice(
-      config.token0.token,
-      config.token1.token,
-      Number(newState.activeTick),
-    ).toSignificant(6),
+    price: BigDecimal(
+      tickToPrice(
+        config.token0.token,
+        config.token1.token,
+        Number(newState.activeTick),
+      ).toSignificant(6),
+    ),
     prevActiveTick: prevState?.activeTick,
     prevSqrtPriceX96: prevState?.sqrtPriceX96,
-    prevPrice: tickToPrice(
-      config.token0.token,
-      config.token1.token,
-      Number(prevState?.activeTick),
-    ).toSignificant(6),
+    prevPrice: BigDecimal(
+      tickToPrice(
+        config.token0.token,
+        config.token1.token,
+        Number(prevState?.activeTick),
+      ).toSignificant(6),
+    ),
   });
 
   await ctx.store.upsert(newState);
