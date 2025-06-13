@@ -1,12 +1,15 @@
-import { event } from "@sentio/sdk/aptos/builtin/0x1";
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import { CLPoolProcessor } from "./types/eth/clpool.js";
 import { EthContext } from "@sentio/sdk/eth";
-import { ProtocolState } from "./schema/schema.js";
+import { PositionState, ProtocolState } from "./schema/schema.js";
 import { BigDecimal } from "@sentio/sdk";
-import { tickToPrice } from "@uniswap/v3-sdk";
-import { NFTManagerProcessor } from "./types/eth/nftmanager.js";
+import { Pool, Position, tickToPrice } from "@uniswap/v3-sdk";
+import {
+  getNFTManagerContractOnContext,
+  NFTManagerProcessor,
+} from "./types/eth/nftmanager.js";
+import { GroupedPoints, PointOutput } from "./types.js";
 
 const config = configs[deploymentID];
 
@@ -34,6 +37,9 @@ CLPoolProcessor.bind({
     if (owner === config.nftManager) {
       return;
     }
+
+    const id = owner + "_" + tickLower + "_" + tickUpper;
+    await updatePosition(ctx, id, amount, "PoolMint");
   })
   .onEventBurn(async (event, ctx) => {
     const { owner, tickLower, tickUpper, amount, amount0, amount1 } =
@@ -42,6 +48,9 @@ CLPoolProcessor.bind({
     if (owner === config.nftManager) {
       return;
     }
+
+    const id = owner + "_" + tickLower + "_" + tickUpper;
+    await updatePosition(ctx, id, amount, "PoolBurn");
   })
   .onEventCollect(async (event, ctx) => {
     const { owner, tickLower, tickUpper, amount0, amount1 } = event.args;
@@ -49,6 +58,9 @@ CLPoolProcessor.bind({
     if (owner === config.nftManager) {
       return;
     }
+
+    const id = owner + "_" + tickLower + "_" + tickUpper;
+    await updatePosition(ctx, id, 0n, "PoolCollect");
   })
   .onEventSwap(async (event, ctx) => {
     const { liquidity, amount0, amount1, sqrtPriceX96, tick } = event.args;
@@ -90,12 +102,29 @@ NFTManagerProcessor.bind({
 })
   .onEventIncreaseLiquidity(async (event, ctx) => {
     const { tokenId, amount0, amount1, liquidity } = event.args;
+    await updatePosition(
+      ctx,
+      tokenId.toString(),
+      liquidity,
+      "NFTIncreaseLiquidity",
+    );
   })
   .onEventDecreaseLiquidity(async (event, ctx) => {
     const { tokenId, amount0, amount1, liquidity } = event.args;
+    await updatePosition(
+      ctx,
+      tokenId.toString(),
+      liquidity,
+      "NFTDecreaseLiquidity",
+    );
   })
   .onEventCollect(async (event, ctx) => {
     const { tokenId, amount0, amount1 } = event.args;
+    await updatePosition(ctx, tokenId.toString(), 0n, "NFTCollect");
+  })
+  .onEventTransfer(async (event, ctx) => {
+    const { from, to, tokenId } = event.args;
+    // await updatePosition(ctx, tokenId.toString(), liquidity, "NFTTransfer")
   });
 
 async function updateAll(ctx: EthContext, triggerEvent: string) {}
@@ -158,4 +187,187 @@ async function updatePoolState(
   });
 
   await ctx.store.upsert(newState);
+}
+
+async function updatePosition(
+  ctx: EthContext,
+  id: string,
+  // tickLower: bigint,
+  // tickUpper: bigint,
+  liquidityDelta: bigint,
+  triggerEvent: string,
+) {
+  let position = await ctx.store.get(PositionState, id);
+  let owner: string;
+  let tickLower: bigint;
+  let tickUpper: bigint;
+  // check for non-nft position
+  if (id.includes("_")) {
+    const [ownerStr, tickLowerStr, tickUpperStr] = id.split("_");
+    owner = ownerStr;
+    tickLower = BigInt(tickLowerStr);
+    tickUpper = BigInt(tickUpperStr);
+  } else {
+    // inorder to handle staking (cause the gauge becomes the owner)
+    // its safe to get the owner from position
+    // TODO: we need to handle NFT transfers between addresses
+    if (!position) {
+      const nftManager = getNFTManagerContractOnContext(ctx, config.nftManager);
+      owner = await nftManager.ownerOf(id);
+      const positions = await nftManager.positions(id);
+      tickLower = positions.tickLower;
+      tickUpper = positions.tickUpper;
+    } else {
+      (owner = position.owner), (tickLower = position.tickLower);
+      tickUpper = position.tickUpper;
+    }
+  }
+
+  if (!position) {
+    position = new PositionState({
+      id: id,
+      updatedAt: BigInt(ctx.timestamp.getTime()),
+      owner: owner,
+      tickLower: tickLower,
+      tickUpper: tickUpper,
+      liquidity: 0n,
+      balance0: BigDecimal(0),
+      balance1: BigDecimal(0),
+    });
+  }
+
+  const newLiquidity = position.liquidity + liquidityDelta;
+  const currentState = await ctx.store.get(ProtocolState, "latest");
+  const pool = new Pool(
+    config.token0.token,
+    config.token1.token,
+    Number(config.fee),
+    currentState?.sqrtPriceX96.toString() ?? "0",
+    currentState?.liquidity.toString() ?? 0,
+    Number(currentState?.activeTick),
+  );
+  const sdkPosition = new Position({
+    pool: pool,
+    tickLower: Number(tickLower),
+    tickUpper: Number(tickUpper),
+    liquidity: newLiquidity.toString(),
+  });
+  const amount0 = sdkPosition.amount0.toFixed();
+  const amount1 = sdkPosition.amount1.toFixed();
+
+  const newPosition = new PositionState({
+    id: id,
+    updatedAt: BigInt(ctx.timestamp.getTime()),
+    owner: owner,
+    tickLower: tickLower,
+    tickUpper: tickUpper,
+    liquidity: newLiquidity,
+    balance0: BigDecimal(amount0),
+    balance1: BigDecimal(amount1),
+  });
+
+  if (newPosition.balance0.eq(0) && newPosition.balance1.eq(0)) {
+    await ctx.store.delete(PositionState, newPosition.id as string);
+  } else {
+    await ctx.store.upsert(newPosition);
+  }
+
+  await processAccount(ctx, position, newPosition, triggerEvent);
+}
+
+async function processAccount(
+  ctx: EthContext,
+  oldAccount: PositionState,
+  newAccount: PositionState,
+  triggerEvent: string,
+) {
+  const prevUpdatedAt = oldAccount.updatedAt;
+  const newUpdatedAt = newAccount.updatedAt;
+  const deltaSeconds = (newUpdatedAt - prevUpdatedAt) / 1000n;
+  const hoursElapsed = deltaSeconds.asBigDecimal().div(3600);
+
+  const oldTokenBalances = [oldAccount.balance0, oldAccount.balance1];
+  const pointMap = [config.token0.points, config.token1.points];
+
+  const points: PointOutput[] = oldTokenBalances.flatMap(
+    (prevBalance, index) => {
+      return pointMap[index].map((point) => {
+        const {
+          campaignId,
+          pointId,
+          startTimestamp,
+          endTimestamp,
+          baseRatePerHour,
+          multiplier,
+        } = point;
+
+        const calcStartTimestamp =
+          startTimestamp < prevUpdatedAt ? prevUpdatedAt : startTimestamp;
+        const calcEndTimestamp =
+          endTimestamp > newUpdatedAt ? newUpdatedAt : endTimestamp;
+        const pointSeconds =
+          calcEndTimestamp > calcStartTimestamp
+            ? (calcEndTimestamp - calcStartTimestamp) / 1000n
+            : 0n;
+        const pointHours = pointSeconds.asBigDecimal().div(3600);
+
+        const pointsEarned = prevBalance
+          .times(pointHours)
+          .times(baseRatePerHour)
+          .times(multiplier);
+
+        return {
+          campaignId,
+          pointId,
+          pointSeconds,
+          pointsEarned,
+          calcStartTimestamp,
+          calcEndTimestamp,
+        };
+      });
+    },
+  );
+
+  const newBalanceUSD = newAccount.balance0.plus(newAccount.balance1);
+
+  ctx.eventLogger.emit("account_snapshot", {
+    account: oldAccount.owner,
+    id: oldAccount.id,
+    triggerEvent,
+    points: JSON.stringify(groupAndSumPoints(points)),
+    pointsBreakDown: JSON.stringify(points),
+    prevBalance: oldAccount.liquidity,
+    newBalance: newAccount.liquidity,
+    prevToken0Balance: oldAccount.balance0,
+    newToken0Balance: newAccount.balance0,
+    prevToken1Balance: oldAccount.balance1,
+    newToken1Balance: newAccount.balance1,
+    prevUpdatedAt,
+    newUpdatedAt,
+    // balanceHours,
+    // rate,
+    newBalanceUSD: newBalanceUSD,
+  });
+}
+
+function groupAndSumPoints(points: PointOutput[]): GroupedPoints[] {
+  const groupedMap = new Map<string, GroupedPoints>();
+
+  points.forEach((point) => {
+    const key = `${point.pointId}`;
+
+    if (groupedMap.has(key)) {
+      const existing = groupedMap.get(key)!;
+      existing.totalPointsEarned = existing.totalPointsEarned.plus(
+        point.pointsEarned,
+      );
+    } else {
+      groupedMap.set(key, {
+        pointId: point.pointId,
+        totalPointsEarned: point.pointsEarned,
+      });
+    }
+  });
+
+  return Array.from(groupedMap.values());
 }

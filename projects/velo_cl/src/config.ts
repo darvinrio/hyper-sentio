@@ -9,6 +9,7 @@ export const configs: Record<Id, VeloConcentratedConfig> = {
     startBlock: 2034061, // Apr 04 2025 22:54:00 PM (+05:30 UTC)
     factory: "0x2E08F5Ff603E4343864B14599CAeDb19918BDCaF",
     tickSpacing: 1n,
+    fee: 200n,
     nftManager: "0xB9201e89f94a01FF13AD4CAeCF43a2e232513754",
     token0: {
       token: new Token(

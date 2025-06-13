@@ -11,6 +11,7 @@ export interface VeloConcentratedConfig {
   startBlock: number;
   factory: string;
   tickSpacing: bigint;
+  fee: bigint;
   nftManager: string;
   token0: TokenConfig;
   token1: TokenConfig;

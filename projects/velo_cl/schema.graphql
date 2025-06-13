@@ -1,9 +1,10 @@
-type Position @entity {
+type PositionState @entity {
   id: ID!
   updatedAt: BigInt!
   owner: String!
   tickLower: BigInt!
   tickUpper: BigInt!
+  liquidity: BigInt!
   balance0: BigDecimal!
   balance1: BigDecimal!
 }
