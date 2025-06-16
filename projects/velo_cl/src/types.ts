@@ -1,6 +1,7 @@
 import { BigDecimal } from "@sentio/sdk";
 import { EthChainId, EthContext } from "@sentio/sdk/eth";
 import { Token } from "@uniswap/sdk-core";
+import { FeeAmount } from "@uniswap/v3-sdk";
 
 export type Id = "kittenswap_whype_lhype_999";
 
@@ -11,7 +12,7 @@ export interface VeloConcentratedConfig {
   startBlock: number;
   factory: string;
   tickSpacing: bigint;
-  fee: bigint;
+  fee: FeeAmount;
   nftManager: string;
   token0: TokenConfig;
   token1: TokenConfig;
