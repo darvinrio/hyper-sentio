@@ -62,4 +62,34 @@ export const configs: Record<Id, VaultConfig> = {
       },
     ],
   },
+  whlp_999: {
+    network: EthChainId.HYPER_EVM,
+    vaultName: "whlp",
+    vaultType: "Nucleus",
+    decimals: 6,
+    vaultAddress: "0x9FD7466f987Fd4C45a5BBDe22ED8aba5BC8D72d1",
+    accountantAddress: "0x78E3Ac5Bf48dcAF1835e7F9861542c0D43D0B03E",
+    startBlock: 6030819,
+    points: [
+      {
+        campaignId: "invariant",
+        pointId: "invariant",
+        pointName: "Invariant",
+        startTimestamp: BigInt(0) * 1000n, // from beginning
+        endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
+        baseRatePerHour: 1,
+        multiplier: 1,
+      },
+      {
+        // base campaign
+        campaignId: "whlp_base",
+        pointId: "swhype",
+        pointName: "Wave",
+        startTimestamp: BigInt(0), // from beginning
+        endTimestamp: BigInt(3749148200) * 1000n, // large value
+        baseRatePerHour: 10,
+        multiplier: 1,
+      },
+    ],
+  },
 };
