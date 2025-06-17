@@ -34,7 +34,15 @@ CLPoolProcessor.bind({
   .onEventMint(async (event, ctx) => {
     const { owner, tickLower, tickUpper, amount, amount0, amount1 } =
       event.args;
-    const [prevState, newState] = await updatePoolState(ctx, amount, amount0, amount1, 0n, 0n, "PoolMint");
+    const [prevState, newState] = await updatePoolState(
+      ctx,
+      amount,
+      amount0,
+      amount1,
+      0n,
+      0n,
+      "PoolMint",
+    );
     if (owner === config.nftManager) {
       return;
     }
@@ -51,12 +59,20 @@ CLPoolProcessor.bind({
     }
 
     const id = owner + "_" + tickLower + "_" + tickUpper;
-    const currentState = await getCurrentState(ctx)
+    const currentState = await getCurrentState(ctx);
     await updatePosition(ctx, id, amount, currentState, "PoolBurn");
   })
   .onEventCollect(async (event, ctx) => {
     const { owner, tickLower, tickUpper, amount0, amount1 } = event.args;
-    const [prevState, newState] = await updatePoolState(ctx, 0n, -amount0, -amount1, 0n, 0n, "PoolCollect");
+    const [prevState, newState] = await updatePoolState(
+      ctx,
+      0n,
+      -amount0,
+      -amount1,
+      0n,
+      0n,
+      "PoolCollect",
+    );
     if (owner === config.nftManager) {
       return;
     }
@@ -104,7 +120,7 @@ NFTManagerProcessor.bind({
 })
   .onEventIncreaseLiquidity(async (event, ctx) => {
     const { tokenId, amount0, amount1, liquidity } = event.args;
-    const currentState = await getCurrentState(ctx)
+    const currentState = await getCurrentState(ctx);
     await updatePosition(
       ctx,
       tokenId.toString(),
@@ -115,7 +131,7 @@ NFTManagerProcessor.bind({
   })
   .onEventDecreaseLiquidity(async (event, ctx) => {
     const { tokenId, amount0, amount1, liquidity } = event.args;
-    const currentState = await getCurrentState(ctx)
+    const currentState = await getCurrentState(ctx);
     await updatePosition(
       ctx,
       tokenId.toString(),
@@ -126,12 +142,18 @@ NFTManagerProcessor.bind({
   })
   .onEventCollect(async (event, ctx) => {
     const { tokenId, amount0, amount1 } = event.args;
-    const currentState = await getCurrentState(ctx)
-    await updatePosition(ctx, tokenId.toString(), 0n, currentState, "NFTCollect");
+    const currentState = await getCurrentState(ctx);
+    await updatePosition(
+      ctx,
+      tokenId.toString(),
+      0n,
+      currentState,
+      "NFTCollect",
+    );
   })
   .onEventTransfer(async (event, ctx) => {
     const { from, to, tokenId } = event.args;
-    const currentState = await getCurrentState(ctx)
+    const currentState = await getCurrentState(ctx);
     // await updatePosition(ctx, tokenId.toString(), liquidity, "NFTTransfer")
   });
 
@@ -147,7 +169,7 @@ async function updateSome(
     { field: "tickLower", op: "<=", value: upperActive },
     { field: "tickUpper", op: ">=", value: lowerActive },
   ]);
-  const currentState = await getCurrentState(ctx)
+  const currentState = await getCurrentState(ctx);
   for await (const position of positions) {
     const id = position.id as string;
     await updatePosition(ctx, id, 0n, currentState, triggerEvent);
@@ -156,7 +178,7 @@ async function updateSome(
 
 async function updateAll(ctx: EthContext, triggerEvent: string) {
   const positions = await ctx.store.list(PositionState);
-  const currentState = await getCurrentState(ctx)
+  const currentState = await getCurrentState(ctx);
   await Promise.all(
     positions.map(async (position) => {
       const id = position.id as string;
@@ -174,7 +196,7 @@ async function updatePoolState(
   newsqrtPriceX96: bigint,
   triggerEvent: string,
 ): Promise<[ProtocolState, ProtocolState]> {
-  const prevState = await getCurrentState(ctx)
+  const prevState = await getCurrentState(ctx);
   const [prevBalance0, prevBalance1, prevLiquidity, activeTick, sqrtPriceX96] =
     [
       prevState.balance0,
@@ -437,5 +459,5 @@ async function getCurrentState(ctx: EthContext): Promise<ProtocolState> {
   if (!currentState) {
     throw new MissingStateError(ctx);
   }
-  return currentState
+  return currentState;
 }
