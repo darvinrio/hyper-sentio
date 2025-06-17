@@ -3,7 +3,7 @@ import { deploymentID } from "./deployment.js";
 import { CLPoolProcessor } from "./types/eth/clpool.js";
 import { EthContext } from "@sentio/sdk/eth";
 import { PositionState, ProtocolState } from "./schema/schema.js";
-import { BigDecimal } from "@sentio/sdk";
+import { BigDecimal, LogLevel } from "@sentio/sdk";
 import { Pool, Position, tickToPrice } from "@uniswap/v3-sdk";
 import {
   getNFTManagerContractOnContext,
@@ -102,9 +102,6 @@ NFTManagerProcessor.bind({
 })
   .onEventIncreaseLiquidity(async (event, ctx) => {
     const { tokenId, amount0, amount1, liquidity } = event.args;
-    if (!(await isPoolNFT(ctx, tokenId))) {
-      return;
-    }
     await updatePosition(
       ctx,
       tokenId.toString(),
@@ -114,9 +111,6 @@ NFTManagerProcessor.bind({
   })
   .onEventDecreaseLiquidity(async (event, ctx) => {
     const { tokenId, amount0, amount1, liquidity } = event.args;
-    if (!(await isPoolNFT(ctx, tokenId))) {
-      return;
-    }
     await updatePosition(
       ctx,
       tokenId.toString(),
@@ -126,16 +120,10 @@ NFTManagerProcessor.bind({
   })
   .onEventCollect(async (event, ctx) => {
     const { tokenId, amount0, amount1 } = event.args;
-    if (!(await isPoolNFT(ctx, tokenId))) {
-      return;
-    }
     await updatePosition(ctx, tokenId.toString(), 0n, "NFTCollect");
   })
   .onEventTransfer(async (event, ctx) => {
     const { from, to, tokenId } = event.args;
-    if (!(await isPoolNFT(ctx, tokenId))) {
-      return;
-    }
     // await updatePosition(ctx, tokenId.toString(), liquidity, "NFTTransfer")
   });
 
@@ -263,10 +251,32 @@ async function updatePosition(
     // TODO: we need to handle NFT transfers between addresses
     if (!position) {
       const nftManager = getNFTManagerContractOnContext(ctx, config.nftManager);
-      owner = await nftManager.ownerOf(id);
-      const positions = await nftManager.positions(id);
-      tickLower = positions.tickLower;
-      tickUpper = positions.tickUpper;
+      const [_owner, _positions] = await Promise.all([
+        nftManager.ownerOf(id),
+        nftManager.positions(id),
+      ]).catch(() => {
+        return [undefined, undefined];
+      });
+      if (!_owner || !_positions) {
+        ctx.eventLogger.emit("nft_position_not_found", {
+          severity: LogLevel.ERROR,
+          id: id,
+        });
+        return;
+      }
+      // checking if NFT should be processed
+      // only need this at the first appearance of NFT
+      if (
+        _positions.token0 === config.token0.token.address &&
+        _positions.token1 === config.token1.token.address &&
+        _positions.tickSpacing === config.tickSpacing
+      ) {
+      } else {
+        return;
+      }
+      owner = _owner;
+      tickLower = _positions.tickLower;
+      tickUpper = _positions.tickUpper;
     } else {
       (owner = position.owner), (tickLower = position.tickLower);
       tickUpper = position.tickUpper;
@@ -420,27 +430,4 @@ function groupAndSumPoints(points: PointOutput[]): GroupedPoints[] {
   });
 
   return Array.from(groupedMap.values());
-}
-
-async function isPoolNFT(ctx: EthContext, tokenId: bigint) {
-  const nftManager = getNFTManagerContractOnContext(ctx, config.nftManager);
-  try {
-    const tokenInfo = await nftManager.positions(tokenId);
-    return (
-      tokenInfo.token0 === config.token0.token.address &&
-      tokenInfo.token1 === config.token1.token.address &&
-      tokenInfo.tickSpacing === config.tickSpacing
-    );
-  } catch (e) {
-    // console.error(
-    //   `positions(${tokenId}) call failed at txn ${ctx.transactionHash}:`,
-    //   e?.message,
-    // );
-    // ctx.eventLogger.emit("position_fail", {
-    //   tokenId: tokenId,
-    //   severity: 3,
-    //   error: e?.message,
-    // });
-    return false;
-  }
 }
