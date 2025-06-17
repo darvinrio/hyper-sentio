@@ -48,7 +48,7 @@ CLPoolProcessor.bind({
     }
 
     const id = owner + "_" + tickLower + "_" + tickUpper;
-    await updatePosition(ctx, id, amount, newState, "PoolMint");
+    await updateOne(ctx, id, amount, newState, "PoolMint");
   })
   .onEventBurn(async (event, ctx) => {
     const { owner, tickLower, tickUpper, amount, amount0, amount1 } =
@@ -60,7 +60,7 @@ CLPoolProcessor.bind({
 
     const id = owner + "_" + tickLower + "_" + tickUpper;
     const currentState = await getCurrentState(ctx);
-    await updatePosition(ctx, id, amount, currentState, "PoolBurn");
+    await updateOne(ctx, id, amount, currentState, "PoolBurn");
   })
   .onEventCollect(async (event, ctx) => {
     const { owner, tickLower, tickUpper, amount0, amount1 } = event.args;
@@ -78,7 +78,7 @@ CLPoolProcessor.bind({
     }
 
     const id = owner + "_" + tickLower + "_" + tickUpper;
-    await updatePosition(ctx, id, 0n, newState, "PoolCollect");
+    await updateOne(ctx, id, 0n, newState, "PoolCollect");
   })
   .onEventSwap(async (event, ctx) => {
     const { liquidity, amount0, amount1, sqrtPriceX96, tick } = event.args;
@@ -121,7 +121,7 @@ NFTManagerProcessor.bind({
   .onEventIncreaseLiquidity(async (event, ctx) => {
     const { tokenId, amount0, amount1, liquidity } = event.args;
     const currentState = await getCurrentState(ctx);
-    await updatePosition(
+    await updateOne(
       ctx,
       tokenId.toString(),
       liquidity,
@@ -132,7 +132,7 @@ NFTManagerProcessor.bind({
   .onEventDecreaseLiquidity(async (event, ctx) => {
     const { tokenId, amount0, amount1, liquidity } = event.args;
     const currentState = await getCurrentState(ctx);
-    await updatePosition(
+    await updateOne(
       ctx,
       tokenId.toString(),
       -liquidity,
@@ -143,13 +143,7 @@ NFTManagerProcessor.bind({
   .onEventCollect(async (event, ctx) => {
     const { tokenId, amount0, amount1 } = event.args;
     const currentState = await getCurrentState(ctx);
-    await updatePosition(
-      ctx,
-      tokenId.toString(),
-      0n,
-      currentState,
-      "NFTCollect",
-    );
+    await updateOne(ctx, tokenId.toString(), 0n, currentState, "NFTCollect");
   })
   .onEventTransfer(async (event, ctx) => {
     const { from, to, tokenId } = event.args;
@@ -165,95 +159,35 @@ async function updateSome(
 ) {
   const upperActive = prevActiveTick > activeTick ? prevActiveTick : activeTick;
   const lowerActive = prevActiveTick > activeTick ? activeTick : prevActiveTick;
-  const positions = ctx.store.listIterator(PositionState, [
+  const positions = await ctx.store.list(PositionState, [
     { field: "tickLower", op: "<=", value: upperActive },
     { field: "tickUpper", op: ">=", value: lowerActive },
   ]);
   const currentState = await getCurrentState(ctx);
-  for await (const position of positions) {
-    const id = position.id as string;
-    await updatePosition(ctx, id, 0n, currentState, triggerEvent);
-  }
+  let newPositions: PositionState[] = [];
+  positions.map((position) => {
+    newPositions.push(
+      updatePosition(ctx, position, 0n, currentState, triggerEvent),
+    );
+  });
+  await ctx.store.upsert(newPositions);
 }
 
 async function updateAll(ctx: EthContext, triggerEvent: string) {
   const positions = await ctx.store.list(PositionState);
   const currentState = await getCurrentState(ctx);
-  await Promise.all(
-    positions.map(async (position) => {
-      const id = position.id as string;
-      await updatePosition(ctx, id, 0n, currentState, triggerEvent);
-    }),
-  );
+  let newPositions: PositionState[] = [];
+  positions.map((position) => {
+    newPositions.push(
+      updatePosition(ctx, position, 0n, currentState, triggerEvent),
+    );
+  });
+  await ctx.store.upsert(newPositions);
 }
 
-async function updatePoolState(
-  ctx: EthContext,
-  liquidityDelta: bigint,
-  amount0Delta: bigint,
-  amount1Delta: bigint,
-  newActiveTick: bigint,
-  newsqrtPriceX96: bigint,
-  triggerEvent: string,
-): Promise<[ProtocolState, ProtocolState]> {
-  const prevState = await getCurrentState(ctx);
-  const [prevBalance0, prevBalance1, prevLiquidity, activeTick, sqrtPriceX96] =
-    [
-      prevState.balance0,
-      prevState.balance1,
-      prevState.liquidity,
-      prevState.activeTick,
-      prevState.sqrtPriceX96,
-    ];
-
-  const newState = new ProtocolState({
-    id: "latest",
-    liquidity:
-      triggerEvent === "Swap" ? liquidityDelta : prevLiquidity + liquidityDelta,
-    balance0: prevBalance0.plus(
-      amount0Delta.scaleDown(config.token0.token.decimals),
-    ),
-    balance1: prevBalance1.plus(
-      amount1Delta.scaleDown(config.token1.token.decimals),
-    ),
-    activeTick: triggerEvent === "Swap" ? newActiveTick : activeTick,
-    sqrtPriceX96: triggerEvent === "Swap" ? newsqrtPriceX96 : sqrtPriceX96,
-  });
-
-  ctx.eventLogger.emit("protocol_state", {
-    triggerEvent,
-    liquidity: newState.liquidity,
-    token0balance: newState.balance0,
-    token1balance: newState.balance1,
-    activeTick: newState.activeTick,
-    sqrtPriceX96: newState.sqrtPriceX96,
-    price: BigDecimal(
-      tickToPrice(
-        config.token0.token,
-        config.token1.token,
-        Number(newState.activeTick),
-      ).toSignificant(6),
-    ),
-    prevActiveTick: prevState.activeTick,
-    prevSqrtPriceX96: prevState.sqrtPriceX96,
-    prevPrice: BigDecimal(
-      tickToPrice(
-        config.token0.token,
-        config.token1.token,
-        Number(prevState.activeTick),
-      ).toSignificant(6),
-    ),
-  });
-
-  await ctx.store.upsert(newState);
-  return [prevState, newState];
-}
-
-async function updatePosition(
+async function updateOne(
   ctx: EthContext,
   id: string,
-  // tickLower: bigint,
-  // tickUpper: bigint,
   liquidityDelta: bigint,
   currentState: ProtocolState,
   triggerEvent: string,
@@ -319,6 +253,90 @@ async function updatePosition(
     });
   }
 
+  const newPosition = updatePosition(
+    ctx,
+    position,
+    liquidityDelta,
+    currentState,
+    triggerEvent,
+  );
+
+  if (newPosition.balance0.eq(0) && newPosition.balance1.eq(0)) {
+    await ctx.store.delete(PositionState, newPosition.id as string);
+  } else {
+    await ctx.store.upsert(newPosition);
+  }
+}
+
+async function updatePoolState(
+  ctx: EthContext,
+  liquidityDelta: bigint,
+  amount0Delta: bigint,
+  amount1Delta: bigint,
+  newActiveTick: bigint,
+  newsqrtPriceX96: bigint,
+  triggerEvent: string,
+): Promise<[ProtocolState, ProtocolState]> {
+  const prevState = await getCurrentState(ctx);
+  const [prevBalance0, prevBalance1, prevLiquidity, activeTick, sqrtPriceX96] =
+    [
+      prevState.balance0,
+      prevState.balance1,
+      prevState.liquidity,
+      prevState.activeTick,
+      prevState.sqrtPriceX96,
+    ];
+
+  const newState = new ProtocolState({
+    id: "latest",
+    liquidity:
+      triggerEvent === "Swap" ? liquidityDelta : prevLiquidity + liquidityDelta,
+    balance0: prevBalance0.plus(
+      amount0Delta.scaleDown(config.token0.token.decimals),
+    ),
+    balance1: prevBalance1.plus(
+      amount1Delta.scaleDown(config.token1.token.decimals),
+    ),
+    activeTick: triggerEvent === "Swap" ? newActiveTick : activeTick,
+    sqrtPriceX96: triggerEvent === "Swap" ? newsqrtPriceX96 : sqrtPriceX96,
+  });
+
+  ctx.eventLogger.emit("protocol_state", {
+    triggerEvent,
+    liquidity: newState.liquidity,
+    token0balance: newState.balance0,
+    token1balance: newState.balance1,
+    activeTick: newState.activeTick,
+    sqrtPriceX96: newState.sqrtPriceX96,
+    price: BigDecimal(
+      tickToPrice(
+        config.token0.token,
+        config.token1.token,
+        Number(newState.activeTick),
+      ).toSignificant(6),
+    ),
+    prevActiveTick: prevState.activeTick,
+    prevSqrtPriceX96: prevState.sqrtPriceX96,
+    prevPrice: BigDecimal(
+      tickToPrice(
+        config.token0.token,
+        config.token1.token,
+        Number(prevState.activeTick),
+      ).toSignificant(6),
+    ),
+  });
+
+  await ctx.store.upsert(newState);
+  return [prevState, newState];
+}
+
+function updatePosition(
+  ctx: EthContext,
+  position: PositionState,
+  liquidityDelta: bigint,
+  currentState: ProtocolState,
+  triggerEvent: string,
+) {
   const newLiquidity = position.liquidity + liquidityDelta;
   const pool = new Pool(
     config.token0.token,
@@ -330,34 +348,29 @@ async function updatePosition(
   );
   const sdkPosition = new Position({
     pool: pool,
-    tickLower: Number(tickLower),
-    tickUpper: Number(tickUpper),
+    tickLower: Number(position.tickLower),
+    tickUpper: Number(position.tickUpper),
     liquidity: newLiquidity.toString(),
   });
   const amount0 = sdkPosition.amount0.toFixed();
   const amount1 = sdkPosition.amount1.toFixed();
 
   const newPosition = new PositionState({
-    id: id,
+    id: position.id,
     updatedAt: BigInt(ctx.timestamp.getTime()),
-    owner: owner,
-    tickLower: tickLower,
-    tickUpper: tickUpper,
+    owner: position.owner,
+    tickLower: position.tickLower,
+    tickUpper: position.tickUpper,
     liquidity: newLiquidity,
     balance0: BigDecimal(amount0),
     balance1: BigDecimal(amount1),
   });
 
-  if (newPosition.balance0.eq(0) && newPosition.balance1.eq(0)) {
-    await ctx.store.delete(PositionState, newPosition.id as string);
-  } else {
-    await ctx.store.upsert(newPosition);
-  }
-
-  await processAccount(ctx, position, newPosition, triggerEvent);
+  processAccount(ctx, position, newPosition, triggerEvent);
+  return newPosition;
 }
 
-async function processAccount(
+function processAccount(
   ctx: EthContext,
   oldAccount: PositionState,
   newAccount: PositionState,
