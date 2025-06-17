@@ -64,7 +64,7 @@ CLPoolProcessor.bind({
   })
   .onEventSwap(async (event, ctx) => {
     const { liquidity, amount0, amount1, sqrtPriceX96, tick } = event.args;
-    await updatePoolState(
+    const prevActiveTick = await updatePoolState(
       ctx,
       liquidity,
       amount0,
@@ -73,7 +73,7 @@ CLPoolProcessor.bind({
       sqrtPriceX96,
       "Swap",
     );
-    await updateAll(ctx, "Swap");
+    await updateSome(ctx, "Swap", tick, prevActiveTick);
   })
   .onEventCollectFees(async (event, ctx) => {
     const { amount0, amount1 } = event.args;
@@ -102,6 +102,9 @@ NFTManagerProcessor.bind({
 })
   .onEventIncreaseLiquidity(async (event, ctx) => {
     const { tokenId, amount0, amount1, liquidity } = event.args;
+    if (!(await isPoolNFT(ctx, tokenId))) {
+      return;
+    }
     await updatePosition(
       ctx,
       tokenId.toString(),
@@ -111,23 +114,60 @@ NFTManagerProcessor.bind({
   })
   .onEventDecreaseLiquidity(async (event, ctx) => {
     const { tokenId, amount0, amount1, liquidity } = event.args;
+    if (!(await isPoolNFT(ctx, tokenId))) {
+      return;
+    }
     await updatePosition(
       ctx,
       tokenId.toString(),
-      liquidity,
+      -liquidity,
       "NFTDecreaseLiquidity",
     );
   })
   .onEventCollect(async (event, ctx) => {
     const { tokenId, amount0, amount1 } = event.args;
+    if (!(await isPoolNFT(ctx, tokenId))) {
+      return;
+    }
     await updatePosition(ctx, tokenId.toString(), 0n, "NFTCollect");
   })
   .onEventTransfer(async (event, ctx) => {
     const { from, to, tokenId } = event.args;
+    if (!(await isPoolNFT(ctx, tokenId))) {
+      return;
+    }
     // await updatePosition(ctx, tokenId.toString(), liquidity, "NFTTransfer")
   });
 
-async function updateAll(ctx: EthContext, triggerEvent: string) {}
+async function updateSome(
+  ctx: EthContext,
+  triggerEvent: string,
+  activeTick: bigint,
+  prevActiveTick: bigint,
+) {
+  // const prevState = await ctx.store.get(ProtocolState, "latest");
+  // const prevActiveTick = prevState?.activeTick ?? 0n;
+  const upperActive = prevActiveTick > activeTick ? prevActiveTick : activeTick;
+  const lowerActive = prevActiveTick > activeTick ? activeTick : prevActiveTick;
+  const positions = ctx.store.listIterator(PositionState, [
+    { field: "tickLower", op: "<=", value: upperActive },
+    { field: "tickUpper", op: ">=", value: lowerActive },
+  ]);
+  for await (const position of positions) {
+    const id = position.id as string;
+    await updatePosition(ctx, id, 0n, triggerEvent);
+  }
+}
+
+async function updateAll(ctx: EthContext, triggerEvent: string) {
+  const positions = await ctx.store.list(PositionState);
+  await Promise.all(
+    positions.map(async (position) => {
+      const id = position.id as string;
+      await updatePosition(ctx, id, 0n, triggerEvent);
+    }),
+  );
+}
 
 async function updatePoolState(
   ctx: EthContext,
@@ -137,7 +177,7 @@ async function updatePoolState(
   newActiveTick: bigint,
   newsqrtPriceX96: bigint,
   triggerEvent: string,
-) {
+): Promise<bigint> {
   const prevState = await ctx.store.get(ProtocolState, "latest");
   const [prevBalance0, prevBalance1, prevLiquidity, activeTick, sqrtPriceX96] =
     [
@@ -147,6 +187,15 @@ async function updatePoolState(
       prevState?.activeTick ?? 0n,
       prevState?.sqrtPriceX96 ?? 0n,
     ];
+
+  const newPrevState = new ProtocolState({
+    id: "previous",
+    liquidity: prevLiquidity,
+    balance0: prevBalance0,
+    balance1: prevBalance1,
+    activeTick: activeTick,
+    sqrtPriceX96: sqrtPriceX96,
+  });
   const newState = new ProtocolState({
     id: "latest",
     liquidity:
@@ -186,7 +235,8 @@ async function updatePoolState(
     ),
   });
 
-  await ctx.store.upsert(newState);
+  await ctx.store.upsert([newState, newPrevState]);
+  return activeTick;
 }
 
 async function updatePosition(
@@ -370,4 +420,27 @@ function groupAndSumPoints(points: PointOutput[]): GroupedPoints[] {
   });
 
   return Array.from(groupedMap.values());
+}
+
+async function isPoolNFT(ctx: EthContext, tokenId: bigint) {
+  const nftManager = getNFTManagerContractOnContext(ctx, config.nftManager);
+  try {
+    const tokenInfo = await nftManager.positions(tokenId);
+    return (
+      tokenInfo.token0 === config.token0.token.address &&
+      tokenInfo.token1 === config.token1.token.address &&
+      tokenInfo.tickSpacing === config.tickSpacing
+    );
+  } catch (e) {
+    // console.error(
+    //   `positions(${tokenId}) call failed at txn ${ctx.transactionHash}:`,
+    //   e?.message,
+    // );
+    // ctx.eventLogger.emit("position_fail", {
+    //   tokenId: tokenId,
+    //   severity: 3,
+    //   error: e?.message,
+    // });
+    return false;
+  }
 }
