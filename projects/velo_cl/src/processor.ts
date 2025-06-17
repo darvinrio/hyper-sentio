@@ -10,6 +10,7 @@ import {
   NFTManagerProcessor,
 } from "./types/eth/nftmanager.js";
 import { GroupedPoints, PointOutput } from "./types.js";
+import { MissingStateError } from "./error.js";
 
 const config = configs[deploymentID];
 
@@ -33,13 +34,13 @@ CLPoolProcessor.bind({
   .onEventMint(async (event, ctx) => {
     const { owner, tickLower, tickUpper, amount, amount0, amount1 } =
       event.args;
-    await updatePoolState(ctx, amount, amount0, amount1, 0n, 0n, "PoolMint");
+    const [prevState, newState] = await updatePoolState(ctx, amount, amount0, amount1, 0n, 0n, "PoolMint");
     if (owner === config.nftManager) {
       return;
     }
 
     const id = owner + "_" + tickLower + "_" + tickUpper;
-    await updatePosition(ctx, id, amount, "PoolMint");
+    await updatePosition(ctx, id, amount, newState, "PoolMint");
   })
   .onEventBurn(async (event, ctx) => {
     const { owner, tickLower, tickUpper, amount, amount0, amount1 } =
@@ -50,21 +51,22 @@ CLPoolProcessor.bind({
     }
 
     const id = owner + "_" + tickLower + "_" + tickUpper;
-    await updatePosition(ctx, id, amount, "PoolBurn");
+    const currentState = await getCurrentState(ctx)
+    await updatePosition(ctx, id, amount, currentState, "PoolBurn");
   })
   .onEventCollect(async (event, ctx) => {
     const { owner, tickLower, tickUpper, amount0, amount1 } = event.args;
-    await updatePoolState(ctx, 0n, -amount0, -amount1, 0n, 0n, "PoolCollect");
+    const [prevState, newState] = await updatePoolState(ctx, 0n, -amount0, -amount1, 0n, 0n, "PoolCollect");
     if (owner === config.nftManager) {
       return;
     }
 
     const id = owner + "_" + tickLower + "_" + tickUpper;
-    await updatePosition(ctx, id, 0n, "PoolCollect");
+    await updatePosition(ctx, id, 0n, newState, "PoolCollect");
   })
   .onEventSwap(async (event, ctx) => {
     const { liquidity, amount0, amount1, sqrtPriceX96, tick } = event.args;
-    const prevActiveTick = await updatePoolState(
+    const [prevState, newState] = await updatePoolState(
       ctx,
       liquidity,
       amount0,
@@ -73,11 +75,11 @@ CLPoolProcessor.bind({
       sqrtPriceX96,
       "Swap",
     );
-    await updateSome(ctx, "Swap", tick, prevActiveTick);
+    await updateSome(ctx, "Swap", tick, prevState.activeTick);
   })
   .onEventCollectFees(async (event, ctx) => {
     const { amount0, amount1 } = event.args;
-    await updatePoolState(
+    const [prevState, newState] = await updatePoolState(
       ctx,
       0n,
       -amount0,
@@ -102,28 +104,34 @@ NFTManagerProcessor.bind({
 })
   .onEventIncreaseLiquidity(async (event, ctx) => {
     const { tokenId, amount0, amount1, liquidity } = event.args;
+    const currentState = await getCurrentState(ctx)
     await updatePosition(
       ctx,
       tokenId.toString(),
       liquidity,
+      currentState,
       "NFTIncreaseLiquidity",
     );
   })
   .onEventDecreaseLiquidity(async (event, ctx) => {
     const { tokenId, amount0, amount1, liquidity } = event.args;
+    const currentState = await getCurrentState(ctx)
     await updatePosition(
       ctx,
       tokenId.toString(),
       -liquidity,
+      currentState,
       "NFTDecreaseLiquidity",
     );
   })
   .onEventCollect(async (event, ctx) => {
     const { tokenId, amount0, amount1 } = event.args;
-    await updatePosition(ctx, tokenId.toString(), 0n, "NFTCollect");
+    const currentState = await getCurrentState(ctx)
+    await updatePosition(ctx, tokenId.toString(), 0n, currentState, "NFTCollect");
   })
   .onEventTransfer(async (event, ctx) => {
     const { from, to, tokenId } = event.args;
+    const currentState = await getCurrentState(ctx)
     // await updatePosition(ctx, tokenId.toString(), liquidity, "NFTTransfer")
   });
 
@@ -133,26 +141,26 @@ async function updateSome(
   activeTick: bigint,
   prevActiveTick: bigint,
 ) {
-  // const prevState = await ctx.store.get(ProtocolState, "latest");
-  // const prevActiveTick = prevState?.activeTick ?? 0n;
   const upperActive = prevActiveTick > activeTick ? prevActiveTick : activeTick;
   const lowerActive = prevActiveTick > activeTick ? activeTick : prevActiveTick;
   const positions = ctx.store.listIterator(PositionState, [
     { field: "tickLower", op: "<=", value: upperActive },
     { field: "tickUpper", op: ">=", value: lowerActive },
   ]);
+  const currentState = await getCurrentState(ctx)
   for await (const position of positions) {
     const id = position.id as string;
-    await updatePosition(ctx, id, 0n, triggerEvent);
+    await updatePosition(ctx, id, 0n, currentState, triggerEvent);
   }
 }
 
 async function updateAll(ctx: EthContext, triggerEvent: string) {
   const positions = await ctx.store.list(PositionState);
+  const currentState = await getCurrentState(ctx)
   await Promise.all(
     positions.map(async (position) => {
       const id = position.id as string;
-      await updatePosition(ctx, id, 0n, triggerEvent);
+      await updatePosition(ctx, id, 0n, currentState, triggerEvent);
     }),
   );
 }
@@ -165,25 +173,17 @@ async function updatePoolState(
   newActiveTick: bigint,
   newsqrtPriceX96: bigint,
   triggerEvent: string,
-): Promise<bigint> {
-  const prevState = await ctx.store.get(ProtocolState, "latest");
+): Promise<[ProtocolState, ProtocolState]> {
+  const prevState = await getCurrentState(ctx)
   const [prevBalance0, prevBalance1, prevLiquidity, activeTick, sqrtPriceX96] =
     [
-      prevState?.balance0 ?? BigDecimal(0),
-      prevState?.balance1 ?? BigDecimal(0),
-      prevState?.liquidity ?? 0n,
-      prevState?.activeTick ?? 0n,
-      prevState?.sqrtPriceX96 ?? 0n,
+      prevState.balance0,
+      prevState.balance1,
+      prevState.liquidity,
+      prevState.activeTick,
+      prevState.sqrtPriceX96,
     ];
 
-  const newPrevState = new ProtocolState({
-    id: "previous",
-    liquidity: prevLiquidity,
-    balance0: prevBalance0,
-    balance1: prevBalance1,
-    activeTick: activeTick,
-    sqrtPriceX96: sqrtPriceX96,
-  });
   const newState = new ProtocolState({
     id: "latest",
     liquidity:
@@ -212,19 +212,19 @@ async function updatePoolState(
         Number(newState.activeTick),
       ).toSignificant(6),
     ),
-    prevActiveTick: prevState?.activeTick,
-    prevSqrtPriceX96: prevState?.sqrtPriceX96,
+    prevActiveTick: prevState.activeTick,
+    prevSqrtPriceX96: prevState.sqrtPriceX96,
     prevPrice: BigDecimal(
       tickToPrice(
         config.token0.token,
         config.token1.token,
-        Number(prevState?.activeTick),
+        Number(prevState.activeTick),
       ).toSignificant(6),
     ),
   });
 
-  await ctx.store.upsert([newState, newPrevState]);
-  return activeTick;
+  await ctx.store.upsert(newState);
+  return [prevState, newState];
 }
 
 async function updatePosition(
@@ -233,6 +233,7 @@ async function updatePosition(
   // tickLower: bigint,
   // tickUpper: bigint,
   liquidityDelta: bigint,
+  currentState: ProtocolState,
   triggerEvent: string,
 ) {
   let position = await ctx.store.get(PositionState, id);
@@ -297,14 +298,13 @@ async function updatePosition(
   }
 
   const newLiquidity = position.liquidity + liquidityDelta;
-  const currentState = await ctx.store.get(ProtocolState, "latest");
   const pool = new Pool(
     config.token0.token,
     config.token1.token,
     Number(config.fee),
-    currentState?.sqrtPriceX96.toString() ?? "0",
-    currentState?.liquidity.toString() ?? 0,
-    Number(currentState?.activeTick),
+    currentState.sqrtPriceX96.toString(),
+    currentState.liquidity.toString(),
+    Number(currentState.activeTick),
   );
   const sdkPosition = new Position({
     pool: pool,
@@ -430,4 +430,12 @@ function groupAndSumPoints(points: PointOutput[]): GroupedPoints[] {
   });
 
   return Array.from(groupedMap.values());
+}
+
+async function getCurrentState(ctx: EthContext): Promise<ProtocolState> {
+  const currentState = await ctx.store.get(ProtocolState, "latest");
+  if (!currentState) {
+    throw new MissingStateError(ctx);
+  }
+  return currentState
 }
