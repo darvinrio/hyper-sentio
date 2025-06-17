@@ -1,0 +1,14 @@
+type PositionState @entity {
+  id: ID!
+  updatedAt: BigInt!
+  balance: BigDecimal!
+  token0Balance: BigDecimal!
+  token1Balance: BigDecimal!
+}
+
+type ProtocolState @entity {
+  id: ID!
+  supply: BigInt!
+  balance0: BigDecimal!
+  balance1: BigDecimal!
+}
