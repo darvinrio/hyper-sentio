@@ -92,7 +92,7 @@ async function processStateUpdate(
       id: "latest",
       updatedAt: BigInt(ctx.timestamp.getTime()),
       exchangeRate: 10n ** BigInt(config.decimals),
-      totalSupply: 0n,
+      totalSupply: supplyDelta,
       rateUpdatedAt: BigInt(ctx.timestamp.getTime()),
       supplyUpdatedAt: BigInt(ctx.timestamp.getTime()),
       apr: BigDecimal(0),
