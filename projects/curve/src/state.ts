@@ -5,7 +5,7 @@ import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import { getCurveStableSwapNGContractOnContext } from "./types/eth/curvestableswapng.js";
 import { AprOutput, BalanceOutput, PoolState } from "./types.js";
-import { PositionType } from "./schema/schema.js";
+import { PoolAprState, PositionType } from "./schema/schema.js";
 import { getLiquidityGaugeV6ContractOnContext } from "./types/eth/liquiditygaugev6.js";
 
 const config = configs[deploymentID];
@@ -56,13 +56,7 @@ export async function getProtocolState(
     }),
   );
 
-  const apr = BigDecimal(0);
-  const aprs: AprOutput[] = [
-    {
-      aprId: "supply",
-      apr: apr,
-    },
-  ];
+  const aprs = await getCurveAprs(ctx, triggerEvent);
   const poolState = {
     supply: supply,
     supplyBreakdown: supplyBreakdown,
@@ -71,7 +65,7 @@ export async function getProtocolState(
     tokenToSupplyRatios,
     // emissionPerStaked: emissionPerStaked,
   };
-  ctx.eventLogger.emit("protocolStatus", {
+  ctx.eventLogger.emit("protocol_state", {
     triggerEvent,
     // protocol status
     sub_protocol_id: PositionType.LP,
@@ -119,12 +113,12 @@ function logOthers(
         usd: tokenBalance.usd.times(balance).div(poolState.supply),
       };
     });
-    ctx.eventLogger.emit("protocolStatus", {
+    ctx.eventLogger.emit("protocol_state", {
       triggerEvent,
       // protocol status
       sub_protocol_id: subProtocol.type,
       supply: balance,
-      supplyBreakdown: JSON.stringify(poolState.supplyBreakdown),
+      supplyBreakdown: JSON.stringify(balanceBreakdown),
       apr: JSON.stringify(poolState.apr),
       tokenPrices: JSON.stringify(poolState.usdPrices),
       tokenToSupplyRatios: JSON.stringify(poolState.tokenToSupplyRatios),
@@ -132,4 +126,45 @@ function logOthers(
       supplyUsd: usdTvl,
     });
   });
+}
+
+async function getCurveAprs(
+  ctx: EthContext,
+  triggerEvent: string,
+): Promise<AprOutput[]> {
+  const prevAprState = await ctx.store.get(PoolAprState, "latest");
+  const prevApr = prevAprState ? prevAprState.apr : BigDecimal(0);
+  const prevRate = prevAprState ? prevAprState.virtualPrice : BigDecimal(1);
+  if (triggerEvent != "TimeInterval") {
+    return [
+      {
+        aprId: "supply",
+        apr: prevApr,
+      },
+    ];
+  }
+
+  const pool = getCurveStableSwapNGContractOnContext(ctx, config.poolAddress);
+  const currentRate = (await pool.get_virtual_price()).scaleDown(
+    config.poolDecimals,
+  );
+  const timeNow = BigInt(ctx.timestamp.getTime());
+  const timeThen = prevAprState ? prevAprState.updatedAt : timeNow;
+  const timeDiff = (timeNow - timeThen) / 1000n;
+  const timeFactor = BigDecimal(31536000).div(timeDiff.asBigDecimal());
+  const newApr = currentRate.div(prevRate).pow(timeFactor).minus(1).times(100);
+  const newAprState = new PoolAprState({
+    id: "latest",
+    virtualPrice: currentRate,
+    apr: newApr,
+    updatedAt: timeNow,
+  });
+  await ctx.store.upsert(newAprState);
+
+  return [
+    {
+      aprId: "supply",
+      apr: newApr,
+    },
+  ];
 }
