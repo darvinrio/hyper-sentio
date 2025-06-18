@@ -15,6 +15,7 @@ export interface VeloVammConfig {
   convex?: {
     address: string;
     startBlock: number;
+    voterProxy: string;
   };
   lpt?: string;
   startBlock: number;

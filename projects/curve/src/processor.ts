@@ -31,22 +31,8 @@ ERC20Processor.bind({
       return;
     }
     await Promise.all([
-      updateOne(
-        ctx,
-        poolState,
-        PositionType.LP,
-        from,
-        -value,
-        "PoolTransfer",
-      ),
-      updateOne(
-        ctx,
-        poolState,
-        PositionType.LP,
-        to,
-        value,
-        "PoolTransfer",
-      ),
+      updateOne(ctx, poolState, PositionType.LP, from, -value, "PoolTransfer"),
+      updateOne(ctx, poolState, PositionType.LP, to, value, "PoolTransfer"),
     ]);
   })
   .onTimeInterval(
@@ -85,14 +71,7 @@ if (config.gauge) {
         -value,
         "GaugeTransfer",
       ),
-      updateOne(
-        ctx,
-        poolState,
-        PositionType.GAUGE,
-        to,
-        value,
-        "GaugeTransfer",
-      ),
+      updateOne(ctx, poolState, PositionType.GAUGE, to, value, "GaugeTransfer"),
     ]);
   });
 }
@@ -154,9 +133,8 @@ async function updateAll(ctx: EthContext, triggerEvent: string) {
   const positions = await ctx.store.list(PositionState);
   let newPositions: PositionState[] = [];
   positions.map(async (position) => {
-    const newBalanceBreakdown = poolState.supplyBreakdown.map(
-      (tokenBalance) =>
-        tokenBalance.native.times(position.balance).div(poolState.supply),
+    const newBalanceBreakdown = poolState.supplyBreakdown.map((tokenBalance) =>
+      tokenBalance.native.times(position.balance).div(poolState.supply),
     );
     const newposition = new PositionState({
       id: position.id,
@@ -205,7 +183,7 @@ async function updateOne(
     address: address,
     type: positionType,
     updatedAt: BigInt(ctx.timestamp.getTime()),
-    balance: deltaAmount.scaleDown(config.poolDecimals),
+    balance: balance,
     tokenBalances: newBalanceBreakdown,
   });
   processPosition(ctx, poolState, position, newPosition, triggerEvent);
@@ -326,11 +304,3 @@ function groupAndSumPoints(points: PointOutput[]): GroupedPoints[] {
 
   return Array.from(groupedMap.values());
 }
-
-// async function getCurrentState(ctx: EthContext): Promise<PoolState> {
-//   const currentState = await ctx.store.get(PoolState, "latest");
-//   if (!currentState) {
-//     throw new MissingStateError(ctx);
-//   }
-//   return currentState;
-// }
