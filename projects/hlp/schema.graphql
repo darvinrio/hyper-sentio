@@ -1,0 +1,15 @@
+type Account @entity {
+  id: ID!
+  updatedAt: BigInt!
+  balance: BigInt!
+}
+
+type ProtocolState @entity {
+  id: ID!
+  updatedAt: BigInt!
+  totalSupply: BigInt!
+  exchangeRate: BigInt!
+  rateUpdatedAt: BigInt!
+  supplyUpdatedAt: BigInt!
+  apr: BigDecimal!
+}
