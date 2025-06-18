@@ -1,7 +1,6 @@
 import { EthContext } from "@sentio/sdk/eth";
 import { BigDecimal } from "@sentio/sdk";
 
-import { oracle, types } from "@swell-network/swentio-utils";
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import { getCurveStableSwapNGContractOnContext } from "./types/eth/curvestableswapng.js";
@@ -17,7 +16,8 @@ export async function getProtocolState(
 ): Promise<PoolState> {
   const tokens = config.tokens;
   const tokenPrices: BigDecimal[] = await Promise.all(
-    tokens.map((token) => oracle.getUsdExchangeRate(ctx, token.token.address)),
+    tokens.map((token) => BigDecimal(1)),
+    // tokens.map((token) => oracle.getUsdExchangeRate(ctx, token.token.address)),
   );
   const pool = getCurveStableSwapNGContractOnContext(ctx, config.poolAddress);
   const promises = [
