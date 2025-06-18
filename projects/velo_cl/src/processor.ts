@@ -34,6 +34,9 @@ CLPoolProcessor.bind({
   .onEventMint(async (event, ctx) => {
     const { owner, tickLower, tickUpper, amount, amount0, amount1 } =
       event.args;
+    if (amount === 0n) {
+      return;
+    }
     const [prevState, newState] = await updatePoolState(
       ctx,
       amount,
@@ -53,6 +56,9 @@ CLPoolProcessor.bind({
   .onEventBurn(async (event, ctx) => {
     const { owner, tickLower, tickUpper, amount, amount0, amount1 } =
       event.args;
+    if (amount === 0n) {
+      return;
+    }
     // no token balance update in Burn, its automatically handled by Collect
     if (owner === config.nftManager) {
       return;
@@ -120,6 +126,12 @@ NFTManagerProcessor.bind({
 })
   .onEventIncreaseLiquidity(async (event, ctx) => {
     const { tokenId, amount0, amount1, liquidity } = event.args;
+    if (liquidity === 0n) {
+      return;
+    }
+    if (!(await isPoolNFT(ctx, tokenId))) {
+      return;
+    }
     const currentState = await getCurrentState(ctx);
     await updateOne(
       ctx,
@@ -131,6 +143,12 @@ NFTManagerProcessor.bind({
   })
   .onEventDecreaseLiquidity(async (event, ctx) => {
     const { tokenId, amount0, amount1, liquidity } = event.args;
+    if (liquidity === 0n) {
+      return;
+    }
+    if (!(await isPoolNFT(ctx, tokenId))) {
+      return;
+    }
     const currentState = await getCurrentState(ctx);
     await updateOne(
       ctx,
@@ -142,14 +160,17 @@ NFTManagerProcessor.bind({
   })
   .onEventCollect(async (event, ctx) => {
     const { tokenId, amount0, amount1 } = event.args;
+    if (!(await isPoolNFT(ctx, tokenId))) {
+      return;
+    }
     const currentState = await getCurrentState(ctx);
     await updateOne(ctx, tokenId.toString(), 0n, currentState, "NFTCollect");
-  })
-  .onEventTransfer(async (event, ctx) => {
-    const { from, to, tokenId } = event.args;
-    const currentState = await getCurrentState(ctx);
-    // await updatePosition(ctx, tokenId.toString(), liquidity, "NFTTransfer")
   });
+// .onEventTransfer(async (event, ctx) => {
+//   const { from, to, tokenId } = event.args;
+//   const currentState = await getCurrentState(ctx);
+//   // await updatePosition(ctx, tokenId.toString(), liquidity, "NFTTransfer")
+// });
 
 async function updateSome(
   ctx: EthContext,
@@ -207,6 +228,10 @@ async function updateOne(
     // its safe to get the owner from position
     // TODO: we need to handle NFT transfers between addresses
     if (!position) {
+      // if no position for other events, its not pool NFT
+      if (triggerEvent !== "NFTIncreaseLiquidity") {
+        return;
+      }
       const nftManager = getNFTManagerContractOnContext(ctx, config.nftManager);
       const [_owner, _positions] = await Promise.all([
         nftManager.ownerOf(id),
@@ -473,4 +498,27 @@ async function getCurrentState(ctx: EthContext): Promise<ProtocolState> {
     throw new MissingStateError(ctx);
   }
   return currentState;
+}
+
+async function isPoolNFT(ctx: EthContext, tokenId: bigint) {
+  const nftManager = getNFTManagerContractOnContext(ctx, config.nftManager);
+  try {
+    const tokenInfo = await nftManager.positions(tokenId);
+    return (
+      tokenInfo.token0 === config.token0.token.address &&
+      tokenInfo.token1 === config.token1.token.address &&
+      tokenInfo.tickSpacing === config.tickSpacing
+    );
+  } catch (e) {
+    // console.error(
+    //   `positions(${tokenId}) call failed at txn ${ctx.transactionHash}:`,
+    //   e?.message,
+    // );
+    // ctx.eventLogger.emit("position_fail", {
+    //   tokenId: tokenId,
+    //   severity: 3,
+    //   error: e?.message,
+    // });
+    return false;
+  }
 }
