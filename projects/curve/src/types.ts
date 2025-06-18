@@ -1,26 +1,39 @@
 import { BigDecimal } from "@sentio/sdk";
-import { EthChainId, EthContext } from "@sentio/sdk/eth";
+import { EthChainId } from "@sentio/sdk/eth";
 import { Token } from "@uniswap/sdk-core";
-import { FeeAmount } from "@uniswap/v3-sdk";
 
-export type Id = "kittenswap_whype_lhype_999";
+export type Id = "curve_usdt0_usde_999";
 
-export interface VeloConcentratedConfig {
+export interface VeloVammConfig {
   network: EthChainId;
   poolAddress: string;
-  gaugeAddress?: string;
+  poolDecimals: number;
+  gauge?: {
+    address: string;
+    startBlock: number;
+  };
+  convex?: {
+    address: string;
+    startBlock: number;
+  };
+  lpt?: string;
   startBlock: number;
-  factory: string;
-  tickSpacing: bigint;
-  fee: FeeAmount;
-  nftManager: string;
-  token0: TokenConfig;
-  token1: TokenConfig;
+  tokens: TokenConfig[];
 }
 
 interface TokenConfig {
   token: Token;
   points: PointInfo[];
+}
+
+// Pool State
+export interface PoolState {
+  supply: BigDecimal;
+  supplyBreakdown: BalanceOutput[];
+  apr: AprOutput[];
+  usdPrices: BigDecimal[];
+  tokenToSupplyRatios: BigDecimal[];
+  // ethPrice: BigDecimal;
 }
 
 // POINTS (might want to move to swentio-utils)
@@ -50,4 +63,11 @@ export interface GroupedPoints {
 export interface AprOutput {
   aprId: "supply" | "reward" | "underlying" | "borrow";
   apr: BigDecimal;
+}
+
+export interface BalanceOutput {
+  token: string;
+  symbol: string;
+  native: BigDecimal;
+  usd: BigDecimal;
 }

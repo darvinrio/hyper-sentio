@@ -1,0 +1,14 @@
+enum PositionType {
+  LP
+  GAUGE
+  CONVEX
+}
+
+type PositionState @entity {
+  id: ID!
+  address: String!
+  type: PositionType!
+  updatedAt: BigInt!
+  balance: BigDecimal!
+  tokenBalances: [BigDecimal!]!
+}
