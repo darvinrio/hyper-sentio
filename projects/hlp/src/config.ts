@@ -62,7 +62,7 @@ export const configs: Record<Id, VaultConfig> = {
       },
     ],
   },
-  whlp_999: {
+  hwhlp_999: {
     network: EthChainId.HYPER_EVM,
     vaultName: "whlp",
     vaultType: "Nucleus",
