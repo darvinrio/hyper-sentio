@@ -1,6 +1,6 @@
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
-import { EthContext } from "@sentio/sdk/eth";
+import { EthContext, isNullAddress } from "@sentio/sdk/eth";
 import { PositionState, PositionType } from "./schema/schema.js";
 import { BigDecimal, LogLevel } from "@sentio/sdk";
 import { GroupedPoints, PointOutput, PoolState } from "./types.js";
@@ -158,6 +158,9 @@ async function updateOne(
   deltaAmount: bigint,
   triggerEvent: string,
 ) {
+  if (isProtocolAddress(address)) {
+    return;
+  }
   const id = address + "_" + positionType;
   let position = await ctx.store.get(PositionState, id);
   if (!position) {
@@ -279,7 +282,7 @@ function processPosition(
     // balanceHours,
     // rate,
     newBalanceUSD: newBalanceUSD,
-    newBalanceBreakDown: balanceBreakdown,
+    newBalanceBreakDown: JSON.stringify(balanceBreakdown),
   });
 }
 
@@ -303,4 +306,12 @@ function groupAndSumPoints(points: PointOutput[]): GroupedPoints[] {
   });
 
   return Array.from(groupedMap.values());
+}
+
+function isProtocolAddress(address: string): boolean {
+  return (
+    isNullAddress(address) ||
+    address === config.convex?.address ||
+    address === config.gauge?.address
+  );
 }
