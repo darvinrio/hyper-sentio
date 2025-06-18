@@ -6,6 +6,7 @@ import {
   SWELLCHAIN_TOKEN_ADDRESSES,
   VAULT_RATE_PROVIDERS,
   EARN_ACCOUNTANTS,
+  HYPEREVM_TOKEN_ADDRESSES,
 } from "./constants.js";
 import { getBalancerRateApr, getBlock, getOldBlock } from "./utils.js";
 import { getSUSDEContract } from "./types/eth/susde.js";
@@ -186,6 +187,7 @@ export async function getAPR(
       MAINNET_TOKEN_ADDRESSES.WBTC,
       SWELLCHAIN_TOKEN_ADDRESSES.USDE,
       MAINNET_TOKEN_ADDRESSES.USDE,
+      HYPEREVM_TOKEN_ADDRESSES.USDE,
       SWELLCHAIN_TOKEN_ADDRESSES.SWELL,
       MAINNET_TOKEN_ADDRESSES.SWELL,
     ].includes(token)
