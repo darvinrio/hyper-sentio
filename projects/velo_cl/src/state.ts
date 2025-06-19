@@ -5,9 +5,10 @@ import { BigDecimal } from "@sentio/sdk";
 import { tickToPrice } from "@uniswap/v3-sdk";
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
+import { oracle } from "@swell-network/swentio-utils";
+import { BalanceOutput } from "./types.js";
 
 const config = configs[deploymentID];
-
 
 export async function updatePoolState(
   ctx: EthContext,
@@ -28,6 +29,12 @@ export async function updatePoolState(
       prevState.sqrtPriceX96,
     ];
 
+  const tokens = [config.token0, config.token1];
+  //   const tokenPrices = await Promise.all(
+  //     tokens.map((token) => oracle.getUsdExchangeRate(ctx, token.token.address)),
+  //   );
+  const tokenPrices = [BigDecimal(1), BigDecimal(1)];
+
   const newState = new ProtocolState({
     id: "latest",
     liquidity:
@@ -40,6 +47,26 @@ export async function updatePoolState(
     ),
     activeTick: triggerEvent === "Swap" ? newActiveTick : activeTick,
     sqrtPriceX96: triggerEvent === "Swap" ? newsqrtPriceX96 : sqrtPriceX96,
+    token0Price: tokenPrices[0],
+    token1Price: tokenPrices[1],
+  });
+
+  const tokenBalances = [newState.balance0, newState.balance1];
+
+  let usdTvl = BigDecimal(0);
+  const supplyBreakdown: BalanceOutput[] = tokens.map((token, i) => {
+    const tokenPrice = tokenPrices[i];
+    const tokenBalance = tokenBalances[i];
+    const usd = tokenBalance.times(tokenPrice);
+
+    usdTvl = usdTvl.plus(usd);
+
+    return {
+      token: token.token.address,
+      symbol: token.token.symbol ?? "",
+      native: tokenBalance,
+      usd,
+    };
   });
 
   ctx.eventLogger.emit("protocol_state", {
@@ -47,6 +74,8 @@ export async function updatePoolState(
     liquidity: newState.liquidity,
     token0balance: newState.balance0,
     token1balance: newState.balance1,
+    supplyBreakdown: JSON.stringify(supplyBreakdown),
+    supplyUsd: usdTvl,
     activeTick: newState.activeTick,
     sqrtPriceX96: newState.sqrtPriceX96,
     price: BigDecimal(
@@ -70,7 +99,6 @@ export async function updatePoolState(
   await ctx.store.upsert(newState);
   return [prevState, newState];
 }
-
 
 export async function getCurrentState(ctx: EthContext): Promise<ProtocolState> {
   const currentState = await ctx.store.get(ProtocolState, "latest");

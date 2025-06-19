@@ -16,4 +16,6 @@ type ProtocolState @entity {
   balance1: BigDecimal!
   activeTick: BigInt!
   sqrtPriceX96: BigInt!
+  token0Price: BigDecimal!
+  token1Price: BigDecimal!
 }

@@ -51,3 +51,10 @@ export interface AprOutput {
   aprId: "supply" | "reward" | "underlying" | "borrow";
   apr: BigDecimal;
 }
+
+export interface BalanceOutput {
+  token: string;
+  symbol: string;
+  native: BigDecimal;
+  usd: BigDecimal;
+}

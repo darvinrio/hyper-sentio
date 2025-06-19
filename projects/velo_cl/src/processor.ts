@@ -9,8 +9,9 @@ import {
   getNFTManagerContractOnContext,
   NFTManagerProcessor,
 } from "./types/eth/nftmanager.js";
-import { GroupedPoints, PointOutput } from "./types.js";
+import { BalanceOutput, GroupedPoints, PointOutput } from "./types.js";
 import { getCurrentState, updatePoolState } from "./state.js";
+import { oracle } from "@swell-network/swentio-utils";
 
 const config = configs[deploymentID];
 
@@ -21,6 +22,10 @@ CLPoolProcessor.bind({
 })
   .onEventInitialize(async (event, ctx) => {
     const { sqrtPriceX96, tick } = event.args;
+    const tokens = [config.token0.token.address, config.token1.token.address];
+    const tokenPrices = await Promise.all(
+      tokens.map((token) => oracle.getUsdExchangeRate(ctx, token)),
+    );
     const initState = new ProtocolState({
       id: "latest",
       liquidity: 0n,
@@ -28,6 +33,8 @@ CLPoolProcessor.bind({
       balance1: BigDecimal(0),
       activeTick: tick,
       sqrtPriceX96: sqrtPriceX96,
+      token0Price: tokenPrices[0],
+      token1Price: tokenPrices[1],
     });
     await ctx.store.upsert(initState);
   })
@@ -329,7 +336,7 @@ function updatePosition(
     balance1: BigDecimal(amount1),
   });
 
-  processAccount(ctx, position, newPosition, triggerEvent);
+  processAccount(ctx, position, newPosition, currentState, triggerEvent);
   return newPosition;
 }
 
@@ -337,6 +344,7 @@ function processAccount(
   ctx: EthContext,
   oldAccount: PositionState,
   newAccount: PositionState,
+  currentState: ProtocolState,
   triggerEvent: string,
 ) {
   const prevUpdatedAt = oldAccount.updatedAt;
@@ -386,7 +394,27 @@ function processAccount(
     },
   );
 
-  const newBalanceUSD = newAccount.balance0.plus(newAccount.balance1);
+  // const newBalanceUSD = newAccount.balance0.plus(newAccount.balance1);
+
+  const tokenBalances = [newAccount.balance0, newAccount.balance1];
+  const tokens = [config.token0, config.token1];
+  const tokenPrices = [currentState.token0Price, currentState.token1Price];
+
+  let newBalanceUSD = BigDecimal(0);
+  const balanceBreakdown: BalanceOutput[] = tokens.map((token, i) => {
+    const tokenPrice = tokenPrices[i];
+    const tokenBalance = tokenBalances[i];
+    const usd = tokenBalance.times(tokenPrice);
+
+    newBalanceUSD = newBalanceUSD.plus(usd);
+
+    return {
+      token: token.token.address,
+      symbol: token.token.symbol ?? "",
+      native: tokenBalance,
+      usd,
+    };
+  });
 
   ctx.eventLogger.emit("account_snapshot", {
     account: oldAccount.owner,
@@ -405,6 +433,7 @@ function processAccount(
     // balanceHours,
     // rate,
     newBalanceUSD: newBalanceUSD,
+    newBalanceBreakDown: JSON.stringify(balanceBreakdown),
   });
 }
 
@@ -429,7 +458,6 @@ function groupAndSumPoints(points: PointOutput[]): GroupedPoints[] {
 
   return Array.from(groupedMap.values());
 }
-
 
 async function isPoolNFT(ctx: EthContext, tokenId: bigint) {
   const nftManager = getNFTManagerContractOnContext(ctx, config.nftManager);
