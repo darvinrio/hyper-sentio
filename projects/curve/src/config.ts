@@ -258,14 +258,6 @@ export const configs: Record<Id, VeloVammConfig> = {
             baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
             multiplier: 1,
           },
-          {
-            campaignId: "lp_campaign",
-            pointId: "wave",
-            startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
-            endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
-            baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
-            multiplier: 1,
-          },
         ],
       },
       // USDhl
@@ -279,14 +271,6 @@ export const configs: Record<Id, VeloVammConfig> = {
         points: [
           {
             campaignId: "base_campaign",
-            pointId: "wave",
-            startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
-            endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
-            baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
-            multiplier: 1,
-          },
-          {
-            campaignId: "lp_campaign",
             pointId: "wave",
             startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
             endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
@@ -314,14 +298,6 @@ export const configs: Record<Id, VeloVammConfig> = {
           },
           {
             campaignId: "base_campaign",
-            pointId: "wave",
-            startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
-            endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
-            baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
-            multiplier: 1,
-          },
-          {
-            campaignId: "lp_campaign",
             pointId: "wave",
             startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
             endTimestamp: BigInt(3749148200) * 1000n, // LARGE value

@@ -145,9 +145,11 @@ async function getCurveAprs(
   }
 
   const pool = getCurveStableSwapNGContractOnContext(ctx, config.poolAddress);
-  const currentRate = (await pool.get_virtual_price()).scaleDown(
-    config.poolDecimals,
-  );
+  const currentRate = (
+    await pool.get_virtual_price().catch(() => {
+      return 10n ** BigInt(config.poolDecimals);
+    })
+  ).scaleDown(config.poolDecimals);
   const timeNow = BigInt(ctx.timestamp.getTime());
   const timeThen = prevAprState ? prevAprState.updatedAt : timeNow;
   const timeDiff = (timeNow - timeThen) / 1000n;
