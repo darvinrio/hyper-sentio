@@ -30,10 +30,7 @@ export async function updatePoolState(
     ];
 
   const tokens = [config.token0, config.token1];
-  //   const tokenPrices = await Promise.all(
-  //     tokens.map((token) => oracle.getUsdExchangeRate(ctx, token.token.address)),
-  //   );
-  const tokenPrices = [BigDecimal(1), BigDecimal(1)];
+  const tokenPrices = await getTokenExchangeRates(ctx);
 
   const newState = new ProtocolState({
     id: "latest",
@@ -106,4 +103,15 @@ export async function getCurrentState(ctx: EthContext): Promise<ProtocolState> {
     throw new MissingStateError(ctx);
   }
   return currentState;
+}
+
+export async function getTokenExchangeRates(
+  ctx: EthContext,
+): Promise<[BigDecimal, BigDecimal]> {
+  // const tokenPrices = await Promise.all([
+  //   oracle.getUsdExchangeRate(ctx, config.token0.token.address),
+  //   oracle.getUsdExchangeRate(ctx, config.token1.token.address),
+  // ]);
+  const tokenPrices: [BigDecimal, BigDecimal] = [BigDecimal(1), BigDecimal(1)];
+  return tokenPrices;
 }

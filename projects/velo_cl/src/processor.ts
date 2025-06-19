@@ -10,7 +10,11 @@ import {
   NFTManagerProcessor,
 } from "./types/eth/nftmanager.js";
 import { BalanceOutput, GroupedPoints, PointOutput } from "./types.js";
-import { getCurrentState, updatePoolState } from "./state.js";
+import {
+  getCurrentState,
+  getTokenExchangeRates,
+  updatePoolState,
+} from "./state.js";
 import { oracle } from "@swell-network/swentio-utils";
 
 const config = configs[deploymentID];
@@ -22,10 +26,7 @@ CLPoolProcessor.bind({
 })
   .onEventInitialize(async (event, ctx) => {
     const { sqrtPriceX96, tick } = event.args;
-    const tokens = [config.token0.token.address, config.token1.token.address];
-    const tokenPrices = await Promise.all(
-      tokens.map((token) => oracle.getUsdExchangeRate(ctx, token)),
-    );
+    const tokenPrices = await getTokenExchangeRates(ctx);
     const initState = new ProtocolState({
       id: "latest",
       liquidity: 0n,
