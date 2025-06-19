@@ -25,7 +25,7 @@ export async function getProtocolState(
     getAaveLendingPoolContractOnContext(
       ctx,
       config.lendingPool,
-    ).getReserveDataExtended(config.tokenAddress),
+    ).getReserveDataExtended(config.underlyingAddress),
   ]);
   const protocolState = {
     supply: supply.scaleDown(config.decimals),
@@ -43,8 +43,9 @@ export async function getProtocolState(
     triggerEvent,
     supply: protocolState.supply,
     usdPrice: protocolState.usdPrice,
+    exchangeRate: reserveData.liquidityIndex.scaleDown(27),
     supplyUSD: protocolState.supply.times(protocolState.usdPrice),
-    apr: JSON.stringify(aprOutput),
+    apr: JSON.stringify([aprOutput]),
   });
 
   return protocolState;
