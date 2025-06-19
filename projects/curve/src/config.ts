@@ -165,4 +165,74 @@ export const configs: Record<Id, VeloVammConfig> = {
       },
     ],
   },
+  curve_hwhlp_usdhl_999: {
+    network: EthChainId.HYPER_EVM,
+    poolAddress: "0x9C90921aD69069f386488321B95E25bF7f0310A7",
+    poolDecimals: 18,
+    startBlock: 6181916,
+    tokens: [
+      // hwHLP
+      {
+        token: new Token(
+          999,
+          "0x9FD7466f987Fd4C45a5BBDe22ED8aba5BC8D72d1",
+          6,
+          "hwHLP",
+        ),
+        points: [
+          {
+            campaignId: "invariant",
+            pointId: "invariant",
+            startTimestamp: BigInt(0) * 1000n, // from beginning
+            endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
+            baseRatePerHour: 1,
+            multiplier: 1,
+          },
+          {
+            campaignId: "base_campaign",
+            pointId: "wave",
+            startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
+            endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
+            baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
+            multiplier: 1,
+          },
+          {
+            campaignId: "lp_campaign",
+            pointId: "wave",
+            startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
+            endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
+            baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
+            multiplier: 1,
+          },
+        ],
+      },
+      // USDT0
+      {
+        token: new Token(
+          999,
+          "0xb50A96253aBDF803D85efcDce07Ad8becBc52BD5",
+          6,
+          "USDHL",
+        ),
+        points: [
+          {
+            campaignId: "base_campaign",
+            pointId: "wave",
+            startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
+            endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
+            baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
+            multiplier: 1,
+          },
+          {
+            campaignId: "lp_campaign",
+            pointId: "wave",
+            startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
+            endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
+            baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
+            multiplier: 1,
+          },
+        ],
+      },
+    ],
+  },
 };

@@ -2,7 +2,10 @@ import { BigDecimal } from "@sentio/sdk";
 import { EthChainId } from "@sentio/sdk/eth";
 import { Token } from "@uniswap/sdk-core";
 
-export type Id = "curve_usdt0_usde_999" | "curve_usde_usdt0_hwhlp_999";
+export type Id =
+  | "curve_usdt0_usde_999"
+  | "curve_usde_usdt0_hwhlp_999"
+  | "curve_hwhlp_usdhl_999";
 
 export interface VeloVammConfig {
   network: EthChainId;
