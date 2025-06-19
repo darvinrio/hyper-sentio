@@ -56,7 +56,10 @@ export async function getProtocolState(
     }),
   );
 
-  const aprs = await getCurveAprs(ctx, triggerEvent);
+  const [aprs, exchangeRate, rateLastUpdatedAt] = await getCurveAprs(
+    ctx,
+    triggerEvent,
+  );
   const poolState = {
     supply: supply,
     supplyBreakdown: supplyBreakdown,
@@ -71,6 +74,8 @@ export async function getProtocolState(
     sub_protocol_id: PositionType.LP,
     supply: supply,
     supplyBreakdown: JSON.stringify(poolState.supplyBreakdown),
+    exchangeRate,
+    rateLastUpdatedAt,
     apr: JSON.stringify(poolState.apr),
     tokenPrices: JSON.stringify(tokenPrices),
     tokenToSupplyRatios: JSON.stringify(tokenToSupplyRatios),
@@ -131,16 +136,22 @@ function logOthers(
 async function getCurveAprs(
   ctx: EthContext,
   triggerEvent: string,
-): Promise<AprOutput[]> {
+): Promise<[AprOutput[], BigDecimal, BigInt]> {
   const prevAprState = await ctx.store.get(PoolAprState, "latest");
   const prevApr = prevAprState ? prevAprState.apr : BigDecimal(0);
   const prevRate = prevAprState ? prevAprState.virtualPrice : BigDecimal(1);
+  const timeNow = BigInt(ctx.timestamp.getTime());
+  const timeThen = prevAprState ? prevAprState.updatedAt : timeNow;
   if (triggerEvent != "TimeInterval") {
     return [
-      {
-        aprId: "supply",
-        apr: prevApr,
-      },
+      [
+        {
+          aprId: "supply",
+          apr: prevApr,
+        },
+      ],
+      prevRate,
+      timeThen,
     ];
   }
 
@@ -150,11 +161,14 @@ async function getCurveAprs(
       return 10n ** BigInt(config.poolDecimals);
     })
   ).scaleDown(config.poolDecimals);
-  const timeNow = BigInt(ctx.timestamp.getTime());
-  const timeThen = prevAprState ? prevAprState.updatedAt : timeNow;
   const timeDiff = (timeNow - timeThen) / 1000n;
   const timeFactor = BigDecimal(31536000).div(timeDiff.asBigDecimal());
-  const newApr = currentRate.div(prevRate).pow(timeFactor).minus(1).times(100);
+  const newApr = currentRate
+    .div(prevRate)
+    .pow(timeFactor)
+    .minus(1)
+    .times(100)
+    .decimalPlaces(6);
   const newAprState = new PoolAprState({
     id: "latest",
     virtualPrice: currentRate,
@@ -164,9 +178,13 @@ async function getCurveAprs(
   await ctx.store.upsert(newAprState);
 
   return [
-    {
-      aprId: "supply",
-      apr: newApr,
-    },
+    [
+      {
+        aprId: "supply",
+        apr: newApr,
+      },
+    ],
+    currentRate,
+    timeNow,
   ];
 }
