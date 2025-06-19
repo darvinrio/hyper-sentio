@@ -83,11 +83,11 @@ export const configs: Record<Id, VaultConfig> = {
       {
         // base campaign
         campaignId: "whlp_base",
-        pointId: "swhype",
+        pointId: "wave",
         pointName: "Wave",
         startTimestamp: BigInt(0), // from beginning
         endTimestamp: BigInt(3749148200) * 1000n, // large value
-        baseRatePerHour: 10,
+        baseRatePerHour: 1,
         multiplier: 1,
       },
     ],

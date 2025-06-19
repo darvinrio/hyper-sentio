@@ -3,7 +3,7 @@ import { EthChainId, EthContext } from "@sentio/sdk/eth";
 import { Token } from "@uniswap/sdk-core";
 import { FeeAmount } from "@uniswap/v3-sdk";
 
-export type Id = "kittenswap_whype_lhype_999";
+export type Id = "kittenswap_whype_lhype_999" | "kittenswap_hwhlp_usdt0_999";
 
 export interface VeloConcentratedConfig {
   network: EthChainId;
