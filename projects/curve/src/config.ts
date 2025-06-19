@@ -2,6 +2,7 @@ import { EthChainId } from "@sentio/sdk/eth";
 import { Id, VeloVammConfig } from "./types.js";
 import { Token } from "@uniswap/sdk-core";
 import { FeeAmount } from "@uniswap/v3-sdk";
+import { BigDecimal } from "@sentio/sdk";
 
 export const configs: Record<Id, VeloVammConfig> = {
   curve_usdt0_usde_999: {
@@ -73,6 +74,7 @@ export const configs: Record<Id, VeloVammConfig> = {
     poolDecimals: 18,
     startBlock: 6177158,
     tokens: [
+      // USDe
       {
         token: new Token(
           999,
@@ -86,7 +88,7 @@ export const configs: Record<Id, VeloVammConfig> = {
             pointId: "wave",
             startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
             endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
-            baseRatePerHour: 1,
+            baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
             multiplier: 1,
           },
           {
@@ -94,11 +96,12 @@ export const configs: Record<Id, VeloVammConfig> = {
             pointId: "wave",
             startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
             endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
-            baseRatePerHour: 1,
+            baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
             multiplier: 1,
           },
         ],
       },
+      // USDT0
       {
         token: new Token(
           999,
@@ -112,7 +115,7 @@ export const configs: Record<Id, VeloVammConfig> = {
             pointId: "wave",
             startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
             endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
-            baseRatePerHour: 1,
+            baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
             multiplier: 1,
           },
           {
@@ -120,7 +123,7 @@ export const configs: Record<Id, VeloVammConfig> = {
             pointId: "wave",
             startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
             endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
-            baseRatePerHour: 1,
+            baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
             multiplier: 1,
           },
         ],
@@ -147,7 +150,7 @@ export const configs: Record<Id, VeloVammConfig> = {
             pointId: "wave",
             startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
             endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
-            baseRatePerHour: 1,
+            baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
             multiplier: 1,
           },
           {
@@ -155,7 +158,7 @@ export const configs: Record<Id, VeloVammConfig> = {
             pointId: "wave",
             startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
             endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
-            baseRatePerHour: 1,
+            baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
             multiplier: 1,
           },
         ],

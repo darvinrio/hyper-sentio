@@ -29,7 +29,7 @@ export interface PointInfo {
   pointId: string;
   startTimestamp: bigint;
   endTimestamp: bigint;
-  baseRatePerHour: number;
+  baseRatePerHour: number | BigDecimal;
   multiplier: number;
 }
 

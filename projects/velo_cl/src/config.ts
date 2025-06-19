@@ -2,6 +2,7 @@ import { EthChainId } from "@sentio/sdk/eth";
 import { Id, VeloConcentratedConfig } from "./types.js";
 import { Token } from "@uniswap/sdk-core";
 import { FeeAmount } from "@uniswap/v3-sdk";
+import { BigDecimal } from "@sentio/sdk";
 
 export const configs: Record<Id, VeloConcentratedConfig> = {
   kittenswap_whype_lhype_999: {
@@ -73,6 +74,7 @@ export const configs: Record<Id, VeloConcentratedConfig> = {
     tickSpacing: 1n,
     fee: FeeAmount.LOWEST,
     nftManager: "0xB9201e89f94a01FF13AD4CAeCF43a2e232513754",
+    // hwHLP
     token0: {
       token: new Token(
         999,
@@ -94,7 +96,7 @@ export const configs: Record<Id, VeloConcentratedConfig> = {
           pointId: "wave",
           startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
           endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
-          baseRatePerHour: 1,
+          baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
           multiplier: 1,
         },
         {
@@ -102,11 +104,12 @@ export const configs: Record<Id, VeloConcentratedConfig> = {
           pointId: "wave",
           startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
           endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
-          baseRatePerHour: 1,
+          baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
           multiplier: 1,
         },
       ],
     },
+    // USDT0
     token1: {
       token: new Token(
         999,
@@ -120,7 +123,7 @@ export const configs: Record<Id, VeloConcentratedConfig> = {
           pointId: "wave",
           startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
           endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
-          baseRatePerHour: 1,
+          baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
           multiplier: 1,
         },
         {
@@ -128,7 +131,7 @@ export const configs: Record<Id, VeloConcentratedConfig> = {
           pointId: "wave",
           startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
           endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
-          baseRatePerHour: 1,
+          baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
           multiplier: 1,
         },
       ],
