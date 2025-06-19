@@ -206,7 +206,7 @@ export const configs: Record<Id, VeloVammConfig> = {
           },
         ],
       },
-      // USDT0
+      // USDhl
       {
         token: new Token(
           999,
@@ -215,6 +215,103 @@ export const configs: Record<Id, VeloVammConfig> = {
           "USDHL",
         ),
         points: [
+          {
+            campaignId: "base_campaign",
+            pointId: "wave",
+            startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
+            endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
+            baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
+            multiplier: 1,
+          },
+          {
+            campaignId: "lp_campaign",
+            pointId: "wave",
+            startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
+            endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
+            baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
+            multiplier: 1,
+          },
+        ],
+      },
+    ],
+  },
+  curve_usdxl_usdhl_hwhlp_999: {
+    network: EthChainId.HYPER_EVM,
+    poolAddress: "0x0A591a85cbB6d8c1C07DEAf2E3ff241b9ea698f7",
+    poolDecimals: 18,
+    startBlock: 6184783,
+    tokens: [
+      // USDXL
+      {
+        token: new Token(
+          999,
+          "0xca79db4B49f608eF54a5CB813FbEd3a6387bC645",
+          18,
+          "USDXL",
+        ),
+        points: [
+          {
+            campaignId: "base_campaign",
+            pointId: "wave",
+            startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
+            endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
+            baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
+            multiplier: 1,
+          },
+          {
+            campaignId: "lp_campaign",
+            pointId: "wave",
+            startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
+            endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
+            baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
+            multiplier: 1,
+          },
+        ],
+      },
+      // USDhl
+      {
+        token: new Token(
+          999,
+          "0xb50A96253aBDF803D85efcDce07Ad8becBc52BD5",
+          6,
+          "USDHL",
+        ),
+        points: [
+          {
+            campaignId: "base_campaign",
+            pointId: "wave",
+            startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
+            endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
+            baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
+            multiplier: 1,
+          },
+          {
+            campaignId: "lp_campaign",
+            pointId: "wave",
+            startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
+            endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
+            baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
+            multiplier: 1,
+          },
+        ],
+      },
+      // hwHLP
+      {
+        token: new Token(
+          999,
+          "0x9FD7466f987Fd4C45a5BBDe22ED8aba5BC8D72d1",
+          6,
+          "hwHLP",
+        ),
+        points: [
+          {
+            campaignId: "invariant",
+            pointId: "invariant",
+            startTimestamp: BigInt(0) * 1000n, // from beginning
+            endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
+            baseRatePerHour: 1,
+            multiplier: 1,
+          },
           {
             campaignId: "base_campaign",
             pointId: "wave",
