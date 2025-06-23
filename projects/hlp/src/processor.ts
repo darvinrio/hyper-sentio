@@ -201,7 +201,6 @@ async function processAccount(
     const {
       campaignId,
       pointId,
-      pointName,
       startTimestamp,
       endTimestamp,
       baseRatePerHour,
@@ -223,12 +222,14 @@ async function processAccount(
       .times(baseRatePerHour)
       .times(multiplier);
 
+    const pointSpeed = pointsEarned.div(pointSeconds.asBigDecimal());
+
     return {
       campaignId,
       pointId,
-      pointName,
       pointSeconds,
       pointsEarned,
+      pointSpeed,
       calcStartTimestamp,
       calcEndTimestamp,
     };
@@ -259,18 +260,21 @@ function groupAndSumPoints(points: PointOutput[]): GroupedPoints[] {
   const groupedMap = new Map<string, GroupedPoints>();
 
   points.forEach((point) => {
-    const key = `${point.pointId}-${point.pointName}`;
+    const key = `${point.pointId}`;
 
     if (groupedMap.has(key)) {
       const existing = groupedMap.get(key)!;
       existing.totalPointsEarned = existing.totalPointsEarned.plus(
         point.pointsEarned,
       );
+      existing.totalPointSpeed = existing.totalPointSpeed.plus(
+        point.pointSpeed,
+      );
     } else {
       groupedMap.set(key, {
         pointId: point.pointId,
-        pointName: point.pointName,
         totalPointsEarned: point.pointsEarned,
+        totalPointSpeed: point.pointSpeed,
       });
     }
   });

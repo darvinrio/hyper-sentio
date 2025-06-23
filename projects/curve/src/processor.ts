@@ -239,11 +239,14 @@ function processPosition(
           .times(baseRatePerHour)
           .times(multiplier);
 
+        const pointSpeed = pointsEarned.div(pointSeconds.asBigDecimal());
+
         return {
           campaignId,
           pointId,
           pointSeconds,
           pointsEarned,
+          pointSpeed,
           calcStartTimestamp,
           calcEndTimestamp,
         };
@@ -297,10 +300,14 @@ function groupAndSumPoints(points: PointOutput[]): GroupedPoints[] {
       existing.totalPointsEarned = existing.totalPointsEarned.plus(
         point.pointsEarned,
       );
+      existing.totalPointSpeed = existing.totalPointSpeed.plus(
+        point.pointSpeed,
+      );
     } else {
       groupedMap.set(key, {
         pointId: point.pointId,
         totalPointsEarned: point.pointsEarned,
+        totalPointSpeed: point.pointSpeed,
       });
     }
   });
