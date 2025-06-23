@@ -222,7 +222,10 @@ async function processAccount(
       .times(baseRatePerHour)
       .times(multiplier);
 
-    const pointSpeed = pointsEarned.div(pointSeconds.asBigDecimal());
+    const pointSpeed = newBalance
+      .times(baseRatePerHour)
+      .times(multiplier)
+      .div(3600); // convert 1 hour point to 1 second point
 
     return {
       campaignId,

@@ -210,6 +210,7 @@ function processPosition(
   const hoursElapsed = deltaSeconds.asBigDecimal().div(3600);
 
   const oldTokenBalances = oldPosition.tokenBalances;
+  const newTokenBalances = newPosition.tokenBalances;
   const pointMap = config.tokens.map((token) => token.points);
 
   const points: PointOutput[] = oldTokenBalances.flatMap(
@@ -239,7 +240,10 @@ function processPosition(
           .times(baseRatePerHour)
           .times(multiplier);
 
-        const pointSpeed = pointsEarned.div(pointSeconds.asBigDecimal());
+        const pointSpeed = newTokenBalances[index]
+          .times(baseRatePerHour)
+          .times(multiplier)
+          .div(3600); // convert 1 hour point to 1 second point
 
         return {
           campaignId,
