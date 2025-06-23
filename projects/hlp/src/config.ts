@@ -1,5 +1,6 @@
 import { EthChainId } from "@sentio/sdk/eth";
 import { Id, VaultConfig } from "./types.js";
+import { BigDecimal } from "@sentio/sdk";
 
 export const configs: Record<Id, VaultConfig> = {
   lhype: {
@@ -83,11 +84,11 @@ export const configs: Record<Id, VaultConfig> = {
       {
         // base campaign
         campaignId: "whlp_base",
-        pointId: "swhype",
+        pointId: "wave",
         pointName: "Wave",
         startTimestamp: BigInt(0), // from beginning
         endTimestamp: BigInt(3749148200) * 1000n, // large value
-        baseRatePerHour: 10,
+        baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
         multiplier: 1,
       },
     ],
