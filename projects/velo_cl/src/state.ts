@@ -149,6 +149,9 @@ async function getV3Aprs(
     estStartBlock,
   );
   const fees = await getFees(ctx, currentState, pastBlock);
+  console.log(
+    `fees 0: ${fees[0]} 1: ${fees[1]} at block: ${ctx.blockNumber}, past block: ${pastBlock}`,
+  );
 
   const dailyFeesUSD = fees[0]
     .times(currentState.token0Price)
