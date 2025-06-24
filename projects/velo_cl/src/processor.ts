@@ -121,6 +121,15 @@ CLPoolProcessor.bind({
   })
   .onTimeInterval(
     async (_, ctx) => {
+      const [prevState, newState] = await updatePoolState(
+        ctx,
+        0n,
+        0n,
+        0n,
+        0n,
+        0n,
+        "TimeInterval",
+      );
       await updateAll(ctx, "TimeInterval");
     },
     4 * 60,

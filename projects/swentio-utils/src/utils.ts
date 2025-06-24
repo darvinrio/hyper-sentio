@@ -52,7 +52,7 @@ export async function getChainBlockAtTimestamp(
   targetTimestamp: Date = ctx.timestamp,
   startBlock: number = 0,
 ): Promise<number> {
-  if (ctx.chainId === targetChain) {
+  if (ctx.chainId === targetChain && ctx.timestamp == targetTimestamp) {
     return ctx.blockNumber;
   }
   const provider = getProvider(targetChain);
