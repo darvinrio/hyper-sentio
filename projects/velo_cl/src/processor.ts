@@ -354,6 +354,7 @@ function processAccount(
   const hoursElapsed = deltaSeconds.asBigDecimal().div(3600);
 
   const oldTokenBalances = [oldAccount.balance0, oldAccount.balance1];
+  const newTokenBalances = [newAccount.balance0, newAccount.balance1];
   const pointMap = [config.token0.points, config.token1.points];
 
   const points: PointOutput[] = oldTokenBalances.flatMap(
@@ -383,11 +384,17 @@ function processAccount(
           .times(baseRatePerHour)
           .times(multiplier);
 
+        const pointSpeed = newTokenBalances[index]
+          .times(baseRatePerHour)
+          .times(multiplier)
+          .div(3600); // convert 1 hour point to 1 second point
+
         return {
           campaignId,
           pointId,
           pointSeconds,
           pointsEarned,
+          pointSpeed,
           calcStartTimestamp,
           calcEndTimestamp,
         };
@@ -449,10 +456,14 @@ function groupAndSumPoints(points: PointOutput[]): GroupedPoints[] {
       existing.totalPointsEarned = existing.totalPointsEarned.plus(
         point.pointsEarned,
       );
+      existing.totalPointSpeed = existing.totalPointSpeed.plus(
+        point.pointSpeed,
+      );
     } else {
       groupedMap.set(key, {
         pointId: point.pointId,
         totalPointsEarned: point.pointsEarned,
+        totalPointSpeed: point.pointSpeed,
       });
     }
   });

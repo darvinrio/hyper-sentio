@@ -32,15 +32,15 @@ export interface PointInfo {
 export interface PointOutput {
   campaignId: string;
   pointId: string;
-  pointName: string;
   pointSeconds: bigint;
   pointsEarned: BigDecimal;
+  pointSpeed: BigDecimal;
   calcStartTimestamp: bigint;
   calcEndTimestamp: bigint;
 }
 
 export interface GroupedPoints {
   pointId: string;
-  pointName: string;
   totalPointsEarned: BigDecimal;
+  totalPointSpeed: BigDecimal;
 }
