@@ -528,8 +528,8 @@ async function logSwap(
   const swapInToken = amount0 < 0n ? config.token1.token : config.token0.token;
   const swapInVolumeUsd = amount0 < 0n ? amount1Usd : amount0Usd;
 
-  const swapInFees = swapInVolume.times(config.kittenFee).div(10000);
-  const swapInFeesUsd = swapInVolumeUsd.times(config.kittenFee).div(10000);
+  const swapInFees = swapInVolume.times(config.kittenFee).div(1000000);
+  const swapInFeesUsd = swapInVolumeUsd.times(config.kittenFee).div(1000000);
 
   const token0Fees = amount0 < 0n ? BigDecimal(0) : swapInFees;
   const token1Fees = amount0 < 0n ? swapInFees : BigDecimal(0);
