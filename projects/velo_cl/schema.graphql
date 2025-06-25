@@ -20,10 +20,11 @@ type ProtocolState @entity {
   token1Price: BigDecimal!
 }
 
-type PoolAprState @entity {
+type HourPoolFeeState @entity {
   id: ID!
-  apr: BigDecimal!
+  hour: BigInt!
   fees0: BigDecimal!
   fees1: BigDecimal!
+  feesUsd: BigDecimal!
   updatedAt: BigInt!
 }
