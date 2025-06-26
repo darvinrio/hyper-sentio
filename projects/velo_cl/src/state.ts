@@ -73,7 +73,7 @@ export async function updatePoolState(
       apr: apr,
     },
   ];
-  const rateLastUpdatedAt = ctx.timestamp.getTime();
+  const rateLastUpdatedAt = BigInt(ctx.timestamp.getTime());
 
   ctx.eventLogger.emit("protocol_state", {
     triggerEvent,
