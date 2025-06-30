@@ -1,12 +1,11 @@
 import { EthContext } from "@sentio/sdk/eth";
-import { ProtocolState } from "./schema/schema.js";
+import { HourPoolFeeState, ProtocolState } from "./schema/schema.js";
 import { MissingStateError } from "./error.js";
 import { BigDecimal } from "@sentio/sdk";
 import { tickToPrice } from "@uniswap/v3-sdk";
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
-import { oracle } from "@swell-network/swentio-utils";
-import { BalanceOutput } from "./types.js";
+import { AprOutput, BalanceOutput } from "./types.js";
 
 const config = configs[deploymentID];
 
@@ -66,6 +65,16 @@ export async function updatePoolState(
     };
   });
 
+  const last24HourFeesUSD = await get24HourFees(ctx);
+  const apr = last24HourFeesUSD.div(usdTvl).times(365 * 100);
+  const aprs: AprOutput[] = [
+    {
+      aprId: "supply",
+      apr: apr,
+    },
+  ];
+  const rateLastUpdatedAt = BigInt(ctx.timestamp.getTime());
+
   ctx.eventLogger.emit("protocol_state", {
     triggerEvent,
     liquidity: newState.liquidity,
@@ -73,6 +82,9 @@ export async function updatePoolState(
     token1balance: newState.balance1,
     supplyBreakdown: JSON.stringify(supplyBreakdown),
     supplyUsd: usdTvl,
+    apr: JSON.stringify(aprs),
+    rateLastUpdatedAt,
+    dailyFeesUSD: last24HourFeesUSD,
     activeTick: newState.activeTick,
     sqrtPriceX96: newState.sqrtPriceX96,
     price: BigDecimal(
@@ -103,6 +115,20 @@ export async function getCurrentState(ctx: EthContext): Promise<ProtocolState> {
     throw new MissingStateError(ctx);
   }
   return currentState;
+}
+
+async function get24HourFees(ctx: EthContext): Promise<BigDecimal> {
+  const currentHour = BigInt(ctx.timestamp.getTime()) / (60n * 60n * 1000n);
+  const hour24Hours = currentHour - 24n;
+  const last24HourFeeStates = await ctx.store.list(HourPoolFeeState, [
+    { field: "hour", op: ">=", value: hour24Hours },
+  ]);
+
+  const last24HourSwapFees = last24HourFeeStates.reduce((sum, feeState) => {
+    return sum.plus(feeState.feesUsd);
+  }, BigDecimal(0));
+
+  return last24HourSwapFees;
 }
 
 export async function getTokenExchangeRates(

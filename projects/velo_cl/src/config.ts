@@ -11,7 +11,7 @@ export const configs: Record<Id, VeloConcentratedConfig> = {
     startBlock: 2034061, // Apr 04 2025 22:54:00 PM (+05:30 UTC)
     factory: "0x2E08F5Ff603E4343864B14599CAeDb19918BDCaF",
     tickSpacing: 1n,
-    // work around for Fee -> TickSpacing hardcoding in Uniswap v3-sdk
+    kittenFee: 200,
     fee: FeeAmount.LOWEST,
     nftManager: "0xB9201e89f94a01FF13AD4CAeCF43a2e232513754",
     token0: {
@@ -72,6 +72,7 @@ export const configs: Record<Id, VeloConcentratedConfig> = {
     startBlock: 6113720,
     factory: "0x2E08F5Ff603E4343864B14599CAeDb19918BDCaF",
     tickSpacing: 1n,
+    kittenFee: 200,
     fee: FeeAmount.LOWEST,
     nftManager: "0xB9201e89f94a01FF13AD4CAeCF43a2e232513754",
     // hwHLP
