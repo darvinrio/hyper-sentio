@@ -23,19 +23,22 @@ ERC20Processor.bind({
 })
   .onEventTransfer(async (event, ctx) => {
     const { from, to, value } = event.args;
+    let triggerEvent = "Transfer";
     if (isNullAddress(from)) {
+      triggerEvent = "Mint";
       await processStateUpdate(ctx, value, 0n, event.name);
     }
     if (isNullAddress(to)) {
+      triggerEvent = "Burn";
       await processStateUpdate(ctx, -value, 0n, event.name);
     }
     if (from === to) {
-      await processTransfer(ctx, from, 0n);
+      await processTransfer(ctx, from, 0n, triggerEvent);
       return;
     }
     await Promise.all([
-      processTransfer(ctx, from, -value),
-      processTransfer(ctx, to, value),
+      processTransfer(ctx, from, -value, triggerEvent),
+      processTransfer(ctx, to, value, triggerEvent),
     ]);
   })
   .onTimeInterval(
@@ -153,6 +156,7 @@ async function processTransfer(
   ctx: ERC20Context,
   address: string,
   amountDelta: bigint,
+  triggerEvent: string,
 ) {
   if (isNullAddress(address)) {
     return;
@@ -178,7 +182,7 @@ async function processTransfer(
     await ctx.store.upsert(newAccount);
   }
 
-  await processAccount(ctx, account, newAccount, "Transfer");
+  await processAccount(ctx, account, newAccount, triggerEvent);
 }
 
 async function processAccount(
