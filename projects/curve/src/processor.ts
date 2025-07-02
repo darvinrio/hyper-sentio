@@ -261,15 +261,15 @@ function processPosition(
   let newBalanceUSD = BigDecimal(0);
   const balanceBreakdown = poolState.supplyBreakdown.map((tokenBalance) => {
     newBalanceUSD = newBalanceUSD.plus(
-      tokenBalance.usd.times(oldPosition.balance).div(poolState.supply),
+      tokenBalance.usd.times(newPosition.balance).div(poolState.supply),
     );
     return {
       token: tokenBalance.token,
       symbol: tokenBalance.symbol,
       native: tokenBalance.native
-        .times(oldPosition.balance)
+        .times(newPosition.balance)
         .div(poolState.supply),
-      usd: tokenBalance.usd.times(oldPosition.balance).div(poolState.supply),
+      usd: tokenBalance.usd.times(newPosition.balance).div(poolState.supply),
     };
   });
 
