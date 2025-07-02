@@ -51,11 +51,15 @@ export async function getProtocolState(
 
   const ratePrecision = 18;
   const feePrecision = 5;
+  // const borrowApr = ratePerSec
+  //   .scaleDown(ratePrecision)
+  //   .plus(1)
+  //   .pow(31536000)
+  //   .minus(1);
   const borrowApr = ratePerSec
     .scaleDown(ratePrecision)
-    .plus(1)
-    .pow(31536000)
-    .minus(1);
+    .times(31536000)
+    .times(100);
   const feeToProtocolRateScaled = feeToProtocolRate.scaleDown(feePrecision);
   const supplyToBorrowRatio = totalSupplyAmount.div(totalBorrowAmount);
   const supplyApr = borrowApr
@@ -93,10 +97,10 @@ export async function getProtocolState(
     // protocol status
     sub_protocol_id: PositionType.Supply,
     supply: totalAssetShares,
-    supplyBreakdown: JSON.stringify(supplyAprOutput),
+    supplyBreakdown: JSON.stringify([]),
     exchangeRate: BigDecimal(supplyExchangeRate),
     rateLastUpdatedAt: BigInt(lastTimestamp),
-    apr: JSON.stringify([]),
+    apr: JSON.stringify(supplyAprOutput),
     // earnAPI
     supplyUsd: totalSupplyAmount,
   });
@@ -106,10 +110,10 @@ export async function getProtocolState(
     // protocol status
     sub_protocol_id: PositionType.Borrow,
     supply: totalBorrowShares,
-    supplyBreakdown: JSON.stringify(borrowAprOutput),
+    supplyBreakdown: JSON.stringify([]),
     exchangeRate: BigDecimal(borrowExchangeRate),
     rateLastUpdatedAt: BigInt(lastTimestamp),
-    apr: JSON.stringify([]),
+    apr: JSON.stringify(borrowAprOutput),
     // earnAPI
     supplyUsd: totalBorrowAmount,
   });
