@@ -183,8 +183,8 @@ async function updateOne(
   deltaAmount: bigint,
   triggerEvent: string,
 ) {
-  let position = await ctx.store.get(PositionState, address);
   const id = address + "_" + positionType;
+  let position = await ctx.store.get(PositionState, id);
   if (!position) {
     position = new PositionState({
       id: id,
