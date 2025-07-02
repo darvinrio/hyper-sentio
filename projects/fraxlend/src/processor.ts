@@ -226,8 +226,9 @@ function processPosition(
   const deltaSeconds = (newUpdatedAt - prevUpdatedAt) / 1000n;
   const hoursElapsed = deltaSeconds.asBigDecimal().div(3600);
 
-  const oldTokenBalances = [oldPosition.balance];
-  const newTokenBalances = [newPosition.balance];
+  const rate = positionTypeToTokenRate(oldPosition.type, poolState);
+  const oldTokenBalances = [oldPosition.balance.times(rate)];
+  const newTokenBalances = [newPosition.balance.times(rate)];
   const pointMap = [positionTypeToTokenConfig(oldPosition.type).points];
 
   const points: PointOutput[] = oldTokenBalances.flatMap(
