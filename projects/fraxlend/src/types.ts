@@ -2,7 +2,7 @@ import { BigDecimal } from "@sentio/sdk";
 import { EthChainId } from "@sentio/sdk/eth";
 import { Token } from "@uniswap/sdk-core";
 
-export type Id = "hypurr_hwhlp_usdt0_999";
+export type Id = "hypurr_hwhlp_usdt0_999" | "hypurr_hwhlp_usdhl_999";
 
 export interface FraxlendConfig {
   network: EthChainId;
