@@ -82,7 +82,7 @@ export async function getProtocolState(
     // earnAPI
     supplyUsd: usdTvl,
   });
-  logOthers(ctx, poolState, triggerEvent, [
+  logOthers(ctx, poolState, triggerEvent, exchangeRate, rateLastUpdatedAt, [
     {
       type: PositionType.GAUGE,
       balance: rawGaugeBalance.scaleDown(config.poolDecimals),
@@ -99,6 +99,8 @@ function logOthers(
   ctx: EthContext,
   poolState: PoolState,
   triggerEvent: string,
+  exchangeRate: BigDecimal,
+  rateLastUpdatedAt: BigInt,
   balanceMap: { type: PositionType; balance: BigDecimal }[],
 ) {
   balanceMap.map((subProtocol) => {
@@ -124,6 +126,8 @@ function logOthers(
       sub_protocol_id: subProtocol.type,
       supply: balance,
       supplyBreakdown: JSON.stringify(balanceBreakdown),
+      exchangeRate,
+      rateLastUpdatedAt,
       apr: JSON.stringify(poolState.apr),
       tokenPrices: JSON.stringify(poolState.usdPrices),
       tokenToSupplyRatios: JSON.stringify(poolState.tokenToSupplyRatios),
