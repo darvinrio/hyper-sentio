@@ -92,5 +92,9 @@ export const configs: Record<Id, VaultConfig> = {
         multiplier: 1,
       },
     ],
+    atomicWithdrawal: {
+      queue: "0xfaf3288976f5548EBcfb1ba9e86cCc467a075c53",
+      solver: "0x950F44e0E7C81306E36a203b7640034e2D0D2a82",
+    },
   },
 };

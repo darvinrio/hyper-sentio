@@ -10,6 +10,10 @@ export interface VaultConfig {
   accountantAddress: string;
   startBlock: number;
   points: PointInfo[];
+  atomicWithdrawal?: {
+    queue: string;
+    solver: string;
+  }; // optional, used for atomic queue processing
 }
 
 export type Id = "whlp_test" | "lhype" | "hwhlp_999";

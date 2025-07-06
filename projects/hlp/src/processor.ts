@@ -12,6 +12,7 @@ import {
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import { GroupedPoints, PointOutput } from "./types.js";
+import { AtomicQueueProcessor } from "./types/eth/atomicqueue.js";
 
 const config = configs[deploymentID];
 const vaultType = config.vaultType;
@@ -31,6 +32,9 @@ ERC20Processor.bind({
     if (isNullAddress(to)) {
       triggerEvent = "Burn";
       await processStateUpdate(ctx, -value, 0n, event.name);
+    }
+    if (config.atomicWithdrawal?.solver === to) {
+      triggerEvent = "AtomicWithdrawal";
     }
     if (from === to) {
       await processTransfer(ctx, from, 0n, triggerEvent);
@@ -58,6 +62,26 @@ NucleusAccountantWithRateProvidersProcessor.bind({
   await processStateUpdate(ctx, 0n, newRate, event.name);
   await updateAllAccounts(ctx, event.name);
 });
+
+if (config.atomicWithdrawal) {
+  AtomicQueueProcessor.bind({
+    address: config.atomicWithdrawal.queue,
+    network: config.network,
+    startBlock: config.startBlock,
+  })
+    .onEventAtomicRequestUpdated(async (event, ctx) => {
+      ctx.eventLogger.emit("atomic_request_updated", {
+        triggerEvent: event.name,
+        ...event.args,
+      });
+    })
+    .onEventAtomicRequestFulfilled(async (event, ctx) => {
+      ctx.eventLogger.emit("atomic_request_fulfilled", {
+        triggerEvent: event.name,
+        ...event.args,
+      });
+    });
+}
 
 async function updateAllAccounts(
   ctx: NucleusAccountantWithRateProvidersContext | ERC20Context,
