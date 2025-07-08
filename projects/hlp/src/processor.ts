@@ -72,13 +72,24 @@ if (config.atomicWithdrawal) {
     .onEventAtomicRequestUpdated(async (event, ctx) => {
       ctx.eventLogger.emit("atomic_request_updated", {
         triggerEvent: event.name,
-        ...event.args,
+        user: event.args.user,
+        offerToken: event.args.offerToken,
+        wantToken: event.args.wantToken,
+        amount: event.args.amount,
+        deadline: event.args.deadline,
+        minPrice: event.args.minPrice,
+        timestamp: event.args.timestamp,
       });
     })
     .onEventAtomicRequestFulfilled(async (event, ctx) => {
       ctx.eventLogger.emit("atomic_request_fulfilled", {
         triggerEvent: event.name,
-        ...event.args,
+        user: event.args.user,
+        offerToken: event.args.offerToken,
+        wantToken: event.args.wantToken,
+        offerAmountSpent: event.args.offerAmountSpent,
+        wantAmountReceived: event.args.wantAmountReceived,
+        timestamp: event.args.timestamp,
       });
     });
 }
