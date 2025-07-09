@@ -7,9 +7,10 @@ export const configs: Record<Id, TimeswapConfig> = {
   timeswap_hwhlp_usdt0_999: {
     network: EthChainId.HYPER_EVM,
     startBlock: 7487876,
-    erc1155TokenAddress: "0x4aA2Bc42FcAC903E5732dFd419EEB09d97Ae287c",
-    erc1155LiquidityTokenAddress: "0xF2A0624Dc666A097d338b7b0eF8Fe49c81020E09",
-    erc1155LPTokenAddress: "0x136397158Ce3ee0e4e530372ec1f3181708e3DBB",
+    v2TimeswapTokenAddress: "0x4aA2Bc42FcAC903E5732dFd419EEB09d97Ae287c",
+    v2TimeswapLiquidityTokenAddress:
+      "0xF2A0624Dc666A097d338b7b0eF8Fe49c81020E09",
+    v2TimeswapLPTokenAddress: "0x136397158Ce3ee0e4e530372ec1f3181708e3DBB",
     optionPairAddress: "0x2e758B0770DBFE99a168286D7B662E0850701b21",
     poolPairAddress: "0xb490082C5bD1F60a1F7aAE888db338cB75eb031a",
     strike: {

@@ -20,11 +20,11 @@ export async function getUserState(
 ): Promise<TimeswapPositionState> {
   const v2Token = getTimeswapV2TokenContractOnContext(
     ctx,
-    config.erc1155TokenAddress,
+    config.v2TimeswapTokenAddress,
   );
   const v2LiquidityToken = getTimeswapV2LiquidityTokenContractOnContext(
     ctx,
-    config.erc1155LiquidityTokenAddress,
+    config.v2TimeswapLiquidityTokenAddress,
   );
 
   const createTimeswapV2TokenPosition = (

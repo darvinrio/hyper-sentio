@@ -308,9 +308,9 @@ function isProtocolAddress(address: string): boolean {
   return (
     isNullAddress(address) ||
     [
-      config.erc1155LPTokenAddress,
-      config.erc1155LiquidityTokenAddress,
-      config.erc1155TokenAddress,
+      config.v2TimeswapLPTokenAddress,
+      config.v2TimeswapLiquidityTokenAddress,
+      config.v2TimeswapTokenAddress,
       config.optionPairAddress,
       config.poolPairAddress,
     ].includes(address)

@@ -7,9 +7,9 @@ export type Id = "timeswap_hwhlp_usdt0_999";
 export interface TimeswapConfig {
   network: EthChainId;
   startBlock: number;
-  erc1155TokenAddress: string;
-  erc1155LiquidityTokenAddress: string;
-  erc1155LPTokenAddress: string;
+  v2TimeswapTokenAddress: string;
+  v2TimeswapLiquidityTokenAddress: string;
+  v2TimeswapLPTokenAddress: string;
   optionPairAddress: string;
   poolPairAddress: string;
   strike: {
