@@ -6,13 +6,16 @@ export type Id = "timeswap_hwhlp_usdt0_999";
 
 export interface TimeswapConfig {
   network: EthChainId;
-  poolAddress: string;
-  collateral: TokenConfig;
-  // supply and borrow is same token,
-  // but we keep them separate for different point configurations
-  supply: TokenConfig;
-  borrowable: TokenConfig;
   startBlock: number;
+  erc1155TokenAddress: string;
+  erc1155LiquidityTokenAddress: string;
+  erc1155LPTokenAddress: string;
+  optionPairAddress: string;
+  poolPairAddress: string;
+  strike: bigint;
+  maturity: bigint;
+  token0: TokenConfig;
+  token1: TokenConfig;
 }
 
 export interface TokenConfig {
