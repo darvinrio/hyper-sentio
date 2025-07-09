@@ -10,35 +10,50 @@ import {
   PointOutput,
   TokenConfig,
 } from "./types.js";
+import { getUserState } from "./state.js";
 
 const config = configs[deploymentID];
 
-const timeswapToPoolFilter = ERC20Processor.filters.Transfer(null, config.optionPairAddress)
-const timeswapFromPoolFilter = ERC20Processor.filters.Transfer(config.optionPairAddress, null)
-const timeswapPoolFilters = [timeswapToPoolFilter, timeswapFromPoolFilter]
+const timeswapToPoolFilter = ERC20Processor.filters.Transfer(
+  null,
+  config.optionPairAddress,
+);
+const timeswapFromPoolFilter = ERC20Processor.filters.Transfer(
+  config.optionPairAddress,
+  null,
+);
+const timeswapPoolFilters = [timeswapToPoolFilter, timeswapFromPoolFilter];
 
 // we will initiate triggers based on who is transferring to and from the Option Pool
 ERC20Processor.bind({
   network: config.network,
   address: config.token0.token.address,
-  startBlock: config.startBlock
-}).onEventTransfer(async (event, ctx) => {
-  const { from, to, value } = event.args;
-  // const protocolState = await getProtocolState(ctx, "Transfer");
-  const protocolState: any = [];
-  await Promise.all([
-    updateOne(ctx, from, event.name),
-    updateOne(ctx, to, event.name),
-  ]);
-}, timeswapPoolFilters);
+  startBlock: config.startBlock,
+})
+  .onEventTransfer(async (event, ctx) => {
+    const { from, to, value } = event.args;
+    // const protocolState = await getProtocolState(ctx, "Transfer");
+    const protocolState: any = [];
+    await Promise.all([
+      updateOne(ctx, from, event.name),
+      updateOne(ctx, to, event.name),
+    ]);
+  }, timeswapPoolFilters)
+  .onTimeInterval(
+    async (_, ctx) => {
+      await updateAll(ctx, "TimeInterval");
+    },
+    4 * 60,
+    4 * 60,
+  );
 
 ERC20Processor.bind({
   network: config.network,
   address: config.token1.token.address,
-  startBlock: config.startBlock
+  startBlock: config.startBlock,
 }).onEventTransfer(async (event, ctx) => {
   const { from, to, value } = event.args;
-  
+
   // TODO: get protocol state logic
   const protocolState: any = [];
   await Promise.all([
@@ -46,6 +61,24 @@ ERC20Processor.bind({
     updateOne(ctx, to, event.name),
   ]);
 }, timeswapPoolFilters);
+
+async function updateAll(ctx: EthContext, triggerEvent: string) {
+  // const poolState = await getProtocolState(ctx, triggerEvent);
+  const positions = await ctx.store.list(PositionState);
+  let newPositions: PositionState[] = [];
+  positions.map(async (position) => {
+    const newposition = new PositionState({
+      id: position.id,
+      address: position.address,
+      type: position.type,
+      updatedAt: BigInt(ctx.timestamp.getTime()),
+      balance: position.balance,
+    });
+    newPositions.push(newposition);
+    processPosition(ctx, position, newposition, triggerEvent);
+  });
+  await Promise.all([ctx.store.upsert(newPositions)]);
+}
 
 async function updateOne(
   ctx: EthContext,
@@ -55,45 +88,45 @@ async function updateOne(
   // deltaAmount: bigint,
   triggerEvent: string,
 ) {
-  if(isProtocolAddress(address)){
-    return
+  if (isProtocolAddress(address)) {
+    return;
   }
 
   // get all 4 positions
   let positions = await ctx.store.list(PositionState, [
-    { field: "address", op: "=", value: address }
+    { field: "address", op: "=", value: address },
   ]);
   // if address not initialized, we initialize all 4 positions
   if (positions.length === 0) {
-    positions = Object.values(PositionType).map(positionType => new PositionState({
-      id: address + "_" + positionType,
-      address: address,
-      type: positionType,
-      updatedAt: BigInt(ctx.timestamp.getTime()),
-      balance: BigDecimal(0)
-    }));
+    positions = Object.values(PositionType).map(
+      (positionType) =>
+        new PositionState({
+          id: address + "_" + positionType,
+          address: address,
+          type: positionType,
+          updatedAt: BigInt(ctx.timestamp.getTime()),
+          balance: BigDecimal(0),
+        }),
+    );
   }
 
   // TODO: write position latest logic
-  const newPositions: PositionState[] = []
+  const newPositions: PositionState[] = await getUserState(ctx, address);
 
   // update points and positions
-  const positionUpdatePromises:Promise<void>[] = []
+  const positionUpdatePromises: Promise<void>[] = [];
   positions.map((position, i) => {
-    const newPosition = newPositions[i]
-    processPosition(
-      ctx,
-      position,
-      newPosition,
-      triggerEvent
-    )
+    const newPosition = newPositions[i];
+    processPosition(ctx, position, newPosition, triggerEvent);
     if (newPosition.balance.eq(0)) {
-      positionUpdatePromises.push(ctx.store.delete(PositionState, newPosition.id as string));
+      // positionUpdatePromises.push(
+      //   ctx.store.delete(PositionState, newPosition.id as string),
+      // );
     } else {
       positionUpdatePromises.push(ctx.store.upsert(newPosition));
     }
-  })
-  await Promise.all(positionUpdatePromises)
+  });
+  await Promise.all(positionUpdatePromises);
 }
 
 function processPosition(
@@ -225,11 +258,14 @@ function positionTypeToTokenConfig(positionType: PositionType): TokenConfig {
 }
 
 function isProtocolAddress(address: string): boolean {
-  return isNullAddress(address) || [
-    config.erc1155LPTokenAddress,
-    config.erc1155LiquidityTokenAddress,
-    config.erc1155TokenAddress,
-    config.optionPairAddress,
-    config.poolPairAddress
-  ].includes(address)
+  return (
+    isNullAddress(address) ||
+    [
+      config.erc1155LPTokenAddress,
+      config.erc1155LiquidityTokenAddress,
+      config.erc1155TokenAddress,
+      config.optionPairAddress,
+      config.poolPairAddress,
+    ].includes(address)
+  );
 }
