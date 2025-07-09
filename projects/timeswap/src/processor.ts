@@ -2,7 +2,11 @@ import { ERC1155Processor, ERC20Processor } from "@sentio/sdk/eth/builtin";
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import { EthContext, isNullAddress } from "@sentio/sdk/eth";
-import { PositionState, PositionType } from "./schema/schema.js";
+import {
+  PositionState,
+  PositionType,
+  TimeswapPositionState,
+} from "./schema/schema.js";
 import { BigDecimal } from "@sentio/sdk";
 import {
   BalanceOutput,
@@ -64,18 +68,18 @@ ERC20Processor.bind({
 
 async function updateAll(ctx: EthContext, triggerEvent: string) {
   // const poolState = await getProtocolState(ctx, triggerEvent);
-  const positions = await ctx.store.list(PositionState);
-  let newPositions: PositionState[] = [];
+  const positions = await ctx.store.list(TimeswapPositionState);
+  let newPositions: TimeswapPositionState[] = [];
   positions.map(async (position) => {
-    const newposition = new PositionState({
+    const newposition = new TimeswapPositionState({
       id: position.id,
-      address: position.address,
-      type: position.type,
       updatedAt: BigInt(ctx.timestamp.getTime()),
-      balance: position.balance,
+      collateralBalance: position.collateralBalance,
+      supplyBalance: position.supplyBalance,
+      liquidityBalance: position.liquidityBalance,
     });
     newPositions.push(newposition);
-    processPosition(ctx, position, newposition, triggerEvent);
+    processTimeswapPosition(ctx, position, newposition, triggerEvent);
   });
   await Promise.all([ctx.store.upsert(newPositions)]);
 }
@@ -93,40 +97,63 @@ async function updateOne(
   }
 
   // get all 4 positions
-  let positions = await ctx.store.list(PositionState, [
-    { field: "address", op: "=", value: address },
-  ]);
+  let position = await ctx.store.get(TimeswapPositionState, address);
   // if address not initialized, we initialize all 4 positions
-  if (positions.length === 0) {
-    positions = Object.values(PositionType).map(
-      (positionType) =>
-        new PositionState({
-          id: address + "_" + positionType,
-          address: address,
-          type: positionType,
-          updatedAt: BigInt(ctx.timestamp.getTime()),
-          balance: BigDecimal(0),
-        }),
-    );
+  if (!position) {
+    position = new TimeswapPositionState({
+      id: address,
+      updatedAt: BigInt(ctx.timestamp.getTime()),
+      collateralBalance: BigDecimal(0),
+      supplyBalance: BigDecimal(0),
+      liquidityBalance: BigDecimal(0),
+    });
   }
 
   // TODO: write position latest logic
-  const newPositions: PositionState[] = await getUserState(ctx, address);
+  const newPosition: TimeswapPositionState = await getUserState(ctx, address);
 
   // update points and positions
-  const positionUpdatePromises: Promise<void>[] = [];
-  positions.map((position, i) => {
-    const newPosition = newPositions[i];
-    processPosition(ctx, position, newPosition, triggerEvent);
-    if (newPosition.balance.eq(0)) {
-      // positionUpdatePromises.push(
-      //   ctx.store.delete(PositionState, newPosition.id as string),
-      // );
-    } else {
-      positionUpdatePromises.push(ctx.store.upsert(newPosition));
+  processTimeswapPosition(ctx, position, newPosition, triggerEvent);
+  if (
+    newPosition.collateralBalance.eq(0) &&
+    newPosition.liquidityBalance.eq(0) &&
+    newPosition.supplyBalance.eq(0)
+  ) {
+    await ctx.store.delete(TimeswapPositionState, newPosition.id as string);
+  } else {
+    await ctx.store.upsert(newPosition);
+  }
+}
+
+function processTimeswapPosition(
+  ctx: EthContext,
+  oldTimeswapPosition: TimeswapPositionState,
+  newTimeswapPosition: TimeswapPositionState,
+  triggerEvent: string,
+) {
+  Object.values(PositionType).map((positionType) => {
+    const address = oldTimeswapPosition.id as string;
+    const oldBalance = positionTypeToBalance(oldTimeswapPosition, positionType);
+    const newBalance = positionTypeToBalance(newTimeswapPosition, positionType);
+    if (oldBalance.eq(0) && newBalance.eq(0)) {
+      return;
     }
+    const oldPosition = new PositionState({
+      id: address + "_" + positionType,
+      address: address,
+      type: positionType,
+      updatedAt: oldTimeswapPosition.updatedAt,
+      balance: oldBalance,
+    });
+    const newPosition = new PositionState({
+      id: address + "_" + positionType,
+      address: address,
+      type: positionType,
+      updatedAt: newTimeswapPosition.updatedAt,
+      balance: newBalance,
+    });
+    processPosition(ctx, oldPosition, newPosition, triggerEvent);
   });
-  await Promise.all(positionUpdatePromises);
 }
 
 function processPosition(
@@ -252,6 +279,26 @@ function positionTypeToTokenConfig(positionType: PositionType): TokenConfig {
       return config.token1;
     case PositionType.Liquidity:
       return config.token1;
+    default:
+      throw new Error(`Unknown position type: ${positionType}`);
+  }
+}
+
+function positionTypeToBalance(
+  timeswapUserState: TimeswapPositionState,
+  positionType: PositionType,
+): BigDecimal {
+  switch (positionType) {
+    case PositionType.Collateral:
+      return timeswapUserState.collateralBalance;
+    case PositionType.Supply:
+      return timeswapUserState.supplyBalance;
+    case PositionType.Borrow:
+      return timeswapUserState.collateralBalance.times(
+        config.strike.zeroToOne.scaleDown(config.token1.token.decimals),
+      );
+    case PositionType.Liquidity:
+      return timeswapUserState.liquidityBalance;
     default:
       throw new Error(`Unknown position type: ${positionType}`);
   }

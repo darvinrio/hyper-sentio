@@ -12,3 +12,11 @@ type PositionState @entity {
   updatedAt: BigInt!
   balance: BigDecimal!
 }
+
+type TimeswapPositionState @entity {
+  id: ID! # address
+  updatedAt: BigInt!
+  collateralBalance: BigDecimal!
+  supplyBalance: BigDecimal!
+  liquidityBalance: BigDecimal!
+}

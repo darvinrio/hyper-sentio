@@ -1,5 +1,4 @@
 import { EthContext } from "@sentio/sdk/eth";
-import { getERC1155ContractOnContext } from "@sentio/sdk/eth/builtin/erc1155";
 import { deploymentID } from "./deployment.js";
 import { configs } from "./config.js";
 import {
@@ -10,9 +9,7 @@ import {
   getTimeswapV2TokenContractOnContext,
   TimeswapV2TokenPositionStruct,
 } from "./types/eth/timeswapv2token.js";
-import { PositionState, PositionType } from "./schema/schema.js";
-import { convertStrike } from "./helpers.js";
-import { BigDecimal } from "@sentio/sdk";
+import { TimeswapPositionState } from "./schema/schema.js";
 
 const config = configs[deploymentID];
 
@@ -20,7 +17,7 @@ export async function getUserState(
   ctx: EthContext,
   address: string,
   triggerEvent: string = "Transfer",
-): Promise<[PositionState, PositionState, PositionState, PositionState]> {
+): Promise<TimeswapPositionState> {
   const v2Token = getTimeswapV2TokenContractOnContext(
     ctx,
     config.erc1155TokenAddress,
@@ -35,7 +32,7 @@ export async function getUserState(
   ): TimeswapV2TokenPositionStruct => ({
     token0: config.token0.token.address,
     token1: config.token1.token.address,
-    strike: config.strike,
+    strike: config.strike.rate,
     maturity: config.maturity,
     position: position,
   });
@@ -43,7 +40,7 @@ export async function getUserState(
     {
       token0: config.token0.token.address,
       token1: config.token1.token.address,
-      strike: config.strike,
+      strike: config.strike.rate,
       maturity: config.maturity,
     };
 
@@ -53,53 +50,17 @@ export async function getUserState(
     v2Token.positionOf(address, createTimeswapV2TokenPosition(2)),
     v2LiquidityToken.positionOf(address, timeswapV2LiquidityTokenPosition),
   ]);
-  console.log(`${address} - [${long0},${long1},${short},${liquidity}]`);
+  if (address === "0xFee2D4498085581DDE097b9924E4E3544682D767") {
+    console.log(`${address} - [${long0},${long1},${short},${liquidity}]`);
+  }
 
-  const collateralPosition: PositionState = new PositionState({
-    id: address + "_" + PositionType.Collateral,
-    address: address,
-    type: PositionType.Collateral,
+  const timeswapUserPosition = new TimeswapPositionState({
+    id: address,
     updatedAt: BigInt(ctx.timestamp.getTime()),
-    balance: long0.scaleDown(config.token0.token.decimals),
+    collateralBalance: long0.scaleDown(config.token0.token.decimals),
+    supplyBalance: short.scaleDown(config.token1.token.decimals),
+    liquidityBalance: liquidity.scaleDown(18),
   });
 
-  // TODO
-  /// @dev When strike greater than uint128 then Short is denominated as Token0 (the base token denomination).
-  /// @dev When strike is uint128 then Short is denominated as Token1 (the base token denomination).
-  const supplyPosition: PositionState = new PositionState({
-    id: address + "_" + PositionType.Supply,
-    address: address,
-    type: PositionType.Supply,
-    updatedAt: BigInt(ctx.timestamp.getTime()),
-    balance: short.scaleDown(config.token1.token.decimals),
-  });
-
-  const conversionRate = convertStrike(
-    10n ** BigInt(config.token1.token.decimals),
-    config.strike,
-  ).scaleDown(config.token1.token.decimals);
-  const borrowPosition: PositionState = new PositionState({
-    id: address + "_" + PositionType.Collateral,
-    address: address,
-    type: PositionType.Collateral,
-    updatedAt: BigInt(ctx.timestamp.getTime()),
-    balance: long0
-      .scaleDown(config.token0.token.decimals)
-      .times(conversionRate),
-  });
-
-  const liquidityPosition: PositionState = new PositionState({
-    id: address + "_" + PositionType.Collateral,
-    address: address,
-    type: PositionType.Collateral,
-    updatedAt: BigInt(ctx.timestamp.getTime()),
-    balance: liquidity.scaleDown(18),
-  });
-
-  return [
-    collateralPosition,
-    supplyPosition,
-    borrowPosition,
-    liquidityPosition,
-  ];
+  return timeswapUserPosition;
 }

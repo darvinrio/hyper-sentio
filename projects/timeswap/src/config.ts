@@ -12,7 +12,11 @@ export const configs: Record<Id, TimeswapConfig> = {
     erc1155LPTokenAddress: "0x136397158Ce3ee0e4e530372ec1f3181708e3DBB",
     optionPairAddress: "0x2e758B0770DBFE99a168286D7B662E0850701b21",
     poolPairAddress: "0xb490082C5bD1F60a1F7aAE888db338cB75eb031a",
-    strike: 306254130228844617117037146688591390310n,
+    strike: {
+      rate: 306254130228844617117037146688591390310n,
+      zeroToOne: 900000n,
+      oneToZero: 1111111n,
+    },
     maturity: 1756382400n,
     token0: {
       token: new Token(

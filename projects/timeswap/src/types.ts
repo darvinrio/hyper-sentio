@@ -12,7 +12,12 @@ export interface TimeswapConfig {
   erc1155LPTokenAddress: string;
   optionPairAddress: string;
   poolPairAddress: string;
-  strike: bigint;
+  strike: {
+    rate: bigint;
+    // storing these here instead of calculating it everytime
+    zeroToOne: bigint;
+    oneToZero: bigint;
+  };
   maturity: bigint;
   token0: TokenConfig;
   token1: TokenConfig;
