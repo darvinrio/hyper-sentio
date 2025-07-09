@@ -14,7 +14,7 @@ import {
   PointOutput,
   TokenConfig,
 } from "./types.js";
-import { getUserState } from "./state.js";
+import { getProtocolState, getUserState } from "./state.js";
 
 const config = configs[deploymentID];
 
@@ -36,8 +36,7 @@ ERC20Processor.bind({
 })
   .onEventTransfer(async (event, ctx) => {
     const { from, to, value } = event.args;
-    // const protocolState = await getProtocolState(ctx, "Transfer");
-    const protocolState: any = [];
+    const protocolState = await getProtocolState(ctx, "Transfer");
     await Promise.all([
       updateOne(ctx, from, event.name),
       updateOne(ctx, to, event.name),
@@ -67,7 +66,7 @@ ERC20Processor.bind({
 }, timeswapPoolFilters);
 
 async function updateAll(ctx: EthContext, triggerEvent: string) {
-  // const poolState = await getProtocolState(ctx, triggerEvent);
+  const poolState = await getProtocolState(ctx, triggerEvent);
   const positions = await ctx.store.list(TimeswapPositionState);
   let newPositions: TimeswapPositionState[] = [];
   positions.map(async (position) => {

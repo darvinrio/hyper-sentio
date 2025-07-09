@@ -9,7 +9,11 @@ import {
   getTimeswapV2TokenContractOnContext,
   TimeswapV2TokenPositionStruct,
 } from "./types/eth/timeswapv2token.js";
-import { TimeswapPositionState } from "./schema/schema.js";
+import { PositionType, TimeswapPositionState } from "./schema/schema.js";
+import { getTimeswapV2OptionContractOnContext } from "./types/eth/timeswapv2option.js";
+import { getTimeswapV2PoolContractOnContext } from "./types/eth/timeswapv2pool.js";
+import { BigDecimal } from "@sentio/sdk";
+import { sqrtInterestRateToAPR } from "./helpers.js";
 
 const config = configs[deploymentID];
 
@@ -21,6 +25,10 @@ export async function getUserState(
   const v2Token = getTimeswapV2TokenContractOnContext(
     ctx,
     config.v2TimeswapTokenAddress,
+  );
+  const v2LpToken = getTimeswapV2TokenContractOnContext(
+    ctx,
+    config.v2TimeswapLPTokenAddress,
   );
   const v2LiquidityToken = getTimeswapV2LiquidityTokenContractOnContext(
     ctx,
@@ -44,23 +52,123 @@ export async function getUserState(
       maturity: config.maturity,
     };
 
-  const [long0, long1, short, liquidity] = await Promise.all([
+  const [long0, long1, short, lpShort] = await Promise.all([
     v2Token.positionOf(address, createTimeswapV2TokenPosition(0)),
     v2Token.positionOf(address, createTimeswapV2TokenPosition(1)),
     v2Token.positionOf(address, createTimeswapV2TokenPosition(2)),
-    v2LiquidityToken.positionOf(address, timeswapV2LiquidityTokenPosition),
+    // liquidity // v2LiquidityToken.positionOf(address, timeswapV2LiquidityTokenPosition),
+    v2LpToken.positionOf(address, createTimeswapV2TokenPosition(2)),
   ]);
-  if (address === "0xFee2D4498085581DDE097b9924E4E3544682D767") {
-    console.log(`${address} - [${long0},${long1},${short},${liquidity}]`);
-  }
 
   const timeswapUserPosition = new TimeswapPositionState({
     id: address,
     updatedAt: BigInt(ctx.timestamp.getTime()),
     collateralBalance: long0.scaleDown(config.token0.token.decimals),
     supplyBalance: short.scaleDown(config.token1.token.decimals),
-    liquidityBalance: liquidity.scaleDown(18),
+    liquidityBalance: lpShort.scaleDown(config.token0.token.decimals),
   });
 
   return timeswapUserPosition;
+}
+
+export async function getProtocolState(
+  ctx: EthContext,
+  triggerEvent: string = "Transfer",
+) {
+  const currentTimestamp = ctx.timestamp.getTime();
+  const v2Option = getTimeswapV2OptionContractOnContext(
+    ctx,
+    config.optionPairAddress,
+  );
+  const v2Pool = getTimeswapV2PoolContractOnContext(
+    ctx,
+    config.poolPairAddress,
+  );
+
+  const [
+    collateral,
+    some,
+    supply,
+    sqrtInterestRate,
+    [poolLongAmount, poolShortAmount],
+  ] = await Promise.all([
+    v2Option.totalPosition(config.strike.rate, config.maturity, 0),
+    v2Option.totalPosition(config.strike.rate, config.maturity, 1),
+    v2Option.totalPosition(config.strike.rate, config.maturity, 2),
+    v2Pool.sqrtInterestRate(config.strike.rate, config.maturity),
+    v2Pool.totalPositions(config.strike.rate, config.maturity),
+  ]);
+
+  const totalCollateral = collateral.scaleDown(config.token0.token.decimals);
+  const totalSupply = supply.scaleDown(config.token1.token.decimals);
+  const apr = sqrtInterestRateToAPR(sqrtInterestRate);
+  const liqudityTvl = poolLongAmount.scaleDown(config.token1.token.decimals);
+  const totalBorrow = totalCollateral.times(
+    config.strike.zeroToOne.scaleDown(config.token1.token.decimals),
+  );
+
+  const supplyAprOutput = [
+    {
+      aprId: "supply",
+      apr: apr,
+    },
+  ];
+  const borrowAprOutput = [
+    {
+      aprId: "borrow",
+      apr: apr,
+    },
+  ];
+
+  ctx.eventLogger.emit("protocol_state", {
+    triggerEvent,
+    // protocol status
+    sub_protocol_id: PositionType.Collateral,
+    supply: totalCollateral,
+    supplyBreakdown: JSON.stringify([]),
+    exchangeRate: BigDecimal(1),
+    rateLastUpdatedAt: BigInt(currentTimestamp),
+    apr: JSON.stringify([]),
+    // earnAPI
+    supplyUsd: totalCollateral,
+  });
+
+  ctx.eventLogger.emit("protocol_state", {
+    triggerEvent,
+    // protocol status
+    sub_protocol_id: PositionType.Borrow,
+    supply: totalBorrow,
+    supplyBreakdown: JSON.stringify([]),
+    exchangeRate: BigDecimal(1),
+    rateLastUpdatedAt: BigInt(currentTimestamp),
+    apr: JSON.stringify(borrowAprOutput),
+    // earnAPI
+    supplyUsd: totalBorrow,
+  });
+
+  ctx.eventLogger.emit("protocol_state", {
+    triggerEvent,
+    // protocol status
+    sub_protocol_id: PositionType.Supply,
+    supply: totalSupply,
+    supplyBreakdown: JSON.stringify([]),
+    exchangeRate: BigDecimal(1),
+    rateLastUpdatedAt: BigInt(currentTimestamp),
+    apr: JSON.stringify(supplyAprOutput),
+    // earnAPI
+    supplyUsd: totalSupply,
+  });
+
+  ctx.eventLogger.emit("protocol_state", {
+    triggerEvent,
+    // protocol status
+    sub_protocol_id: PositionType.Liquidity,
+    supply: liqudityTvl,
+    supplyBreakdown: JSON.stringify([]),
+    exchangeRate: BigDecimal(1),
+    rateLastUpdatedAt: BigInt(currentTimestamp),
+    apr: JSON.stringify([]),
+    // earnAPI
+    supplyUsd: liqudityTvl,
+  });
 }

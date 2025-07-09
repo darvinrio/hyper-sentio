@@ -22,7 +22,7 @@ function mulDiv(
 /**
  * Converts amounts between tokens using strike price
  * @param amount - Amount to convert (as bigint)
- * @param strike - Strike price (as bigint)
+ * @param strike - Strike price (as bigint) in UQ128.128 format
  * @param zeroToOne - Direction of conversion (true: token0 → token1, false: token1 → token0)
  * @param roundUp - Whether to round up the result
  * @returns Converted amount as bigint
@@ -44,5 +44,27 @@ function convertStrike(
   }
 }
 
+/**
+ * Converts Timeswap V2 sqrtInterestRate to Annual Percentage Rate (APR)
+ * @param sqrtInterestRate - Square root of interest rate per second in UQ16.144 format
+ * @returns APR as a percentage (e.g., 1.02 for 1.02%)
+ */
+function sqrtInterestRateToAPR(sqrtInterestRate: bigint): number {
+  // UQ16.144 format: 16 bits integer, 144 bits fractional
+  const Q144 = 2n ** 144n;
+
+  // Convert from UQ16.144 fixed-point to decimal
+  const sqrtRateDecimal = Number(sqrtInterestRate) / Number(Q144);
+
+  // Square to get actual interest rate per second
+  const interestRatePerSecond = sqrtRateDecimal ** 2;
+
+  // Convert to APR (seconds per year × 100 for percentage)
+  const SECONDS_PER_YEAR = 31536000; // 365 * 24 * 60 * 60
+  const APR = interestRatePerSecond * SECONDS_PER_YEAR * 100;
+
+  return APR;
+}
+
 // Export the function for use in other modules
-export { convertStrike };
+export { convertStrike, sqrtInterestRateToAPR };
