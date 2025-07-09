@@ -1,4 +1,4 @@
-import { ERC1155Processor } from "@sentio/sdk/eth/builtin";
+import { ERC1155Processor, ERC20Processor } from "@sentio/sdk/eth/builtin";
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import { EthContext, isNullAddress } from "@sentio/sdk/eth";
@@ -13,67 +13,87 @@ import {
 
 const config = configs[deploymentID];
 
-ERC1155Processor.bind({
-  network: config.network,
-  address: config.erc1155TokenAddress,
-  // startBlock:
-}).onEventTransferSingle(async (event, ctx) => {
-  const { from, id, operator, to, value } = event.args;
+const timeswapToPoolFilter = ERC20Processor.filters.Transfer(null, config.optionPairAddress)
+const timeswapFromPoolFilter = ERC20Processor.filters.Transfer(config.optionPairAddress, null)
+const timeswapPoolFilters = [timeswapToPoolFilter, timeswapFromPoolFilter]
 
+// we will initiate triggers based on who is transferring to and from the Option Pool
+ERC20Processor.bind({
+  network: config.network,
+  address: config.token0.token.address,
+  startBlock: config.startBlock
+}).onEventTransfer(async (event, ctx) => {
+  const { from, to, value } = event.args;
   // const protocolState = await getProtocolState(ctx, "Transfer");
   const protocolState: any = [];
-  if (from === to) {
-    await updateOne(ctx, from, PositionType.Supply, value, event.name);
-    return;
-  }
   await Promise.all([
-    updateOne(ctx, from, PositionType.Supply, -value, event.name),
-    updateOne(ctx, to, PositionType.Supply, value, event.name),
+    updateOne(ctx, from, event.name),
+    updateOne(ctx, to, event.name),
   ]);
-});
+}, timeswapPoolFilters);
+
+ERC20Processor.bind({
+  network: config.network,
+  address: config.token1.token.address,
+  startBlock: config.startBlock
+}).onEventTransfer(async (event, ctx) => {
+  const { from, to, value } = event.args;
+  
+  // TODO: get protocol state logic
+  const protocolState: any = [];
+  await Promise.all([
+    updateOne(ctx, from, event.name),
+    updateOne(ctx, to, event.name),
+  ]);
+}, timeswapPoolFilters);
 
 async function updateOne(
   ctx: EthContext,
   // poolState: FraxlendState,
   address: string,
-  positionType: PositionType,
-  deltaAmount: bigint,
+  // positionType: PositionType,
+  // deltaAmount: bigint,
   triggerEvent: string,
 ) {
-  const id = address + "_" + positionType;
-  let position = await ctx.store.get(PositionState, id);
-  if (!position) {
-    position = new PositionState({
-      id: id,
-      type: positionType,
+  if(isProtocolAddress(address)){
+    return
+  }
+
+  // get all 4 positions
+  let positions = await ctx.store.list(PositionState, [
+    { field: "address", op: "=", value: address }
+  ]);
+  // if address not initialized, we initialize all 4 positions
+  if (positions.length === 0) {
+    positions = Object.values(PositionType).map(positionType => new PositionState({
+      id: address + "_" + positionType,
       address: address,
+      type: positionType,
       updatedAt: BigInt(ctx.timestamp.getTime()),
-      balance: BigDecimal(0),
-    });
+      balance: BigDecimal(0)
+    }));
   }
 
-  const decimals = positionTypeToTokenConfig(positionType).token.decimals;
-  const balance = position.balance.plus(deltaAmount.scaleDown(decimals));
+  // TODO: write position latest logic
+  const newPositions: PositionState[] = []
 
-  const newPosition = new PositionState({
-    id: id,
-    address: address,
-    type: positionType,
-    updatedAt: BigInt(ctx.timestamp.getTime()),
-    balance: balance,
-  });
-
-  processPosition(
-    ctx, //poolState,
-    position,
-    newPosition,
-    triggerEvent,
-  );
-  if (newPosition.balance.eq(0)) {
-    await ctx.store.delete(PositionState, newPosition.id as string);
-  } else {
-    await ctx.store.upsert(newPosition);
-  }
+  // update points and positions
+  const positionUpdatePromises:Promise<void>[] = []
+  positions.map((position, i) => {
+    const newPosition = newPositions[i]
+    processPosition(
+      ctx,
+      position,
+      newPosition,
+      triggerEvent
+    )
+    if (newPosition.balance.eq(0)) {
+      positionUpdatePromises.push(ctx.store.delete(PositionState, newPosition.id as string));
+    } else {
+      positionUpdatePromises.push(ctx.store.upsert(newPosition));
+    }
+  })
+  await Promise.all(positionUpdatePromises)
 }
 
 function processPosition(
@@ -202,4 +222,14 @@ function positionTypeToTokenConfig(positionType: PositionType): TokenConfig {
     default:
       throw new Error(`Unknown position type: ${positionType}`);
   }
+}
+
+function isProtocolAddress(address: string): boolean {
+  return isNullAddress(address) || [
+    config.erc1155LPTokenAddress,
+    config.erc1155LiquidityTokenAddress,
+    config.erc1155TokenAddress,
+    config.optionPairAddress,
+    config.poolPairAddress
+  ].includes(address)
 }
