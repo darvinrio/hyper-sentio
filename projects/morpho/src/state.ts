@@ -116,6 +116,7 @@ export async function getProtocolState(
     loanToSharesRatio: loanToSharesRatio,
     supplyToSharesRatio: supplyToSharesRatio,
   });
+  await ctx.store.upsert(newMorphoState);
 
   ctx.eventLogger.emit("protocol_state", {
     triggerEvent,

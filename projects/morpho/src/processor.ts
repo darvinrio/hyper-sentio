@@ -25,6 +25,23 @@ GLOBAL_CONFIG.execution = {
   forceExactBlockTime: true,
 };
 
+const morphoBorrowFilter = MorphoProcessor.filters.Borrow(config.marketId);
+const morphoSupplyFilter = MorphoProcessor.filters.Supply(config.marketId);
+const morphoWithdrawFilter = MorphoProcessor.filters.Withdraw(config.marketId);
+const morphoRepayFilter = MorphoProcessor.filters.Repay(config.marketId);
+const morphoSupplyCollateralFilter = MorphoProcessor.filters.SupplyCollateral(
+  config.marketId,
+);
+const morphoWithdrawCollateralFilter =
+  MorphoProcessor.filters.WithdrawCollateral(config.marketId);
+const morphoLiquidateFilter = MorphoProcessor.filters.Liquidate(
+  config.marketId,
+);
+const morphoAccrueInterestFilter = MorphoProcessor.filters.AccrueInterest(
+  config.marketId,
+);
+// const morphoBorrowFilter = MorphoProcessor.filters.Borrow(config.marketId)
+
 MorphoProcessor.bind({
   address: config.vault,
   startBlock: config.startBlock,
@@ -41,7 +58,7 @@ MorphoProcessor.bind({
       shares,
       event.name,
     );
-  })
+  }, morphoBorrowFilter)
   .onEventSupply(async (event, ctx) => {
     const { assets, shares, caller, onBehalf, id } = event.args;
     const poolState = await getProtocolState(ctx, 0n, event.name);
@@ -53,7 +70,7 @@ MorphoProcessor.bind({
       shares,
       event.name,
     );
-  })
+  }, morphoSupplyFilter)
   .onEventWithdraw(async (event, ctx) => {
     const { assets, shares, caller, onBehalf, receiver, id } = event.args;
     const poolState = await getProtocolState(ctx, 0n, event.name);
@@ -65,7 +82,7 @@ MorphoProcessor.bind({
       -shares,
       event.name,
     );
-  })
+  }, morphoWithdrawFilter)
   .onEventRepay(async (event, ctx) => {
     const { assets, shares, caller, onBehalf, id } = event.args;
     const poolState = await getProtocolState(ctx, 0n, event.name);
@@ -77,7 +94,7 @@ MorphoProcessor.bind({
       -shares,
       event.name,
     );
-  })
+  }, morphoRepayFilter)
   .onEventSupplyCollateral(async (event, ctx) => {
     const { assets, caller, onBehalf, id } = event.args;
     const poolState = await getProtocolState(ctx, assets, event.name);
@@ -89,7 +106,7 @@ MorphoProcessor.bind({
       assets,
       event.name,
     );
-  })
+  }, morphoSupplyCollateralFilter)
   .onEventWithdrawCollateral(async (event, ctx) => {
     const { assets, caller, onBehalf, receiver, id } = event.args;
     const poolState = await getProtocolState(ctx, -assets, event.name);
@@ -101,7 +118,7 @@ MorphoProcessor.bind({
       -assets,
       event.name,
     );
-  })
+  }, morphoWithdrawCollateralFilter)
   .onEventLiquidate(async (event, ctx) => {
     const {
       id,
@@ -130,8 +147,8 @@ MorphoProcessor.bind({
       -seizedAssets,
       event.name,
     );
-  })
-  .onEventAccrueInterest(handleAccrueInterestEvent)
+  }, morphoLiquidateFilter)
+  .onEventAccrueInterest(handleAccrueInterestEvent, morphoAccrueInterestFilter)
   .onTimeInterval((_, ctx) => updateAll(ctx, "TimeInterval"), 4 * 60, 4 * 60);
 
 async function handleAccrueInterestEvent(
@@ -181,7 +198,9 @@ async function updateOne(
     });
   }
 
-  const decimals = positionTypeToTokenConfig(positionType).token.decimals + 6;
+  const extraDecimals = positionType === PositionType.Collateral ? 0 : 6;
+  const decimals =
+    positionTypeToTokenConfig(positionType).token.decimals + extraDecimals;
   const balance = position.balance.plus(deltaAmount.scaleDown(decimals));
 
   const newPosition = new PositionState({
