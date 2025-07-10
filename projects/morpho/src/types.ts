@@ -23,14 +23,13 @@ export interface MorphoConfig {
 }
 
 export interface MorphoState {
-  collateral: BigDecimal,
+  collateral: BigDecimal;
   supply: BigDecimal;
-  loan: BigDecimal,
+  loan: BigDecimal;
   borrowApr: BigDecimal;
   loanToSharesRatio: BigDecimal;
   supplyToSharesRatio: BigDecimal;
 }
-
 
 export type MorphoUserEvent =
   | BorrowEvent
@@ -39,8 +38,6 @@ export type MorphoUserEvent =
   | RepayEvent
   | SupplyCollateralEvent
   | WithdrawCollateralEvent;
-
-
 
 export interface TokenConfig {
   token: Token;

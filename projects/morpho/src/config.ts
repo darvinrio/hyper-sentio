@@ -5,12 +5,13 @@ import { Id, MorphoConfig } from "./types.js";
 import { BigDecimal } from "@sentio/sdk";
 
 export const configs: Record<Id, MorphoConfig> = {
-  felix_hwhlp_usdhl_999 : {
+  felix_hwhlp_usdhl_999: {
     // creation tx: https://purrsec.com/tx/0x5370ff97536fb9465b0a980e2dfea471b3d2d13d9a7cd6c850a9ffbacbf5bca3
     network: EthChainId.HYPER_EVM,
     vault: "0x68e37dE8d93d3496ae143F2E900490f6280C57cD",
     startBlock: 7852829,
-    marketId: "0xe500760b79e397869927a5275d64987325faae43326daf6be5a560184e30a521",
+    marketId:
+      "0xe500760b79e397869927a5275d64987325faae43326daf6be5a560184e30a521",
     collateral: {
       token: new Token(
         999,
@@ -63,5 +64,5 @@ export const configs: Record<Id, MorphoConfig> = {
         },
       ],
     },
-  }
-}
+  },
+};

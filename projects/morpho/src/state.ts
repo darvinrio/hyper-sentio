@@ -2,7 +2,10 @@ import { BigDecimal } from "@sentio/sdk";
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import { MorphoAccount, PositionType } from "./schema/schema.js";
-import { getMorphoContractOnContext, MorphoContext } from "./types/eth/morpho.js";
+import {
+  getMorphoContractOnContext,
+  MorphoContext,
+} from "./types/eth/morpho.js";
 import { isNullAddress } from "@sentio/sdk/eth";
 import { getAdaptiveCurveIrmContractOnContext } from "./types/eth/adaptivecurveirm.js";
 import { AprOutput, MorphoState } from "./types.js";
@@ -40,7 +43,6 @@ export async function getUserState(
   });
 }
 
-
 export async function getProtocolState(
   ctx: MorphoContext,
   triggerEvent: string = "Transfer",
@@ -70,7 +72,9 @@ export async function getProtocolState(
   const totalSupply = BigInt(totalSupplyAssets).scaleDown(
     config.loan.token.decimals,
   );
-  const totalCollateral = BigInt(totalSupplyAssets).scaleDown(config.collateral.token.decimals);
+  const totalCollateral = BigInt(totalSupplyAssets).scaleDown(
+    config.collateral.token.decimals,
+  );
 
   const borrowShares = BigInt(totalBorrowShares).scaleDown(
     config.loan.token.decimals + 6,
@@ -79,36 +83,34 @@ export async function getProtocolState(
     config.loan.token.decimals + 6,
   );
 
-
   const loanToSharesRatio = totalBorrow.div(borrowShares);
   const supplyToSharesRatio = totalSupply.div(supplyShares);
 
+  let borrowAPY = BigDecimal(0);
+  try {
+    const borrowRate = !isNullAddress(irm)
+      ? await getAdaptiveCurveIrmContractOnContext(ctx, irm).borrowRateView(
+          [...marketParams] as any,
+          [...marketState] as any,
+        )
+      : 0n;
+    borrowAPY = wTaylorCompounded(borrowRate, BigInt(365 * 24 * 60 * 60))
+      .scaleDown(18)
+      .times(100);
+  } catch (e) {
+    console.log("marketParams", marketParams);
+    console.log("marketState", marketState);
+    console.log("irm", irm);
+    throw e;
+  }
 
-    let borrowAPY = BigDecimal(0);
-    try {
-        const borrowRate = !isNullAddress(irm)
-        ? await getAdaptiveCurveIrmContractOnContext(ctx, irm).borrowRateView(
-            [...marketParams] as any,
-            [...marketState] as any,
-            )
-        : 0n;
-        borrowAPY = wTaylorCompounded(borrowRate, BigInt(365 * 24 * 60 * 60))
-        .scaleDown(18)
-        .times(100);
-    } catch (e) {
-        console.log("marketParams", marketParams);
-        console.log("marketState", marketState);
-        console.log("irm", irm);
-        throw e;
-    }
-
-//   const supplyAprOutput = [
-//     {
-//       aprId: "supply",
-//       apr: apr,
-//     },
-//   ];
-    const supplyAprOutput: AprOutput[] = []
+  //   const supplyAprOutput = [
+  //     {
+  //       aprId: "supply",
+  //       apr: apr,
+  //     },
+  //   ];
+  const supplyAprOutput: AprOutput[] = [];
   const borrowAprOutput: AprOutput[] = [
     {
       aprId: "borrow",
@@ -155,7 +157,6 @@ export async function getProtocolState(
     supplyUsd: totalSupply,
   });
 
-
   return {
     collateral: totalCollateral,
     supply: totalSupply,
@@ -163,5 +164,5 @@ export async function getProtocolState(
     borrowApr: borrowAPY,
     loanToSharesRatio: loanToSharesRatio,
     supplyToSharesRatio: supplyToSharesRatio,
-  }
+  };
 }

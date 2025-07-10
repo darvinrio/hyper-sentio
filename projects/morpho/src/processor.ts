@@ -4,10 +4,16 @@ import { BigDecimal } from "@sentio/sdk";
 
 import { deploymentID } from "./deployment.js";
 import { configs } from "./config.js";
-import { BalanceOutput, GroupedPoints, MorphoState, MorphoUserEvent, PointOutput, TokenConfig } from "./types.js";
+import {
+  BalanceOutput,
+  GroupedPoints,
+  MorphoState,
+  MorphoUserEvent,
+  PointOutput,
+  TokenConfig,
+} from "./types.js";
 import {
   AccrueInterestEvent,
-  getMorphoContractOnContext,
   LiquidateEvent,
   MorphoContext,
   MorphoProcessor,
@@ -35,23 +41,14 @@ MorphoProcessor.bind({
   .onEventWithdrawCollateral(handleUserEvent)
   .onEventLiquidate(handleLiquidateEvent)
   .onEventAccrueInterest(handleAccrueInterestEvent)
-  .onTimeInterval(
-    (_, ctx) => updateAll(ctx, "TimeInterval"),
-    4 * 60,
-    4 * 60,
-  );
+  .onTimeInterval((_, ctx) => updateAll(ctx, "TimeInterval"), 4 * 60, 4 * 60);
 
 // Event Handlers
 async function handleUserEvent(event: MorphoUserEvent, ctx: MorphoContext) {
   if (event.args.id === config.marketId) {
     const accountAddress = event.args.onBehalf;
     const protocolState = await getProtocolState(ctx, event.name);
-    await updateOne(
-      ctx,
-      protocolState,
-      accountAddress,
-      event.name,
-    );
+    await updateOne(ctx, protocolState, accountAddress, event.name);
   }
 }
 
@@ -59,12 +56,7 @@ async function handleLiquidateEvent(event: LiquidateEvent, ctx: MorphoContext) {
   if (event.args.id === config.marketId) {
     const accountAddress = event.args.borrower;
     const protocolState = await getProtocolState(ctx, event.name);
-    await updateOne(
-      ctx,
-      protocolState,
-      accountAddress,
-      event.name,
-    );
+    await updateOne(ctx, protocolState, accountAddress, event.name);
   }
 }
 
@@ -77,7 +69,6 @@ async function handleAccrueInterestEvent(
   }
 }
 
-
 async function updateAll(ctx: MorphoContext, triggerEvent: string) {
   const poolState = await getProtocolState(ctx, triggerEvent);
   const positions = await ctx.store.list(MorphoAccount);
@@ -88,14 +79,13 @@ async function updateAll(ctx: MorphoContext, triggerEvent: string) {
       updatedAt: BigInt(ctx.timestamp.getTime()),
       collateralBalance: position.collateralBalance,
       supplyBalance: position.supplyBalance,
-      loanBalance: position.loanBalance
+      loanBalance: position.loanBalance,
     });
     newPositions.push(newposition);
     processMorphoPosition(ctx, position, newposition, triggerEvent);
   });
   await Promise.all([ctx.store.upsert(newPositions)]);
 }
-
 
 async function updateOne(
   ctx: MorphoContext,
@@ -123,7 +113,11 @@ async function updateOne(
   }
 
   // TODO: write position latest logic
-  const newPosition: MorphoAccount = await getUserState(ctx, poolState, address);
+  const newPosition: MorphoAccount = await getUserState(
+    ctx,
+    poolState,
+    address,
+  );
 
   // update points and positions
   processMorphoPosition(ctx, position, newPosition, triggerEvent);
@@ -137,7 +131,6 @@ async function updateOne(
     await ctx.store.upsert(newPosition);
   }
 }
-
 
 function processMorphoPosition(
   ctx: MorphoContext,
@@ -257,7 +250,6 @@ function processPosition(
   });
 }
 
-
 function positionTypeToBalance(
   morphoAccount: MorphoAccount,
   positionType: PositionType,
@@ -273,7 +265,6 @@ function positionTypeToBalance(
       throw new Error(`Unknown position type: ${positionType}`);
   }
 }
-
 
 function positionTypeToTokenConfig(positionType: PositionType): TokenConfig {
   switch (positionType) {
@@ -314,8 +305,6 @@ function groupAndSumPoints(points: PointOutput[]): GroupedPoints[] {
   return Array.from(groupedMap.values());
 }
 
-
-
 function isProtocolAddress(address: string): boolean {
-  return isNullAddress(address)
+  return isNullAddress(address);
 }
