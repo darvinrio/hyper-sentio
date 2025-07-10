@@ -136,7 +136,7 @@ export async function getProtocolState(
     sub_protocol_id: PositionType.Borrow,
     supply: totalBorrow,
     supplyBreakdown: JSON.stringify([]),
-    exchangeRate: BigDecimal(1),
+    exchangeRate: loanToSharesRatio,
     rateLastUpdatedAt: BigInt(currentTimestamp),
     apr: JSON.stringify(borrowAprOutput),
     // earnAPI
@@ -149,7 +149,7 @@ export async function getProtocolState(
     sub_protocol_id: PositionType.Supply,
     supply: totalSupply,
     supplyBreakdown: JSON.stringify([]),
-    exchangeRate: BigDecimal(1),
+    exchangeRate: supplyToSharesRatio,
     rateLastUpdatedAt: BigInt(currentTimestamp),
     apr: JSON.stringify(supplyAprOutput),
     // earnAPI
