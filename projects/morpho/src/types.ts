@@ -22,15 +22,6 @@ export interface MorphoConfig {
   startBlock: number;
 }
 
-export interface MorphoState {
-  collateral: BigDecimal;
-  supply: BigDecimal;
-  loan: BigDecimal;
-  borrowApr: BigDecimal;
-  loanToSharesRatio: BigDecimal;
-  supplyToSharesRatio: BigDecimal;
-}
-
 export type MorphoUserEvent =
   | BorrowEvent
   | SupplyEvent

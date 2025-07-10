@@ -1,50 +1,21 @@
 import { BigDecimal } from "@sentio/sdk";
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
-import { MorphoAccount, PositionType } from "./schema/schema.js";
+import { MorphoState, PositionType } from "./schema/schema.js";
 import {
   getMorphoContractOnContext,
   MorphoContext,
 } from "./types/eth/morpho.js";
 import { isNullAddress } from "@sentio/sdk/eth";
 import { getAdaptiveCurveIrmContractOnContext } from "./types/eth/adaptivecurveirm.js";
-import { AprOutput, MorphoState } from "./types.js";
+import { AprOutput } from "./types.js";
 import { wTaylorCompounded } from "./morphoUtils.js";
 
 const config = configs[deploymentID];
 
-export async function getUserState(
-  ctx: MorphoContext,
-  protocolStatus: MorphoState,
-  accountAddress: string,
-): Promise<MorphoAccount> {
-  const morphoBlue = getMorphoContractOnContext(ctx, config.vault);
-  const { supplyShares, borrowShares, collateral } = await morphoBlue.position(
-    config.marketId,
-    accountAddress,
-  );
-
-  const supplyBalance = supplyShares
-    .scaleDown(config.loan.token.decimals + 6)
-    .times(protocolStatus.supplyToSharesRatio);
-  const loanBalance = borrowShares
-    .scaleDown(config.loan.token.decimals + 6)
-    .times(protocolStatus.loanToSharesRatio);
-  const collateralBalance = collateral.scaleDown(
-    config.collateral.token.decimals,
-  );
-
-  return new MorphoAccount({
-    id: accountAddress,
-    updatedAt: BigInt(ctx.timestamp.getTime()),
-    supplyBalance: supplyBalance,
-    loanBalance: loanBalance,
-    collateralBalance: collateralBalance,
-  });
-}
-
 export async function getProtocolState(
   ctx: MorphoContext,
+  collateralDelta: bigint,
   triggerEvent: string = "Transfer",
 ): Promise<MorphoState> {
   const currentTimestamp = ctx.timestamp.getTime();
@@ -72,9 +43,6 @@ export async function getProtocolState(
   const totalSupply = BigInt(totalSupplyAssets).scaleDown(
     config.loan.token.decimals,
   );
-  const totalCollateral = BigInt(totalSupplyAssets).scaleDown(
-    config.collateral.token.decimals,
-  );
 
   const borrowShares = BigInt(totalBorrowShares).scaleDown(
     config.loan.token.decimals + 6,
@@ -87,6 +55,9 @@ export async function getProtocolState(
   const supplyToSharesRatio = totalSupply.div(supplyShares);
 
   let borrowAPY = BigDecimal(0);
+  let supplyAPY = BigDecimal(0);
+  const utilization = borrowShares.div(supplyShares);
+  const feeScaled = fee.scaleDown(18);
   try {
     const borrowRate = !isNullAddress(irm)
       ? await getAdaptiveCurveIrmContractOnContext(ctx, irm).borrowRateView(
@@ -97,6 +68,9 @@ export async function getProtocolState(
     borrowAPY = wTaylorCompounded(borrowRate, BigInt(365 * 24 * 60 * 60))
       .scaleDown(18)
       .times(100);
+    supplyAPY = borrowAPY
+      .times(utilization)
+      .times(BigDecimal(1).minus(feeScaled));
   } catch (e) {
     console.log("marketParams", marketParams);
     console.log("marketState", marketState);
@@ -104,13 +78,12 @@ export async function getProtocolState(
     throw e;
   }
 
-  //   const supplyAprOutput = [
-  //     {
-  //       aprId: "supply",
-  //       apr: apr,
-  //     },
-  //   ];
-  const supplyAprOutput: AprOutput[] = [];
+  const supplyAprOutput: AprOutput[] = [
+    {
+      aprId: "supply",
+      apr: supplyAPY,
+    },
+  ];
   const borrowAprOutput: AprOutput[] = [
     {
       aprId: "borrow",
@@ -118,17 +91,43 @@ export async function getProtocolState(
     },
   ];
 
+  let oldMorphoState = await ctx.store.get(MorphoState, "latest");
+  if (!oldMorphoState) {
+    oldMorphoState = new MorphoState({
+      id: "latest",
+      updatedAt: BigInt(currentTimestamp),
+      supplyBalance: totalSupply,
+      loanBalance: totalBorrow,
+      collateralBalance: BigDecimal(0),
+      loanToSharesRatio: loanToSharesRatio,
+      supplyToSharesRatio: supplyToSharesRatio,
+    });
+  }
+  const oldtotalCollateral = oldMorphoState.collateralBalance;
+  const newtotalCollateral = oldtotalCollateral.plus(
+    collateralDelta.scaleDown(config.collateral.token.decimals),
+  );
+  const newMorphoState = new MorphoState({
+    id: "latest",
+    updatedAt: BigInt(currentTimestamp),
+    supplyBalance: totalSupply,
+    loanBalance: totalBorrow,
+    collateralBalance: newtotalCollateral,
+    loanToSharesRatio: loanToSharesRatio,
+    supplyToSharesRatio: supplyToSharesRatio,
+  });
+
   ctx.eventLogger.emit("protocol_state", {
     triggerEvent,
     // protocol status
     sub_protocol_id: PositionType.Collateral,
-    supply: totalCollateral,
+    supply: newtotalCollateral,
     supplyBreakdown: JSON.stringify([]),
     exchangeRate: BigDecimal(1),
     rateLastUpdatedAt: BigInt(currentTimestamp),
     apr: JSON.stringify([]),
     // earnAPI
-    supplyUsd: totalCollateral,
+    supplyUsd: newtotalCollateral,
   });
 
   ctx.eventLogger.emit("protocol_state", {
@@ -157,12 +156,5 @@ export async function getProtocolState(
     supplyUsd: totalSupply,
   });
 
-  return {
-    collateral: totalCollateral,
-    supply: totalSupply,
-    loan: totalBorrow,
-    borrowApr: borrowAPY,
-    loanToSharesRatio: loanToSharesRatio,
-    supplyToSharesRatio: supplyToSharesRatio,
-  };
+  return newMorphoState;
 }

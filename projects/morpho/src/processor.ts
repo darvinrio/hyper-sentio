@@ -7,19 +7,16 @@ import { configs } from "./config.js";
 import {
   BalanceOutput,
   GroupedPoints,
-  MorphoState,
-  MorphoUserEvent,
   PointOutput,
   TokenConfig,
 } from "./types.js";
 import {
   AccrueInterestEvent,
-  LiquidateEvent,
   MorphoContext,
   MorphoProcessor,
 } from "./types/eth/morpho.js";
-import { MorphoAccount, PositionState, PositionType } from "./schema/schema.js";
-import { getProtocolState, getUserState } from "./state.js";
+import { MorphoState, PositionState, PositionType } from "./schema/schema.js";
+import { getProtocolState } from "./state.js";
 
 const config = configs[deploymentID];
 
@@ -33,32 +30,109 @@ MorphoProcessor.bind({
   startBlock: config.startBlock,
   network: config.network,
 })
-  .onEventBorrow(handleUserEvent)
-  .onEventSupply(handleUserEvent)
-  .onEventWithdraw(handleUserEvent)
-  .onEventRepay(handleUserEvent)
-  .onEventSupplyCollateral(handleUserEvent)
-  .onEventWithdrawCollateral(handleUserEvent)
-  .onEventLiquidate(handleLiquidateEvent)
+  .onEventBorrow(async (event, ctx) => {
+    const { assets, shares, caller, onBehalf, receiver, id } = event.args;
+    const poolState = await getProtocolState(ctx, 0n, event.name);
+    await updateOne(
+      ctx,
+      poolState,
+      onBehalf,
+      PositionType.Borrow,
+      shares,
+      event.name,
+    );
+  })
+  .onEventSupply(async (event, ctx) => {
+    const { assets, shares, caller, onBehalf, id } = event.args;
+    const poolState = await getProtocolState(ctx, 0n, event.name);
+    await updateOne(
+      ctx,
+      poolState,
+      onBehalf,
+      PositionType.Supply,
+      shares,
+      event.name,
+    );
+  })
+  .onEventWithdraw(async (event, ctx) => {
+    const { assets, shares, caller, onBehalf, receiver, id } = event.args;
+    const poolState = await getProtocolState(ctx, 0n, event.name);
+    await updateOne(
+      ctx,
+      poolState,
+      onBehalf,
+      PositionType.Supply,
+      -shares,
+      event.name,
+    );
+  })
+  .onEventRepay(async (event, ctx) => {
+    const { assets, shares, caller, onBehalf, id } = event.args;
+    const poolState = await getProtocolState(ctx, 0n, event.name);
+    await updateOne(
+      ctx,
+      poolState,
+      onBehalf,
+      PositionType.Borrow,
+      -shares,
+      event.name,
+    );
+  })
+  .onEventSupplyCollateral(async (event, ctx) => {
+    const { assets, caller, onBehalf, id } = event.args;
+    const poolState = await getProtocolState(ctx, assets, event.name);
+    await updateOne(
+      ctx,
+      poolState,
+      onBehalf,
+      PositionType.Collateral,
+      assets,
+      event.name,
+    );
+  })
+  .onEventWithdrawCollateral(async (event, ctx) => {
+    const { assets, caller, onBehalf, receiver, id } = event.args;
+    const poolState = await getProtocolState(ctx, -assets, event.name);
+    await updateOne(
+      ctx,
+      poolState,
+      onBehalf,
+      PositionType.Collateral,
+      -assets,
+      event.name,
+    );
+  })
+  .onEventLiquidate(async (event, ctx) => {
+    const {
+      id,
+      caller,
+      borrower,
+      repaidAssets,
+      repaidShares,
+      seizedAssets,
+      badDebtAssets,
+      badDebtShares,
+    } = event.args;
+    const poolState = await getProtocolState(ctx, -seizedAssets, event.name);
+    await updateOne(
+      ctx,
+      poolState,
+      borrower,
+      PositionType.Borrow,
+      -repaidShares,
+      event.name,
+    );
+    await updateOne(
+      ctx,
+      poolState,
+      borrower,
+      PositionType.Collateral,
+      -seizedAssets,
+      event.name,
+    );
+  })
   .onEventAccrueInterest(handleAccrueInterestEvent)
   .onTimeInterval((_, ctx) => updateAll(ctx, "TimeInterval"), 4 * 60, 4 * 60);
-
-// Event Handlers
-async function handleUserEvent(event: MorphoUserEvent, ctx: MorphoContext) {
-  if (event.args.id === config.marketId) {
-    const accountAddress = event.args.onBehalf;
-    const protocolState = await getProtocolState(ctx, event.name);
-    await updateOne(ctx, protocolState, accountAddress, event.name);
-  }
-}
-
-async function handleLiquidateEvent(event: LiquidateEvent, ctx: MorphoContext) {
-  if (event.args.id === config.marketId) {
-    const accountAddress = event.args.borrower;
-    const protocolState = await getProtocolState(ctx, event.name);
-    await updateOne(ctx, protocolState, accountAddress, event.name);
-  }
-}
 
 async function handleAccrueInterestEvent(
   event: AccrueInterestEvent,
@@ -70,19 +144,19 @@ async function handleAccrueInterestEvent(
 }
 
 async function updateAll(ctx: MorphoContext, triggerEvent: string) {
-  const poolState = await getProtocolState(ctx, triggerEvent);
-  const positions = await ctx.store.list(MorphoAccount);
-  let newPositions: MorphoAccount[] = [];
+  const poolState = await getProtocolState(ctx, 0n, triggerEvent);
+  const positions = await ctx.store.list(PositionState);
+  let newPositions: PositionState[] = [];
   positions.map(async (position) => {
-    const newposition = new MorphoAccount({
+    const newposition = new PositionState({
       id: position.id,
+      address: position.address,
+      type: position.type,
       updatedAt: BigInt(ctx.timestamp.getTime()),
-      collateralBalance: position.collateralBalance,
-      supplyBalance: position.supplyBalance,
-      loanBalance: position.loanBalance,
+      balance: position.balance,
     });
     newPositions.push(newposition);
-    processMorphoPosition(ctx, position, newposition, triggerEvent);
+    processPosition(ctx, poolState, position, newposition, triggerEvent);
   });
   await Promise.all([ctx.store.upsert(newPositions)]);
 }
@@ -91,81 +165,44 @@ async function updateOne(
   ctx: MorphoContext,
   poolState: MorphoState,
   address: string,
-  // positionType: PositionType,
-  // deltaAmount: bigint,
+  positionType: PositionType,
+  deltaAmount: bigint,
   triggerEvent: string,
 ) {
-  if (isProtocolAddress(address)) {
-    return;
-  }
-
-  // get all 4 positions
-  let position = await ctx.store.get(MorphoAccount, address);
-  // if address not initialized, we initialize all 4 positions
+  const id = address + "_" + positionType;
+  let position = await ctx.store.get(PositionState, id);
   if (!position) {
-    position = new MorphoAccount({
-      id: address,
+    position = new PositionState({
+      id: id,
+      type: positionType,
+      address: address,
       updatedAt: BigInt(ctx.timestamp.getTime()),
-      collateralBalance: BigDecimal(0),
-      supplyBalance: BigDecimal(0),
-      loanBalance: BigDecimal(0),
+      balance: BigDecimal(0),
     });
   }
 
-  // TODO: write position latest logic
-  const newPosition: MorphoAccount = await getUserState(
-    ctx,
-    poolState,
-    address,
-  );
+  const decimals = positionTypeToTokenConfig(positionType).token.decimals + 6;
+  const balance = position.balance.plus(deltaAmount.scaleDown(decimals));
 
-  // update points and positions
-  processMorphoPosition(ctx, position, newPosition, triggerEvent);
-  if (
-    newPosition.collateralBalance.eq(0) &&
-    newPosition.loanBalance.eq(0) &&
-    newPosition.supplyBalance.eq(0)
-  ) {
-    await ctx.store.delete(MorphoAccount, newPosition.id as string);
+  const newPosition = new PositionState({
+    id: id,
+    address: address,
+    type: positionType,
+    updatedAt: BigInt(ctx.timestamp.getTime()),
+    balance: balance,
+  });
+
+  processPosition(ctx, poolState, position, newPosition, triggerEvent);
+  if (newPosition.balance.eq(0)) {
+    await ctx.store.delete(PositionState, newPosition.id as string);
   } else {
     await ctx.store.upsert(newPosition);
   }
 }
 
-function processMorphoPosition(
-  ctx: MorphoContext,
-  oldMorphoAccount: MorphoAccount,
-  newMorphoAccount: MorphoAccount,
-  triggerEvent: string,
-) {
-  Object.values(PositionType).map((positionType) => {
-    const address = oldMorphoAccount.id as string;
-    const oldBalance = positionTypeToBalance(oldMorphoAccount, positionType);
-    const newBalance = positionTypeToBalance(newMorphoAccount, positionType);
-    if (oldBalance.eq(0) && newBalance.eq(0)) {
-      return;
-    }
-    const oldPosition = new PositionState({
-      id: address + "_" + positionType,
-      address: address,
-      type: positionType,
-      updatedAt: oldMorphoAccount.updatedAt,
-      balance: oldBalance,
-    });
-    const newPosition = new PositionState({
-      id: address + "_" + positionType,
-      address: address,
-      type: positionType,
-      updatedAt: newMorphoAccount.updatedAt,
-      balance: newBalance,
-    });
-    processPosition(ctx, oldPosition, newPosition, triggerEvent);
-  });
-}
-
 function processPosition(
   ctx: MorphoContext,
-  // poolState: FraxlendState,
+  poolState: MorphoState,
   oldPosition: PositionState,
   newPosition: PositionState,
   triggerEvent: string,
@@ -175,8 +212,7 @@ function processPosition(
   const deltaSeconds = (newUpdatedAt - prevUpdatedAt) / 1000n;
   const hoursElapsed = deltaSeconds.asBigDecimal().div(3600);
 
-  // const rate = positionTypeToTokenRate(oldPosition.type, poolState);
-  const rate = BigDecimal(1);
+  const rate = positionTypeToTokenRate(oldPosition.type, poolState);
   const oldTokenBalances = [oldPosition.balance.times(rate)];
   const newTokenBalances = [newPosition.balance.times(rate)];
   const pointMap = [positionTypeToTokenConfig(oldPosition.type).points];
@@ -227,8 +263,7 @@ function processPosition(
   );
 
   const newBalanceUSD = newPosition.balance.times(
-    // positionTypeToTokenRate(oldPosition.type, poolState),
-    1,
+    positionTypeToTokenRate(oldPosition.type, poolState),
   );
   const balanceBreakdown: BalanceOutput[] = [];
 
@@ -250,17 +285,17 @@ function processPosition(
   });
 }
 
-function positionTypeToBalance(
-  morphoAccount: MorphoAccount,
+function positionTypeToTokenRate(
   positionType: PositionType,
+  poolState: MorphoState,
 ): BigDecimal {
   switch (positionType) {
     case PositionType.Collateral:
-      return morphoAccount.collateralBalance;
+      return BigDecimal(1);
     case PositionType.Supply:
-      return morphoAccount.supplyBalance;
+      return poolState.supplyToSharesRatio;
     case PositionType.Borrow:
-      return morphoAccount.loanBalance;
+      return poolState.loanToSharesRatio;
     default:
       throw new Error(`Unknown position type: ${positionType}`);
   }
