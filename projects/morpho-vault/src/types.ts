@@ -1,5 +1,6 @@
 import { BigDecimal } from "@sentio/sdk";
 import { EthChainId, EthContext } from "@sentio/sdk/eth";
+import { Token } from "@uniswap/sdk-core";
 import { BytesLike } from "ethers";
 
 export type Id = "felix_vault_usdhl_999";
@@ -7,13 +8,12 @@ export type Id = "felix_vault_usdhl_999";
 export interface ERCConfig {
   network: EthChainId;
   tokenAddress: string;
-  underlyingAddress: string;
   decimals: number;
   startBlock: number;
   points: PointInfo[];
   morphoBlueAddress: string;
   marketId: BytesLike;
-  loanDecimals: number;
+  supplyToken: Token;
 }
 
 // ERC20 State
@@ -51,4 +51,10 @@ export interface GroupedPoints {
 export interface AprOutput {
   aprId: "supply" | "reward" | "underlying" | "borrow";
   apr: BigDecimal;
+}
+export interface BalanceOutput {
+  token: string;
+  symbol: string;
+  native: BigDecimal;
+  usd: BigDecimal;
 }

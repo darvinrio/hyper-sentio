@@ -1,6 +1,6 @@
 import { EthContext, isNullAddress } from "@sentio/sdk/eth";
 import { BigDecimal } from "@sentio/sdk";
-import { AprOutput, ERC20State } from "./types.js";
+import { AprOutput, BalanceOutput, ERC20State } from "./types.js";
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
@@ -15,7 +15,8 @@ export async function getProtocolState(
   triggerEvent: string = "Transfer",
 ): Promise<ERC20State> {
   const currentTimestamp = ctx.timestamp.getTime();
-  const { morphoBlueAddress, marketId, loanDecimals } = config;
+  const { morphoBlueAddress, marketId } = config;
+  const loanDecimals = config.supplyToken.decimals;
 
   const morphoBlue = getMorphoContractOnContext(ctx, morphoBlueAddress);
   const [marketParams, marketState] = await Promise.all([
@@ -87,11 +88,20 @@ export async function getProtocolState(
   ).scaleDown(config.decimals);
   const newRatio = supplyBalance.div(vaultSupply);
 
+  const supplyBreakdown: BalanceOutput[] = [
+    {
+      token: config.supplyToken.address,
+      symbol: config.supplyToken.symbol ?? "",
+      native: supplyBalance,
+      usd: supplyBalance,
+    },
+  ];
+
   ctx.eventLogger.emit("protocol_state", {
     triggerEvent,
     // protocol status
     supply: supplyBalance,
-    supplyBreakdown: JSON.stringify([]),
+    supplyBreakdown: JSON.stringify(supplyBreakdown),
     exchangeRate: newRatio,
     rateLastUpdatedAt: BigInt(currentTimestamp),
     apr: JSON.stringify(supplyAprOutput),
