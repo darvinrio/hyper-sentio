@@ -10,13 +10,6 @@ export interface ERCConfig {
   decimals: number;
   startBlock: number;
   points: PointInfo[];
-  /**
-   * An async function that takes a EthContext, triggerEvent and returns a ERC20State.
-   * @param ctx EthContext
-   * @returns A Promise that resolves to ERC20State at EthContext ctx.
-   */
-  // stateQuery: (ctx: EthContext) => Promise<ERC20State>;
-  lendingPool: string;
 }
 
 // ERC20 State
