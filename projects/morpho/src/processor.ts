@@ -325,7 +325,7 @@ function positionTypeToTokenConfig(positionType: PositionType): TokenConfig {
     case PositionType.Collateral:
       return config.collateral;
     case PositionType.Supply:
-      return config.loan;
+      return config.supply;
     case PositionType.Borrow:
       return config.loan;
     default:

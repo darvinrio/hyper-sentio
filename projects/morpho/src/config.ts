@@ -38,6 +38,15 @@ export const configs: Record<Id, MorphoConfig> = {
         },
       ],
     },
+    supply: {
+      token: new Token(
+        999,
+        "0xb50A96253aBDF803D85efcDce07Ad8becBc52BD5",
+        6,
+        "USDHL",
+      ),
+      points: [],
+    },
     loan: {
       token: new Token(
         999,

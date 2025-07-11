@@ -18,6 +18,7 @@ export interface MorphoConfig {
   vault: string;
   marketId: BytesLike;
   collateral: TokenConfig;
+  supply: TokenConfig;
   loan: TokenConfig;
   startBlock: number;
 }
