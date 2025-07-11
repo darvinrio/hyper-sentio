@@ -5,7 +5,7 @@ import { BigDecimal } from "@sentio/sdk";
 export const configs: Record<Id, ERCConfig> = {
   felix_vault_usdhl_999: {
     network: EthChainId.HYPER_EVM,
-    decimals: 6,
+    decimals: 18,
     tokenAddress: "0x66c71204B70aE27BE6dC3eb41F9aF5868E68fDb6",
     underlyingAddress: "0xb50A96253aBDF803D85efcDce07Ad8becBc52BD5",
     startBlock: 7852829,
