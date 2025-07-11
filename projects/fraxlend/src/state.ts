@@ -2,7 +2,7 @@ import { EthContext } from "@sentio/sdk/eth";
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import { getFraxLendPairContractOnContext } from "./types/eth/fraxlendpair.js";
-import { FraxlendState } from "./types.js";
+import { BalanceOutput, FraxlendState } from "./types.js";
 import { PositionType } from "./schema/schema.js";
 import { BigDecimal } from "@sentio/sdk";
 
@@ -79,12 +79,37 @@ export async function getProtocolState(
     },
   ];
 
+  const borrowBreakdown: BalanceOutput[] = [
+    {
+      token: config.borrowable.token.address,
+      symbol: config.borrowable.token.symbol ?? "",
+      native: totalBorrowAmount,
+      usd: totalBorrowAmount,
+    },
+  ];
+  const supplyBreakdown: BalanceOutput[] = [
+    {
+      token: config.supply.token.address,
+      symbol: config.supply.token.symbol ?? "",
+      native: totalSupplyAmount,
+      usd: totalSupplyAmount,
+    },
+  ];
+  const collateralBreakdown: BalanceOutput[] = [
+    {
+      token: config.collateral.token.address,
+      symbol: config.collateral.token.symbol ?? "",
+      native: totalCollateral,
+      usd: totalCollateral,
+    },
+  ];
+
   ctx.eventLogger.emit("protocol_state", {
     triggerEvent,
     // protocol status
     sub_protocol_id: PositionType.Collateral,
     supply: totalCollateral,
-    supplyBreakdown: JSON.stringify([]),
+    supplyBreakdown: JSON.stringify(collateralBreakdown),
     exchangeRate: BigDecimal(1),
     rateLastUpdatedAt: BigInt(lastTimestamp),
     apr: JSON.stringify([]),
@@ -97,7 +122,7 @@ export async function getProtocolState(
     // protocol status
     sub_protocol_id: PositionType.Supply,
     supply: totalAssetShares,
-    supplyBreakdown: JSON.stringify([]),
+    supplyBreakdown: JSON.stringify(supplyBreakdown),
     exchangeRate: BigDecimal(supplyExchangeRate),
     rateLastUpdatedAt: BigInt(lastTimestamp),
     apr: JSON.stringify(supplyAprOutput),
@@ -110,7 +135,7 @@ export async function getProtocolState(
     // protocol status
     sub_protocol_id: PositionType.Borrow,
     supply: totalBorrowShares,
-    supplyBreakdown: JSON.stringify([]),
+    supplyBreakdown: JSON.stringify(borrowBreakdown),
     exchangeRate: BigDecimal(borrowExchangeRate),
     rateLastUpdatedAt: BigInt(lastTimestamp),
     apr: JSON.stringify(borrowAprOutput),
