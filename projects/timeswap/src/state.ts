@@ -14,6 +14,7 @@ import { getTimeswapV2OptionContractOnContext } from "./types/eth/timeswapv2opti
 import { getTimeswapV2PoolContractOnContext } from "./types/eth/timeswapv2pool.js";
 import { BigDecimal } from "@sentio/sdk";
 import { sqrtInterestRateToAPR } from "./helpers.js";
+import { BalanceOutput } from "./types.js";
 
 const config = configs[deploymentID];
 
@@ -120,12 +121,46 @@ export async function getProtocolState(
     },
   ];
 
+
+  const borrowBreakdown: BalanceOutput[] = [
+    {
+      token: config.token1.token.address,
+      symbol: config.token1.token.symbol ?? "",
+      native: totalBorrow,
+      usd: totalBorrow,
+    },
+  ];
+  const supplyBreakdown: BalanceOutput[] = [
+    {
+      token: config.token1.token.address,
+      symbol: config.token1.token.symbol ?? "",
+      native: totalSupply,
+      usd: totalSupply,
+    },
+  ];
+  const collateralBreakdown: BalanceOutput[] = [
+    {
+      token: config.token0.token.address,
+      symbol: config.token0.token.symbol ?? "",
+      native: totalCollateral,
+      usd: totalCollateral,
+    },
+  ];
+  const liquidityBreakdown: BalanceOutput[] = [
+    {
+      token: config.token1.token.address,
+      symbol: config.token1.token.symbol ?? "",
+      native: liqudityTvl,
+      usd: liqudityTvl,
+    },
+  ];
+
   ctx.eventLogger.emit("protocol_state", {
     triggerEvent,
     // protocol status
     sub_protocol_id: PositionType.Collateral,
     supply: totalCollateral,
-    supplyBreakdown: JSON.stringify([]),
+    supplyBreakdown: JSON.stringify(collateralBreakdown),
     exchangeRate: BigDecimal(1),
     rateLastUpdatedAt: BigInt(currentTimestamp),
     apr: JSON.stringify([]),
@@ -138,7 +173,7 @@ export async function getProtocolState(
     // protocol status
     sub_protocol_id: PositionType.Borrow,
     supply: totalBorrow,
-    supplyBreakdown: JSON.stringify([]),
+    supplyBreakdown: JSON.stringify(borrowBreakdown),
     exchangeRate: BigDecimal(1),
     rateLastUpdatedAt: BigInt(currentTimestamp),
     apr: JSON.stringify(borrowAprOutput),
@@ -151,7 +186,7 @@ export async function getProtocolState(
     // protocol status
     sub_protocol_id: PositionType.Supply,
     supply: totalSupply,
-    supplyBreakdown: JSON.stringify([]),
+    supplyBreakdown: JSON.stringify(supplyBreakdown),
     exchangeRate: BigDecimal(1),
     rateLastUpdatedAt: BigInt(currentTimestamp),
     apr: JSON.stringify(supplyAprOutput),
@@ -164,7 +199,7 @@ export async function getProtocolState(
     // protocol status
     sub_protocol_id: PositionType.Liquidity,
     supply: liqudityTvl,
-    supplyBreakdown: JSON.stringify([]),
+    supplyBreakdown: JSON.stringify(liquidityBreakdown),
     exchangeRate: BigDecimal(1),
     rateLastUpdatedAt: BigInt(currentTimestamp),
     apr: JSON.stringify([]),
