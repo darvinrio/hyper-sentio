@@ -110,7 +110,7 @@ FraxLendPairProcessor.bind({
       poolState,
       _borrower,
       PositionType.Borrow,
-      -_sharesToLiquidate,
+      0n,
       event.name,
     );
     await updateOne(
@@ -118,7 +118,7 @@ FraxLendPairProcessor.bind({
       poolState,
       _borrower,
       PositionType.Collateral,
-      -_collateralForLiquidator,
+      0n,
       event.name,
     );
   })
