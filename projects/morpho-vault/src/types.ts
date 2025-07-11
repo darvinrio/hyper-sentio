@@ -1,7 +1,8 @@
 import { BigDecimal } from "@sentio/sdk";
 import { EthChainId, EthContext } from "@sentio/sdk/eth";
+import { BytesLike } from "ethers";
 
-export type Id = "hyperlend_usde_999";
+export type Id = "felix_vault_usdhl_999";
 
 export interface ERCConfig {
   network: EthChainId;
@@ -10,6 +11,9 @@ export interface ERCConfig {
   decimals: number;
   startBlock: number;
   points: PointInfo[];
+  morphoBlueAddress: string;
+  marketId: BytesLike;
+  loanDecimals: number;
 }
 
 // ERC20 State
@@ -26,7 +30,7 @@ export interface PointInfo {
   pointId: string;
   startTimestamp: bigint;
   endTimestamp: bigint;
-  baseRatePerHour: number;
+  baseRatePerHour: number | BigDecimal;
   multiplier: number;
 }
 

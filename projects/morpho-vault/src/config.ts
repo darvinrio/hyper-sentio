@@ -1,47 +1,35 @@
 import { EthChainId } from "@sentio/sdk/eth";
 import { Id, ERCConfig } from "./types.js";
+import { BigDecimal } from "@sentio/sdk";
 
 export const configs: Record<Id, ERCConfig> = {
-  hyperlend_usde_999: {
+  felix_vault_usdhl_999: {
     network: EthChainId.HYPER_EVM,
-    decimals: 18,
-    tokenAddress: "0x333819c04975554260AaC119948562a0E24C2bd6",
-    underlyingAddress: "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
-    startBlock: 3503064, // May 07 2025 20:53:00 PM (+05:30 UTC)
-    lendingPool: "0x00A89d7a5A02160f20150EbEA7a2b5E4879A1A8b",
+    decimals: 6,
+    tokenAddress: "0x66c71204B70aE27BE6dC3eb41F9aF5868E68fDb6",
+    underlyingAddress: "0xb50A96253aBDF803D85efcDce07Ad8becBc52BD5",
+    startBlock: 7852829,
+    morphoBlueAddress: "0x68e37dE8d93d3496ae143F2E900490f6280C57cD",
+    marketId:
+      "0xe500760b79e397869927a5275d64987325faae43326daf6be5a560184e30a521",
+    loanDecimals: 6,
     // points: [],
     points: [
-      {
-        campaignId: "invariant",
-        pointId: "invariant",
-        startTimestamp: BigInt(0) * 1000n, // from beginning
-        endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
-        baseRatePerHour: 1,
-        multiplier: 1,
-      },
       {
         campaignId: "base_campaign",
         pointId: "wave",
         startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
         endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
-        baseRatePerHour: 10,
+        baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
         multiplier: 1,
       },
       {
-        campaignId: "first_month_extra_2x_boost",
+        campaignId: "lp_campaign",
         pointId: "wave",
-        startTimestamp: BigInt(0), // from beginning
-        endTimestamp: BigInt(1749309780) * 1000n, // June 07 2025 20:53:00 PM (+05:30 UTC)
-        baseRatePerHour: 10,
-        multiplier: 2,
-      },
-      {
-        campaignId: "swell_june_first_7_days",
-        pointId: "swell",
-        startTimestamp: BigInt(1748716200) * 1000n, // June 01 2025 00:00:00 PM (+05:30 UTC)
-        endTimestamp: BigInt(1748716200) * 1000n, // June 06 2025 23:59:59 PM (+05:30 UTC)
-        baseRatePerHour: 4,
-        multiplier: 10,
+        startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
+        endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
+        baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
+        multiplier: 1.5,
       },
     ],
   },
