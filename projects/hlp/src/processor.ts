@@ -47,6 +47,7 @@ ERC20Processor.bind({
   })
   .onTimeInterval(
     async (_, ctx) => {
+      await processStateUpdate(ctx, 0n, 0n, "TimeInterval");
       await updateAllAccounts(ctx, "TimeInterval");
     },
     4 * 60, // 4 hours
