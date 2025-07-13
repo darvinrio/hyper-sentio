@@ -86,24 +86,25 @@ export async function getProtocolState(
     config.poolPairAddress,
   );
 
-  const [
-    collateral,
-    some,
-    supply,
-    sqrtInterestRate,
-    [poolLongAmount, poolShortAmount],
-  ] = await Promise.all([
-    v2Option.totalPosition(config.strike.rate, config.maturity, 0),
-    v2Option.totalPosition(config.strike.rate, config.maturity, 1),
-    v2Option.totalPosition(config.strike.rate, config.maturity, 2),
-    v2Pool.sqrtInterestRate(config.strike.rate, config.maturity),
-    v2Pool.totalPositions(config.strike.rate, config.maturity),
-  ]);
+  const [collateral, some, supply, sqrtInterestRate, lpLiq] = await Promise.all(
+    [
+      v2Option.totalPosition(config.strike.rate, config.maturity, 0),
+      v2Option.totalPosition(config.strike.rate, config.maturity, 1),
+      v2Option.totalPosition(config.strike.rate, config.maturity, 2),
+      v2Pool.sqrtInterestRate(config.strike.rate, config.maturity),
+      v2Option.positionOf(
+        config.strike.rate,
+        config.maturity,
+        config.v2TimeswapLPTokenAddress,
+        2,
+      ),
+    ],
+  );
 
   const totalCollateral = collateral.scaleDown(config.token0.token.decimals);
   const totalSupply = supply.scaleDown(config.token1.token.decimals);
   const apr = sqrtInterestRateToAPR(sqrtInterestRate);
-  const liqudityTvl = poolLongAmount.scaleDown(config.token1.token.decimals);
+  const liqudityTvl = lpLiq.scaleDown(config.token1.token.decimals);
   const totalBorrow = totalCollateral.times(
     config.strike.zeroToOne.scaleDown(config.token1.token.decimals),
   );
@@ -120,7 +121,6 @@ export async function getProtocolState(
       apr: apr,
     },
   ];
-
 
   const borrowBreakdown: BalanceOutput[] = [
     {
