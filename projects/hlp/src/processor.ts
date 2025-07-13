@@ -79,7 +79,7 @@ if (config.atomicWithdrawal) {
         amount: event.args.amount,
         deadline: event.args.deadline,
         minPrice: event.args.minPrice,
-        timestamp: event.args.timestamp,
+        evtTimestamp: event.args.timestamp,
       });
     })
     .onEventAtomicRequestFulfilled(async (event, ctx) => {
@@ -90,7 +90,7 @@ if (config.atomicWithdrawal) {
         wantToken: event.args.wantToken,
         offerAmountSpent: event.args.offerAmountSpent,
         wantAmountReceived: event.args.wantAmountReceived,
-        timestamp: event.args.timestamp,
+        evtTimestamp: event.args.timestamp,
       });
     });
 }
