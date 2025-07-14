@@ -1,16 +1,17 @@
 import { BigDecimal } from "@sentio/sdk";
 import { EthChainId } from "@sentio/sdk/eth";
 import { Token } from "@uniswap/sdk-core";
+import { BytesLike } from "ethers";
 
-export type Id =
-  | "bunni_eth_weeth_8453";
+export type Id = "bunni_eth_weeth_8453";
 
 export interface BunniConfig {
   network: EthChainId;
   poolAddress: string;
   poolDecimals: number;
   bunniHub: string;
-  poolId: string;
+  bunniHook: string;
+  poolId: BytesLike;
   startBlock: number;
   tokens: TokenConfig[];
 }

@@ -8,8 +8,10 @@ export const configs: Record<Id, BunniConfig> = {
     network: EthChainId.BASE,
     poolAddress: "0x8CEcF7e361d4545AF3e288AcDAc303363d08C855",
     poolDecimals: 18,
-    poolId: "0xa7654bd36dd1ea5da2a6a93adc36a6ddf1b0430039ed10ec655a5ab06fc0d2a3",
+    poolId:
+      "0xa7654bd36dd1ea5da2a6a93adc36a6ddf1b0430039ed10ec655a5ab06fc0d2a3",
     bunniHub: "0x000000DCeb71f3107909b1b748424349bfde5493",
+    bunniHook: "0x0010d0D5dB05933Fa0D9F7038D365E1541a41888",
     startBlock: 25952628,
     tokens: [
       // ETH
@@ -65,7 +67,7 @@ export const configs: Record<Id, BunniConfig> = {
             multiplier: 1,
           },
         ],
-      }
+      },
     ],
   },
 };
