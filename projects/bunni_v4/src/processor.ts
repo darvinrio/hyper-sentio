@@ -44,7 +44,7 @@ ERC20Processor.bind({
 
 BunniHookProcessor.bind({
   network: config.network,
-  address: config.poolAddress,
+  address: config.bunniHook,
   startBlock: config.startBlock,
 }).onEventSwap(async (event, ctx) => {
   const id = event.args.id;
