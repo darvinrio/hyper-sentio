@@ -80,9 +80,10 @@ if (config.equilibria) {
     network: config.network,
     address: config.equilibria.rewardPool,
     startBlock: config.equilibria.startBlock,
-  }).onEventStaked(async (event, ctx) => {
-    const { _user, _amount } = event.args;
-    const poolState = await getProtocolState(ctx, "Transfer");
+  })
+    .onEventStaked(async (event, ctx) => {
+      const { _user, _amount } = event.args;
+      const poolState = await getProtocolState(ctx, "Transfer");
       await updateOne(
         ctx,
         poolState,
@@ -91,10 +92,10 @@ if (config.equilibria) {
         _amount,
         "EquilibriaTransfer",
       );
-  })
-  .onEventWithdrawn(async (event, ctx) => {
-    const { _user, _amount } = event.args;
-    const poolState = await getProtocolState(ctx, "Transfer");
+    })
+    .onEventWithdrawn(async (event, ctx) => {
+      const { _user, _amount } = event.args;
+      const poolState = await getProtocolState(ctx, "Transfer");
       await updateOne(
         ctx,
         poolState,
@@ -103,7 +104,7 @@ if (config.equilibria) {
         -_amount,
         "EquilibriaTransfer",
       );
-  })
+    });
 }
 
 async function updateAll(ctx: EthContext, triggerEvent: string) {
@@ -152,9 +153,7 @@ async function updateOne(
     });
   }
 
-  const balance = position.balance.plus(
-    deltaAmount.scaleDown(config.decimals),
-  );
+  const balance = position.balance.plus(deltaAmount.scaleDown(config.decimals));
   const newBalanceBreakdown = poolState.supplyBreakdown.map((tokenBalance) =>
     tokenBalance.native.times(balance).div(poolState.supply),
   );

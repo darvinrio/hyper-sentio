@@ -2,8 +2,7 @@ import { BigDecimal } from "@sentio/sdk";
 import { EthChainId } from "@sentio/sdk/eth";
 import { Token } from "@uniswap/sdk-core";
 
-export type Id =
-  | "pendlelp_rsweth_20260626_1"
+export type Id = "pendlelp_rsweth_20260626_1";
 
 export interface PendleConfig {
   network: EthChainId;
@@ -26,7 +25,7 @@ export interface PendleConfig {
     rewardPool: string;
     startBlock: number;
   };
-  points: PointInfo[]
+  points: PointInfo[];
 }
 
 // Pool State
