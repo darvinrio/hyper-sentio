@@ -96,7 +96,9 @@ async function updateOne(
       type: positionType,
       updatedAt: BigInt(ctx.timestamp.getTime()),
       balance: BigDecimal(0),
-      tokenBalances: [],
+      tokenBalances: poolState.supplyBreakdown.map((tokenBalance) =>
+        BigDecimal(0),
+      ),
     });
   }
 
