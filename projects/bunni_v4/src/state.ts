@@ -6,6 +6,7 @@ import { deploymentID } from "./deployment.js";
 import { AprOutput, BalanceOutput, PoolState } from "./types.js";
 import { getBunniHubContractOnContext } from "./types/eth/bunnihub.js";
 import { getBunniTokenContractOnContext } from "./types/eth/bunnitoken.js";
+import { PositionType } from "./schema/schema.js";
 
 const config = configs[deploymentID];
 
@@ -64,7 +65,7 @@ export async function getProtocolState(
   ctx.eventLogger.emit("protocol_state", {
     triggerEvent,
     // protocol status
-    sub_protocol_id: "",
+    sub_protocol_id: PositionType.LP,
     supply: supply,
     supplyBreakdown: JSON.stringify(poolState.supplyBreakdown),
     exchangeRate,
