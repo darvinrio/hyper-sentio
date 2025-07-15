@@ -33,9 +33,9 @@ export interface PendleConfig {
 export interface PoolState {
   supply: BigDecimal;
   supplyBreakdown: BalanceOutput[];
-  apr: AprOutput[];
-  usdPrices: BigDecimal[];
-  tokenToSupplyRatios: BigDecimal[];
+  // apr: AprOutput[];
+  // usdPrices: BigDecimal[];
+  // tokenToSupplyRatios: BigDecimal[];
   // ethPrice: BigDecimal;
 }
 

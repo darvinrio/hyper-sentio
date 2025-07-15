@@ -1,0 +1,173 @@
+import { EthContext } from "@sentio/sdk/eth";
+import { BigDecimal } from "@sentio/sdk";
+
+import { configs } from "./config.js";
+import { deploymentID } from "./deployment.js";
+import { AprOutput, BalanceOutput, PoolState } from "./types.js";
+import { PositionType } from "./schema/schema.js";
+import { getPendleMarketV3ContractOnContext } from "./types/eth/pendlemarketv3.js";
+import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
+import { getPTRate } from "./pendle_utils.js";
+
+const config = configs[deploymentID];
+
+export async function getProtocolState(
+  ctx: EthContext,
+  triggerEvent: string = "Transfer",
+): Promise<PoolState> {
+  const tokenPrice = BigDecimal(1)
+  const pendleMarket = getPendleMarketV3ContractOnContext(ctx, config.LP);
+  const promises = [
+    pendleMarket.totalSupply(),
+    // PENDLE
+    // getYTPrice(ctx, config.YT),
+    getERC20ContractOnContext(ctx, config.SY).balanceOf(config.LP),
+    getERC20ContractOnContext(ctx, config.PT).balanceOf(config.LP),
+    pendleMarket.totalActiveSupply(),
+    // PENPIE
+    pendleMarket.balanceOf(config.penpie.proxy),
+    pendleMarket.activeBalance(config.penpie.proxy),
+    ctx.blockNumber < config.penpie.startBlock
+      ? 0n
+      : getERC20ContractOnContext(
+            ctx,
+            config.penpie.receiptToken,
+          ).totalSupply(),
+    // EQB
+    pendleMarket.balanceOf(config.equilibria.proxy),
+    pendleMarket.activeBalance(config.equilibria.proxy),
+    ctx.blockNumber < config.equilibria.startBlock
+      ? 0n
+      : getERC20ContractOnContext(
+            ctx,
+            config.equilibria.rewardPool,
+          ).totalSupply(),
+  ];
+
+  const promisedValues =
+    await Promise.all(promises);
+  const [
+    totalSupply,
+    // pendle
+    // ytRatio,
+    // ptPrice,
+    syBalance,
+    ptBalance,
+    totalActiveBalance,
+    // penpie
+    penpieBalance,
+    penpieActiveBalance,
+    penpieSupply,
+    // eqb
+    eqbBalance,
+    eqbActiveBalance,
+    eqbSupply,
+  ] = promisedValues.map((value) => value.scaleDown(config.decimals))
+  const ptPrice = await getPTRate(ctx, config.PT, config.LP, config.expiry);
+
+  const syRatio = syBalance.div(totalSupply);
+  const syActiveRatio = syBalance.div(totalActiveBalance);
+  const penpieRatio = penpieBalance.div(penpieSupply);
+  const penpieActiveRatio = penpieActiveBalance.div(penpieSupply);
+  const eqbRatio = eqbBalance.div(eqbSupply)
+  const eqbActiveRatio = eqbActiveBalance.div(eqbSupply);
+  const lpToUnderlying = syBalance
+  .plus(ptBalance.times(ptPrice))
+  .div(totalSupply);
+  const usdPrice = BigDecimal(1)
+
+  const ptUsd = ptBalance.times(ptPrice).times(usdPrice)
+  const syUsd = syBalance.times(usdPrice)
+  const supplyBreakdown: BalanceOutput[] = [
+    {
+        token: config.SY,
+        symbol: "SY",
+        native: syBalance,
+        usd: syUsd
+    },
+    {
+        token: config.PT,
+        symbol: "PT",
+        native: ptBalance,
+        usd: ptUsd
+    },
+  ];
+
+  const usdTvl = ptUsd.plus(syUsd);
+  const apr: AprOutput[] = []
+  const exchangeRate = BigDecimal(1) 
+  const rateLastUpdatedAt = BigInt(ctx.timestamp.getTime())
+
+  const poolState = {
+    supply: totalSupply,
+    supplyBreakdown: supplyBreakdown,
+  };
+  ctx.eventLogger.emit("protocol_state", {
+    triggerEvent,
+    // protocol status
+    sub_protocol_id: PositionType.LP,
+    supply: totalSupply,
+    supplyBreakdown: JSON.stringify(poolState.supplyBreakdown),
+    exchangeRate,
+    rateLastUpdatedAt,
+    apr: JSON.stringify(apr),
+    // tokenPrices: JSON.stringify(tokenPrices),
+    // tokenToSupplyRatios: JSON.stringify(tokenToSupplyRatios),
+    // earnAPI
+    supplyUsd: usdTvl,
+  });
+  logOthers(ctx, poolState, triggerEvent, exchangeRate, rateLastUpdatedAt, [
+    {
+      type: PositionType.EQB,
+      balance: eqbBalance,
+    },
+    {
+      type: PositionType.PNP,
+      balance: penpieBalance,
+    },
+  ]);
+  return poolState;
+}
+
+function logOthers(
+  ctx: EthContext,
+  poolState: PoolState,
+  triggerEvent: string,
+  exchangeRate: BigDecimal,
+  rateLastUpdatedAt: BigInt,
+  balanceMap: { type: PositionType; balance: BigDecimal }[],
+) {
+  balanceMap.map((subProtocol) => {
+    const balance = subProtocol.balance;
+    if (balance.eq(0)) {
+      return;
+    }
+    let usdTvl = BigDecimal(0);
+    const balanceBreakdown = poolState.supplyBreakdown.map((tokenBalance) => {
+      usdTvl = usdTvl.plus(
+        tokenBalance.usd.times(balance).div(poolState.supply),
+      );
+      return {
+        token: tokenBalance.token,
+        symbol: tokenBalance.symbol,
+        native: tokenBalance.native.times(balance).div(poolState.supply),
+        usd: tokenBalance.usd.times(balance).div(poolState.supply),
+      };
+    });
+    const apr: AprOutput[] = []
+    ctx.eventLogger.emit("protocol_state", {
+      triggerEvent,
+      // protocol status
+      sub_protocol_id: subProtocol.type,
+      supply: balance,
+      supplyBreakdown: JSON.stringify(balanceBreakdown),
+      exchangeRate,
+      rateLastUpdatedAt,
+      apr: JSON.stringify(apr),
+    //   tokenPrices: JSON.stringify(poolState.usdPrices),
+    //   tokenToSupplyRatios: JSON.stringify(poolState.tokenToSupplyRatios),
+      // earnAPI
+      supplyUsd: usdTvl,
+    });
+  });
+}
