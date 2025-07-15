@@ -12,7 +12,7 @@ const config = configs[deploymentID];
 
 ERC20Processor.bind({
   network: config.network,
-  address: config.poolAddress,
+  address: config.bunniToken,
   startBlock: config.startBlock,
 })
   .onEventTransfer(async (event, ctx) => {
@@ -101,7 +101,7 @@ async function updateOne(
   }
 
   const balance = position.balance.plus(
-    deltaAmount.scaleDown(config.poolDecimals),
+    deltaAmount.scaleDown(config.bunniDecimals),
   );
   const newBalanceBreakdown = poolState.supplyBreakdown.map((tokenBalance) =>
     tokenBalance.native.times(balance).div(poolState.supply),

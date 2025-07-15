@@ -4,25 +4,33 @@ import { Token } from "@uniswap/sdk-core";
 import { BigDecimal } from "@sentio/sdk";
 
 export const configs: Record<Id, BunniConfig> = {
-  bunni_eth_weeth_8453: {
-    network: EthChainId.BASE,
-    poolAddress: "0x8CEcF7e361d4545AF3e288AcDAc303363d08C855",
-    poolDecimals: 18,
+  bunni_hwhlp_usdt_1: {
+    network: EthChainId.ETHEREUM,
+    bunniToken: "0xB9bD0af7D6D491Ca364396EC8b869F8394Ec8270",
+    bunniDecimals: 18,
     poolId:
-      "0xa7654bd36dd1ea5da2a6a93adc36a6ddf1b0430039ed10ec655a5ab06fc0d2a3",
-    bunniHub: "0x000000DCeb71f3107909b1b748424349bfde5493",
-    bunniHook: "0x0010d0D5dB05933Fa0D9F7038D365E1541a41888",
-    startBlock: 25952628,
+      "0x896895226e2cde763d53496363ef5af1d6d60f0df7960d658c1d0c6251db6c66",
+    bunniHub: "0x000000000049C7bcBCa294E63567b4D21EB765f1",
+    bunniHook: "0x000052423c1dB6B7ff8641b85A7eEfc7B2791888",
+    startBlock: 22920656,
     tokens: [
-      // ETH
+      // hwHLP
       {
         token: new Token(
-          8453,
-          "0x0000000000000000000000000000000000000000",
-          18,
-          "ETH",
+          1,
+          "0x9FD7466f987Fd4C45a5BBDe22ED8aba5BC8D72d1",
+          6,
+          "hwHLP",
         ),
         points: [
+          {
+            campaignId: "invariant",
+            pointId: "invariant",
+            startTimestamp: BigInt(0) * 1000n, // from beginning
+            endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
+            baseRatePerHour: 1,
+            multiplier: 1,
+          },
           {
             campaignId: "base_campaign",
             pointId: "wave",
@@ -41,13 +49,13 @@ export const configs: Record<Id, BunniConfig> = {
           },
         ],
       },
-      // weETH
+      // USDT
       {
         token: new Token(
-          8453,
-          "0x04C0599Ae5A44757c0af6F9eC3b93da8976c150A ",
-          18,
-          "weETH",
+          1,
+          "0xdAC17F958D2ee523a2206206994597C13D831ec7 ",
+          6,
+          "USDT",
         ),
         points: [
           {

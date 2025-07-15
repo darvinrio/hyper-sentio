@@ -19,9 +19,9 @@ export async function getProtocolState(
     // tokens.map((token) => oracle.getUsdExchangeRate(ctx, token.token.address)),
   );
   const bunniHub = getBunniHubContractOnContext(ctx, config.bunniHub);
-  const pool = getBunniTokenContractOnContext(ctx, config.poolAddress);
-  const rawSupply = await pool.totalSupply();
-  const supply = rawSupply.scaleDown(config.poolDecimals);
+  const bunniToken = getBunniTokenContractOnContext(ctx, config.bunniToken);
+  const rawSupply = await bunniToken.totalSupply();
+  const supply = rawSupply.scaleDown(config.bunniDecimals);
   const bunniPoolBalances = await bunniHub.poolBalances(config.poolId);
   // const bunniPoolState = await bunniHub.poolState(config.poolId)
 
