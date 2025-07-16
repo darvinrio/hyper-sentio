@@ -57,6 +57,10 @@ export const configs: Record<Id, BunniConfig> = {
           6,
           "USDT",
         ),
+        hypothecation: {
+          vaultType: "euler",
+          vault: "0x313603FA690301b0CaeEf8069c065862f9162162",
+        },
         points: [
           {
             campaignId: "base_campaign",

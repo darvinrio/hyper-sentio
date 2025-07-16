@@ -18,7 +18,13 @@ export interface BunniConfig {
 
 interface TokenConfig {
   token: Token;
+  hypothecation?: HypothecationConfig;
   points: PointInfo[];
+}
+
+export interface HypothecationConfig {
+  vaultType: "euler" | "morpho";
+  vault: string;
 }
 
 // Pool State

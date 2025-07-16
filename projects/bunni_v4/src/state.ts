@@ -4,9 +4,13 @@ import { BigDecimal } from "@sentio/sdk";
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import { AprOutput, BalanceOutput, PoolState } from "./types.js";
-import { getBunniHubContractOnContext } from "./types/eth/bunnihub.js";
+import {
+  getBunniHubContractOnContext,
+  PoolStateStructOutput,
+} from "./types/eth/bunnihub.js";
 import { getBunniTokenContractOnContext } from "./types/eth/bunnitoken.js";
 import { PositionType } from "./schema/schema.js";
+import { getEulerVaultApy } from "./euler.js";
 
 const config = configs[deploymentID];
 
@@ -24,7 +28,7 @@ export async function getProtocolState(
   const rawSupply = await bunniToken.totalSupply();
   const supply = rawSupply.scaleDown(config.bunniDecimals);
   const bunniPoolBalances = await bunniHub.poolBalances(config.poolId);
-  // const bunniPoolState = await bunniHub.poolState(config.poolId)
+  const bunniPoolState = await bunniHub.poolState(config.poolId);
 
   const balances = bunniPoolBalances;
   let usdTvl = BigDecimal(0);
@@ -51,7 +55,11 @@ export async function getProtocolState(
   //   ctx,
   //   triggerEvent,
   // );
-  const aprs: AprOutput[] = [];
+  const aprs: AprOutput[] = await getBunniAprs(
+    ctx,
+    bunniPoolState,
+    supplyBreakdown,
+  );
   const exchangeRate = BigDecimal(1);
   const rateLastUpdatedAt = BigInt(ctx.timestamp.getTime());
   const poolState = {
@@ -77,4 +85,81 @@ export async function getProtocolState(
     supplyUsd: usdTvl,
   });
   return poolState;
+}
+
+async function getBunniAprs(
+  ctx: EthContext,
+  bunniPoolState: PoolStateStructOutput,
+  supplyBreakdown: BalanceOutput[],
+): Promise<AprOutput[]> {
+  const rehypothecations = config.tokens.map((token) => token.hypothecation);
+  const aprs = await Promise.all(
+    rehypothecations.map(async (rehypothecation) => {
+      if (!rehypothecation) {
+        return BigDecimal(0);
+      }
+      if (rehypothecation.vaultType === "euler") {
+        return await getEulerVaultApy(ctx, rehypothecation.vault);
+      }
+
+      console.error("Bad Hypothecation params");
+      throw new Error("Bad Hypothecation params");
+    }),
+  );
+
+  const rehypothecationBalances = [
+    bunniPoolState.reserve0.scaleDown(bunniPoolState.vault0Decimals),
+    bunniPoolState.reserve1.scaleDown(bunniPoolState.vault1Decimals),
+  ];
+  const totalBalances = [supplyBreakdown[0].native, supplyBreakdown[1].native];
+  const totalUsdBalances = [supplyBreakdown[0].usd, supplyBreakdown[1].usd];
+
+  const rehypothecatedAprs = aprs.map((apr, i) => {
+    const scaledApr = apr
+      .times(rehypothecationBalances[i])
+      .div(totalBalances[i]);
+    return scaledApr;
+  });
+
+  const totalApr = calculateWeightedAPR(totalUsdBalances, rehypothecatedAprs);
+
+  return [
+    {
+      apr: totalApr,
+      aprId: "supply",
+    },
+  ];
+}
+
+function calculateWeightedAPR(
+  balances: BigDecimal[],
+  aprs: BigDecimal[],
+): BigDecimal {
+  if (balances.length !== aprs.length) {
+    throw new Error(
+      "Bunni APR: Balances and APRs arrays must have the same length",
+    );
+  }
+
+  if (balances.length === 0) {
+    throw new Error("Bunni APR: Arrays cannot be empty");
+  }
+
+  const totalBalance = balances.reduce(
+    (sum, balance) => sum.plus(balance),
+    BigDecimal(0),
+  );
+
+  if (totalBalance.eq(0)) {
+    console.warn("Bunni APR: Total balance is zero");
+    return BigDecimal(0);
+  }
+
+  const weightedAPR = balances
+    .reduce((sum, balance, index) => {
+      return sum.plus(balance.times(aprs[index]));
+    }, BigDecimal(0))
+    .div(totalBalance);
+
+  return weightedAPR;
 }

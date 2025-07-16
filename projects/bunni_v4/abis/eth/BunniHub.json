@@ -6,11 +6,7 @@
         "name": "poolManager_",
         "type": "address"
       },
-      {
-        "internalType": "contract WETH",
-        "name": "weth_",
-        "type": "address"
-      },
+      { "internalType": "contract WETH", "name": "weth_", "type": "address" },
       {
         "internalType": "contract IPermit2",
         "name": "permit2_",
@@ -21,70 +17,37 @@
         "name": "bunniTokenImplementation_",
         "type": "address"
       },
+      { "internalType": "address", "name": "initialOwner", "type": "address" },
       {
-        "internalType": "address",
-        "name": "initialOwner",
-        "type": "address"
-      },
-      {
-        "internalType": "address",
-        "name": "initialReferralRewardRecipient",
-        "type": "address"
+        "internalType": "contract IBunniHook[]",
+        "name": "initialHookWhitelist",
+        "type": "address[]"
       }
     ],
     "stateMutability": "nonpayable",
     "type": "constructor"
   },
-  {
-    "inputs": [],
-    "name": "AlreadyInitialized",
-    "type": "error"
-  },
+  { "inputs": [], "name": "AlreadyInitialized", "type": "error" },
   {
     "inputs": [],
     "name": "BunniHub__BunniTokenNotInitialized",
     "type": "error"
   },
+  { "inputs": [], "name": "BunniHub__MsgValueInsufficient", "type": "error" },
+  { "inputs": [], "name": "BunniHub__NoExpiredWithdrawal", "type": "error" },
+  { "inputs": [], "name": "BunniHub__PastDeadline", "type": "error" },
+  { "inputs": [], "name": "BunniHub__Paused", "type": "error" },
+  { "inputs": [], "name": "BunniHub__Unauthorized", "type": "error" },
   {
     "inputs": [],
-    "name": "BunniHub__MsgValueInsufficient",
+    "name": "BunniHub__VaultTookMoreThanRequested",
     "type": "error"
   },
-  {
-    "inputs": [],
-    "name": "BunniHub__PastDeadline",
-    "type": "error"
-  },
-  {
-    "inputs": [],
-    "name": "BunniHub__Paused",
-    "type": "error"
-  },
-  {
-    "inputs": [],
-    "name": "BunniHub__Unauthorized",
-    "type": "error"
-  },
-  {
-    "inputs": [],
-    "name": "NewOwnerIsZeroAddress",
-    "type": "error"
-  },
-  {
-    "inputs": [],
-    "name": "NoHandoverRequest",
-    "type": "error"
-  },
-  {
-    "inputs": [],
-    "name": "ReentrancyGuard__ReentrantCall",
-    "type": "error"
-  },
-  {
-    "inputs": [],
-    "name": "Unauthorized",
-    "type": "error"
-  },
+  { "inputs": [], "name": "BunniHub__ZeroInput", "type": "error" },
+  { "inputs": [], "name": "NewOwnerIsZeroAddress", "type": "error" },
+  { "inputs": [], "name": "NoHandoverRequest", "type": "error" },
+  { "inputs": [], "name": "ReentrancyGuard__ReentrantCall", "type": "error" },
+  { "inputs": [], "name": "Unauthorized", "type": "error" },
   {
     "anonymous": false,
     "inputs": [],
@@ -228,6 +191,25 @@
     "inputs": [
       {
         "indexed": true,
+        "internalType": "contract IBunniHook",
+        "name": "hook",
+        "type": "address"
+      },
+      {
+        "indexed": true,
+        "internalType": "bool",
+        "name": "whitelisted",
+        "type": "bool"
+      }
+    ],
+    "name": "SetHookWhitelist",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
         "internalType": "uint8",
         "name": "pauseFlags",
         "type": "uint8"
@@ -253,19 +235,6 @@
       }
     ],
     "name": "SetPauser",
-    "type": "event"
-  },
-  {
-    "anonymous": false,
-    "inputs": [
-      {
-        "indexed": true,
-        "internalType": "address",
-        "name": "newReferralRewardRecipient",
-        "type": "address"
-      }
-    ],
-    "name": "SetReferralRewardRecipient",
     "type": "event"
   },
   {
@@ -313,19 +282,11 @@
   },
   {
     "inputs": [
-      {
-        "internalType": "PoolId",
-        "name": "poolId",
-        "type": "bytes32"
-      }
+      { "internalType": "PoolId", "name": "poolId", "type": "bytes32" }
     ],
     "name": "bunniTokenOfPool",
     "outputs": [
-      {
-        "internalType": "contract IBunniToken",
-        "name": "",
-        "type": "address"
-      }
+      { "internalType": "contract IBunniToken", "name": "", "type": "address" }
     ],
     "stateMutability": "view",
     "type": "function"
@@ -346,11 +307,7 @@
   },
   {
     "inputs": [
-      {
-        "internalType": "address",
-        "name": "pendingOwner",
-        "type": "address"
-      }
+      { "internalType": "address", "name": "pendingOwner", "type": "address" }
     ],
     "name": "completeOwnershipHandover",
     "outputs": [],
@@ -371,11 +328,7 @@
             "name": "currency1",
             "type": "address"
           },
-          {
-            "internalType": "int24",
-            "name": "tickSpacing",
-            "type": "int24"
-          },
+          { "internalType": "int24", "name": "tickSpacing", "type": "int24" },
           {
             "internalType": "uint24",
             "name": "twapSecondsAgo",
@@ -396,21 +349,13 @@
             "name": "ldfType",
             "type": "uint8"
           },
-          {
-            "internalType": "bytes32",
-            "name": "ldfParams",
-            "type": "bytes32"
-          },
+          { "internalType": "bytes32", "name": "ldfParams", "type": "bytes32" },
           {
             "internalType": "contract IBunniHook",
             "name": "hooks",
             "type": "address"
           },
-          {
-            "internalType": "bytes",
-            "name": "hookParams",
-            "type": "bytes"
-          },
+          { "internalType": "bytes", "name": "hookParams", "type": "bytes" },
           {
             "internalType": "contract ERC4626",
             "name": "vault0",
@@ -456,31 +401,11 @@
             "name": "sqrtPriceX96",
             "type": "uint160"
           },
-          {
-            "internalType": "bytes32",
-            "name": "name",
-            "type": "bytes32"
-          },
-          {
-            "internalType": "bytes32",
-            "name": "symbol",
-            "type": "bytes32"
-          },
-          {
-            "internalType": "address",
-            "name": "owner",
-            "type": "address"
-          },
-          {
-            "internalType": "string",
-            "name": "metadataURI",
-            "type": "string"
-          },
-          {
-            "internalType": "bytes32",
-            "name": "salt",
-            "type": "bytes32"
-          }
+          { "internalType": "bytes32", "name": "name", "type": "bytes32" },
+          { "internalType": "bytes32", "name": "symbol", "type": "bytes32" },
+          { "internalType": "address", "name": "owner", "type": "address" },
+          { "internalType": "string", "name": "metadataURI", "type": "string" },
+          { "internalType": "bytes32", "name": "salt", "type": "bytes32" }
         ],
         "internalType": "struct IBunniHub.DeployBunniTokenParams",
         "name": "params",
@@ -506,16 +431,8 @@
             "name": "currency1",
             "type": "address"
           },
-          {
-            "internalType": "uint24",
-            "name": "fee",
-            "type": "uint24"
-          },
-          {
-            "internalType": "int24",
-            "name": "tickSpacing",
-            "type": "int24"
-          },
+          { "internalType": "uint24", "name": "fee", "type": "uint24" },
+          { "internalType": "int24", "name": "tickSpacing", "type": "int24" },
           {
             "internalType": "contract IHooks",
             "name": "hooks",
@@ -546,11 +463,7 @@
                 "name": "currency1",
                 "type": "address"
               },
-              {
-                "internalType": "uint24",
-                "name": "fee",
-                "type": "uint24"
-              },
+              { "internalType": "uint24", "name": "fee", "type": "uint24" },
               {
                 "internalType": "int24",
                 "name": "tickSpacing",
@@ -566,11 +479,7 @@
             "name": "poolKey",
             "type": "tuple"
           },
-          {
-            "internalType": "address",
-            "name": "recipient",
-            "type": "address"
-          },
+          { "internalType": "address", "name": "recipient", "type": "address" },
           {
             "internalType": "address",
             "name": "refundRecipient",
@@ -596,26 +505,9 @@
             "name": "amount1Min",
             "type": "uint256"
           },
-          {
-            "internalType": "uint256",
-            "name": "vaultFee0",
-            "type": "uint256"
-          },
-          {
-            "internalType": "uint256",
-            "name": "vaultFee1",
-            "type": "uint256"
-          },
-          {
-            "internalType": "uint256",
-            "name": "deadline",
-            "type": "uint256"
-          },
-          {
-            "internalType": "address",
-            "name": "referrer",
-            "type": "address"
-          }
+          { "internalType": "uint256", "name": "vaultFee0", "type": "uint256" },
+          { "internalType": "uint256", "name": "vaultFee1", "type": "uint256" },
+          { "internalType": "uint256", "name": "deadline", "type": "uint256" }
         ],
         "internalType": "struct IBunniHub.DepositParams",
         "name": "params",
@@ -624,21 +516,9 @@
     ],
     "name": "deposit",
     "outputs": [
-      {
-        "internalType": "uint256",
-        "name": "shares",
-        "type": "uint256"
-      },
-      {
-        "internalType": "uint256",
-        "name": "amount0",
-        "type": "uint256"
-      },
-      {
-        "internalType": "uint256",
-        "name": "amount1",
-        "type": "uint256"
-      }
+      { "internalType": "uint256", "name": "shares", "type": "uint256" },
+      { "internalType": "uint256", "name": "amount0", "type": "uint256" },
+      { "internalType": "uint256", "name": "amount1", "type": "uint256" }
     ],
     "stateMutability": "payable",
     "type": "function"
@@ -647,29 +527,8 @@
     "inputs": [],
     "name": "getPauseStatus",
     "outputs": [
-      {
-        "internalType": "uint8",
-        "name": "pauseFlags",
-        "type": "uint8"
-      },
-      {
-        "internalType": "bool",
-        "name": "unpauseFuse",
-        "type": "bool"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [],
-    "name": "getReferralRewardRecipient",
-    "outputs": [
-      {
-        "internalType": "address",
-        "name": "",
-        "type": "address"
-      }
+      { "internalType": "uint8", "name": "pauseFlags", "type": "uint8" },
+      { "internalType": "bool", "name": "unpauseFuse", "type": "bool" }
     ],
     "stateMutability": "view",
     "type": "function"
@@ -688,16 +547,8 @@
             "name": "currency1",
             "type": "address"
           },
-          {
-            "internalType": "uint24",
-            "name": "fee",
-            "type": "uint24"
-          },
-          {
-            "internalType": "int24",
-            "name": "tickSpacing",
-            "type": "int24"
-          },
+          { "internalType": "uint24", "name": "fee", "type": "uint24" },
+          { "internalType": "int24", "name": "tickSpacing", "type": "int24" },
           {
             "internalType": "contract IHooks",
             "name": "hooks",
@@ -708,21 +559,44 @@
         "name": "key",
         "type": "tuple"
       },
+      { "internalType": "bool", "name": "isCurrency0", "type": "bool" },
+      { "internalType": "uint256", "name": "amount", "type": "uint256" }
+    ],
+    "name": "hookGive",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
       {
-        "internalType": "bool",
-        "name": "zeroForOne",
-        "type": "bool"
+        "components": [
+          {
+            "internalType": "Currency",
+            "name": "currency0",
+            "type": "address"
+          },
+          {
+            "internalType": "Currency",
+            "name": "currency1",
+            "type": "address"
+          },
+          { "internalType": "uint24", "name": "fee", "type": "uint24" },
+          { "internalType": "int24", "name": "tickSpacing", "type": "int24" },
+          {
+            "internalType": "contract IHooks",
+            "name": "hooks",
+            "type": "address"
+          }
+        ],
+        "internalType": "struct PoolKey",
+        "name": "key",
+        "type": "tuple"
       },
-      {
-        "internalType": "uint256",
-        "name": "inputAmount",
-        "type": "uint256"
-      },
-      {
-        "internalType": "uint256",
-        "name": "outputAmount",
-        "type": "uint256"
-      }
+      { "internalType": "bool", "name": "zeroForOne", "type": "bool" },
+      { "internalType": "uint256", "name": "inputAmount", "type": "uint256" },
+      { "internalType": "uint256", "name": "outputAmount", "type": "uint256" },
+      { "internalType": "bool", "name": "shouldSurge", "type": "bool" }
     ],
     "name": "hookHandleSwap",
     "outputs": [],
@@ -732,19 +606,22 @@
   {
     "inputs": [
       {
-        "internalType": "PoolId",
-        "name": "poolId",
-        "type": "bytes32"
+        "internalType": "contract IBunniHook",
+        "name": "hook",
+        "type": "address"
       }
+    ],
+    "name": "hookIsWhitelisted",
+    "outputs": [{ "internalType": "bool", "name": "", "type": "bool" }],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      { "internalType": "PoolId", "name": "poolId", "type": "bytes32" }
     ],
     "name": "hookParams",
-    "outputs": [
-      {
-        "internalType": "bytes",
-        "name": "",
-        "type": "bytes"
-      }
-    ],
+    "outputs": [{ "internalType": "bytes", "name": "", "type": "bytes" }],
     "stateMutability": "view",
     "type": "function"
   },
@@ -762,16 +639,8 @@
             "name": "currency1",
             "type": "address"
           },
-          {
-            "internalType": "uint24",
-            "name": "fee",
-            "type": "uint24"
-          },
-          {
-            "internalType": "int24",
-            "name": "tickSpacing",
-            "type": "int24"
-          },
+          { "internalType": "uint24", "name": "fee", "type": "uint24" },
+          { "internalType": "int24", "name": "tickSpacing", "type": "int24" },
           {
             "internalType": "contract IHooks",
             "name": "hooks",
@@ -795,39 +664,30 @@
   },
   {
     "inputs": [
-      {
-        "internalType": "PoolId",
-        "name": "poolId",
-        "type": "bytes32"
-      }
+      { "internalType": "PoolId", "name": "poolId", "type": "bytes32" }
     ],
-    "name": "idleBalance",
+    "name": "hookletOfPool",
     "outputs": [
-      {
-        "internalType": "IdleBalance",
-        "name": "",
-        "type": "bytes32"
-      }
+      { "internalType": "contract IHooklet", "name": "", "type": "address" }
     ],
     "stateMutability": "view",
     "type": "function"
   },
   {
     "inputs": [
-      {
-        "internalType": "address",
-        "name": "guy",
-        "type": "address"
-      }
+      { "internalType": "PoolId", "name": "poolId", "type": "bytes32" }
     ],
-    "name": "isPauser",
+    "name": "idleBalance",
     "outputs": [
-      {
-        "internalType": "bool",
-        "name": "",
-        "type": "bool"
-      }
+      { "internalType": "IdleBalance", "name": "", "type": "bytes32" }
     ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [{ "internalType": "address", "name": "guy", "type": "address" }],
+    "name": "isPauser",
+    "outputs": [{ "internalType": "bool", "name": "", "type": "bool" }],
     "stateMutability": "view",
     "type": "function"
   },
@@ -845,16 +705,8 @@
             "name": "currency1",
             "type": "address"
           },
-          {
-            "internalType": "uint24",
-            "name": "fee",
-            "type": "uint24"
-          },
-          {
-            "internalType": "int24",
-            "name": "tickSpacing",
-            "type": "int24"
-          },
+          { "internalType": "uint24", "name": "fee", "type": "uint24" },
+          { "internalType": "int24", "name": "tickSpacing", "type": "int24" },
           {
             "internalType": "contract IHooks",
             "name": "hooks",
@@ -873,20 +725,10 @@
   },
   {
     "inputs": [
-      {
-        "internalType": "bytes32",
-        "name": "bunniSubspace",
-        "type": "bytes32"
-      }
+      { "internalType": "bytes32", "name": "bunniSubspace", "type": "bytes32" }
     ],
     "name": "nonce",
-    "outputs": [
-      {
-        "internalType": "uint24",
-        "name": "",
-        "type": "uint24"
-      }
-    ],
+    "outputs": [{ "internalType": "uint24", "name": "", "type": "uint24" }],
     "stateMutability": "view",
     "type": "function"
   },
@@ -894,54 +736,30 @@
     "inputs": [],
     "name": "owner",
     "outputs": [
-      {
-        "internalType": "address",
-        "name": "result",
-        "type": "address"
-      }
+      { "internalType": "address", "name": "result", "type": "address" }
     ],
     "stateMutability": "view",
     "type": "function"
   },
   {
     "inputs": [
-      {
-        "internalType": "address",
-        "name": "pendingOwner",
-        "type": "address"
-      }
+      { "internalType": "address", "name": "pendingOwner", "type": "address" }
     ],
     "name": "ownershipHandoverExpiresAt",
     "outputs": [
-      {
-        "internalType": "uint256",
-        "name": "result",
-        "type": "uint256"
-      }
+      { "internalType": "uint256", "name": "result", "type": "uint256" }
     ],
     "stateMutability": "view",
     "type": "function"
   },
   {
     "inputs": [
-      {
-        "internalType": "PoolId",
-        "name": "poolId",
-        "type": "bytes32"
-      }
+      { "internalType": "PoolId", "name": "poolId", "type": "bytes32" }
     ],
     "name": "poolBalances",
     "outputs": [
-      {
-        "internalType": "uint256",
-        "name": "balance0",
-        "type": "uint256"
-      },
-      {
-        "internalType": "uint256",
-        "name": "balance1",
-        "type": "uint256"
-      }
+      { "internalType": "uint256", "name": "balance0", "type": "uint256" },
+      { "internalType": "uint256", "name": "balance1", "type": "uint256" }
     ],
     "stateMutability": "view",
     "type": "function"
@@ -955,36 +773,20 @@
       }
     ],
     "name": "poolIdOfBunniToken",
-    "outputs": [
-      {
-        "internalType": "PoolId",
-        "name": "",
-        "type": "bytes32"
-      }
-    ],
+    "outputs": [{ "internalType": "PoolId", "name": "", "type": "bytes32" }],
     "stateMutability": "view",
     "type": "function"
   },
   {
     "inputs": [],
     "name": "poolInitData",
-    "outputs": [
-      {
-        "internalType": "bytes",
-        "name": "",
-        "type": "bytes"
-      }
-    ],
+    "outputs": [{ "internalType": "bytes", "name": "", "type": "bytes" }],
     "stateMutability": "view",
     "type": "function"
   },
   {
     "inputs": [
-      {
-        "internalType": "PoolId",
-        "name": "poolId",
-        "type": "bytes32"
-      }
+      { "internalType": "PoolId", "name": "poolId", "type": "bytes32" }
     ],
     "name": "poolParams",
     "outputs": [
@@ -1010,16 +812,8 @@
             "name": "twapSecondsAgo",
             "type": "uint24"
           },
-          {
-            "internalType": "bytes32",
-            "name": "ldfParams",
-            "type": "bytes32"
-          },
-          {
-            "internalType": "bytes",
-            "name": "hookParams",
-            "type": "bytes"
-          },
+          { "internalType": "bytes32", "name": "ldfParams", "type": "bytes32" },
+          { "internalType": "bytes", "name": "hookParams", "type": "bytes" },
           {
             "internalType": "contract ERC4626",
             "name": "vault0",
@@ -1066,6 +860,26 @@
             "type": "uint24"
           },
           {
+            "internalType": "uint8",
+            "name": "currency0Decimals",
+            "type": "uint8"
+          },
+          {
+            "internalType": "uint8",
+            "name": "currency1Decimals",
+            "type": "uint8"
+          },
+          {
+            "internalType": "uint8",
+            "name": "vault0Decimals",
+            "type": "uint8"
+          },
+          {
+            "internalType": "uint8",
+            "name": "vault1Decimals",
+            "type": "uint8"
+          },
+          {
             "internalType": "uint256",
             "name": "rawBalance0",
             "type": "uint256"
@@ -1075,16 +889,8 @@
             "name": "rawBalance1",
             "type": "uint256"
           },
-          {
-            "internalType": "uint256",
-            "name": "reserve0",
-            "type": "uint256"
-          },
-          {
-            "internalType": "uint256",
-            "name": "reserve1",
-            "type": "uint256"
-          },
+          { "internalType": "uint256", "name": "reserve0", "type": "uint256" },
+          { "internalType": "uint256", "name": "reserve1", "type": "uint256" },
           {
             "internalType": "IdleBalance",
             "name": "idleBalance",
@@ -1101,11 +907,7 @@
   },
   {
     "inputs": [
-      {
-        "internalType": "PoolId",
-        "name": "poolId",
-        "type": "bytes32"
-      }
+      { "internalType": "PoolId", "name": "poolId", "type": "bytes32" }
     ],
     "name": "poolState",
     "outputs": [
@@ -1131,16 +933,8 @@
             "name": "twapSecondsAgo",
             "type": "uint24"
           },
-          {
-            "internalType": "bytes32",
-            "name": "ldfParams",
-            "type": "bytes32"
-          },
-          {
-            "internalType": "bytes",
-            "name": "hookParams",
-            "type": "bytes"
-          },
+          { "internalType": "bytes32", "name": "ldfParams", "type": "bytes32" },
+          { "internalType": "bytes", "name": "hookParams", "type": "bytes" },
           {
             "internalType": "contract ERC4626",
             "name": "vault0",
@@ -1187,6 +981,26 @@
             "type": "uint24"
           },
           {
+            "internalType": "uint8",
+            "name": "currency0Decimals",
+            "type": "uint8"
+          },
+          {
+            "internalType": "uint8",
+            "name": "currency1Decimals",
+            "type": "uint8"
+          },
+          {
+            "internalType": "uint8",
+            "name": "vault0Decimals",
+            "type": "uint8"
+          },
+          {
+            "internalType": "uint8",
+            "name": "vault1Decimals",
+            "type": "uint8"
+          },
+          {
             "internalType": "uint256",
             "name": "rawBalance0",
             "type": "uint256"
@@ -1196,16 +1010,8 @@
             "name": "rawBalance1",
             "type": "uint256"
           },
-          {
-            "internalType": "uint256",
-            "name": "reserve0",
-            "type": "uint256"
-          },
-          {
-            "internalType": "uint256",
-            "name": "reserve1",
-            "type": "uint256"
-          },
+          { "internalType": "uint256", "name": "reserve0", "type": "uint256" },
+          { "internalType": "uint256", "name": "reserve1", "type": "uint256" },
           {
             "internalType": "IdleBalance",
             "name": "idleBalance",
@@ -1236,11 +1042,7 @@
                 "name": "currency1",
                 "type": "address"
               },
-              {
-                "internalType": "uint24",
-                "name": "fee",
-                "type": "uint24"
-              },
+              { "internalType": "uint24", "name": "fee", "type": "uint24" },
               {
                 "internalType": "int24",
                 "name": "tickSpacing",
@@ -1256,11 +1058,7 @@
             "name": "poolKey",
             "type": "tuple"
           },
-          {
-            "internalType": "uint200",
-            "name": "shares",
-            "type": "uint200"
-          }
+          { "internalType": "uint200", "name": "shares", "type": "uint200" }
         ],
         "internalType": "struct IBunniHub.QueueWithdrawParams",
         "name": "params",
@@ -1289,10 +1087,20 @@
   {
     "inputs": [
       {
-        "internalType": "uint8",
-        "name": "pauseFlags",
-        "type": "uint8"
-      }
+        "internalType": "contract IBunniHook",
+        "name": "hook",
+        "type": "address"
+      },
+      { "internalType": "bool", "name": "whitelisted", "type": "bool" }
+    ],
+    "name": "setHookWhitelist",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      { "internalType": "uint8", "name": "pauseFlags", "type": "uint8" }
     ],
     "name": "setPauseFlags",
     "outputs": [],
@@ -1301,16 +1109,8 @@
   },
   {
     "inputs": [
-      {
-        "internalType": "address",
-        "name": "guy",
-        "type": "address"
-      },
-      {
-        "internalType": "bool",
-        "name": "status",
-        "type": "bool"
-      }
+      { "internalType": "address", "name": "guy", "type": "address" },
+      { "internalType": "bool", "name": "status", "type": "bool" }
     ],
     "name": "setPauser",
     "outputs": [],
@@ -1319,24 +1119,7 @@
   },
   {
     "inputs": [
-      {
-        "internalType": "address",
-        "name": "newReferralRewardRecipient",
-        "type": "address"
-      }
-    ],
-    "name": "setReferralRewardRecipient",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "address",
-        "name": "newOwner",
-        "type": "address"
-      }
+      { "internalType": "address", "name": "newOwner", "type": "address" }
     ],
     "name": "transferOwnership",
     "outputs": [],
@@ -1344,61 +1127,9 @@
     "type": "function"
   },
   {
-    "inputs": [
-      {
-        "internalType": "bytes",
-        "name": "data",
-        "type": "bytes"
-      }
-    ],
+    "inputs": [{ "internalType": "bytes", "name": "data", "type": "bytes" }],
     "name": "unlockCallback",
-    "outputs": [
-      {
-        "internalType": "bytes",
-        "name": "",
-        "type": "bytes"
-      }
-    ],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "components": [
-          {
-            "internalType": "Currency",
-            "name": "currency0",
-            "type": "address"
-          },
-          {
-            "internalType": "Currency",
-            "name": "currency1",
-            "type": "address"
-          },
-          {
-            "internalType": "uint24",
-            "name": "fee",
-            "type": "uint24"
-          },
-          {
-            "internalType": "int24",
-            "name": "tickSpacing",
-            "type": "int24"
-          },
-          {
-            "internalType": "contract IHooks",
-            "name": "hooks",
-            "type": "address"
-          }
-        ],
-        "internalType": "struct PoolKey",
-        "name": "key",
-        "type": "tuple"
-      }
-    ],
-    "name": "unlockForRebalance",
-    "outputs": [],
+    "outputs": [{ "internalType": "bytes", "name": "", "type": "bytes" }],
     "stateMutability": "nonpayable",
     "type": "function"
   },
@@ -1418,11 +1149,7 @@
                 "name": "currency1",
                 "type": "address"
               },
-              {
-                "internalType": "uint24",
-                "name": "fee",
-                "type": "uint24"
-              },
+              { "internalType": "uint24", "name": "fee", "type": "uint24" },
               {
                 "internalType": "int24",
                 "name": "tickSpacing",
@@ -1438,16 +1165,8 @@
             "name": "poolKey",
             "type": "tuple"
           },
-          {
-            "internalType": "address",
-            "name": "recipient",
-            "type": "address"
-          },
-          {
-            "internalType": "uint256",
-            "name": "shares",
-            "type": "uint256"
-          },
+          { "internalType": "address", "name": "recipient", "type": "address" },
+          { "internalType": "uint256", "name": "shares", "type": "uint256" },
           {
             "internalType": "uint256",
             "name": "amount0Min",
@@ -1458,11 +1177,7 @@
             "name": "amount1Min",
             "type": "uint256"
           },
-          {
-            "internalType": "uint256",
-            "name": "deadline",
-            "type": "uint256"
-          },
+          { "internalType": "uint256", "name": "deadline", "type": "uint256" },
           {
             "internalType": "bool",
             "name": "useQueuedWithdrawal",
@@ -1476,22 +1191,11 @@
     ],
     "name": "withdraw",
     "outputs": [
-      {
-        "internalType": "uint256",
-        "name": "amount0",
-        "type": "uint256"
-      },
-      {
-        "internalType": "uint256",
-        "name": "amount1",
-        "type": "uint256"
-      }
+      { "internalType": "uint256", "name": "amount0", "type": "uint256" },
+      { "internalType": "uint256", "name": "amount1", "type": "uint256" }
     ],
     "stateMutability": "nonpayable",
     "type": "function"
   },
-  {
-    "stateMutability": "payable",
-    "type": "receive"
-  }
+  { "stateMutability": "payable", "type": "receive" }
 ]
