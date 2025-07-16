@@ -122,6 +122,14 @@ async function getBunniAprs(
   });
 
   const totalApr = calculateWeightedAPR(totalUsdBalances, rehypothecatedAprs);
+  ctx.eventLogger.emit("apr_log", {
+    aprs: JSON.stringify(aprs),
+    rehypothecationBalances: JSON.stringify(rehypothecationBalances),
+    totalBalances: JSON.stringify(totalBalances),
+    totalUsdBalances: JSON.stringify(totalUsdBalances),
+    rehypothecatedAprs: JSON.stringify(rehypothecatedAprs),
+    totalApr: totalApr,
+  });
 
   return [
     {
