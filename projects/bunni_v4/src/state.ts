@@ -148,7 +148,8 @@ async function getBunniAprs(
     .times(bunniPrice)
     .times(31536000)
     .times(stakedSupply.div(totalSupply))
-    .div(usdTvl);
+    .div(usdTvl)
+    .times(100);
 
   return [
     {
