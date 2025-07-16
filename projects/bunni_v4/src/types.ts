@@ -11,6 +11,8 @@ export interface BunniConfig {
   bunniDecimals: number;
   bunniHub: string;
   bunniHook: string;
+  bunniMaster: string;
+  recurPoolKeyId?: string;
   poolId: BytesLike;
   startBlock: number;
   tokens: TokenConfig[];

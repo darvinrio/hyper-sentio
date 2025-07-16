@@ -52,7 +52,6 @@ BunniHookProcessor.bind({
     await updateAll(ctx, "HookSwap");
   }
 });
-//   .onEv
 
 async function updateAll(ctx: EthContext, triggerEvent: string) {
   const poolState = await getProtocolState(ctx, triggerEvent);

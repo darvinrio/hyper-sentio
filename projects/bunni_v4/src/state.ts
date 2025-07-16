@@ -11,6 +11,7 @@ import {
 import { getBunniTokenContractOnContext } from "./types/eth/bunnitoken.js";
 import { PositionType } from "./schema/schema.js";
 import { getEulerVaultApy } from "./euler.js";
+import { getBunniMasterContractOnContext } from "./types/eth/bunnimaster.js";
 
 const config = configs[deploymentID];
 
@@ -59,6 +60,7 @@ export async function getProtocolState(
     ctx,
     bunniPoolState,
     supplyBreakdown,
+    supply,
   );
   const exchangeRate = BigDecimal(1);
   const rateLastUpdatedAt = BigInt(ctx.timestamp.getTime());
@@ -91,6 +93,7 @@ async function getBunniAprs(
   ctx: EthContext,
   bunniPoolState: PoolStateStructOutput,
   supplyBreakdown: BalanceOutput[],
+  totalSupply: BigDecimal,
 ): Promise<AprOutput[]> {
   const rehypothecations = config.tokens.map((token) => token.hypothecation);
   const aprs = await Promise.all(
@@ -131,10 +134,30 @@ async function getBunniAprs(
     totalApr: totalApr,
   });
 
+  const bunniMaster = getBunniMasterContractOnContext(ctx, config.bunniMaster);
+  const bunniPrice = BigDecimal(0.01);
+  const recurPoolState = await bunniMaster.recurPoolStates(
+    config.recurPoolKeyId ?? "",
+  );
+  const rewardRate = recurPoolState.rewardRate.scaleDown(24);
+  const usdTvl = supplyBreakdown[0].usd.plus(supplyBreakdown[1].usd);
+  const stakedSupply = recurPoolState.totalSupply.scaleDown(
+    config.bunniDecimals,
+  );
+  const rewardApr = rewardRate
+    .times(bunniPrice)
+    .times(31536000)
+    .times(stakedSupply.div(totalSupply))
+    .div(usdTvl);
+
   return [
     {
       apr: totalApr,
       aprId: "supply",
+    },
+    {
+      apr: rewardApr,
+      aprId: "reward",
     },
   ];
 }
