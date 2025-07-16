@@ -23,7 +23,7 @@ export const configs: Record<Id, PendleConfig> = {
     equilibria: {
       proxy: "0x64627901dAdb46eD7f275fD4FC87d086cfF1e6E3",
       rewardPool: "0xa381840aDB0060B9a9E8E9cB4e4965Aa43B22ed1",
-      startBlock: 21234491,
+      startBlock: 22681063,
     },
     // points are only defined for SY component
     points: [
