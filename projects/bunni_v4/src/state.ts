@@ -17,6 +17,7 @@ import { getBunniTokenContractOnContext } from "./types/eth/bunnitoken.js";
 import { PositionType } from "./schema/schema.js";
 import { getEulerVaultApy } from "./euler.js";
 import { getBunniMasterContractOnContext } from "./types/eth/bunnimaster.js";
+import { getOBunniPrice } from "./bunni.js";
 
 const config = configs[deploymentID];
 
@@ -176,7 +177,7 @@ async function getBunniAprs(
     totalApr: totalApr,
   });
 
-  const bunniPrice = BigDecimal(0.01);
+  const bunniPrice = await getOBunniPrice(ctx);
   const rewardRate = recurPoolState.rewardRate.scaleDown(24);
   const usdTvl = supplyBreakdown[0].usd.plus(supplyBreakdown[1].usd);
   const stakedSupply = recurPoolState.totalSupply.scaleDown(
