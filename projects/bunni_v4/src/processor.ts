@@ -4,13 +4,14 @@ import { EthContext, isNullAddress } from "@sentio/sdk/eth";
 import { PositionState, PositionType } from "./schema/schema.js";
 import { BigDecimal, LogLevel } from "@sentio/sdk";
 import { GroupedPoints, PointOutput, PoolState } from "./types.js";
-import { ERC20Processor } from "@sentio/sdk/eth/builtin";
 import { getProtocolState } from "./state.js";
 import { BunniHookProcessor } from "./types/eth/bunnihook.js";
+import { BunniMasterProcessor } from "./types/eth/bunnimaster.js";
+import { BunniTokenProcessor } from "./types/eth/bunnitoken.js";
 
 const config = configs[deploymentID];
 
-ERC20Processor.bind({
+BunniTokenProcessor.bind({
   network: config.network,
   address: config.bunniToken,
   startBlock: config.startBlock,
@@ -19,19 +20,12 @@ ERC20Processor.bind({
     const { from, to, value } = event.args;
     const poolState = await getProtocolState(ctx, "Transfer");
     if (from === to) {
-      await updateOne(
-        ctx,
-        poolState,
-        PositionType.LP,
-        from,
-        0n,
-        "PoolTransfer",
-      );
+      await updateOne(ctx, poolState, from, 0n, "PoolTransfer");
       return;
     }
     await Promise.all([
-      updateOne(ctx, poolState, PositionType.LP, from, -value, "PoolTransfer"),
-      updateOne(ctx, poolState, PositionType.LP, to, value, "PoolTransfer"),
+      updateOne(ctx, poolState, from, -value, "PoolTransfer"),
+      updateOne(ctx, poolState, to, value, "PoolTransfer"),
     ]);
   })
   .onTimeInterval(
@@ -41,6 +35,53 @@ ERC20Processor.bind({
     4 * 60,
     4 * 60,
   );
+
+BunniMasterProcessor.bind({
+  network: config.network,
+  address: config.bunniMaster,
+  startBlock: config.startBlock,
+})
+  .onEventJoinRecurPool(async (event, ctx) => {
+    const { sender, key } = event.args;
+    const { stakeToken, rewardToken, duration } = key;
+    if (stakeToken != config.bunniToken) {
+      return;
+    }
+    const poolState = await getProtocolState(ctx, event.name);
+    await flipOne(
+      ctx,
+      poolState,
+      PositionType.LP,
+      PositionType.GAUGE,
+      sender,
+      event.name,
+    );
+  })
+  .onEventExitRecurPool(async (event, ctx) => {
+    const { sender, key } = event.args;
+    const { stakeToken, rewardToken, duration } = key;
+    if (stakeToken != config.bunniToken) {
+      return;
+    }
+    const poolState = await getProtocolState(ctx, event.name);
+    await flipOne(
+      ctx,
+      poolState,
+      PositionType.GAUGE,
+      PositionType.LP,
+      sender,
+      event.name,
+    );
+  })
+  .onEventClaimRecurPoolReward(async (event, ctx) => {
+    const { key, incentiveToken, reward, recipient, sender } = event.args;
+    const { stakeToken, rewardToken, duration } = key;
+    if (stakeToken != config.bunniToken) {
+      return;
+    }
+    const poolState = await getProtocolState(ctx, event.name);
+    await updateOne(ctx, poolState, sender, 0n, event.name);
+  });
 
 BunniHookProcessor.bind({
   network: config.network,
@@ -78,7 +119,6 @@ async function updateAll(ctx: EthContext, triggerEvent: string) {
 async function updateOne(
   ctx: EthContext,
   poolState: PoolState,
-  positionType: PositionType,
   address: string,
   deltaAmount: bigint,
   triggerEvent: string,
@@ -86,13 +126,13 @@ async function updateOne(
   if (isProtocolAddress(address)) {
     return;
   }
-  const id = address + "_" + positionType;
+  const id = address;
   let position = await ctx.store.get(PositionState, id);
   if (!position) {
     position = new PositionState({
       id: id,
       address: address,
-      type: positionType,
+      type: PositionType.LP,
       updatedAt: BigInt(ctx.timestamp.getTime()),
       balance: BigDecimal(0),
       tokenBalances: poolState.supplyBreakdown.map((tokenBalance) =>
@@ -111,7 +151,7 @@ async function updateOne(
   const newPosition = new PositionState({
     id: id,
     address: address,
-    type: positionType,
+    type: position.type,
     updatedAt: BigInt(ctx.timestamp.getTime()),
     balance: balance,
     tokenBalances: newBalanceBreakdown,
@@ -122,6 +162,67 @@ async function updateOne(
   } else {
     await ctx.store.upsert(newPosition);
   }
+}
+
+async function flipOne(
+  ctx: EthContext,
+  poolState: PoolState,
+  fromPositionType: PositionType,
+  toPositionType: PositionType,
+  address: string,
+  triggerEvent: string,
+) {
+  const positions = await ctx.store.list(PositionState, [
+    { field: "type", op: "=", value: fromPositionType },
+    { field: "id", op: "=", value: address },
+  ]);
+  if (positions.length > 1) {
+    throw new Error(
+      `Position size more that 1; Positions: ${JSON.stringify(positions)}`,
+    ); // -> should be impossible
+  }
+  if (!positions[0]) {
+    return;
+  }
+  const fromPosition = positions[0];
+  const newFromPosition = new PositionState({
+    id: fromPosition.id,
+    address: address,
+    type: fromPosition.type,
+    updatedAt: BigInt(ctx.timestamp.getTime()),
+    balance: BigDecimal(0),
+    tokenBalances: poolState.supplyBreakdown.map((tokenBalance) =>
+      BigDecimal(0),
+    ),
+  });
+
+  const oldToPosition = new PositionState({
+    id: fromPosition.id,
+    address: address,
+    type: toPositionType,
+    updatedAt: BigInt(ctx.timestamp.getTime()),
+    balance: BigDecimal(0),
+    tokenBalances: poolState.supplyBreakdown.map((tokenBalance) =>
+      BigDecimal(0),
+    ),
+  });
+
+  const newToPosition = new PositionState({
+    id: fromPosition.id,
+    address: address,
+    type: toPositionType,
+    updatedAt: BigInt(ctx.timestamp.getTime()),
+    balance: fromPosition.balance,
+    tokenBalances: poolState.supplyBreakdown.map((tokenBalance) =>
+      tokenBalance.native.times(fromPosition.balance).div(poolState.supply),
+    ),
+  });
+
+  processPosition(ctx, poolState, fromPosition, newFromPosition, triggerEvent);
+  processPosition(ctx, poolState, oldToPosition, newToPosition, triggerEvent);
+
+  await ctx.store.delete(PositionState, address);
+  await ctx.store.upsert(newToPosition);
 }
 
 function processPosition(

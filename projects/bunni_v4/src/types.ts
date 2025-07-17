@@ -29,6 +29,22 @@ export interface HypothecationConfig {
   vault: string;
 }
 
+export type RecurPoolState = [
+  bigint,
+  bigint,
+  bigint,
+  bigint,
+  bigint,
+  bigint,
+] & {
+  lastUpdateTime: bigint;
+  periodFinish: bigint;
+  rewardRate: bigint;
+  rewardPerTokenStored: bigint;
+  totalSupply: bigint;
+  zeroStakeRewardAccrued: bigint;
+};
+
 // Pool State
 export interface PoolState {
   supply: BigDecimal;

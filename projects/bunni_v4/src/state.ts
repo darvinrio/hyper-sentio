@@ -3,7 +3,12 @@ import { BigDecimal } from "@sentio/sdk";
 
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
-import { AprOutput, BalanceOutput, PoolState } from "./types.js";
+import {
+  AprOutput,
+  BalanceOutput,
+  PoolState,
+  RecurPoolState,
+} from "./types.js";
 import {
   getBunniHubContractOnContext,
   PoolStateStructOutput,
@@ -30,6 +35,10 @@ export async function getProtocolState(
   const supply = rawSupply.scaleDown(config.bunniDecimals);
   const bunniPoolBalances = await bunniHub.poolBalances(config.poolId);
   const bunniPoolState = await bunniHub.poolState(config.poolId);
+  const bunniMaster = getBunniMasterContractOnContext(ctx, config.bunniMaster);
+  const recurPoolState = await bunniMaster.recurPoolStates(
+    config.recurPoolKeyId ?? "",
+  );
 
   const balances = bunniPoolBalances;
   let usdTvl = BigDecimal(0);
@@ -59,6 +68,7 @@ export async function getProtocolState(
   const aprs: AprOutput[] = await getBunniAprs(
     ctx,
     bunniPoolState,
+    recurPoolState,
     supplyBreakdown,
     supply,
   );
@@ -80,11 +90,33 @@ export async function getProtocolState(
     supplyBreakdown: JSON.stringify(poolState.supplyBreakdown),
     exchangeRate,
     rateLastUpdatedAt,
-    apr: JSON.stringify(poolState.apr),
+    apr: JSON.stringify([poolState.apr[0]]),
     tokenPrices: JSON.stringify(tokenPrices),
     tokenToSupplyRatios: JSON.stringify(tokenToSupplyRatios),
     // earnAPI
     supplyUsd: usdTvl,
+  });
+
+  const stakedSupply = recurPoolState.totalSupply.scaleDown(
+    config.bunniDecimals,
+  );
+  const stakedBreakdown = poolState.supplyBreakdown.map((tokenBalance) =>
+    tokenBalance.native.times(stakedSupply).div(poolState.supply),
+  );
+  const stakedUsd = usdTvl.times(stakedSupply).div(poolState.supply);
+  ctx.eventLogger.emit("protocol_state", {
+    triggerEvent,
+    // protocol status
+    sub_protocol_id: PositionType.GAUGE,
+    supply: stakedSupply,
+    supplyBreakdown: JSON.stringify(stakedBreakdown),
+    exchangeRate,
+    rateLastUpdatedAt,
+    apr: JSON.stringify(poolState.apr),
+    tokenPrices: JSON.stringify(tokenPrices),
+    tokenToSupplyRatios: JSON.stringify(tokenToSupplyRatios),
+    // earnAPI
+    supplyUsd: stakedUsd,
   });
   return poolState;
 }
@@ -92,6 +124,7 @@ export async function getProtocolState(
 async function getBunniAprs(
   ctx: EthContext,
   bunniPoolState: PoolStateStructOutput,
+  recurPoolState: RecurPoolState,
   supplyBreakdown: BalanceOutput[],
   totalSupply: BigDecimal,
 ): Promise<AprOutput[]> {
@@ -134,11 +167,7 @@ async function getBunniAprs(
     totalApr: totalApr,
   });
 
-  const bunniMaster = getBunniMasterContractOnContext(ctx, config.bunniMaster);
   const bunniPrice = BigDecimal(0.01);
-  const recurPoolState = await bunniMaster.recurPoolStates(
-    config.recurPoolKeyId ?? "",
-  );
   const rewardRate = recurPoolState.rewardRate.scaleDown(24);
   const usdTvl = supplyBreakdown[0].usd.plus(supplyBreakdown[1].usd);
   const stakedSupply = recurPoolState.totalSupply.scaleDown(
