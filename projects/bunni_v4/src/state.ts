@@ -100,10 +100,19 @@ export async function getProtocolState(
   const stakedSupply = recurPoolState.totalSupply.scaleDown(
     config.bunniDecimals,
   );
-  const stakedBreakdown = poolState.supplyBreakdown.map((tokenBalance) =>
-    tokenBalance.native.times(stakedSupply).div(poolState.supply),
-  );
-  const stakedUsd = usdTvl.times(stakedSupply).div(poolState.supply);
+
+  let stakedUsd = BigDecimal(0);
+  const stakedBreakdown = poolState.supplyBreakdown.map((tokenBalance) => {
+    stakedUsd = stakedUsd.plus(
+      tokenBalance.usd.times(stakedSupply).div(poolState.supply),
+    );
+    return {
+      token: tokenBalance.token,
+      symbol: tokenBalance.symbol,
+      native: tokenBalance.native.times(stakedSupply).div(poolState.supply),
+      usd: tokenBalance.usd.times(stakedSupply).div(poolState.supply),
+    };
+  });
   ctx.eventLogger.emit("protocol_state", {
     triggerEvent,
     // protocol status
