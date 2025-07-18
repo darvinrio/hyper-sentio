@@ -1,4 +1,3 @@
-
 /**
  * Converts a Unix timestamp (as a bigint, in seconds) to a UTC datetime string
  * in 'YYYY-MM-DD HH:mm:ss' format. The API requires this specific format in UTC[1].
@@ -22,7 +21,6 @@ export function formatUnixTimestamp(unixTimestamp: bigint): string {
 
   return formattedString;
 }
-
 
 /**
  * Finds the timestamp for the beginning of the hour for a given Unix timestamp.

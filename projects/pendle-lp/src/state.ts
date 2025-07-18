@@ -95,35 +95,39 @@ export async function getProtocolState(
 
   const usdTvl = ptUsd.plus(syUsd);
 
-  const poolAprs = await getPendleApr(ctx, config.LP, triggerEvent)
-  const {baseApy, impliedApy, maxApy, underlyingApy} = poolAprs
-  const syScaledUnderlyingApy = (syUsd.div(usdTvl)).times(underlyingApy)
-  const ptScaledImpliedApy = (ptUsd.div(usdTvl)).times(impliedApy)
-  const baseLpRewardApy = BigDecimal(maxApy).minus(syScaledUnderlyingApy.plus(ptScaledImpliedApy))
-  const maxLpRewardApy = BigDecimal(maxApy).minus(syScaledUnderlyingApy.plus(ptScaledImpliedApy))
+  const poolAprs = await getPendleApr(ctx, config.LP, triggerEvent);
+  const { baseApy, impliedApy, maxApy, underlyingApy } = poolAprs;
+  const syScaledUnderlyingApy = syUsd.div(usdTvl).times(underlyingApy);
+  const ptScaledImpliedApy = ptUsd.div(usdTvl).times(impliedApy);
+  const baseLpRewardApy = BigDecimal(maxApy).minus(
+    syScaledUnderlyingApy.plus(ptScaledImpliedApy),
+  );
+  const maxLpRewardApy = BigDecimal(maxApy).minus(
+    syScaledUnderlyingApy.plus(ptScaledImpliedApy),
+  );
 
   const multiApr: AprOutput[] = [
     {
       aprId: "underlying",
-      apr: syScaledUnderlyingApy
+      apr: syScaledUnderlyingApy,
     },
     {
       aprId: "supply",
-      apr: ptScaledImpliedApy
+      apr: ptScaledImpliedApy,
     },
     {
       aprId: "reward",
-      apr: maxLpRewardApy
-    }
-  ]
-  const apr = multiApr
+      apr: maxLpRewardApy,
+    },
+  ];
+  const apr = multiApr;
 
   // single apr
   // const apr: AprOutput[] = [{
-    //   apr: BigDecimal(poolAprs.maxApy),
-    //   aprId: "supply"
-    // }];
-    
+  //   apr: BigDecimal(poolAprs.maxApy),
+  //   aprId: "supply"
+  // }];
+
   const exchangeRate = BigDecimal(1);
   const rateLastUpdatedAt = BigInt(ctx.timestamp.getTime());
 

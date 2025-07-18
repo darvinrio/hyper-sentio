@@ -70,14 +70,16 @@ export async function getPendleApr(
     ctx.chainId,
     market,
     (contextHour - 24n) * 3600n, // lets pull data from a day or two before
-    (currentHour + 24n) * 3600n
+    (currentHour + 24n) * 3600n,
   );
   await ctx.store.upsert(historicalData);
-  const contextData = historicalData.find(point => point.id === contextHour.toString());
+  const contextData = historicalData.find(
+    (point) => point.id === contextHour.toString(),
+  );
   if (!contextData) {
-    throw new Error ("bruh")
+    throw new Error("bruh");
   }
-  return contextData
+  return contextData;
 }
 
 // Define an interface for the expected API response to ensure type safety.
@@ -107,7 +109,7 @@ async function getHistoricalMarketData(
   timestamp_start: bigint, //"2025-06-12 00:00:00",
   timestamp_end: bigint, //"2025-07-17 00:00:00",
 ): Promise<MarketDataPoint[]> {
-  console.log("fetching pendle data from api")
+  console.log("fetching pendle data from api");
   // Construct the base URL for the endpoint.
   const baseUrl = `https://api-v2.pendle.finance/core/v1/${chainId}/markets/${address}/historical-data`;
 
@@ -116,7 +118,9 @@ async function getHistoricalMarketData(
   const url = new URL(baseUrl);
   const queryParams = {
     time_frame: "hour",
-    timestamp_start: formatUnixTimestamp(getStartOfHourTimestamp(timestamp_start)),
+    timestamp_start: formatUnixTimestamp(
+      getStartOfHourTimestamp(timestamp_start),
+    ),
     timestamp_end: formatUnixTimestamp(getStartOfHourTimestamp(timestamp_end)),
   };
   url.search = new URLSearchParams(queryParams).toString();
