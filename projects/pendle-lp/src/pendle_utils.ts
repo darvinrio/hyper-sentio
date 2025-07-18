@@ -1,9 +1,14 @@
-import { EthContext } from "@sentio/sdk/eth";
+import { EthChainId, EthContext } from "@sentio/sdk/eth";
 import { BigDecimal } from "@sentio/sdk";
 
 import { deploymentID } from "./deployment.js";
 import { getPendleMarketV3ContractOnContext } from "./types/eth/pendlemarketv3.js";
 import { configs } from "./config.js";
+import { MarketDataPoint } from "./schema/schema.js";
+import { formatUnixTimestamp, getStartOfHourTimestamp } from "./time.js";
+
+const pendleConfig = configs[deploymentID];
+const oneHour = 60n * 60n * 1000n; // in milliseconds
 
 export async function getPTRate(
   ctx: EthContext,
@@ -43,8 +48,113 @@ export async function getPTRate(
 export async function getYTPrice(ctx: EthContext, token: string) {
   //Not sure if I need to add expiry check (i think the yield goes to PT directly after expiry)
   const currentTime = ctx.timestamp.getTime();
-  const pendleConfig = configs[deploymentID];
   const { PT, LP, expiry } = pendleConfig;
   const ptPrice = await getPTRate(ctx, PT, LP, expiry);
   return BigDecimal(1).minus(ptPrice);
+}
+
+export async function getPendleApr(
+  ctx: EthContext,
+  market: string,
+  triggerEvent: string,
+) {
+  const contextHour = BigInt(ctx.timestamp.getTime()) / oneHour;
+
+  const lastData = await ctx.store.get(MarketDataPoint, contextHour.toString());
+  if (lastData) {
+    return lastData;
+  }
+
+  const currentHour = BigInt(Date.now()) / oneHour;
+  const historicalData = await getHistoricalMarketData(
+    ctx.chainId,
+    market,
+    (contextHour - 24n) * 3600n, // lets pull data from a day or two before
+    (currentHour + 24n) * 3600n
+  );
+  await ctx.store.upsert(historicalData);
+  const contextData = historicalData.find(point => point.id === contextHour.toString());
+  if (!contextData) {
+    throw new Error ("bruh")
+  }
+  return contextData
+}
+
+// Define an interface for the expected API response to ensure type safety.
+interface HistoricalData {
+  total: number;
+  timestamp_start: number;
+  timestamp_end: number;
+  timestamp: number[];
+  maxApy: string[];
+  baseApy: string[];
+  underlyingApy: string[];
+  impliedApy: string[];
+  tvl: string[];
+}
+
+/**
+ * Fetches historical market data from the Pendle API.
+ * @param chainId The ID of the blockchain.
+ * @param address The market address.
+ * @param params The query parameters for the request.
+ * @returns A promise that resolves to the historical data in JSON Array format.
+ */
+async function getHistoricalMarketData(
+  chainId: EthChainId,
+  address: string,
+  // time_frame: "hour" | "day" | "week",
+  timestamp_start: bigint, //"2025-06-12 00:00:00",
+  timestamp_end: bigint, //"2025-07-17 00:00:00",
+): Promise<MarketDataPoint[]> {
+  console.log("fetching pendle data from api")
+  // Construct the base URL for the endpoint.
+  const baseUrl = `https://api-v2.pendle.finance/core/v1/${chainId}/markets/${address}/historical-data`;
+
+  // Create a URL object and append the search parameters.
+  // URLSearchParams automatically handles URL encoding of special characters[7].
+  const url = new URL(baseUrl);
+  const queryParams = {
+    time_frame: "hour",
+    timestamp_start: formatUnixTimestamp(getStartOfHourTimestamp(timestamp_start)),
+    timestamp_end: formatUnixTimestamp(getStartOfHourTimestamp(timestamp_end)),
+  };
+  url.search = new URLSearchParams(queryParams).toString();
+
+  console.log(`Fetching data from: ${url}`);
+
+  // Set up the request headers.
+  const headers = {
+    accept: "application/json",
+  };
+
+  // Make the GET request using the fetch API.
+  const response = await fetch(url.toString(), {
+    method: "GET",
+    headers: headers,
+  });
+
+  // Check if the request was successful.
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+
+  // Parse the JSON response and cast it to our interface.
+  const historicalData: HistoricalData = await response.json();
+
+  const mappedData: MarketDataPoint[] = historicalData.timestamp.map(
+    (ts, index) => {
+      const hour = BigInt(ts) / oneHour;
+      return new MarketDataPoint({
+        id: hour.toString(),
+        maxApy: parseFloat(historicalData.maxApy[index]),
+        baseApy: parseFloat(historicalData.baseApy[index]),
+        underlyingApy: parseFloat(historicalData.underlyingApy[index]),
+        impliedApy: parseFloat(historicalData.impliedApy[index]),
+        tvl: parseFloat(historicalData.tvl[index]),
+      });
+    },
+  );
+
+  return mappedData;
 }

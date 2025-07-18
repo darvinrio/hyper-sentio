@@ -7,7 +7,7 @@ import { AprOutput, BalanceOutput, PoolState } from "./types.js";
 import { PositionType } from "./schema/schema.js";
 import { getPendleMarketV3ContractOnContext } from "./types/eth/pendlemarketv3.js";
 import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
-import { getPTRate } from "./pendle_utils.js";
+import { getPendleApr, getPTRate } from "./pendle_utils.js";
 
 const config = configs[deploymentID];
 
@@ -65,6 +65,7 @@ export async function getProtocolState(
   const ptPrice = await getPTRate(ctx, config.PT, config.LP, config.expiry);
 
   const syRatio = syBalance.div(totalSupply);
+  const ptRatio = ptBalance.div(totalSupply);
   const syActiveRatio = syBalance.div(totalActiveBalance);
   const penpieRatio = penpieBalance.div(penpieSupply);
   const penpieActiveRatio = penpieActiveBalance.div(penpieSupply);
@@ -93,7 +94,36 @@ export async function getProtocolState(
   ];
 
   const usdTvl = ptUsd.plus(syUsd);
-  const apr: AprOutput[] = [];
+
+  const poolAprs = await getPendleApr(ctx, config.LP, triggerEvent)
+  const {baseApy, impliedApy, maxApy, underlyingApy} = poolAprs
+  const syScaledUnderlyingApy = (syUsd.div(usdTvl)).times(underlyingApy)
+  const ptScaledImpliedApy = (ptUsd.div(usdTvl)).times(impliedApy)
+  const baseLpRewardApy = BigDecimal(maxApy).minus(syScaledUnderlyingApy.plus(ptScaledImpliedApy))
+  const maxLpRewardApy = BigDecimal(maxApy).minus(syScaledUnderlyingApy.plus(ptScaledImpliedApy))
+
+  const multiApr: AprOutput[] = [
+    {
+      aprId: "underlying",
+      apr: syScaledUnderlyingApy
+    },
+    {
+      aprId: "supply",
+      apr: ptScaledImpliedApy
+    },
+    {
+      aprId: "reward",
+      apr: maxLpRewardApy
+    }
+  ]
+  const apr = multiApr
+
+  // single apr
+  // const apr: AprOutput[] = [{
+    //   apr: BigDecimal(poolAprs.maxApy),
+    //   aprId: "supply"
+    // }];
+    
   const exchangeRate = BigDecimal(1);
   const rateLastUpdatedAt = BigInt(ctx.timestamp.getTime());
 
