@@ -25,6 +25,7 @@ export const configs: Record<Id, PendleConfig> = {
       rewardPool: "0x12D36e32BC3693985994388A18317c993648f1F2",
       startBlock: 22782055,
     },
+    minApiTimestamp: 1749808800n,
     // points are only defined for SY component
     points: [
       {

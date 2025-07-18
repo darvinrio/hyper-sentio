@@ -25,6 +25,7 @@ export interface PendleConfig {
     rewardPool: string;
     startBlock: number;
   };
+  minApiTimestamp?: bigint;
   points: PointInfo[];
 }
 

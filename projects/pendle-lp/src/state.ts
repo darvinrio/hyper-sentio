@@ -109,15 +109,15 @@ export async function getProtocolState(
   const multiApr: AprOutput[] = [
     {
       aprId: "underlying",
-      apr: syScaledUnderlyingApy,
+      apr: syScaledUnderlyingApy.times(100),
     },
     {
       aprId: "supply",
-      apr: ptScaledImpliedApy,
+      apr: ptScaledImpliedApy.times(100),
     },
     {
       aprId: "reward",
-      apr: maxLpRewardApy,
+      apr: maxLpRewardApy.times(100),
     },
   ];
   const apr = multiApr;
