@@ -96,7 +96,14 @@ export async function getProtocolState(
   const usdTvl = ptUsd.plus(syUsd);
 
   const poolAprs = await getPendleApr(ctx, config.LP, triggerEvent);
-  const { baseApy, impliedApy, maxApy, underlyingApy } = poolAprs;
+  const { id, baseApy, impliedApy, maxApy, underlyingApy } = poolAprs;
+  ctx.eventLogger.emit("api_apr_log", {
+    id,
+    baseApy,
+    impliedApy,
+    maxApy,
+    underlyingApy,
+  });
   const syScaledUnderlyingApy = syUsd.div(usdTvl).times(underlyingApy);
   const ptScaledImpliedApy = ptUsd.div(usdTvl).times(impliedApy);
   const baseLpRewardApy = BigDecimal(maxApy).minus(
@@ -149,16 +156,24 @@ export async function getProtocolState(
     // earnAPI
     supplyUsd: usdTvl,
   });
-  logOthers(ctx, poolState, triggerEvent, exchangeRate, rateLastUpdatedAt, [
-    {
-      type: PositionType.EQB,
-      balance: eqbBalance,
-    },
-    {
-      type: PositionType.PNP,
-      balance: penpieBalance,
-    },
-  ]);
+  logOthers(
+    ctx,
+    poolState,
+    triggerEvent,
+    exchangeRate,
+    rateLastUpdatedAt,
+    apr,
+    [
+      {
+        type: PositionType.EQB,
+        balance: eqbBalance,
+      },
+      {
+        type: PositionType.PNP,
+        balance: penpieBalance,
+      },
+    ],
+  );
   return poolState;
 }
 
@@ -168,6 +183,7 @@ function logOthers(
   triggerEvent: string,
   exchangeRate: BigDecimal,
   rateLastUpdatedAt: BigInt,
+  apr: AprOutput[],
   balanceMap: { type: PositionType; balance: BigDecimal }[],
 ) {
   balanceMap.map((subProtocol) => {
@@ -187,7 +203,21 @@ function logOthers(
         usd: tokenBalance.usd.times(balance).div(poolState.supply),
       };
     });
-    const apr: AprOutput[] = [];
+    /*
+    Currently Equilibria charges 22.5% on all rewards as Protocol Fees 
+    -> https://docs.equilibria.fi/mechanism/fees-and-rewards-distribution/protocol-fees-from-lps
+    But frontend only seems to charge this on $PENDLE Rewards. so we use 0.775 scaling 
+
+    Magpie sends 78% of rewards to LPs, rest distributed with different share holders
+    -> https://docs.penpiexyz.io/fee-structure/pendle-lp
+    So we use 0.78 as scaling
+    */
+    const scalingFactor = subProtocol.type === PositionType.EQB ? 0.775 : 0.78;
+    const scaledApr = apr.map((item) =>
+      item.aprId === "reward"
+        ? { ...item, apr: item.apr.times(scalingFactor) }
+        : item,
+    );
     ctx.eventLogger.emit("protocol_state", {
       triggerEvent,
       // protocol status
@@ -196,7 +226,7 @@ function logOthers(
       supplyBreakdown: JSON.stringify(balanceBreakdown),
       exchangeRate,
       rateLastUpdatedAt,
-      apr: JSON.stringify(apr),
+      apr: JSON.stringify(scaledApr),
       //   tokenPrices: JSON.stringify(poolState.usdPrices),
       //   tokenToSupplyRatios: JSON.stringify(poolState.tokenToSupplyRatios),
       // earnAPI
