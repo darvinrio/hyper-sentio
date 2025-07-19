@@ -135,8 +135,8 @@ export async function getProtocolState(
   //   aprId: "supply"
   // }];
 
-  const exchangeRate = BigDecimal(1);
-  const rateLastUpdatedAt = BigInt(ctx.timestamp.getTime());
+  const exchangeRate = lpToUnderlying;
+  const rateLastUpdatedAt = BigInt(parseFloat(id as string)) * 3600n;
 
   const poolState = {
     supply: totalSupply,
