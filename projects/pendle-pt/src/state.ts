@@ -4,7 +4,7 @@ import { AprOutput, BalanceOutput, ERC20State } from "./types.js";
 import { deploymentID } from "./deployment.js";
 import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
 import { configs } from "./config.js";
-import { getYTPrice } from "./pendle_utils.js";
+import { getPTRate, getYTPrice } from "./pendle_utils.js";
 
 const config = configs[deploymentID];
 
@@ -16,25 +16,23 @@ export async function getProtocolState(
   const currentTimestamp = ctx.timestamp.getTime();
   const promises = await Promise.all([
     getERC20ContractOnContext(ctx, config.YT).totalSupply(),
-    getERC20ContractOnContext(ctx, config.SY).balanceOf(config.YT),
   ]);
 
   const promisedValues = await Promise.all(promises);
-  const [totalSupply, ytSyBalance] = promisedValues.map((value) =>
+  const [totalSupply] = promisedValues.map((value) =>
     value.scaleDown(config.decimals),
   );
 
-  const ytPrice = await getYTPrice(ctx, config.YT);
-  const ytSYRatio = ytSyBalance.div(totalSupply);
-  const ytUsdPrice = ytPrice.times(underlyingUsdPrice);
-  const ytUsdBalance = totalSupply.times(ytUsdPrice);
+  const ptPrice = await getPTRate(ctx, config.PT, config.LP, config.expiry);
+  const ptUsdPrice = ptPrice.times(underlyingUsdPrice);
+  const ptUsdBalance = totalSupply.times(ptUsdPrice);
 
   const supplyBreakdown: BalanceOutput[] = [
     {
-      token: config.YT,
-      symbol: "YT",
+      token: config.PT,
+      symbol: "PT",
       native: totalSupply,
-      usd: ytUsdBalance,
+      usd: ptUsdBalance,
     },
   ];
   const apr: AprOutput[] = [];
@@ -43,17 +41,17 @@ export async function getProtocolState(
     // protocol status
     supply: totalSupply,
     supplyBreakdown: JSON.stringify(supplyBreakdown),
-    exchangeRate: ytSYRatio,
+    exchangeRate: ptPrice,
     rateLastUpdatedAt: BigInt(currentTimestamp),
     apr: JSON.stringify(apr),
     // earnAPI
-    supplyUsd: ytUsdBalance,
+    supplyUsd: ptUsdBalance,
   });
 
   const protocolState = {
     supply: totalSupply,
-    exchangeRate: ytSYRatio,
-    usdPrice: ytUsdPrice,
+    exchangeRate: ptPrice,
+    usdPrice: ptUsdPrice,
     // ethPrice: ethPrice,
   };
 

@@ -3,7 +3,7 @@ import { EthChainId, EthContext } from "@sentio/sdk/eth";
 import { Token } from "@uniswap/sdk-core";
 import { BytesLike } from "ethers";
 
-export type Id = "pendleyt_rsweth_20260626_1";
+export type Id = "pendlept_rsweth_20260626_1";
 
 export interface PendleConfig {
   network: EthChainId;

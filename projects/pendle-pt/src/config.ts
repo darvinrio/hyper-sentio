@@ -4,7 +4,7 @@ import { constants } from "@swell-network/swentio-utils";
 import { BigDecimal } from "@sentio/sdk";
 
 export const configs: Record<Id, PendleConfig> = {
-  pendleyt_rsweth_20260626_1: {
+  pendlept_rsweth_20260626_1: {
     network: EthChainId.ETHEREUM,
     SY: "0x7786729eEe8b9d30fE7d91fDFf23A0f1D0C615D9",
     PT: "0xce789B855ff263D86Cee15D8Bf5ebA9BA6e2D066",

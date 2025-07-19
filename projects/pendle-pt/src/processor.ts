@@ -11,7 +11,7 @@ import { configs } from "./config.js";
 const config = configs[deploymentID];
 
 ERC20Processor.bind({
-  address: config.YT,
+  address: config.PT,
   network: config.network,
   startBlock: config.startBlock,
 })
