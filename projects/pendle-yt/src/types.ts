@@ -3,18 +3,33 @@ import { EthChainId, EthContext } from "@sentio/sdk/eth";
 import { Token } from "@uniswap/sdk-core";
 import { BytesLike } from "ethers";
 
-export type Id = "felix_vault_usdhl_999";
+export type Id = "pendleyt_rsweth_20260626_1";
 
-export interface ERCConfig {
+export interface PendleConfig {
   network: EthChainId;
-  tokenAddress: string;
-  decimals: number;
+  SY: string;
+  PT: string;
+  YT: string;
+  LP: string;
+  UNDERLYING: string;
   startBlock: number;
+  expiry: number;
+  symbol: string;
+  decimals: number;
+  penpie: {
+    proxy: string;
+    receiptToken: string;
+    startBlock: number;
+  };
+  equilibria: {
+    proxy: string;
+    rewardPool: string;
+    startBlock: number;
+  };
+  minApiTimestamp?: bigint;
   points: PointInfo[];
-  morphoBlueAddress: string;
-  marketId: BytesLike;
-  supplyToken: Token;
 }
+
 
 // ERC20 State
 export interface ERC20State {

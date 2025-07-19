@@ -1,17 +1,17 @@
 import { ERC20Processor } from "@sentio/sdk/eth/builtin";
 import { EthContext, isNullAddress } from "@sentio/sdk/eth";
 
-import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import { ERC20State, GroupedPoints, PointOutput } from "./types.js";
 import { Account } from "./schema/schema.js";
 import { getProtocolState } from "./state.js";
 import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
+import { configs } from "./config.js";
 
 const config = configs[deploymentID];
 
 ERC20Processor.bind({
-  address: config.tokenAddress,
+  address: config.YT,
   network: config.network,
   startBlock: config.startBlock,
 })
@@ -72,7 +72,7 @@ async function processTransfer(
   }
   const newBalance = await getERC20ContractOnContext(
     ctx,
-    config.tokenAddress,
+    config.YT,
   ).balanceOf(address);
   const newAccount = new Account({
     id: account.id,
