@@ -16,19 +16,18 @@ export async function getProtocolState(
   const currentTimestamp = ctx.timestamp.getTime();
   const promises = await Promise.all([
     getERC20ContractOnContext(ctx, config.YT).totalSupply(),
-    getERC20ContractOnContext(ctx, config.SY).balanceOf(config.YT)
-  ])
+    getERC20ContractOnContext(ctx, config.SY).balanceOf(config.YT),
+  ]);
 
   const promisedValues = await Promise.all(promises);
-  const [
-    totalSupply,
-    ytSyBalance,
-  ] = promisedValues.map((value) => value.scaleDown(config.decimals));
+  const [totalSupply, ytSyBalance] = promisedValues.map((value) =>
+    value.scaleDown(config.decimals),
+  );
 
-  const ytPrice = await getYTPrice(ctx, config.YT)
+  const ytPrice = await getYTPrice(ctx, config.YT);
   const ytSYRatio = ytSyBalance.div(totalSupply);
   const ytUsdPrice = ytPrice.times(underlyingUsdPrice);
-  const ytUsdBalance = totalSupply.times(ytUsdPrice)
+  const ytUsdBalance = totalSupply.times(ytUsdPrice);
 
   const supplyBreakdown: BalanceOutput[] = [
     {
@@ -36,9 +35,9 @@ export async function getProtocolState(
       symbol: "YT",
       native: totalSupply,
       usd: ytUsdBalance,
-    }
-  ]
-  const apr: AprOutput[] = []
+    },
+  ];
+  const apr: AprOutput[] = [];
   ctx.eventLogger.emit("protocol_state", {
     triggerEvent,
     // protocol status

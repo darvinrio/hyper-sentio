@@ -30,7 +30,6 @@ export interface PendleConfig {
   points: PointInfo[];
 }
 
-
 // ERC20 State
 export interface ERC20State {
   supply: BigDecimal;

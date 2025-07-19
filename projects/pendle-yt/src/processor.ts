@@ -70,10 +70,9 @@ async function processTransfer(
       balance: 0n,
     });
   }
-  const newBalance = await getERC20ContractOnContext(
-    ctx,
-    config.YT,
-  ).balanceOf(address);
+  const newBalance = await getERC20ContractOnContext(ctx, config.YT).balanceOf(
+    address,
+  );
   const newAccount = new Account({
     id: account.id,
     updatedAt: BigInt(ctx.timestamp.getTime()),
