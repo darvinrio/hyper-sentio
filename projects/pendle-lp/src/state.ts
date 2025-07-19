@@ -15,7 +15,7 @@ export async function getProtocolState(
   ctx: EthContext,
   triggerEvent: string = "Transfer",
 ): Promise<PoolState> {
-  const tokenPrice = BigDecimal(1);
+  const underlyingUsdPrice = BigDecimal(1);
   const pendleMarket = getPendleMarketV3ContractOnContext(ctx, config.LP);
   const promises = [
     pendleMarket.totalSupply(),
@@ -74,10 +74,9 @@ export async function getProtocolState(
   const lpToUnderlying = syBalance
     .plus(ptBalance.times(ptPrice))
     .div(totalSupply);
-  const usdPrice = BigDecimal(1);
 
-  const ptUsd = ptBalance.times(ptPrice).times(usdPrice);
-  const syUsd = syBalance.times(usdPrice);
+  const ptUsd = ptBalance.times(ptPrice).times(underlyingUsdPrice);
+  const syUsd = syBalance.times(underlyingUsdPrice);
   const supplyBreakdown: BalanceOutput[] = [
     {
       token: config.SY,
