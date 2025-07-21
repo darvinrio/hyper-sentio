@@ -72,6 +72,9 @@ async function getAccountantRates(
     new Date(Number(lastUpdateTimestamp) * 1000),
     21089577,
   );
+  if (!lastUpdateBlock) {
+    throw new Error("undefined lastUpdateBlock in getAccountantRates");
+  }
 
   let prevUpdateTimestamp = BigInt(ctx.timestamp.getTime()) / 1000n;
   let prevIndex = 10n ** BigInt(decimals);
