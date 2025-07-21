@@ -57,26 +57,37 @@ export async function getChainBlockAtTimestamp(
     return ctx.blockNumber;
   }
   const provider = getProvider(targetChain);
-  return await tempEstimateBlockNumberAtDate(provider, targetTimestamp, startBlock);
+  return await tempEstimateBlockNumberAtDate(
+    provider,
+    targetTimestamp,
+    startBlock,
+  );
 }
 
 async function tempEstimateBlockNumberAtDate(
   provider: JsonRpcProvider,
   targetDate: Date,
-  startBlock: number = 0
+  startBlock: number = 0,
 ): Promise<number> {
-  const val = await tempEstimateBlockNumberAtDate(provider, targetDate, startBlock)
-  if(!val) {
-    throw new Error("undefined block on tempEstimateBlockNumberAtDate")
+  const val = await tempEstimateBlockNumberAtDate(
+    provider,
+    targetDate,
+    startBlock,
+  );
+  if (!val) {
+    throw new Error("undefined block on tempEstimateBlockNumberAtDate");
   }
-  return val
+  return val;
 }
 
 export async function getBlock(ctx: EthContext): Promise<Blocks> {
   if (ctx.chainId === EthChainId.ETHEREUM) {
     return {
       ethereum: ctx.blockNumber,
-      swellchain: await tempEstimateBlockNumberAtDate(swellProvider, ctx.timestamp),
+      swellchain: await tempEstimateBlockNumberAtDate(
+        swellProvider,
+        ctx.timestamp,
+      ),
     };
   }
   return {
