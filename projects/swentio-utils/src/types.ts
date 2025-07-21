@@ -3,37 +3,42 @@ import { Token } from "@uniswap/sdk-core";
 
 export interface TokenConfig {
   token: Token;
-  isSwell: boolean;
-  elRate?: number;
-  pearlRate?: number;
-  l2pointRate?: number;
-  symbioticRate?: number;
+  points: PointInfo[];
 }
 
-export interface TokenBalance {
+export interface PointInfo {
+  campaignId: string;
+  pointId: string;
+  startTimestamp: bigint;
+  endTimestamp: bigint;
+  baseRatePerHour: number | BigDecimal;
+  multiplier: number;
+}
+
+export interface PointOutput {
+  campaignId: string;
+  pointId: string;
+  pointSeconds: bigint;
+  pointsEarned: BigDecimal;
+  pointSpeed: BigDecimal;
+  calcStartTimestamp: bigint;
+  calcEndTimestamp: bigint;
+}
+
+export interface GroupedPoints {
+  pointId: string;
+  totalPointsEarned: BigDecimal;
+  totalPointSpeed: BigDecimal;
+}
+
+export interface AprOutput {
+  aprId: "supply" | "reward" | "underlying" | "borrow";
+  apr: BigDecimal;
+}
+
+export interface BalanceOutput {
   token: string;
   symbol: string;
   native: BigDecimal;
   usd: BigDecimal;
-  eth: BigDecimal;
-}
-
-export interface TokenStatus {
-  ethPrice: BigDecimal;
-  usdPrice: BigDecimal;
-  pearlExchangeRate: BigDecimal;
-  eigenExchangeRate: BigDecimal;
-  symbioticExchangeRate: BigDecimal;
-}
-export interface Blocks {
-  ethereum: number;
-  swellchain: number;
-}
-
-export type AprType = "MIN" | "MAX" | "SUPPLY" | "BORROW" | "REWARD";
-export interface APR {
-  apr: AprType;
-  name: string;
-  token: string;
-  value: BigDecimal;
 }
