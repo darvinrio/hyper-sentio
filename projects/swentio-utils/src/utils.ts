@@ -22,6 +22,7 @@ import { getYearnV3VaultContract } from "./types/eth/yearnv3vault.js";
 import { getRedstoneOraclePriceFeedContract } from "./types/eth/redstoneoraclepricefeed.js";
 import { getCurveStableSwapContractOnContext } from "./types/eth/curvestableswap.js";
 import { getBalancerRateProviderContract } from "./types/eth/balancerrateprovider.js";
+import { JsonRpcProvider } from "ethers";
 
 const swellProvider = getProvider(EthChainId.SWELL_MAINNET);
 const ethProvider = getProvider(EthChainId.ETHEREUM);
@@ -56,18 +57,30 @@ export async function getChainBlockAtTimestamp(
     return ctx.blockNumber;
   }
   const provider = getProvider(targetChain);
-  return await estimateBlockNumberAtDate(provider, targetTimestamp, startBlock);
+  return await tempEstimateBlockNumberAtDate(provider, targetTimestamp, startBlock);
+}
+
+async function tempEstimateBlockNumberAtDate(
+  provider: JsonRpcProvider,
+  targetDate: Date,
+  startBlock: number = 0
+): Promise<number> {
+  const val = await tempEstimateBlockNumberAtDate(provider, targetDate, startBlock)
+  if(!val) {
+    throw new Error("undefined block on tempEstimateBlockNumberAtDate")
+  }
+  return val
 }
 
 export async function getBlock(ctx: EthContext): Promise<Blocks> {
   if (ctx.chainId === EthChainId.ETHEREUM) {
     return {
       ethereum: ctx.blockNumber,
-      swellchain: await estimateBlockNumberAtDate(swellProvider, ctx.timestamp),
+      swellchain: await tempEstimateBlockNumberAtDate(swellProvider, ctx.timestamp),
     };
   }
   return {
-    ethereum: await estimateBlockNumberAtDate(
+    ethereum: await tempEstimateBlockNumberAtDate(
       ethProvider,
       ctx.timestamp,
       21169780,
@@ -86,7 +99,7 @@ export async function getOldBlock(
   if (ctx.chainId === EthChainId.ETHEREUM) {
     return {
       ethereum: ctx.blockNumber,
-      swellchain: await estimateBlockNumberAtDate(
+      swellchain: await tempEstimateBlockNumberAtDate(
         swellProvider,
         oldDate,
         swellchainStartBlock,
@@ -94,7 +107,7 @@ export async function getOldBlock(
     };
   }
   return {
-    ethereum: await estimateBlockNumberAtDate(
+    ethereum: await tempEstimateBlockNumberAtDate(
       ethProvider,
       oldDate,
       ethStartBlock,
