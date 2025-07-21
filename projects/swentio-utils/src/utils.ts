@@ -6,19 +6,14 @@ import { Price, Token } from "@uniswap/sdk-core";
 import { getChainlinkOracleContract } from "./types/eth/chainlinkoracle.js";
 import { getUniswapV3PoolContract } from "./types/eth/uniswapv3pool.js";
 
-import { Blocks } from "./types.js";
 import {
   CHAINLINK_ORACLES,
   EARN_ACCOUNTANTS,
   MAINNET_TOKEN_ADDRESSES,
   MAINNET_TOKENS,
-  SWELLCHAIN_TOKEN_ADDRESSES,
-  SYMBIOTIC_CONSTANTS,
   UNISWAP_V3_POOLS,
 } from "./constants.js";
 import { tickToPrice } from "@uniswap/v3-sdk";
-import { getAeraVaultV2Contract } from "./types/eth/aeravaultv2.js";
-import { getYearnV3VaultContract } from "./types/eth/yearnv3vault.js";
 import { getRedstoneOraclePriceFeedContract } from "./types/eth/redstoneoraclepricefeed.js";
 import { getCurveStableSwapContractOnContext } from "./types/eth/curvestableswap.js";
 import { getBalancerRateProviderContract } from "./types/eth/balancerrateprovider.js";
@@ -31,10 +26,10 @@ import { getBalancerRateProviderContract } from "./types/eth/balancerrateprovide
  * Otherwise, it estimates the block number at the specified timestamp using a provider.
  *
  * @param ctx - The Ethereum context containing chain and block information.
- * @param targetChain - The chain ID of the target Ethereum network (e.g., EthChainId.ETHEREUM).
+ * @param targetChainId - The chain ID of the target Ethereum network (e.g., EthChainId.ETHEREUM).
  * @param targetTimestamp - The date and time for which to estimate the block number. Defaults to the context's timestamp.
  * @param startBlock - The block number to start the estimation from (useful for optimization). Defaults to 0.
- * @param timestampTolerance - Tolerance in milliseconds for considering timestamps equal (e.g., for minor rounding differences). Defaults to 1000 (1 second).
+ * @param timestampTolerance - Tolerance in milliseconds for considering timestamps equal (e.g., for minor rounding differences). Defaults to 12000 (12 seconds) if the context chain is Ethereum mainnet, or 1000 (1 second) otherwise.
  * @returns A promise that resolves to the estimated block number at the specified timestamp on the target chain.
  * @throws {Error} If block estimation fails (e.g., undefined result from provider) or a network error occurs. The error includes details like the target chain, timestamp, start block, and current context for debugging.
  *
@@ -51,21 +46,27 @@ import { getBalancerRateProviderContract } from "./types/eth/balancerrateprovide
  * const blockNumber = await getChainBlockAtTimestamp(ctx, EthChainId.ETHEREUM, new Date(), 10000000);
  *
  * @example
- * // Example 4: Use a tolerance matching Ethereum's ~12-second block time for approximate timestamp matches
+ * // Example 4: Use the default tolerance matching Ethereum's ~12-second block time for approximate timestamp matches (assuming context chain is Ethereum)
  * const approxTimestamp = new Date(ctx.timestamp.getTime() + 6000); // 6 seconds off from context timestamp
- * const blockNumber = await getChainBlockAtTimestamp(ctx, EthChainId.ETHEREUM, approxTimestamp, 0, 12000);
+ * const blockNumber = await getChainBlockAtTimestamp(ctx, EthChainId.ETHEREUM, approxTimestamp, 0); // Tolerance defaults to 12000
  */
 export async function getChainBlockAtTimestamp(
   ctx: EthContext,
-  targetChain: EthChainId,
+  targetChainId: EthChainId,
   targetTimestamp: Date = ctx.timestamp,
   startBlock: number = 0,
-  timestampTolerance: number = 1000 // 1 second in milliseconds
+  timestampTolerance: number = ctx.chainId === EthChainId.ETHEREUM
+    ? 12000
+    : 1000, // 1 second in milliseconds
 ): Promise<number> {
-  if (ctx.chainId === targetChain && Math.abs(ctx.timestamp.getTime() - targetTimestamp.getTime()) < timestampTolerance) {
+  if (
+    ctx.chainId === targetChainId &&
+    Math.abs(ctx.timestamp.getTime() - targetTimestamp.getTime()) <
+      timestampTolerance
+  ) {
     return ctx.blockNumber;
   }
-  const provider = getProvider(targetChain);
+  const provider = getProvider(targetChainId);
   const block = await estimateBlockNumberAtDate(
     provider,
     targetTimestamp,
@@ -73,14 +74,13 @@ export async function getChainBlockAtTimestamp(
   );
   if (block === undefined) {
     throw new Error(
-      `Failed to estimate block number for chain ${targetChain} at timestamp ${targetTimestamp.toISOString()} ` +
-      `(started from block ${startBlock}). ` +
-      `Current context: chain ${ctx.chainId}, block ${ctx.blockNumber}, tx ${ctx.transactionHash || 'none'}`
+      `Failed to estimate block number for chain ${targetChainId} at timestamp ${targetTimestamp.toISOString()} ` +
+        `(started from block ${startBlock}, with timestampTolerance ${timestampTolerance}). ` +
+        `Current context: chain ${ctx.chainId}, block ${ctx.blockNumber}, tx ${ctx.transactionHash || "none"}`,
     );
   }
   return block;
 }
-
 
 export async function getChainlinkPrice(
   ctx: EthContext,
@@ -220,77 +220,6 @@ export async function getSlot0Price(
   const price = tickToPrice(token0, token1, Number(currentTick));
 
   return price;
-}
-
-export function getSymbioticDeployment(
-  token: string,
-): [number, string[], string, string, string] {
-  const swBTCTokens = [
-    MAINNET_TOKEN_ADDRESSES.SWBTC,
-    SWELLCHAIN_TOKEN_ADDRESSES.SWBTC,
-  ];
-  const startBlock = swBTCTokens.includes(token)
-    ? SYMBIOTIC_CONSTANTS.DC_WBTC_START_BLOCK
-    : SYMBIOTIC_CONSTANTS.DC_SWELL_START_BLOCK;
-  const strategies = swBTCTokens.includes(token)
-    ? [
-        SYMBIOTIC_CONSTANTS.DC_WBTC_CONTRACT,
-        "0x2a6a2BeEBF6d65E03246087a41812DB1C5c0caF8",
-      ]
-    : [
-        SYMBIOTIC_CONSTANTS.DC_SWELL_CONTRACT,
-        "0x69Dda92Dd42040C1290a7870B9fC1dC05E41836a",
-      ];
-  const DC_CONTRACT = swBTCTokens.includes(token)
-    ? SYMBIOTIC_CONSTANTS.DC_WBTC_CONTRACT
-    : SYMBIOTIC_CONSTANTS.DC_SWELL_CONTRACT;
-  const AERA_VAULT_CONTRACT = swBTCTokens.includes(token)
-    ? SYMBIOTIC_CONSTANTS.WBTC_AERA_VAULT_CONTRACT
-    : SYMBIOTIC_CONSTANTS.SWELL_AERA_VAULT_CONTRACT;
-  const VAULT = swBTCTokens.includes(token)
-    ? MAINNET_TOKEN_ADDRESSES.SWBTC
-    : MAINNET_TOKEN_ADDRESSES.RSWELL;
-
-  return [
-    startBlock as number,
-    strategies as string[],
-    DC_CONTRACT as string,
-    AERA_VAULT_CONTRACT as string,
-    VAULT,
-  ];
-}
-
-export async function getSymbioticExposure(
-  ctx: EthContext,
-  token: string,
-): Promise<BigDecimal> {
-  const blocks = await getBlock(ctx);
-  const [
-    startBlock,
-    strategies,
-    DC_CONTRACT,
-    AERA_VAULT_CONTRACT,
-    VAULT_CONTRACT,
-  ] = getSymbioticDeployment(token);
-  if (blocks.ethereum < startBlock) {
-    return BigDecimal(0);
-  }
-  const AERA = getAeraVaultV2Contract(EthChainId.ETHEREUM, AERA_VAULT_CONTRACT);
-  const VAULT = getYearnV3VaultContract(EthChainId.ETHEREUM, VAULT_CONTRACT);
-
-  const Supply = await VAULT.totalSupply({
-    blockTag: blocks.ethereum,
-  });
-  const aeraHoldings = await AERA.holdings({
-    blockTag: blocks.ethereum,
-  });
-  const symbioticExposure = aeraHoldings.reduce((sum, holding) => {
-    return strategies.includes(holding.asset) ? sum + holding.value : sum;
-  }, BigInt(0));
-
-  return BigDecimal(symbioticExposure.toString()).div(
-    BigDecimal(Supply.toString()),
-  );
 }
 
 export async function getCurveOraclePrice(
