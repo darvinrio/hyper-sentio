@@ -8,16 +8,16 @@ import {
   EARN_ACCOUNTANTS,
   HYPEREVM_TOKEN_ADDRESSES,
 } from "./constants.js";
-import { getBalancerRateApr, getBlock, getOldBlock } from "./utils.js";
+import { getBalancerRateApr, getChainBlockAtTimestamp } from "./utils.js";
 import { getSUSDEContract } from "./types/eth/susde.js";
+import { FallthroughError } from "./error.js";
 
 export async function getAPR(
   ctx: EthContext,
   token: string,
   decimals: number,
 ): Promise<BigDecimal> {
-  const blocks = await getBlock(ctx);
-
+  const ethBlock = await getChainBlockAtTimestamp(ctx, EthChainId.ETHEREUM);
   if (
     [
       SWELLCHAIN_TOKEN_ADDRESSES.RSWETH,
@@ -40,19 +40,23 @@ export async function getAPR(
     const rswETH = getRswETHContract(EthChainId.ETHEREUM, mainnetContract);
     const [lastRate, lastTimestamp] = await Promise.all([
       rswETH.getRate({
-        blockTag: blocks.ethereum,
+        blockTag: ethBlock,
       }),
       rswETH.lastRepriceUNIX({
-        blockTag: blocks.ethereum,
+        blockTag: ethBlock,
       }),
     ]);
-    const oldBlocks = await getOldBlock(ctx, lastTimestamp);
+    const oldBlock = await getChainBlockAtTimestamp(
+      ctx,
+      EthChainId.ETHEREUM,
+      new Date(Number(lastTimestamp) * 1000),
+    );
     const [oldRate, oldTimestamp] = await Promise.all([
       rswETH.getRate({
-        blockTag: oldBlocks.ethereum - 1,
+        blockTag: oldBlock - 1,
       }),
       rswETH.lastRepriceUNIX({
-        blockTag: oldBlocks.ethereum - 1,
+        blockTag: oldBlock - 1,
       }),
     ]);
 
@@ -161,10 +165,10 @@ export async function getAPR(
     );
     const [rewardsReceived, totalAssets] = await Promise.all([
       susde.vestingAmount({
-        blockTag: blocks.ethereum,
+        blockTag: ethBlock,
       }),
       susde.totalAssets({
-        blockTag: blocks.ethereum,
+        blockTag: ethBlock,
       }),
     ]);
 
@@ -195,7 +199,5 @@ export async function getAPR(
     return BigDecimal(0);
   }
 
-  throw new Error(
-    `Unsupported token at getAPR: ${token} (block: ${ctx.blockNumber}, tx: ${ctx.transactionHash})`,
-  );
+  throw new FallthroughError(ctx, `Unsupported token: : ${token}`, `getApr`);
 }
