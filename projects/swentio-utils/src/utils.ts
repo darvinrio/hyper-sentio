@@ -22,110 +22,65 @@ import { getYearnV3VaultContract } from "./types/eth/yearnv3vault.js";
 import { getRedstoneOraclePriceFeedContract } from "./types/eth/redstoneoraclepricefeed.js";
 import { getCurveStableSwapContractOnContext } from "./types/eth/curvestableswap.js";
 import { getBalancerRateProviderContract } from "./types/eth/balancerrateprovider.js";
-import { JsonRpcProvider } from "ethers";
-
-const swellProvider = getProvider(EthChainId.SWELL_MAINNET);
-const ethProvider = getProvider(EthChainId.ETHEREUM);
 
 /**
- * Retrieves the block number for a specified chain at a given timestamp.
+ * Retrieves the block number for a specified Ethereum chain at a given timestamp.
  *
- * If the target chain matches the current context's chain, returns the current block number from the context.
- * Otherwise, estimates the block number at the specified timestamp on the target chain using a provider.
+ * If the target chain matches the current context and the timestamps are within the specified tolerance,
+ * it short-circuits and returns the context's block number for efficiency.
+ * Otherwise, it estimates the block number at the specified timestamp using a provider.
  *
  * @param ctx - The Ethereum context containing chain and block information.
- * @param targetChain - The chain ID of the target Ethereum network.
+ * @param targetChain - The chain ID of the target Ethereum network (e.g., EthChainId.ETHEREUM).
  * @param targetTimestamp - The date and time for which to estimate the block number. Defaults to the context's timestamp.
- * @param startBlock - The block number to start the estimation from. Defaults to 0.
- * @returns A promise that resolves to the block number at the specified timestamp on the target chain.
+ * @param startBlock - The block number to start the estimation from (useful for optimization). Defaults to 0.
+ * @param timestampTolerance - Tolerance in milliseconds for considering timestamps equal (e.g., for minor rounding differences). Defaults to 1000 (1 second).
+ * @returns A promise that resolves to the estimated block number at the specified timestamp on the target chain.
+ * @throws {Error} If block estimation fails (e.g., undefined result from provider) or a network error occurs. The error includes details like the target chain, timestamp, start block, and current context for debugging.
  *
  * @example
  * // Example 1: Get the block number for Ethereum mainnet at a specific date
  * const blockNumber = await getChainBlockAtTimestamp(ctx, EthChainId.ETHEREUM, new Date("2024-01-01T00:00:00Z"));
  *
  * @example
- * // Example 2: Get the block number for Swell mainnet at the current context timestamp
+ * // Example 2: Get the block number for Swell mainnet at the current context timestamp (uses default)
  * const swellBlock = await getChainBlockAtTimestamp(ctx, EthChainId.SWELL_MAINNET);
+ *
+ * @example
+ * // Example 3: Start estimation from a known block for faster results
+ * const blockNumber = await getChainBlockAtTimestamp(ctx, EthChainId.ETHEREUM, new Date(), 10000000);
+ *
+ * @example
+ * // Example 4: Use a tolerance matching Ethereum's ~12-second block time for approximate timestamp matches
+ * const approxTimestamp = new Date(ctx.timestamp.getTime() + 6000); // 6 seconds off from context timestamp
+ * const blockNumber = await getChainBlockAtTimestamp(ctx, EthChainId.ETHEREUM, approxTimestamp, 0, 12000);
  */
 export async function getChainBlockAtTimestamp(
   ctx: EthContext,
   targetChain: EthChainId,
   targetTimestamp: Date = ctx.timestamp,
   startBlock: number = 0,
+  timestampTolerance: number = 1000 // 1 second in milliseconds
 ): Promise<number> {
-  if (ctx.chainId === targetChain && ctx.timestamp == targetTimestamp) {
+  if (ctx.chainId === targetChain && Math.abs(ctx.timestamp.getTime() - targetTimestamp.getTime()) < timestampTolerance) {
     return ctx.blockNumber;
   }
   const provider = getProvider(targetChain);
-  return await tempEstimateBlockNumberAtDate(
+  const block = await estimateBlockNumberAtDate(
     provider,
     targetTimestamp,
     startBlock,
   );
+  if (block === undefined) {
+    throw new Error(
+      `Failed to estimate block number for chain ${targetChain} at timestamp ${targetTimestamp.toISOString()} ` +
+      `(started from block ${startBlock}). ` +
+      `Current context: chain ${ctx.chainId}, block ${ctx.blockNumber}, tx ${ctx.transactionHash || 'none'}`
+    );
+  }
+  return block;
 }
 
-async function tempEstimateBlockNumberAtDate(
-  provider: JsonRpcProvider,
-  targetDate: Date,
-  startBlock: number = 0,
-): Promise<number> {
-  const val = await tempEstimateBlockNumberAtDate(
-    provider,
-    targetDate,
-    startBlock,
-  );
-  if (!val) {
-    throw new Error("undefined block on tempEstimateBlockNumberAtDate");
-  }
-  return val;
-}
-
-export async function getBlock(ctx: EthContext): Promise<Blocks> {
-  if (ctx.chainId === EthChainId.ETHEREUM) {
-    return {
-      ethereum: ctx.blockNumber,
-      swellchain: await tempEstimateBlockNumberAtDate(
-        swellProvider,
-        ctx.timestamp,
-      ),
-    };
-  }
-  return {
-    ethereum: await tempEstimateBlockNumberAtDate(
-      ethProvider,
-      ctx.timestamp,
-      21169780,
-    ),
-    swellchain: ctx.blockNumber,
-  };
-}
-
-export async function getOldBlock(
-  ctx: EthContext,
-  oldTimestamp: bigint,
-  swellchainStartBlock: number = 0,
-  ethStartBlock: number = 21169780,
-): Promise<Blocks> {
-  const oldDate = new Date(Number(oldTimestamp) * 1000);
-  if (ctx.chainId === EthChainId.ETHEREUM) {
-    return {
-      ethereum: ctx.blockNumber,
-      swellchain: await tempEstimateBlockNumberAtDate(
-        swellProvider,
-        oldDate,
-        swellchainStartBlock,
-      ),
-    };
-  }
-  return {
-    ethereum: await tempEstimateBlockNumberAtDate(
-      ethProvider,
-      oldDate,
-      ethStartBlock,
-    ),
-    swellchain: ctx.blockNumber,
-  };
-}
 
 export async function getChainlinkPrice(
   ctx: EthContext,
