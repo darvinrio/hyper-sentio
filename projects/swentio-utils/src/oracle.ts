@@ -14,119 +14,24 @@ import {
   UNISWAP_V3_POOLS,
 } from "./constants.js";
 import {
-  getBlock,
+  getChainBlockAtTimestamp,
   getCurveOraclePrice,
   getEarnAssetUsdPrice,
   getEthPrice,
   getRedstonePrice,
   getSlot0Price,
-  getSymbioticExposure,
   getUsdPrice,
 } from "./utils.js";
 import { getWstETHContract } from "./types/eth/wsteth.js";
 import { getWeETHContractOnContext } from "./types/eth/weeth.js";
 import { getBalancerRateProviderContractOnContext } from "./types/eth/balancerrateprovider.js";
-
-export async function getPearlExchangeRate(
-  ctx: EthContext,
-  token: string,
-): Promise<BigDecimal> {
-  if (
-    [
-      SWELLCHAIN_TOKEN_ADDRESSES.RSWETH,
-      MAINNET_TOKEN_ADDRESSES.RSWETH,
-      MAINNET_TOKEN_ADDRESSES.SY_RSWETH,
-      SWELLCHAIN_TOKEN_ADDRESSES.SWETH,
-      MAINNET_TOKEN_ADDRESSES.SWETH,
-      SWELLCHAIN_TOKEN_ADDRESSES.MSWETH,
-      MAINNET_TOKEN_ADDRESSES.MSWETH,
-      MAINNET_TOKEN_ADDRESSES.WSTETH,
-      SWELLCHAIN_TOKEN_ADDRESSES.WSTETH,
-      MAINNET_TOKEN_ADDRESSES.EZETH,
-      MAINNET_TOKEN_ADDRESSES.WEETH,
-      MAINNET_TOKEN_ADDRESSES.WETH,
-      MAINNET_TOKEN_ADDRESSES.ETH,
-      MAINNET_TOKEN_ADDRESSES.MSETH,
-    ].includes(token)
-  ) {
-    return await getEthExchangeRate(ctx, token);
-  }
-  if (
-    [
-      SWELLCHAIN_TOKEN_ADDRESSES.SWBTC,
-      MAINNET_TOKEN_ADDRESSES.SWBTC,
-      MAINNET_TOKEN_ADDRESSES.WBTC,
-    ].includes(token)
-  ) {
-    return BigDecimal(1);
-  }
-  if ([SWELLCHAIN_TOKEN_ADDRESSES.RSWELL].includes(token)) {
-    return getEthExchangeRate(ctx, token);
-  }
-
-  throw new Error(
-    `Unsupported token at getExchangeRate: ${token} (block: ${ctx.blockNumber}, tx: ${ctx.transactionHash})`,
-  );
-}
-
-export async function getEigenExchangeRate(
-  ctx: EthContext,
-  token: string,
-): Promise<BigDecimal> {
-  if (
-    [
-      MAINNET_TOKEN_ADDRESSES.RSWETH,
-      SWELLCHAIN_TOKEN_ADDRESSES.RSWETH,
-      MAINNET_TOKEN_ADDRESSES.SY_RSWETH,
-    ].includes(token)
-  ) {
-    return await getEthExchangeRate(ctx, token);
-  }
-
-  throw new Error(
-    `Unsupported token at getEigenExchangeRate: ${token} (block: ${ctx.blockNumber}, tx: ${ctx.transactionHash})`,
-  );
-}
-
-export async function getSymbioticExchangeRate(
-  ctx: EthContext,
-  token: string,
-): Promise<BigDecimal> {
-  const blocks = await getBlock(ctx);
-  if (
-    [
-      SWELLCHAIN_TOKEN_ADDRESSES.SWBTC,
-      MAINNET_TOKEN_ADDRESSES.SWBTC,
-      SWELLCHAIN_TOKEN_ADDRESSES.RSWELL,
-      MAINNET_TOKEN_ADDRESSES.RSWELL,
-    ].includes(token)
-  ) {
-    const symbioticExposure = await getSymbioticExposure(ctx, token);
-    if (symbioticExposure.eq(BigDecimal(0))) {
-      return BigDecimal(0);
-    }
-    const baseAsset = [
-      SWELLCHAIN_TOKEN_ADDRESSES.SWBTC,
-      MAINNET_TOKEN_ADDRESSES.SWBTC,
-    ].includes(token)
-      ? "BTC"
-      : "SWELL";
-    const usdPrice = await getUsdPrice(ctx, baseAsset);
-    const symbioticRate = symbioticExposure.multipliedBy(usdPrice);
-    return symbioticRate;
-  }
-
-  throw new Error(
-    `Unsupported token at getSymbioticExchangeRate: ${token} (block: ${ctx.blockNumber}, tx: ${ctx.transactionHash})`,
-  );
-}
+import { FallthroughError } from "./error.js";
 
 export async function getEthExchangeRate(
   ctx: EthContext,
   token: string,
 ): Promise<BigDecimal> {
-  const blocks = await getBlock(ctx);
-
+  const ethBlock = await getChainBlockAtTimestamp(ctx, EthChainId.ETHEREUM);
   if (
     [
       SWELLCHAIN_TOKEN_ADDRESSES.RSWETH,
@@ -147,7 +52,7 @@ export async function getEthExchangeRate(
       : MAINNET_TOKEN_ADDRESSES.SWETH;
     return (
       await getRswETHContract(EthChainId.ETHEREUM, mainnetContract).getRate({
-        blockTag: blocks.ethereum,
+        blockTag: ethBlock,
       })
     ).scaleDown(18);
   }
@@ -166,7 +71,7 @@ export async function getEthExchangeRate(
       await getWstETHContract(
         EthChainId.ETHEREUM,
         MAINNET_TOKEN_ADDRESSES.WSTETH,
-      ).stEthPerToken({ blockTag: blocks.ethereum })
+      ).stEthPerToken({ blockTag: ethBlock })
     ).scaleDown(18);
   }
   if (
@@ -224,8 +129,7 @@ export async function getEthExchangeRate(
       MAINNET_TOKEN_ADDRESSES.WBTC,
     ].includes(token)
   ) {
-    const btcPrice = await getEthPrice(ctx, "BTC");
-    return btcPrice;
+    return await getEthPrice(ctx, "BTC");
   }
   if (
     [
@@ -241,9 +145,9 @@ export async function getEthExchangeRate(
       SWELLCHAIN_TOKEN_ADDRESSES.USDT0,
     ].includes(token)
   ) {
-    const usdPrice = await getUsdExchangeRate(ctx, token);
-    const ethPrice = await getUsdPrice(ctx, "ETH");
-    return usdPrice.div(ethPrice);
+    const tokenUsdPrice = await getUsdExchangeRate(ctx, token);
+    const ethUsdPrice = await getUsdPrice(ctx, "ETH");
+    return tokenUsdPrice.div(ethUsdPrice);
   }
   if (
     [
@@ -253,8 +157,7 @@ export async function getEthExchangeRate(
       MAINNET_TOKEN_ADDRESSES.RSWELL,
     ].includes(token)
   ) {
-    const swellPrice = await getEthPrice(ctx, "SWELL");
-    return swellPrice;
+    return getEthPrice(ctx, "SWELL");
   }
   if ([SWELLCHAIN_TOKEN_ADDRESSES.KING].includes(token)) {
     const ethPrice = await getSlot0Price(
@@ -274,8 +177,10 @@ export async function getEthExchangeRate(
     );
     return BigDecimal(ethPrice.toSignificant(6));
   }
-  throw new Error(
-    `Unsupported token at getEthExchangeRate: ${token} (block: ${ctx.blockNumber}, tx: ${ctx.transactionHash})`,
+  throw new FallthroughError(
+    ctx,
+    `Unsupported token: : ${token}`,
+    `getEthExchangeRate`,
   );
 }
 
@@ -313,9 +218,9 @@ export async function getUsdExchangeRate(
       MAINNET_TOKEN_ADDRESSES.MSETH,
     ].includes(token)
   ) {
-    const ETHPrice = await getUsdPrice(ctx, "ETH");
-    const ethExchangeRate = await getEthExchangeRate(ctx, token);
-    return ETHPrice.multipliedBy(ethExchangeRate);
+    const ethUsdPrice = await getUsdPrice(ctx, "ETH");
+    const tokenEthPrice = await getEthExchangeRate(ctx, token);
+    return ethUsdPrice.multipliedBy(tokenEthPrice);
   }
   if ([SWELLCHAIN_TOKEN_ADDRESSES.RUSDC].includes(token)) {
     // euler uses a fixed rate oracle 0x88CD96EA3f33e9E3Cdcd81B2051924933F677f9e, we will use USDC
@@ -352,8 +257,7 @@ export async function getUsdExchangeRate(
       MAINNET_TOKEN_ADDRESSES.WBTC,
     ].includes(token)
   ) {
-    const btcPrice = await getUsdPrice(ctx, "BTC");
-    return btcPrice;
+    return await getUsdPrice(ctx, "BTC");
   }
   if (
     [
@@ -361,8 +265,7 @@ export async function getUsdExchangeRate(
       SWELLCHAIN_TOKEN_ADDRESSES.RSWELL,
     ].includes(token)
   ) {
-    const swellPrice = await getUsdPrice(ctx, "SWELL");
-    return swellPrice;
+    return await getUsdPrice(ctx, "SWELL");
   }
   if ([SWELLCHAIN_TOKEN_ADDRESSES.XVELO].includes(token)) {
     return await getUsdPrice(ctx, "VELO");
@@ -377,7 +280,9 @@ export async function getUsdExchangeRate(
   ) {
     return await getEarnAssetUsdPrice(ctx, token);
   }
-  throw new Error(
-    `Unsupported token at getUsdExchangeRate: ${token} (block: ${ctx.blockNumber}, tx: ${ctx.transactionHash})`,
+  throw new FallthroughError(
+    ctx,
+    `Unsupported token: ${token}`,
+    `getUsdExchangeRate`,
   );
 }
