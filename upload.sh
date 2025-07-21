@@ -37,7 +37,7 @@ if [[ ${#indexer_names[@]} -gt 0 && -f "$deployment_file" ]]; then
         echo "import { Id } from \"./types.js\";
 export const deploymentID: Id = \"${indexer_name}\";" > "$deployment_file"
         # Run yarn upload with --name option
-        yarn upload --name "$indexer_name"
+        yarn upload --name "$indexer_name" --owner swell-network
     done
 else
     # Run yarn upload without --name option
