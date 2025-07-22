@@ -76,6 +76,26 @@ private readonly tokenConfig = new Map([
 }],
 ```
 
+## Adding Tokens to ZeroAPRStrategy
+
+The `ZeroAPRStrategy` handles tokens that don't have APR calculations and should return 0%.
+
+### Adding a Token with Zero APR
+
+```ts
+// In ZeroAPRStrategy.ts
+class ZeroAPRStrategy implements TokenAPRStrategy {
+  private readonly supportedTokens = [
+    ...
+
+    // Add your new zero-APR token here
+    SWELLCHAIN_TOKEN_ADDRESSES.NEW_ZERO_TOKEN,
+    MAINNET_TOKEN_ADDRESSES.NEW_ZERO_TOKEN,
+  ];
+  ...
+}
+```
+
 ## Testing Your Changes
 
 1. Add unit tests for your strategy
