@@ -6,6 +6,7 @@ import { SWETHStrategy } from "../strategies/swell.js";
 import { ZEROAprStrategy } from "../strategies/zero.js";
 import { TokenAPRStrategy } from "../types.js";
 import { HWHLPStrategy } from "../strategies/hyperwave.js";
+import { M0Strategy } from "../strategies/m0.js";
 
 export class TokenRegistry {
   private strategies: TokenAPRStrategy[] = [
@@ -14,6 +15,7 @@ export class TokenRegistry {
     new SUSDEStrategy(),
     new ZEROAprStrategy(),
     new HWHLPStrategy(),
+    new M0Strategy(),
   ];
 
   getStrategy(ctx: EthContext, token: string): TokenAPRStrategy {
