@@ -1,0 +1,66 @@
+import { EthChainId, EthContext, getProvider } from "@sentio/sdk/eth";
+import { estimateBlockNumberAtDate } from "@sentio/sdk/utils";
+
+/**
+ * Retrieves the block number for a specified Ethereum chain at a given timestamp.
+ *
+ * If the target chain matches the current context and the timestamps are within the specified tolerance,
+ * it short-circuits and returns the context's block number for efficiency.
+ * Otherwise, it estimates the block number at the specified timestamp using a provider.
+ *
+ * @param ctx - The Ethereum context containing chain and block information.
+ * @param targetChainId - The chain ID of the target Ethereum network (e.g., EthChainId.ETHEREUM).
+ * @param targetTimestamp - The date and time for which to estimate the block number. Defaults to the context's timestamp.
+ * @param startBlock - The block number to start the estimation from (useful for optimization). Defaults to 0.
+ * @param timestampTolerance - Tolerance in milliseconds for considering timestamps equal (e.g., for minor rounding differences). Defaults to 12000 (12 seconds) if the context chain is Ethereum mainnet, or 1000 (1 second) otherwise.
+ * @returns A promise that resolves to the estimated block number at the specified timestamp on the target chain.
+ * @throws {Error} If block estimation fails (e.g., undefined result from provider) or a network error occurs. The error includes details like the target chain, timestamp, start block, and current context for debugging.
+ *
+ * @example
+ * // Example 1: Get the block number for Ethereum mainnet at a specific date
+ * const blockNumber = await getChainBlockAtTimestamp(ctx, EthChainId.ETHEREUM, new Date("2024-01-01T00:00:00Z"));
+ *
+ * @example
+ * // Example 2: Get the block number for Swell mainnet at the current context timestamp (uses default)
+ * const swellBlock = await getChainBlockAtTimestamp(ctx, EthChainId.SWELL_MAINNET);
+ *
+ * @example
+ * // Example 3: Start estimation from a known block for faster results
+ * const blockNumber = await getChainBlockAtTimestamp(ctx, EthChainId.ETHEREUM, new Date(), 10000000);
+ *
+ * @example
+ * // Example 4: Use the default tolerance matching Ethereum's ~12-second block time for approximate timestamp matches (assuming context chain is Ethereum)
+ * const approxTimestamp = new Date(ctx.timestamp.getTime() + 6000); // 6 seconds off from context timestamp
+ * const blockNumber = await getChainBlockAtTimestamp(ctx, EthChainId.ETHEREUM, approxTimestamp, 0); // Tolerance defaults to 12000
+ */
+export async function getChainBlockAtTimestamp(
+  ctx: EthContext,
+  targetChainId: EthChainId,
+  targetTimestamp: Date = ctx.timestamp,
+  startBlock: number = 0,
+  timestampTolerance: number = ctx.chainId === EthChainId.ETHEREUM
+    ? 12000
+    : 1000, // 1 second in milliseconds
+): Promise<number> {
+  if (
+    ctx.chainId === targetChainId &&
+    Math.abs(ctx.timestamp.getTime() - targetTimestamp.getTime()) <
+      timestampTolerance
+  ) {
+    return ctx.blockNumber;
+  }
+  const provider = getProvider(targetChainId);
+  const block = await estimateBlockNumberAtDate(
+    provider,
+    targetTimestamp,
+    startBlock,
+  );
+  if (block === undefined) {
+    throw new Error(
+      `Failed to estimate block number for chain ${targetChainId} at timestamp ${targetTimestamp.toISOString()} ` +
+        `(started from block ${startBlock}, with timestampTolerance ${timestampTolerance}). ` +
+        `Current context: chain ${ctx.chainId}, block ${ctx.blockNumber}, tx ${ctx.transactionHash || "none"}`,
+    );
+  }
+  return block;
+}

@@ -1,16 +1,17 @@
 import { BigDecimal, LogLevel } from "@sentio/sdk";
 import { EthChainId, EthContext } from "@sentio/sdk/eth";
-import { getRswETHContract } from "./types/eth/rsweth.js";
+import { getRswETHContract } from "../types/eth/rsweth.js";
 import {
   MAINNET_TOKEN_ADDRESSES,
   SWELLCHAIN_TOKEN_ADDRESSES,
   VAULT_RATE_PROVIDERS,
   EARN_ACCOUNTANTS,
   HYPEREVM_TOKEN_ADDRESSES,
-} from "./constants.js";
-import { getBalancerRateApr, getChainBlockAtTimestamp } from "./utils.js";
-import { getSUSDEContract } from "./types/eth/susde.js";
-import { FallthroughError } from "./error.js";
+} from "../shared/constants.js";
+import { getSUSDEContract } from "../types/eth/susde.js";
+import { FallthroughError } from "../shared/error.js";
+import { getBalancerRateApr } from "../prices/utils.js";
+import { getChainBlockAtTimestamp } from "../shared/utils.js";
 
 export async function getAPR(
   ctx: EthContext,

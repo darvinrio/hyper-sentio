@@ -1,7 +1,7 @@
 import { EthChainId, EthContext, isNullAddress } from "@sentio/sdk/eth";
 import { BigDecimal } from "@sentio/sdk";
 
-import { getRswETHContract } from "./types/eth/rsweth.js";
+import { getRswETHContract } from "../types/eth/rsweth.js";
 
 import {
   BALANCER_HELPERS,
@@ -12,9 +12,8 @@ import {
   REDSTONE_ORACLES,
   SWELLCHAIN_TOKEN_ADDRESSES,
   UNISWAP_V3_POOLS,
-} from "./constants.js";
+} from "../shared/constants.js";
 import {
-  getChainBlockAtTimestamp,
   getCurveOraclePrice,
   getEarnAssetUsdPrice,
   getEthPrice,
@@ -22,10 +21,11 @@ import {
   getSlot0Price,
   getUsdPrice,
 } from "./utils.js";
-import { getWstETHContract } from "./types/eth/wsteth.js";
-import { getWeETHContractOnContext } from "./types/eth/weeth.js";
-import { getBalancerRateProviderContractOnContext } from "./types/eth/balancerrateprovider.js";
-import { FallthroughError } from "./error.js";
+import { getWstETHContract } from "../types/eth/wsteth.js";
+import { getWeETHContractOnContext } from "../types/eth/weeth.js";
+import { getBalancerRateProviderContractOnContext } from "../types/eth/balancerrateprovider.js";
+import { FallthroughError } from "../shared/error.js";
+import { getChainBlockAtTimestamp } from "../shared/utils.js";
 
 export async function getEthExchangeRate(
   ctx: EthContext,
