@@ -374,7 +374,6 @@ export async function getCurveOraclePrice(
   return oraclePrice;
 }
 
-
 export async function getBalancerRateApr(
   ctx: EthContext,
   rateProvider: string,
