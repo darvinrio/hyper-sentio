@@ -32,7 +32,10 @@ export class M0Strategy implements TokenAPRStrategy {
       earnerRateProvider.ONE({ blockTag: ethBlock }),
     ]);
 
-    const apr = currentRate.asBigDecimal().div(scaling.asBigDecimal());
+    const apr = currentRate
+      .asBigDecimal()
+      .div(scaling.asBigDecimal())
+      .times(100);
     return apr;
   }
 }

@@ -41,7 +41,8 @@ export class HWHLPStrategy implements TokenAPRStrategy {
         : rateDiffSinceOrigin
             .times(31536000)
             .times(100)
-            .div(secondsSinceOrigin);
+            .div(secondsSinceOrigin)
+            .times(1000); // ns adjustment
     return aprSinceOrigin;
   }
 }
