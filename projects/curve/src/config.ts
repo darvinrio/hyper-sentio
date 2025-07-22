@@ -1,7 +1,10 @@
 import { EthChainId } from "@sentio/sdk/eth";
 import { Id, CurveConfig } from "./types.js";
 import { HYPER_EVM_TOKENS } from "@swell-network/swentio-utils/dist/shared/tokens.js";
-import { HWHLP_CAMPAIGN, HWHLP_INVARIANT } from "@swell-network/swentio-utils/dist/shared/points.js";
+import {
+  HWHLP_CAMPAIGN,
+  HWHLP_INVARIANT,
+} from "@swell-network/swentio-utils/dist/shared/points.js";
 
 export const configs: Record<Id, CurveConfig> = {
   curve_usde_usdt0_hwhlp_999: {
@@ -15,7 +18,7 @@ export const configs: Record<Id, CurveConfig> = {
         token: HYPER_EVM_TOKENS.USDE,
         points: [
           HWHLP_CAMPAIGN(),
-          HWHLP_CAMPAIGN({campaignId: "lp_campaign"}),
+          HWHLP_CAMPAIGN({ campaignId: "lp_campaign" }),
         ],
       },
       // USDT0
@@ -23,7 +26,7 @@ export const configs: Record<Id, CurveConfig> = {
         token: HYPER_EVM_TOKENS.USDT0,
         points: [
           HWHLP_CAMPAIGN(),
-          HWHLP_CAMPAIGN({campaignId: "lp_campaign"}),
+          HWHLP_CAMPAIGN({ campaignId: "lp_campaign" }),
         ],
       },
       // hwHLP
@@ -32,7 +35,7 @@ export const configs: Record<Id, CurveConfig> = {
         points: [
           HWHLP_INVARIANT,
           HWHLP_CAMPAIGN(),
-          HWHLP_CAMPAIGN({campaignId: "lp_campaign"}),
+          HWHLP_CAMPAIGN({ campaignId: "lp_campaign" }),
         ],
       },
     ],
@@ -53,7 +56,7 @@ export const configs: Record<Id, CurveConfig> = {
         points: [
           HWHLP_INVARIANT,
           HWHLP_CAMPAIGN(),
-          HWHLP_CAMPAIGN({campaignId: "lp_campaign"}),
+          HWHLP_CAMPAIGN({ campaignId: "lp_campaign" }),
         ],
       },
       // USDhl
@@ -61,7 +64,7 @@ export const configs: Record<Id, CurveConfig> = {
         token: HYPER_EVM_TOKENS.USDHL,
         points: [
           HWHLP_CAMPAIGN(),
-          HWHLP_CAMPAIGN({campaignId: "lp_campaign"}),
+          HWHLP_CAMPAIGN({ campaignId: "lp_campaign" }),
         ],
       },
     ],
@@ -75,24 +78,17 @@ export const configs: Record<Id, CurveConfig> = {
       // USDXL
       {
         token: HYPER_EVM_TOKENS.USDXL,
-        points: [
-          HWHLP_CAMPAIGN(),
-        ],
+        points: [HWHLP_CAMPAIGN()],
       },
       // USDhl
       {
         token: HYPER_EVM_TOKENS.USDHL,
-        points: [
-          HWHLP_CAMPAIGN(),
-        ],
+        points: [HWHLP_CAMPAIGN()],
       },
       // hwHLP
       {
         token: HYPER_EVM_TOKENS.HWHLP,
-        points: [
-          HWHLP_INVARIANT,
-          HWHLP_CAMPAIGN(),
-        ],
+        points: [HWHLP_INVARIANT, HWHLP_CAMPAIGN()],
       },
     ],
   },

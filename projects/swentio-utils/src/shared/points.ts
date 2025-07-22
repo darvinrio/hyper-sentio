@@ -20,18 +20,18 @@ interface CampaignOptions {
 
 /**
  * Creates a HWHLP campaign configuration object with customizable parameters.
- * 
+ *
  * This function generates a campaign object with default values that can be selectively
  * overridden using an options object. The campaign includes timing, identification,
  * and rate calculation parameters.
- * 
+ *
  * @param options - Configuration options for the campaign (all optional)
  * @param options.multiplier - Rate multiplier for the campaign (default: 1)
  * @param options.campaignId - Unique identifier for the campaign (default: "base_campaign")
  * @param options.pointId - Point system identifier (default: "wave")
  * @param options.startTimestamp - Campaign start time as bigint timestamp in milliseconds (default: 0)
  * @param options.endTimestamp - Campaign end time as bigint timestamp in milliseconds (default: 3749148200000n)
- * 
+ *
  * @returns Campaign configuration object containing:
  *   - campaignId: string - The campaign identifier
  *   - pointId: string - The point system identifier
@@ -39,24 +39,24 @@ interface CampaignOptions {
  *   - endTimestamp: bigint - End timestamp in milliseconds
  *   - baseRatePerHour: BigDecimal - Base rate per hour (1/24)
  *   - multiplier: number - Rate multiplier
- * 
+ *
  * @example
  * // Create campaign with all default values
  * const defaultCampaign = HWHLP_CAMPAIGN();
  * // Result: { campaignId: "base_campaign", pointId: "wave", multiplier: 1, ... }
- * 
+ *
  * @example
  * // Override only the multiplier
  * const boostedCampaign = HWHLP_CAMPAIGN({ multiplier: 2.5 });
  * // Result: { campaignId: "base_campaign", pointId: "wave", multiplier: 2.5, ... }
- * 
+ *
  * @example
  * // Override campaign identification
- * const namedCampaign = HWHLP_CAMPAIGN({ 
+ * const namedCampaign = HWHLP_CAMPAIGN({
  *   campaignId: "summer_promo",
  *   pointId: "bonus_points"
  * });
- * 
+ *
  * @example
  * // Create time-limited campaign
  * const limitedCampaign = HWHLP_CAMPAIGN({
@@ -65,7 +65,7 @@ interface CampaignOptions {
  *   startTimestamp: BigInt(Date.now()),
  *   endTimestamp: BigInt(Date.now() + 7 * 24 * 60 * 60 * 1000) // 7 days from now
  * });
- * 
+ *
  * @example
  * // Premium campaign with custom settings
  * const premiumCampaign = HWHLP_CAMPAIGN({
@@ -86,7 +86,7 @@ export const HWHLP_CAMPAIGN = (options: CampaignOptions = {}) => {
   } = options;
 
   const baseRate = BigDecimal(1).div(BigDecimal(24));
-  
+
   return {
     campaignId,
     pointId,
