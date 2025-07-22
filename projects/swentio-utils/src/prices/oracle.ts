@@ -8,7 +8,6 @@ import {
   CURVE_POOLS,
   HYPEREVM_TOKEN_ADDRESSES,
   MAINNET_TOKEN_ADDRESSES,
-  MAINNET_TOKENS,
   REDSTONE_ORACLES,
   SWELLCHAIN_TOKEN_ADDRESSES,
   UNISWAP_V3_POOLS,
@@ -26,6 +25,7 @@ import { getWeETHContractOnContext } from "../types/eth/weeth.js";
 import { getBalancerRateProviderContractOnContext } from "../types/eth/balancerrateprovider.js";
 import { FallthroughError } from "../shared/error.js";
 import { getChainBlockAtTimestamp } from "../shared/utils.js";
+import { MAINNET_TOKENS } from "../shared/tokens.js";
 
 export async function getEthExchangeRate(
   ctx: EthContext,

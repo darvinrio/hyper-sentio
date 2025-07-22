@@ -1,5 +1,3 @@
-import { EthChainId } from "@sentio/sdk/eth";
-import { Token } from "@uniswap/sdk-core";
 
 export const MAINNET_TOKEN_ADDRESSES = {
   RSWETH: "0xFAe103DC9cf190eD75350761e95403b7b8aFa6c0",
@@ -53,6 +51,10 @@ export const SWELLCHAIN_TOKEN_ADDRESSES = {
 
 export const HYPEREVM_TOKEN_ADDRESSES = {
   USDE: "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+  USDHL: "0xb50A96253aBDF803D85efcDce07Ad8becBc52BD5",
+  USDT0: "0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb",
+  HWHLP: "0x9FD7466f987Fd4C45a5BBDe22ED8aba5BC8D72d1",
+  USDXL: "0xca79db4B49f608eF54a5CB813FbEd3a6387bC645",
 };
 
 export const CHAINLINK_ORACLES = {
@@ -82,37 +84,6 @@ export const UNISWAP_V3_POOLS = {
 
 export const CURVE_POOLS = {
   MSETH_ETH: "0xa4c567c662349BeC3D0fB94C4e7f85bA95E208e4",
-};
-
-export const MAINNET_TOKENS: Record<string, Token> = {
-  WETH: new Token(
-    Number(EthChainId.ETHEREUM),
-    MAINNET_TOKEN_ADDRESSES.WETH,
-    18,
-    "WETH",
-    "WETH",
-  ),
-  SWELL: new Token(
-    Number(EthChainId.ETHEREUM),
-    MAINNET_TOKEN_ADDRESSES.SWELL,
-    18,
-    "SWELL",
-    "SWELL",
-  ),
-  KING: new Token(
-    Number(EthChainId.ETHEREUM),
-    MAINNET_TOKEN_ADDRESSES.KING,
-    18,
-    "KING",
-    "KING",
-  ),
-  ENA: new Token(
-    Number(EthChainId.ETHEREUM),
-    MAINNET_TOKEN_ADDRESSES.ENA,
-    18,
-    "ENA",
-    "ENA",
-  ),
 };
 
 // SYMBIOTIC CONSTANTS

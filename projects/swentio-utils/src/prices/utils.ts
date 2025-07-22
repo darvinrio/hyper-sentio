@@ -9,7 +9,6 @@ import {
   CHAINLINK_ORACLES,
   EARN_ACCOUNTANTS,
   MAINNET_TOKEN_ADDRESSES,
-  MAINNET_TOKENS,
   UNISWAP_V3_POOLS,
 } from "../shared/constants.js";
 import { tickToPrice } from "@uniswap/v3-sdk";
@@ -18,6 +17,7 @@ import { getCurveStableSwapContract } from "../types/eth/curvestableswap.js";
 import { getBalancerRateProviderContract } from "../types/eth/balancerrateprovider.js";
 import { FallthroughError } from "../shared/error.js";
 import { getChainBlockAtTimestamp } from "../shared/utils.js";
+import { MAINNET_TOKENS } from "../shared/tokens.js";
 
 
 /**
