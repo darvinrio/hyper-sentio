@@ -1,1 +1,1 @@
-export type AprMetaDataId = "curve_dex";
+export type AprMetaDataId = "hwhlp" | "curve_dex";
