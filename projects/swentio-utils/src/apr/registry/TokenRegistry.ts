@@ -13,7 +13,7 @@ export class TokenRegistry {
     new BalancerTokenStrategy(),
     new SUSDEStrategy(),
     new ZEROAprStrategy(),
-    new HWHLPStrategy()
+    new HWHLPStrategy(),
   ];
 
   getStrategy(ctx: EthContext, token: string): TokenAPRStrategy {
