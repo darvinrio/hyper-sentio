@@ -12,7 +12,7 @@ export type Id =
   | "curve_hwhlp_usdhl_999"
   | "curve_usdxl_usdhl_hwhlp_999";
 
-export interface VeloVammConfig {
+export interface CurveConfig {
   network: EthChainId;
   poolAddress: string;
   poolDecimals: number;

@@ -7,30 +7,10 @@ import { Token } from "@uniswap/sdk-core";
 
 type MainnetTokens = "WETH" | "SWELL" | "KING" | "ENA";
 export const MAINNET_TOKENS: Record<MainnetTokens, Token> = {
-  WETH: new Token(
-    Number(EthChainId.ETHEREUM),
-    MAINNET_TOKEN_ADDRESSES.WETH,
-    18,
-    "WETH",
-  ),
-  SWELL: new Token(
-    Number(EthChainId.ETHEREUM),
-    MAINNET_TOKEN_ADDRESSES.SWELL,
-    18,
-    "SWELL",
-  ),
-  KING: new Token(
-    Number(EthChainId.ETHEREUM),
-    MAINNET_TOKEN_ADDRESSES.KING,
-    18,
-    "KING",
-  ),
-  ENA: new Token(
-    Number(EthChainId.ETHEREUM),
-    MAINNET_TOKEN_ADDRESSES.ENA,
-    18,
-    "ENA",
-  ),
+  WETH: new Token(1, MAINNET_TOKEN_ADDRESSES.WETH, 18, "WETH"),
+  SWELL: new Token(1, MAINNET_TOKEN_ADDRESSES.SWELL, 18, "SWELL"),
+  KING: new Token(1, MAINNET_TOKEN_ADDRESSES.KING, 18, "KING"),
+  ENA: new Token(1, MAINNET_TOKEN_ADDRESSES.ENA, 18, "ENA"),
 };
 
 type HyperEvmTokens = "USDE" | "USDHL" | "USDT0" | "HWHLP" | "USDXL";
