@@ -154,7 +154,7 @@ async function getCurveAprs(
         {
           aprType: "SINGLE",
           apr: prevApr.decimalPlaces(4).toNumber(),
-          aprMetadata: "curve_dex"
+          aprMetadata: "curve_dex",
         },
       ],
       prevRate,
@@ -189,7 +189,7 @@ async function getCurveAprs(
       {
         aprType: "SINGLE",
         apr: newApr.decimalPlaces(4).toNumber(),
-        aprMetadata: "curve_dex"
+        aprMetadata: "curve_dex",
       },
     ],
     currentRate,

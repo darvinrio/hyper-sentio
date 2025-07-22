@@ -33,4 +33,3 @@ interface RangeAprOutput {
 }
 
 export type AprOutput = SingleAprOutput | RangeAprOutput;
-

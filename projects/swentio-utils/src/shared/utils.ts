@@ -66,7 +66,6 @@ export async function getChainBlockAtTimestamp(
   return block;
 }
 
-
 export function groupAndSumPoints(points: PointOutput[]): GroupedPoints[] {
   const groupedMap = new Map<string, GroupedPoints>();
 

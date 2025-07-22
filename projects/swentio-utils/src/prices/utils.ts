@@ -19,7 +19,6 @@ import { FallthroughError } from "../shared/error.js";
 import { getChainBlockAtTimestamp } from "../shared/utils.js";
 import { MAINNET_TOKENS } from "../shared/tokens.js";
 
-
 /**
  * Retrieves the price from a Chainlink oracle at a specified timestamp on a given Ethereum chain.
  *
