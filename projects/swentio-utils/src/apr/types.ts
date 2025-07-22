@@ -1,12 +1,4 @@
-
-// i dont think we will have anything beyond 2 value range
-type AprType = "SINGLE" | "RANGE";
-
-// Metadata
-interface AprMetadata {
-  logo: string; // URL
-  description: string; // text description
-}
+import { AprMetaDataId } from "./metadata.js";
 
 // TO BE SHOWN ON ROWS
 
@@ -30,14 +22,14 @@ export type TotalAprOutput = SingleTotalAprOutput | RangeTotalAprOutput;
 interface SingleAprOutput {
   apr: number; // Can be negative (e.g., -5)
   aprType: "SINGLE";
-  aprMetadata: AprMetadata;
+  aprMetadata: AprMetaDataId;
 }
 
 // Range breakdown APR variant (exactly 2 values)
 interface RangeAprOutput {
   apr: [number, number]; // Can include negatives (e.g., [-5, 10])
   aprType: "RANGE";
-  aprMetadata: AprMetadata;
+  aprMetadata: AprMetaDataId;
 }
 
 export type AprOutput = SingleAprOutput | RangeAprOutput;

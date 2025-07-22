@@ -1,7 +1,6 @@
 import { EthChainId } from "@sentio/sdk/eth";
 import { Id, VeloVammConfig } from "./types.js";
 import { Token } from "@uniswap/sdk-core";
-import { FeeAmount } from "@uniswap/v3-sdk";
 import { BigDecimal } from "@sentio/sdk";
 
 export const configs: Record<Id, VeloVammConfig> = {

@@ -1,5 +1,6 @@
 import { EthChainId, EthContext, getProvider } from "@sentio/sdk/eth";
 import { estimateBlockNumberAtDate } from "@sentio/sdk/utils";
+import { GroupedPoints, PointOutput } from "./types.js";
 
 /**
  * Retrieves the block number for a specified Ethereum chain at a given timestamp.
@@ -63,4 +64,31 @@ export async function getChainBlockAtTimestamp(
     );
   }
   return block;
+}
+
+
+export function groupAndSumPoints(points: PointOutput[]): GroupedPoints[] {
+  const groupedMap = new Map<string, GroupedPoints>();
+
+  points.forEach((point) => {
+    const key = `${point.pointId}`;
+
+    if (groupedMap.has(key)) {
+      const existing = groupedMap.get(key)!;
+      existing.totalPointsEarned = existing.totalPointsEarned.plus(
+        point.pointsEarned,
+      );
+      existing.totalPointSpeed = existing.totalPointSpeed.plus(
+        point.pointSpeed,
+      );
+    } else {
+      groupedMap.set(key, {
+        pointId: point.pointId,
+        totalPointsEarned: point.pointsEarned,
+        totalPointSpeed: point.pointSpeed,
+      });
+    }
+  });
+
+  return Array.from(groupedMap.values());
 }

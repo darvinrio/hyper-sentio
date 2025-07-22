@@ -4,9 +4,11 @@ import { BigDecimal } from "@sentio/sdk";
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import { getCurveStableSwapNGContractOnContext } from "./types/eth/curvestableswapng.js";
-import { AprOutput, BalanceOutput, PoolState } from "./types.js";
+import { PoolState } from "./types.js";
 import { PoolAprState, PositionType } from "./schema/schema.js";
 import { getLiquidityGaugeV6ContractOnContext } from "./types/eth/liquiditygaugev6.js";
+import { BalanceOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
+import { AprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
 
 const config = configs[deploymentID];
 
@@ -150,8 +152,9 @@ async function getCurveAprs(
     return [
       [
         {
-          aprId: "supply",
-          apr: prevApr,
+          aprType: "SINGLE",
+          apr: prevApr.decimalPlaces(4).toNumber(),
+          aprMetadata: "curve_dex"
         },
       ],
       prevRate,
@@ -184,8 +187,9 @@ async function getCurveAprs(
   return [
     [
       {
-        aprId: "supply",
-        apr: newApr,
+        aprType: "SINGLE",
+        apr: newApr.decimalPlaces(4).toNumber(),
+        aprMetadata: "curve_dex"
       },
     ],
     currentRate,
