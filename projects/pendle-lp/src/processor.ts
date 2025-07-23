@@ -7,10 +7,11 @@ import { GroupedPoints, PointOutput, PoolState } from "./types.js";
 import { ERC20Processor } from "@sentio/sdk/eth/builtin";
 import { EquilibriaBaseRewardPoolV2Processor } from "./types/eth/equilibriabaserewardpoolv2.js";
 import { getProtocolState } from "./state.js";
+import { PendleMarketV3Processor } from "./types/eth/pendlemarketv3.js";
 
 const config = configs[deploymentID];
 
-ERC20Processor.bind({
+PendleMarketV3Processor.bind({
   network: config.network,
   address: config.LP,
   startBlock: config.startBlock,
@@ -33,6 +34,9 @@ ERC20Processor.bind({
       updateOne(ctx, poolState, PositionType.LP, from, -value, "PoolTransfer"),
       updateOne(ctx, poolState, PositionType.LP, to, value, "PoolTransfer"),
     ]);
+  })
+  .onEventSwap(async (event, ctx) => {
+    await updateAll(ctx, event.name);
   })
   .onTimeInterval(
     async (_, ctx) => {
