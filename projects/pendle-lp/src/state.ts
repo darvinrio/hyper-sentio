@@ -81,13 +81,13 @@ export async function getProtocolState(
   const supplyBreakdown: BalanceOutput[] = [
     {
       token: config.SY,
-      symbol: "SY",
+      symbol: `SY_${config.underlyingSymbol}`,
       native: syBalance,
       usd: syUsd,
     },
     {
       token: config.PT,
-      symbol: "PT",
+      symbol: `PT_${config.underlyingSymbol}`,
       native: ptBalance,
       usd: ptUsd,
     },
