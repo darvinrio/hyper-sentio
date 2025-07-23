@@ -64,7 +64,7 @@ export const configs: Record<Id, PendleConfig> = {
     startBlock: 22979965,
     expiry: 1758758400000,
     symbol: "LP hwHLP 25 Sep 2026",
-    decimals: 18,
+    decimals: 6,
     penpie: {
       proxy: "0x6E799758CEE75DAe3d84e09D40dc416eCf713652",
       receiptToken: "0xd01FaAc3860BFa003Cd42bcABC080B531547DA7a",
