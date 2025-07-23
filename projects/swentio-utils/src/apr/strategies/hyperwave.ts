@@ -44,18 +44,6 @@ export class HWHLPStrategy implements TokenAPRStrategy {
             .div(secondsSinceOrigin)
             .times(1000); // ns adjustment
 
-    console.log(
-      `hwhlp: ${JSON.stringify({
-        rateDiffSinceOrigin,
-        secondsSinceOrigin,
-        currentRate,
-        startRate,
-        startTime: startDate.getTime(),
-        currentTime: ctx.timestamp.getTime(),
-        aprSinceOrigin,
-      })}`,
-    );
-
     return aprSinceOrigin;
   }
 }

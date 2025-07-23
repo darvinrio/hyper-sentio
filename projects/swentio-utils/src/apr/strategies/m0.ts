@@ -37,15 +37,6 @@ export class M0Strategy implements TokenAPRStrategy {
       .div(scaling.asBigDecimal())
       .times(100);
 
-    console.log(
-      `m0: ${JSON.stringify({
-        currentRate,
-        scaling,
-        currentTime: ctx.timestamp.getTime(),
-        apr,
-      })}`,
-    );
-
     return apr;
   }
 }
