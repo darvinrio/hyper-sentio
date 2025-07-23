@@ -3,11 +3,12 @@ import { BigDecimal } from "@sentio/sdk";
 
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
-import { AprOutput, BalanceOutput, PoolState } from "./types.js";
+import { BalanceOutput, PoolState } from "./types.js";
 import { PositionType } from "./schema/schema.js";
 import { getPendleMarketV3ContractOnContext } from "./types/eth/pendlemarketv3.js";
 import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
 import { getPendleApr, getPTRate } from "./pendle_utils.js";
+import { AprOutput, sumAprOutputArray, TotalAprOutput } from "./sum.js";
 
 const config = configs[deploymentID];
 
@@ -111,29 +112,36 @@ export async function getProtocolState(
   const maxLpRewardApy = BigDecimal(maxApy).minus(
     syScaledUnderlyingApy.plus(ptScaledImpliedApy),
   );
+  const aprComponents = {
+    syScaledUnderlyingApy,
+    ptScaledImpliedApy,
+    baseLpRewardApy,
+    maxLpRewardApy,
+  };
 
   const multiApr: AprOutput[] = [
     {
-      aprId: "underlying",
-      apr: syScaledUnderlyingApy.times(100),
+      aprType: "SINGLE",
+      aprMetadata: `pendleSy_${config.underlyingSymbol}`,
+      apr: syScaledUnderlyingApy.times(100).decimalPlaces(4).toNumber(),
     },
     {
-      aprId: "supply",
-      apr: ptScaledImpliedApy.times(100),
+      aprType: "SINGLE",
+      aprMetadata: `pendlePt_${config.underlyingSymbol}`,
+      apr: ptScaledImpliedApy.times(100).decimalPlaces(4).toNumber(),
     },
     {
-      aprId: "reward",
-      apr: maxLpRewardApy.times(100),
+      aprType: "RANGE",
+      aprMetadata: "pendle",
+      apr: [
+        baseLpRewardApy.times(100).decimalPlaces(4).toNumber(),
+        maxLpRewardApy.times(100).decimalPlaces(4).toNumber(),
+      ],
     },
   ];
 
   // single apr
-  const apr: AprOutput[] = [
-    {
-      aprId: "supply",
-      apr: BigDecimal(poolAprs.maxApy * 100),
-    },
-  ];
+  const apr: TotalAprOutput = sumAprOutputArray(multiApr);
 
   const exchangeRate = lpToUnderlying;
   const rateLastUpdatedAt = BigInt(parseFloat(id as string)) * 3600n;
@@ -150,10 +158,8 @@ export async function getProtocolState(
     supplyBreakdown: JSON.stringify(poolState.supplyBreakdown),
     exchangeRate,
     rateLastUpdatedAt,
-    apr: JSON.stringify(apr),
+    apr: JSON.stringify([apr]),
     aprBreakdown: JSON.stringify(multiApr),
-    // tokenPrices: JSON.stringify(tokenPrices),
-    // tokenToSupplyRatios: JSON.stringify(tokenToSupplyRatios),
     // earnAPI
     supplyUsd: usdTvl,
   });
@@ -163,7 +169,7 @@ export async function getProtocolState(
     triggerEvent,
     exchangeRate,
     rateLastUpdatedAt,
-    apr,
+    aprComponents,
     [
       {
         type: PositionType.EQB,
@@ -184,7 +190,12 @@ function logOthers(
   triggerEvent: string,
   exchangeRate: BigDecimal,
   rateLastUpdatedAt: BigInt,
-  apr: AprOutput[],
+  aprComponents: {
+    syScaledUnderlyingApy: BigDecimal;
+    ptScaledImpliedApy: BigDecimal;
+    baseLpRewardApy: BigDecimal;
+    maxLpRewardApy: BigDecimal;
+  },
   balanceMap: { type: PositionType; balance: BigDecimal }[],
 ) {
   balanceMap.map((subProtocol) => {
@@ -214,11 +225,35 @@ function logOthers(
     So we use 0.78 as scaling
     */
     const scalingFactor = subProtocol.type === PositionType.EQB ? 0.775 : 0.78;
-    const scaledApr = apr.map((item) =>
-      item.aprId === "reward"
-        ? { ...item, apr: item.apr.times(scalingFactor) }
-        : item,
-    );
+    const {
+      syScaledUnderlyingApy,
+      ptScaledImpliedApy,
+      baseLpRewardApy,
+      maxLpRewardApy,
+    } = aprComponents;
+    const scaledMultiApr: AprOutput[] = [
+      {
+        aprType: "SINGLE",
+        aprMetadata: `pendleSy_${config.underlyingSymbol}`,
+        apr: syScaledUnderlyingApy.times(100).decimalPlaces(4).toNumber(),
+      },
+      {
+        aprType: "SINGLE",
+        aprMetadata: `pendlePt_${config.underlyingSymbol}`,
+        apr: ptScaledImpliedApy.times(100).decimalPlaces(4).toNumber(),
+      },
+      {
+        aprType: "SINGLE",
+        aprMetadata: "pendle",
+        apr: maxLpRewardApy
+          .times(100)
+          .times(scalingFactor)
+          .decimalPlaces(4)
+          .toNumber(),
+      },
+    ];
+    // single apr
+    const apr: TotalAprOutput = sumAprOutputArray(scaledMultiApr);
     ctx.eventLogger.emit("protocol_state", {
       triggerEvent,
       // protocol status
@@ -227,7 +262,8 @@ function logOthers(
       supplyBreakdown: JSON.stringify(balanceBreakdown),
       exchangeRate,
       rateLastUpdatedAt,
-      apr: JSON.stringify(scaledApr),
+      apr: JSON.stringify(apr),
+      aprBreakdown: JSON.stringify(scaledMultiApr),
       //   tokenPrices: JSON.stringify(poolState.usdPrices),
       //   tokenToSupplyRatios: JSON.stringify(poolState.tokenToSupplyRatios),
       // earnAPI

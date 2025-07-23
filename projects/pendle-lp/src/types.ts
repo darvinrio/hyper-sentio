@@ -11,6 +11,7 @@ export interface PendleConfig {
   YT: string;
   LP: string;
   UNDERLYING: string;
+  underlyingSymbol: string;
   startBlock: number;
   expiry: number;
   symbol: string;
@@ -63,11 +64,6 @@ export interface GroupedPoints {
   pointId: string;
   totalPointsEarned: BigDecimal;
   totalPointSpeed: BigDecimal;
-}
-
-export interface AprOutput {
-  aprId: "supply" | "reward" | "underlying" | "borrow";
-  apr: BigDecimal;
 }
 
 export interface BalanceOutput {
