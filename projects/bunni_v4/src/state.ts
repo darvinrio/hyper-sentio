@@ -190,16 +190,21 @@ async function getBunniAprs(
     .div(usdTvl)
     .times(100);
 
-  return [
-    {
-      apr: totalApr,
-      aprId: "supply",
-    },
-    {
-      apr: rewardApr,
-      aprId: "reward",
-    },
-  ];
+  return [{
+    aprId: "supply",
+    apr: totalApr.plus(rewardApr)
+  }]
+
+  // return [
+  //   {
+  //     aprId: "supply",
+  //     apr: totalApr,
+  //   },
+  //   {
+  //     aprId: "reward",
+  //     apr: rewardApr,
+  //   },
+  // ];
 }
 
 function calculateWeightedAPR(
