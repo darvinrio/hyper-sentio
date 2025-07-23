@@ -262,7 +262,7 @@ function logOthers(
       supplyBreakdown: JSON.stringify(balanceBreakdown),
       exchangeRate,
       rateLastUpdatedAt,
-      apr: JSON.stringify(apr),
+      apr: JSON.stringify([apr]),
       aprBreakdown: JSON.stringify(scaledMultiApr),
       //   tokenPrices: JSON.stringify(poolState.usdPrices),
       //   tokenToSupplyRatios: JSON.stringify(poolState.tokenToSupplyRatios),
