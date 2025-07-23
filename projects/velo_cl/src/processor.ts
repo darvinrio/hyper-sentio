@@ -282,7 +282,7 @@ async function updateOne(
       tickLower = _positions.tickLower;
       tickUpper = _positions.tickUpper;
     } else {
-      ((owner = position.owner), (tickLower = position.tickLower));
+      (owner = position.owner), (tickLower = position.tickLower);
       tickUpper = position.tickUpper;
     }
   }

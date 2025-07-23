@@ -122,7 +122,7 @@ export async function getProtocolState(
     supplyBreakdown: JSON.stringify(stakedBreakdown),
     exchangeRate,
     rateLastUpdatedAt,
-    apr: JSON.stringify(poolState.apr),
+    apr: JSON.stringify([poolState.apr[1]]),
     tokenPrices: JSON.stringify(tokenPrices),
     tokenToSupplyRatios: JSON.stringify(tokenToSupplyRatios),
     // earnAPI
@@ -193,20 +193,13 @@ async function getBunniAprs(
   return [
     {
       aprId: "supply",
-      apr: totalApr.plus(rewardApr),
+      apr: totalApr,
+    },
+    {
+      aprId: "reward",
+      apr: rewardApr,
     },
   ];
-
-  // return [
-  //   {
-  //     aprId: "supply",
-  //     apr: totalApr,
-  //   },
-  //   {
-  //     aprId: "reward",
-  //     apr: rewardApr,
-  //   },
-  // ];
 }
 
 function calculateWeightedAPR(
