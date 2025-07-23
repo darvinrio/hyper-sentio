@@ -36,7 +36,7 @@ export async function getProtocolState(
     maxApy,
     underlyingApy,
   });
-  const syApr = underlyingApy;
+  const syApr = underlyingApy * 100;
 
   const supplyBreakdown: BalanceOutput[] = [
     {

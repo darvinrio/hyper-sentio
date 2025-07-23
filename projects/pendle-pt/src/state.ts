@@ -45,7 +45,7 @@ export async function getProtocolState(
     maxApy,
     underlyingApy,
   });
-  const ptApr = impliedApy;
+  const ptApr = impliedApy * 100;
   const apr: AprOutput[] = [
     {
       aprId: "supply",
