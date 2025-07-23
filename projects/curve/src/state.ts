@@ -166,6 +166,21 @@ async function getCurveAprs(
     : BigDecimal(1);
   const timeNow = BigInt(ctx.timestamp.getTime());
   const timeThen = prevAprState ? prevAprState.updatedAt : timeNow;
+  const prevTokenAprs = prevAprState ? prevAprState.tokenAprs : [];
+  const prevtokenAprsScaled: AprOutput[] = prevTokenAprs
+    .map((apr, i) => {
+      const tokenUsd = balanceBreakdown[i].usd;
+      // const token = balanceBreakdown[i].token
+      const scaledApr = apr.times(tokenUsd).div(usdTvl);
+      // const metadataId = getMetadataId(ctx, token)
+      const metadataId = balanceBreakdown[i].symbol;
+      return {
+        aprType: "SINGLE",
+        apr: scaledApr.decimalPlaces(4).toNumber(),
+        aprMetadata: metadataId,
+      } as SingleAprOutput;
+    })
+    .filter((item) => item.apr !== 0);
   if (triggerEvent != "TimeInterval") {
     return [
       [
@@ -174,6 +189,7 @@ async function getCurveAprs(
           apr: prevDexApr.decimalPlaces(4).toNumber(),
           aprMetadata: AprMetaDataId.curve_dex,
         },
+        ...prevtokenAprsScaled,
       ],
       prevExchangeRate,
       timeThen,
