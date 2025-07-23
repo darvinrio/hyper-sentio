@@ -126,7 +126,6 @@ export async function getProtocolState(
       apr: maxLpRewardApy.times(100),
     },
   ];
-  // const apr = multiApr;
 
   // single apr
   const apr: AprOutput[] = [
@@ -134,7 +133,6 @@ export async function getProtocolState(
       aprId: "supply",
       apr: BigDecimal(poolAprs.maxApy * 100),
     },
-    ...multiApr
   ];
 
   const exchangeRate = lpToUnderlying;
@@ -153,6 +151,7 @@ export async function getProtocolState(
     exchangeRate,
     rateLastUpdatedAt,
     apr: JSON.stringify(apr),
+    aprBreakdown: JSON.stringify(multiApr),
     // tokenPrices: JSON.stringify(tokenPrices),
     // tokenToSupplyRatios: JSON.stringify(tokenToSupplyRatios),
     // earnAPI
