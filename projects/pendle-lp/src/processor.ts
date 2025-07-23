@@ -2,7 +2,7 @@ import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import { EthContext, isNullAddress } from "@sentio/sdk/eth";
 import { PositionState, PositionType } from "./schema/schema.js";
-import { BigDecimal, LogLevel } from "@sentio/sdk";
+import { BigDecimal } from "@sentio/sdk";
 import { GroupedPoints, PointOutput, PoolState } from "./types.js";
 import { ERC20Processor } from "@sentio/sdk/eth/builtin";
 import { EquilibriaBaseRewardPoolV2Processor } from "./types/eth/equilibriabaserewardpoolv2.js";
@@ -149,7 +149,9 @@ async function updateOne(
       type: positionType,
       updatedAt: BigInt(ctx.timestamp.getTime()),
       balance: BigDecimal(0),
-      tokenBalances: [],
+      tokenBalances: poolState.supplyBreakdown.map((tokenBalance) =>
+        BigDecimal(0),
+      ),
     });
   }
 

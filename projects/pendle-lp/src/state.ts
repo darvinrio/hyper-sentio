@@ -126,13 +126,16 @@ export async function getProtocolState(
       apr: maxLpRewardApy.times(100),
     },
   ];
-  const apr = multiApr;
+  // const apr = multiApr;
 
   // single apr
-  // const apr: AprOutput[] = [{
-  //   apr: BigDecimal(poolAprs.maxApy),
-  //   aprId: "supply"
-  // }];
+  const apr: AprOutput[] = [
+    {
+      aprId: "supply",
+      apr: BigDecimal(poolAprs.maxApy * 100),
+    },
+    ...multiApr
+  ];
 
   const exchangeRate = lpToUnderlying;
   const rateLastUpdatedAt = BigInt(parseFloat(id as string)) * 3600n;
