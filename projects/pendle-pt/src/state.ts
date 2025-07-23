@@ -4,7 +4,7 @@ import { AprOutput, BalanceOutput, ERC20State } from "./types.js";
 import { deploymentID } from "./deployment.js";
 import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
 import { configs } from "./config.js";
-import { getPTRate, getYTPrice } from "./pendle_utils.js";
+import { getPendleApr, getPTRate, getYTPrice } from "./pendle_utils.js";
 
 const config = configs[deploymentID];
 
@@ -35,7 +35,24 @@ export async function getProtocolState(
       usd: ptUsdBalance,
     },
   ];
-  const apr: AprOutput[] = [];
+
+  const poolAprs = await getPendleApr(ctx, config.LP, triggerEvent);
+  const { id, baseApy, impliedApy, maxApy, underlyingApy } = poolAprs;
+  ctx.eventLogger.emit("api_apr_log", {
+    id,
+    baseApy,
+    impliedApy,
+    maxApy,
+    underlyingApy,
+  });
+  const ptApr = impliedApy;
+  const apr: AprOutput[] = [
+    {
+      aprId: "supply",
+      apr: BigDecimal(ptApr),
+    },
+  ];
+
   ctx.eventLogger.emit("protocol_state", {
     triggerEvent,
     // protocol status
