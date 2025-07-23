@@ -190,10 +190,12 @@ async function getBunniAprs(
     .div(usdTvl)
     .times(100);
 
-  return [{
-    aprId: "supply",
-    apr: totalApr.plus(rewardApr)
-  }]
+  return [
+    {
+      aprId: "supply",
+      apr: totalApr.plus(rewardApr),
+    },
+  ];
 
   // return [
   //   {
