@@ -23,9 +23,9 @@ deployment_file="src/deployment.ts"
 echo "Running 'yarn format'..."
 yarn format || { echo "Failed to run 'yarn format'"; exit 1; }
 
-# # Run the 'make swentio-utils' command to prepare necessary utilities
-# echo "Running 'make swentio-utils' command..."
-# make swentio-utils || { echo "Failed to run 'make swentio-utils'"; exit 1; }
+# Run the 'make swentio-utils' command to prepare necessary utilities
+echo "Running 'make swentio-utils' command..."
+make swentio-utils || { echo "Failed to run 'make swentio-utils'"; exit 1; }
 
 # Change directory to the project's directory
 cd "projects/${project_name}" || { echo "Project directory does not exist"; exit 1; }
