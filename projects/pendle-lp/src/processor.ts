@@ -18,7 +18,7 @@ PendleMarketV3Processor.bind({
 })
   .onEventTransfer(async (event, ctx) => {
     const { from, to, value } = event.args;
-    const poolState = await getProtocolState(ctx, "Transfer");
+    const poolState = await getProtocolState(ctx, "PoolTransfer");
     if (from === to) {
       await updateOne(
         ctx,
@@ -53,7 +53,7 @@ if (config.penpie) {
     startBlock: config.penpie.startBlock,
   }).onEventTransfer(async (event, ctx) => {
     const { from, to, value } = event.args;
-    const poolState = await getProtocolState(ctx, "Transfer");
+    const poolState = await getProtocolState(ctx, "PenpieTransfer");
     if (from === to) {
       await updateOne(
         ctx,
@@ -87,7 +87,7 @@ if (config.equilibria) {
   })
     .onEventStaked(async (event, ctx) => {
       const { _user, _amount } = event.args;
-      const poolState = await getProtocolState(ctx, "Transfer");
+      const poolState = await getProtocolState(ctx, "EquilibriaTransfer");
       await updateOne(
         ctx,
         poolState,
@@ -99,7 +99,7 @@ if (config.equilibria) {
     })
     .onEventWithdrawn(async (event, ctx) => {
       const { _user, _amount } = event.args;
-      const poolState = await getProtocolState(ctx, "Transfer");
+      const poolState = await getProtocolState(ctx, "EquilibriaTransfer");
       await updateOne(
         ctx,
         poolState,
@@ -306,6 +306,7 @@ function isProtocolAddress(address: string): boolean {
   return (
     isNullAddress(address) ||
     address === config.penpie?.proxy ||
-    address === config.equilibria?.proxy
+    address === config.equilibria?.proxy || 
+    address === config.LP
   );
 }
