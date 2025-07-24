@@ -306,7 +306,7 @@ function isProtocolAddress(address: string): boolean {
   return (
     isNullAddress(address) ||
     address === config.penpie?.proxy ||
-    address === config.equilibria?.proxy || 
+    address === config.equilibria?.proxy ||
     address === config.LP
   );
 }
