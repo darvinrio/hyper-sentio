@@ -1,12 +1,48 @@
 import { EthContext, RichBlock } from "@sentio/sdk/eth";
-import { ERC20Processor } from "@sentio/sdk/eth/builtin";
+import { ATokenProcessor, InitializedEvent } from "./types/eth/atoken.js";
 
-ERC20Processor.bind({
-  address: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", // USDT
-}).onTimeInterval(TimeHandler, 4 * 60, 999999);
+import * as fs from "fs";
+import * as yaml from "js-yaml";
+import { ConfigData } from "./types.js";
+import { BlackListAddress } from "./schema/schema.js";
 
-async function TimeHandler(block: RichBlock, ctx: EthContext) {
+ATokenProcessor.bind({
+  address: "0x98C23E9d8f34FEFb1B7BD6a91B7FF122F4e16F5c", // aUSDC
+})
+  .onEventInitialized(oneTimeHandler)
+  .onTimeInterval(recurrringHandler, 4 * 60, 999999);
+
+async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
+  ctx.eventLogger.emit("update_log", {
+    message: "initial",
+  });
+  await loadAddressBlacklist(ctx);
+}
+
+async function recurrringHandler(block: RichBlock, ctx: EthContext) {
   ctx.eventLogger.emit("update_log", {
     message: "it works",
   });
+}
+
+async function loadAddressBlacklist(ctx: EthContext) {
+  // Read and parse the YAML file
+  try {
+    const fileContents = fs.readFileSync("your-file.yaml", "utf8");
+    const data = yaml.load(fileContents) as ConfigData;
+
+    // Process each excluded protocol in a loop
+    const blackList = data.excluded_protocols.map(
+      (protocol) =>
+        new BlackListAddress({
+          id: protocol.address,
+          updatedAt: BigInt(Date.now()),
+          reason: protocol.reason,
+        }),
+    );
+
+    ctx.store.upsert(blackList);
+  } catch (error) {
+    console.error("Error reading or parsing YAML file:", error);
+  }
 }
