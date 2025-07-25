@@ -159,7 +159,13 @@ async function getCurveAprs(
   balanceBreakdown: BalanceOutput[],
   usdTvl: BigDecimal,
 ): Promise<[AprOutput[], BigDecimal, BigInt]> {
-  const prevAprState = await ctx.store.get(PoolAprState, "latest");
+  const currentTime = BigInt(ctx.timestamp.getTime()) / 1000n; // seconds
+  const secondsIn4Hour = 4n * 60n * 60n;
+  const current4Hour = currentTime / secondsIn4Hour;
+  const id = current4Hour.toString();
+  const id24HrsAgo = (current4Hour - 6n).toString();
+
+  const prevAprState = await ctx.store.get(PoolAprState, id);
   const prevDexApr = prevAprState ? prevAprState.dexApr : BigDecimal(0);
   const prevExchangeRate = prevAprState
     ? prevAprState.virtualPrice
@@ -202,14 +208,13 @@ async function getCurveAprs(
       return 10n ** BigInt(config.poolDecimals);
     })
   ).scaleDown(config.poolDecimals);
-  const timeDiff = (timeNow - timeThen) / 1000n;
-  const timeFactor = BigDecimal(31536000).div(timeDiff.asBigDecimal());
-  const newApr = currentExchangeRate
-    .div(prevExchangeRate)
-    .pow(timeFactor)
-    .minus(1)
-    .times(100)
-    .decimalPlaces(6);
+
+  const dayAgoState = await ctx.store.get(PoolAprState, id24HrsAgo);
+  const deltaRate = dayAgoState
+    ? currentExchangeRate.div(dayAgoState.virtualPrice)
+    : BigDecimal(0);
+  const newApr = deltaRate.pow(365).minus(1).times(100);
+
   const tokenAprs = await Promise.all(
     tokens.map((token) => getAPR(ctx, token)),
   );
@@ -229,8 +234,18 @@ async function getCurveAprs(
     })
     .filter((item) => item.apr !== 0);
 
+  ctx.eventLogger.emit("apr_log", {
+    currentExchangeRate,
+    prevExchangeRate: dayAgoState?.virtualPrice,
+    newApr,
+    prevDexApr,
+    prevTimestamp: dayAgoState?.updatedAt,
+    id,
+    id24HrsAgo,
+  });
+
   const newAprState = new PoolAprState({
-    id: "latest",
+    id: id,
     virtualPrice: currentExchangeRate,
     dexApr: newApr,
     tokenAprs: tokenAprs,
