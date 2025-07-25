@@ -24,7 +24,7 @@ async function recurrringHandler(block: RichBlock, ctx: EthContext) {
 }
 
 async function loadAddressBlacklist(ctx: EthContext) {
-    // Process each excluded protocol in a loop
+  // Process each excluded protocol in a loop
   const blackListedAddress = blackList.map(
     (protocol) =>
       new BlackListAddress({
