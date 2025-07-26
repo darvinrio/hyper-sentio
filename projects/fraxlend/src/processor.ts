@@ -4,12 +4,14 @@ import { deploymentID } from "./deployment.js";
 import { FraxLendPairProcessor } from "./types/eth/fraxlendpair.js";
 import { PositionState, PositionType } from "./schema/schema.js";
 import { BigDecimal } from "@sentio/sdk";
-import {
-  FraxlendState,
-} from "./types.js";
+import { FraxlendState } from "./types.js";
 import { getProtocolState } from "./state.js";
 import { groupAndSumPoints } from "@swell-network/swentio-utils/dist/shared/utils.js";
-import { BalanceOutput, PointOutput, TokenConfig } from "@swell-network/swentio-utils/dist/shared/types.js";
+import {
+  BalanceOutput,
+  PointOutput,
+  TokenConfig,
+} from "@swell-network/swentio-utils/dist/shared/types.js";
 
 const config = configs[deploymentID];
 
