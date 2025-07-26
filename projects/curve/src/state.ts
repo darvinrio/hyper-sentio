@@ -136,6 +136,8 @@ function logOthers(
         usd: tokenBalance.usd.times(balance).div(poolState.supply),
       };
     });
+
+    const totalApr = sumAprOutputArray(poolState.apr);
     ctx.eventLogger.emit("protocol_state", {
       triggerEvent,
       // protocol status
@@ -144,8 +146,8 @@ function logOthers(
       supplyBreakdown: JSON.stringify(balanceBreakdown),
       exchangeRate,
       rateLastUpdatedAt,
-      apr: JSON.stringify(poolState.apr),
-      tokenPrices: JSON.stringify(poolState.usdPrices),
+      apr: JSON.stringify(totalApr),
+      aprBreakdown: JSON.stringify(poolState.apr),
       tokenToSupplyRatios: JSON.stringify(poolState.tokenToSupplyRatios),
       // earnAPI
       supplyUsd: usdTvl,
