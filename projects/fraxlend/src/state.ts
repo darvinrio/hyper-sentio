@@ -2,9 +2,10 @@ import { EthContext } from "@sentio/sdk/eth";
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import { getFraxLendPairContractOnContext } from "./types/eth/fraxlendpair.js";
-import { BalanceOutput, FraxlendState } from "./types.js";
+import { FraxlendState } from "./types.js";
 import { PositionType } from "./schema/schema.js";
 import { BigDecimal } from "@sentio/sdk";
+import { BalanceOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
 
 export async function getProtocolState(
   ctx: EthContext,

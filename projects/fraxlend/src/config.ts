@@ -1,7 +1,5 @@
 import { EthChainId } from "@sentio/sdk/eth";
 import { FraxlendConfig, Id } from "./types.js";
-import { BigDecimal } from "@sentio/sdk";
-import { Token } from "@uniswap/sdk-core";
 import { HYPER_EVM_TOKENS } from "@swell-network/swentio-utils/dist/shared/tokens.js";
 import {
   HWHLP_CAMPAIGN,
