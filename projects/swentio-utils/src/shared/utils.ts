@@ -1,6 +1,7 @@
 import { EthChainId, EthContext, getProvider } from "@sentio/sdk/eth";
 import { estimateBlockNumberAtDate } from "@sentio/sdk/utils";
-import { GroupedPoints, PointOutput } from "./types.js";
+import { GroupedPoints, PointOutput, TokenConfig } from "./types.js";
+import { Token } from "@uniswap/sdk-core";
 
 /**
  * Retrieves the block number for a specified Ethereum chain at a given timestamp.
@@ -90,4 +91,24 @@ export function groupAndSumPoints(points: PointOutput[]): GroupedPoints[] {
   });
 
   return Array.from(groupedMap.values());
+}
+
+
+/**
+ * Type guard function to determine if an object matches the TokenConfig interface.
+ *
+ * @param obj - Object to check
+ * @returns True if object is a valid TokenConfig
+ *
+ * @private
+ */
+export function isTokenConfig(obj: any): obj is TokenConfig {
+  return (
+    obj &&
+    typeof obj === "object" &&
+    "token" in obj &&
+    "points" in obj &&
+    obj.token instanceof Token &&
+    Array.isArray(obj.points)
+  );
 }

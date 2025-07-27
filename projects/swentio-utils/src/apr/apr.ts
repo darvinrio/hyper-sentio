@@ -3,6 +3,7 @@ import { TokenRegistry } from "./registry/TokenRegistry.js";
 import { BigDecimal, LogLevel } from "@sentio/sdk";
 import { Token } from "@uniswap/sdk-core";
 import { TokenConfig } from "../shared/types.js";
+import { isTokenConfig } from "../shared/utils.js";
 
 const tokenRegistry = new TokenRegistry();
 
@@ -127,23 +128,4 @@ async function _getAPR(
     });
     throw error;
   }
-}
-
-/**
- * Type guard function to determine if an object matches the TokenConfig interface.
- *
- * @param obj - Object to check
- * @returns True if object is a valid TokenConfig
- *
- * @private
- */
-function isTokenConfig(obj: any): obj is TokenConfig {
-  return (
-    obj &&
-    typeof obj === "object" &&
-    "token" in obj &&
-    "points" in obj &&
-    obj.token instanceof Token &&
-    Array.isArray(obj.points)
-  );
 }
