@@ -5,16 +5,16 @@ import { Token } from "@uniswap/sdk-core";
 import { TokenConfig } from "../shared/types.js";
 import { isTokenConfig } from "../shared/utils.js";
 
-
 /**
  * Manual metadata IDs for tokens that don't follow the standard token symbol pattern.
  * These are used for special cases like DEX protocols or custom integrations.
  */
 const MANUAL_APR_METADATA_IDS = [
   "curve_dex",
+  "hypurr_lend",
+  "hypurr_borrow",
   // Add more as needed
 ] as const;
-
 
 /**
  * Enumeration of all available APR metadata identifiers.
@@ -23,25 +23,29 @@ const MANUAL_APR_METADATA_IDS = [
  */
 export const AprMetaDataId = {
   // Token symbols (lowercase)
-  ...(Object.keys(HYPER_EVM_TOKENS) as HyperEvmTokens[]).reduce((acc, key) => {
-    acc[key.toLowerCase()] = key.toLowerCase();
-    return acc;
-  }, {} as Record<string, string>),
-  
-  // Manual IDs
-  ...MANUAL_APR_METADATA_IDS.reduce((acc, key) => {
-    acc[key] = key;
-    return acc;
-  }, {} as Record<string, string>),
-} as const;
+  ...(Object.keys(HYPER_EVM_TOKENS) as HyperEvmTokens[]).reduce(
+    (acc, key) => {
+      acc[key.toLowerCase()] = key.toLowerCase();
+      return acc;
+    },
+    {} as Record<string, string>,
+  ),
 
+  // Manual IDs
+  ...MANUAL_APR_METADATA_IDS.reduce(
+    (acc, key) => {
+      acc[key] = key;
+      return acc;
+    },
+    {} as Record<string, string>,
+  ),
+} as const;
 
 /**
  * Type representing valid APR metadata identifier values.
  * Used to ensure type safety when referencing metadata IDs.
  */
 export type AprMetaDataId = keyof typeof AprMetaDataId;
-
 
 /**
  * Creates a reverse mapping from token contract addresses to their corresponding metadata IDs.
@@ -52,22 +56,21 @@ export type AprMetaDataId = keyof typeof AprMetaDataId;
  */
 const createAddressToMetadataIdMap = (): Record<string, AprMetaDataId> => {
   const mapping: Record<string, AprMetaDataId> = {};
-  
+
   // Map each token address to its lowercase symbol
   Object.entries(HYPER_EVM_TOKENS).forEach(([symbol, token]) => {
-    mapping[token.address.toLowerCase()] = symbol.toLowerCase() as AprMetaDataId;
+    mapping[token.address.toLowerCase()] =
+      symbol.toLowerCase() as AprMetaDataId;
   });
-  
+
   return mapping;
 };
-
 
 /**
  * Pre-computed mapping from token addresses to metadata IDs for efficient lookups.
  * @private
  */
 const ADDRESS_TO_METADATA_ID = createAddressToMetadataIdMap();
-
 
 /**
  * Retrieves the APR metadata identifier for a given token using Uniswap Token object.
@@ -85,11 +88,7 @@ const ADDRESS_TO_METADATA_ID = createAddressToMetadataIdMap();
  * console.log(`Metadata ID: ${metadataId}`);
  * ```
  */
-export function getMetadataId(
-  ctx: EthContext,
-  token: Token,
-): AprMetaDataId;
-
+export function getMetadataId(ctx: EthContext, token: Token): AprMetaDataId;
 
 /**
  * Retrieves the APR metadata identifier for a given token using its contract address.
@@ -105,11 +104,7 @@ export function getMetadataId(
  * console.log(`Metadata ID: ${metadataId}`);
  * ```
  */
-export function getMetadataId(
-  ctx: EthContext,
-  token: string,
-): AprMetaDataId;
-
+export function getMetadataId(ctx: EthContext, token: string): AprMetaDataId;
 
 /**
  * Retrieves the APR metadata identifier for a token configuration object.
@@ -134,7 +129,6 @@ export function getMetadataId(
   tokenConfig: TokenConfig,
 ): AprMetaDataId;
 
-
 /**
  * Implementation function that handles all three overload signatures.
  * Routes different input types to the appropriate internal processing.
@@ -153,14 +147,10 @@ export function getMetadataId(
     return _getMetadataId(ctx, tokenOrToken.address);
   }
   if (isTokenConfig(tokenOrToken)) {
-    return _getMetadataId(
-      ctx,
-      tokenOrToken.token.address,
-    );
+    return _getMetadataId(ctx, tokenOrToken.token.address);
   }
   throw new Error("Invalid token parameter type");
 }
-
 
 /**
  * Internal implementation that maps token address to AprMetaDataId using pre-computed lookup table.
@@ -174,19 +164,16 @@ export function getMetadataId(
  *
  * @private
  */
-function _getMetadataId(
-  ctx: EthContext,
-  token: string,
-): AprMetaDataId {
+function _getMetadataId(ctx: EthContext, token: string): AprMetaDataId {
   const normalizedAddress = token.toLowerCase();
-  
+
   // Check if we have a direct mapping for this address
   const metadataId = ADDRESS_TO_METADATA_ID[normalizedAddress];
-  
+
   if (metadataId) {
     return metadataId;
   }
-  
+
   // If no direct mapping found, throw error
   throw new FallthroughError(
     ctx,

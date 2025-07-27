@@ -11,7 +11,10 @@ import {
   AprOutput,
   TotalAprOutput,
 } from "@swell-network/swentio-utils/dist/apr/types.js";
-import { getMetadataId } from "@swell-network/swentio-utils/dist/apr/metadata.js";
+import {
+  AprMetaDataId,
+  getMetadataId,
+} from "@swell-network/swentio-utils/dist/apr/metadata.js";
 import { sumAprOutputArray } from "@swell-network/swentio-utils/dist/apr/sum.js";
 
 export async function getProtocolState(
@@ -88,7 +91,7 @@ export async function getProtocolState(
     {
       apr: supplyApr.decimalPlaces(4).toNumber(),
       aprType: "SINGLE",
-      aprMetadata: getMetadataId(ctx, config.supply.token.address),
+      aprMetadata: AprMetaDataId.hypurr_lend,
     },
     {
       apr: tokenAprs[1].decimalPlaces(4).toNumber(),
@@ -100,7 +103,7 @@ export async function getProtocolState(
     {
       apr: borrowApr.negated().decimalPlaces(4).toNumber(),
       aprType: "SINGLE",
-      aprMetadata: getMetadataId(ctx, config.borrowable.token.address),
+      aprMetadata: AprMetaDataId.hypurr_borrow,
     },
     {
       apr: tokenAprs[1].negated().decimalPlaces(4).toNumber(),

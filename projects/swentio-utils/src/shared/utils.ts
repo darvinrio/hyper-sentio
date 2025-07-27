@@ -93,7 +93,6 @@ export function groupAndSumPoints(points: PointOutput[]): GroupedPoints[] {
   return Array.from(groupedMap.values());
 }
 
-
 /**
  * Type guard function to determine if an object matches the TokenConfig interface.
  *
