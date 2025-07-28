@@ -1,0 +1,23 @@
+enum PositionType {
+  LP
+  PNP
+  EQB
+}
+
+type PositionState @entity {
+  id: ID!
+  address: String!
+  type: PositionType!
+  updatedAt: BigInt!
+  balance: BigDecimal!
+  tokenBalances: [BigDecimal!]!
+}
+
+type MarketDataPoint @entity {
+  id: ID! # Hour
+  maxApy: Float!
+  baseApy: Float!
+  underlyingApy: Float!
+  impliedApy: Float!
+  tvl: Float!
+}
