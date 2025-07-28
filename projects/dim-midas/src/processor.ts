@@ -48,7 +48,7 @@ async function updateApr(
   const apr = newData.data - lastState.data;
   const duration = newData.timestamp - lastState.timestamp;
   let annualizedApr = apr
-    .scaleDown(config.vaultDecimals)
+    .scaleDown(config.oracleDecimals)
     .div(duration.asBigDecimal())
     .times(365 * 24 * 60 * 60)
     .times(100);
@@ -72,7 +72,7 @@ async function updateApr(
     oracleAddress: config.oracleAddress,
     eventName: eventName,
     roundId: roundId,
-    answer: data.scaleDown(config.vaultDecimals),
+    answer: data.scaleDown(config.oracleDecimals),
     updatedAt: timestamp,
     answeredInRound: roundId,
   });
@@ -85,7 +85,7 @@ async function updateApr(
     eventName: eventName,
     lastUpdatedAt: timestamp,
     lastApr: annualizedApr,
-    lastRate: data.scaleDown(config.vaultDecimals),
+    lastRate: data.scaleDown(config.oracleDecimals),
     supply: supply,
     usdSupply: usdSupply,
   });
@@ -113,7 +113,7 @@ async function logApr(ctx: EthContext, eventName: string) {
     eventName: eventName,
     lastUpdatedAt: lastState.timestamp,
     lastApr: lastState.apr,
-    lastRate: lastState.data.scaleDown(config.vaultDecimals),
+    lastRate: lastState.data.scaleDown(config.oracleDecimals),
     supply: supply,
     usdSupply: usdSupply,
   });
