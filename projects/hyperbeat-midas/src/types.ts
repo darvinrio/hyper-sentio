@@ -4,7 +4,9 @@ export interface VaultConfig {
   network: EthChainId;
   vaultName: string;
   vaultAddress: string;
+  vaultDecimals: number;
   oracleAddress: string;
+  oracleDecimals: number;
   startBlock: number;
 }
 

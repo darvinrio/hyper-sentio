@@ -7,6 +7,7 @@ import { BigDecimal } from "@sentio/sdk";
 import { AprState } from "./schema/schema.js";
 import { deploymentID } from "./deployment.js";
 import { configs } from "./config.js";
+import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
 
 const config = configs[deploymentID];
 const vaultType = "Midas";
@@ -33,6 +34,7 @@ async function updateApr(
   eventName: string,
 ) {
   let lastState = await ctx.store.get(AprState, "lastUpdate");
+  const { supply, usdSupply } = await getSupply(ctx, eventName);
   if (!lastState) {
     lastState = new AprState({
       id: "lastUpdate",
@@ -46,7 +48,7 @@ async function updateApr(
   const apr = newData.data - lastState.data;
   const duration = newData.timestamp - lastState.timestamp;
   let annualizedApr = apr
-    .scaleDown(8)
+    .scaleDown(config.vaultDecimals)
     .div(duration.asBigDecimal())
     .times(365 * 24 * 60 * 60)
     .times(100);
@@ -70,7 +72,7 @@ async function updateApr(
     oracleAddress: config.oracleAddress,
     eventName: eventName,
     roundId: roundId,
-    answer: data.scaleDown(8),
+    answer: data.scaleDown(config.vaultDecimals),
     updatedAt: timestamp,
     answeredInRound: roundId,
   });
@@ -83,12 +85,15 @@ async function updateApr(
     eventName: eventName,
     lastUpdatedAt: timestamp,
     lastApr: annualizedApr,
-    lastRate: data.scaleDown(8),
+    lastRate: data.scaleDown(config.vaultDecimals),
+    supply: supply,
+    usdSupply: usdSupply,
   });
 }
 
 async function logApr(ctx: EthContext, eventName: string) {
   let lastState = await ctx.store.get(AprState, "lastUpdate");
+  const { supply, usdSupply } = await getSupply(ctx, eventName);
   if (!lastState) {
     lastState = new AprState({
       id: "lastUpdate",
@@ -108,6 +113,19 @@ async function logApr(ctx: EthContext, eventName: string) {
     eventName: eventName,
     lastUpdatedAt: lastState.timestamp,
     lastApr: lastState.apr,
-    lastRate: lastState.data.scaleDown(8),
+    lastRate: lastState.data.scaleDown(config.vaultDecimals),
+    supply: supply,
+    usdSupply: usdSupply,
   });
+}
+
+async function getSupply(ctx: EthContext, eventName: string) {
+  const vault = getERC20ContractOnContext(ctx, config.vaultAddress);
+  const supply = (await vault.totalSupply()).scaleDown(config.vaultDecimals);
+  const price = BigDecimal(1);
+
+  return {
+    supply: supply,
+    usdSupply: supply.times(price),
+  };
 }
