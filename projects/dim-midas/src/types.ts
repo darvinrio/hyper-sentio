@@ -10,4 +10,4 @@ export interface VaultConfig {
   startBlock: number;
 }
 
-export type Id = "hyperbeat_usdt";
+export type Id = "hyperbeat_usdt_999";

@@ -2,7 +2,7 @@ import { EthChainId } from "@sentio/sdk/eth";
 import { Id, VaultConfig } from "./types.js";
 
 export const configs: Record<Id, VaultConfig> = {
-  hyperbeat_usdt: {
+  hyperbeat_usdt_999: {
     network: EthChainId.HYPER_EVM,
     vaultName: "HyperBeat USDT",
     vaultAddress: "0x5e105266db42f78FA814322Bce7f388B4C2e61eb",
