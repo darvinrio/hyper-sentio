@@ -6,8 +6,7 @@ import {
   TokenConfig,
 } from "@swell-network/swentio-utils/dist/shared/types.js";
 
-export type Id =
-  | "bal_usdt0_hwhlp_999"
+export type Id = "bal_usdt0_hwhlp_999";
 
 export interface BalConfig {
   network: EthChainId;

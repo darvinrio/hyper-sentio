@@ -105,14 +105,7 @@ if (config.aura) {
         -value,
         "AuraTransfer",
       ),
-      updateOne(
-        ctx,
-        poolState,
-        PositionType.AURA,
-        to,
-        value,
-        "AuraTransfer",
-      ),
+      updateOne(ctx, poolState, PositionType.AURA, to, value, "AuraTransfer"),
     ]);
   });
 }
@@ -121,10 +114,9 @@ Vault3Processor.bind({
   network: config.network,
   address: config.vaultAddress,
   startBlock: config.startBlock,
-})
-  .onEventSwap(async (event, ctx) => {
-    await updateAll(ctx, "Swap");
-  })
+}).onEventSwap(async (event, ctx) => {
+  await updateAll(ctx, "Swap");
+});
 
 async function updateAll(ctx: EthContext, triggerEvent: string) {
   const poolState = await getProtocolState(ctx, triggerEvent);
