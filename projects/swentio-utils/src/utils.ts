@@ -22,19 +22,76 @@ import { getYearnV3VaultContract } from "./types/eth/yearnv3vault.js";
 import { getRedstoneOraclePriceFeedContract } from "./types/eth/redstoneoraclepricefeed.js";
 import { getCurveStableSwapContractOnContext } from "./types/eth/curvestableswap.js";
 import { getBalancerRateProviderContract } from "./types/eth/balancerrateprovider.js";
+import { JsonRpcProvider } from "ethers";
 
 const swellProvider = getProvider(EthChainId.SWELL_MAINNET);
 const ethProvider = getProvider(EthChainId.ETHEREUM);
+
+/**
+ * Retrieves the block number for a specified chain at a given timestamp.
+ *
+ * If the target chain matches the current context's chain, returns the current block number from the context.
+ * Otherwise, estimates the block number at the specified timestamp on the target chain using a provider.
+ *
+ * @param ctx - The Ethereum context containing chain and block information.
+ * @param targetChain - The chain ID of the target Ethereum network.
+ * @param targetTimestamp - The date and time for which to estimate the block number. Defaults to the context's timestamp.
+ * @param startBlock - The block number to start the estimation from. Defaults to 0.
+ * @returns A promise that resolves to the block number at the specified timestamp on the target chain.
+ *
+ * @example
+ * // Example 1: Get the block number for Ethereum mainnet at a specific date
+ * const blockNumber = await getChainBlockAtTimestamp(ctx, EthChainId.ETHEREUM, new Date("2024-01-01T00:00:00Z"));
+ *
+ * @example
+ * // Example 2: Get the block number for Swell mainnet at the current context timestamp
+ * const swellBlock = await getChainBlockAtTimestamp(ctx, EthChainId.SWELL_MAINNET);
+ */
+export async function getChainBlockAtTimestamp(
+  ctx: EthContext,
+  targetChain: EthChainId,
+  targetTimestamp: Date = ctx.timestamp,
+  startBlock: number = 0,
+): Promise<number> {
+  if (ctx.chainId === targetChain && ctx.timestamp == targetTimestamp) {
+    return ctx.blockNumber;
+  }
+  const provider = getProvider(targetChain);
+  return await tempEstimateBlockNumberAtDate(
+    provider,
+    targetTimestamp,
+    startBlock,
+  );
+}
+
+async function tempEstimateBlockNumberAtDate(
+  provider: JsonRpcProvider,
+  targetDate: Date,
+  startBlock: number = 0,
+): Promise<number> {
+  const val = await tempEstimateBlockNumberAtDate(
+    provider,
+    targetDate,
+    startBlock,
+  );
+  if (!val) {
+    throw new Error("undefined block on tempEstimateBlockNumberAtDate");
+  }
+  return val;
+}
 
 export async function getBlock(ctx: EthContext): Promise<Blocks> {
   if (ctx.chainId === EthChainId.ETHEREUM) {
     return {
       ethereum: ctx.blockNumber,
-      swellchain: await estimateBlockNumberAtDate(swellProvider, ctx.timestamp),
+      swellchain: await tempEstimateBlockNumberAtDate(
+        swellProvider,
+        ctx.timestamp,
+      ),
     };
   }
   return {
-    ethereum: await estimateBlockNumberAtDate(
+    ethereum: await tempEstimateBlockNumberAtDate(
       ethProvider,
       ctx.timestamp,
       21169780,
@@ -53,7 +110,7 @@ export async function getOldBlock(
   if (ctx.chainId === EthChainId.ETHEREUM) {
     return {
       ethereum: ctx.blockNumber,
-      swellchain: await estimateBlockNumberAtDate(
+      swellchain: await tempEstimateBlockNumberAtDate(
         swellProvider,
         oldDate,
         swellchainStartBlock,
@@ -61,7 +118,7 @@ export async function getOldBlock(
     };
   }
   return {
-    ethereum: await estimateBlockNumberAtDate(
+    ethereum: await tempEstimateBlockNumberAtDate(
       ethProvider,
       oldDate,
       ethStartBlock,
@@ -93,13 +150,11 @@ export async function getChainlinkPrice(
 export async function getRedstonePrice(
   ctx: EthContext,
   oracleAddress: string,
-  chainId: EthChainId = EthChainId.ETHEREUM,
+  deployedChainId: EthChainId = EthChainId.ETHEREUM,
 ): Promise<BigDecimal> {
-  const blocks = await getBlock(ctx);
-  const block =
-    chainId === EthChainId.ETHEREUM ? blocks.ethereum : blocks.swellchain;
+  const block = await getChainBlockAtTimestamp(ctx, deployedChainId);
   const redstoneOracle = getRedstoneOraclePriceFeedContract(
-    chainId,
+    deployedChainId,
     oracleAddress,
   );
   const [priceRaw, decimals] = await Promise.all([

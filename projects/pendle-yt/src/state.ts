@@ -1,0 +1,61 @@
+import { EthContext, isNullAddress } from "@sentio/sdk/eth";
+import { BigDecimal } from "@sentio/sdk";
+import { AprOutput, BalanceOutput, ERC20State } from "./types.js";
+import { deploymentID } from "./deployment.js";
+import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
+import { configs } from "./config.js";
+import { getYTPrice } from "./pendle_utils.js";
+
+const config = configs[deploymentID];
+
+export async function getProtocolState(
+  ctx: EthContext,
+  triggerEvent: string = "Transfer",
+): Promise<ERC20State> {
+  const underlyingUsdPrice = BigDecimal(1);
+  const currentTimestamp = ctx.timestamp.getTime();
+  const promises = await Promise.all([
+    getERC20ContractOnContext(ctx, config.YT).totalSupply(),
+    getERC20ContractOnContext(ctx, config.SY).balanceOf(config.YT),
+  ]);
+
+  const promisedValues = await Promise.all(promises);
+  const [totalSupply, ytSyBalance] = promisedValues.map((value) =>
+    value.scaleDown(config.decimals),
+  );
+
+  const ytPrice = await getYTPrice(ctx, config.YT);
+  const ytSYRatio = ytSyBalance.div(totalSupply);
+  const ytUsdPrice = ytPrice.times(underlyingUsdPrice);
+  const ytUsdBalance = totalSupply.times(ytUsdPrice);
+
+  const supplyBreakdown: BalanceOutput[] = [
+    {
+      token: config.YT,
+      symbol: "YT",
+      native: totalSupply,
+      usd: ytUsdBalance,
+    },
+  ];
+  const apr: AprOutput[] = [];
+  ctx.eventLogger.emit("protocol_state", {
+    triggerEvent,
+    // protocol status
+    supply: totalSupply,
+    supplyBreakdown: JSON.stringify(supplyBreakdown),
+    exchangeRate: ytSYRatio,
+    rateLastUpdatedAt: BigInt(currentTimestamp),
+    apr: JSON.stringify(apr),
+    // earnAPI
+    supplyUsd: ytUsdBalance,
+  });
+
+  const protocolState = {
+    supply: totalSupply,
+    exchangeRate: ytSYRatio,
+    usdPrice: ytUsdPrice,
+    // ethPrice: ethPrice,
+  };
+
+  return protocolState;
+}

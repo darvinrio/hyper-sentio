@@ -1,0 +1,180 @@
+import { EthChainId, EthContext } from "@sentio/sdk/eth";
+import { BigDecimal } from "@sentio/sdk";
+
+import { deploymentID } from "./deployment.js";
+import { getPendleMarketV3ContractOnContext } from "./types/eth/pendlemarketv3.js";
+import { MarketDataPoint } from "./schema/schema.js";
+import { formatUnixTimestamp, getStartOfHourTimestamp } from "./time.js";
+import { configs } from "./config.js";
+
+const pendleConfig = configs[deploymentID];
+const oneHour = 60n * 60n * 1000n; // in milliseconds
+
+export async function getPTRate(
+  ctx: EthContext,
+  pt: string,
+  market: string,
+  expiry: Number,
+): Promise<BigDecimal> {
+  const marketContract = getPendleMarketV3ContractOnContext(ctx, market);
+
+  // Fetch the lastLnImpliedRate from the storage
+  const { lastLnImpliedRate } = await marketContract._storage();
+
+  // Fetch the expiry timestamp
+  const expiryTimestamp = await marketContract.expiry();
+
+  // Get the current timestamp
+  const currentTimestamp = ctx.timestamp.getTime() / 1000;
+
+  if (expiryTimestamp < currentTimestamp) {
+    return BigDecimal(1);
+  }
+  // Calculate time to expiry as a bigint
+  const timeToExpiry =
+    BigInt(expiryTimestamp) - BigInt(Math.floor(currentTimestamp));
+
+  // Calculate the exponential factor
+  const lastLnImpliedRateBD = lastLnImpliedRate.scaleDown(18);
+  const timeToExpiryInYears = Number(timeToExpiry) / (365 * 86400);
+  const rt = Math.exp(lastLnImpliedRateBD.toNumber() * timeToExpiryInYears);
+
+  // Calculate the PT to underlying asset ratio
+  const ptToUnderlying = 1 / rt;
+  // console.log("ptToUnderlying", ptToUnderlying.toString());
+  return BigDecimal(ptToUnderlying);
+}
+
+export async function getYTPrice(ctx: EthContext, token: string) {
+  //Not sure if I need to add expiry check (i think the yield goes to PT directly after expiry)
+  const currentTime = ctx.timestamp.getTime();
+  const { PT, LP, expiry } = pendleConfig;
+  const ptPrice = await getPTRate(ctx, PT, LP, expiry);
+  return BigDecimal(1).minus(ptPrice);
+}
+
+export async function getPendleApr(
+  ctx: EthContext,
+  market: string,
+  triggerEvent: string,
+) {
+  const currentTimestamp = BigInt(ctx.timestamp.getTime());
+  const contextHour = currentTimestamp / oneHour;
+  if (
+    pendleConfig.minApiTimestamp &&
+    currentTimestamp / 1000n < pendleConfig.minApiTimestamp
+  ) {
+    return new MarketDataPoint({
+      id: contextHour.toString(),
+      maxApy: 0.0,
+      baseApy: 0.0,
+      underlyingApy: 0.0,
+      impliedApy: 0.0,
+      tvl: 0.0,
+    });
+  }
+
+  const lastData = await ctx.store.get(MarketDataPoint, contextHour.toString());
+  if (lastData) {
+    return lastData;
+  }
+
+  const currentHour = BigInt(Date.now()) / oneHour;
+  const historicalData = await getHistoricalMarketData(
+    ctx.chainId,
+    market,
+    (contextHour - 24n) * 3600n, // lets pull data from a day or two before
+    (currentHour + 24n) * 3600n,
+  );
+  await ctx.store.upsert(historicalData);
+  const contextData = historicalData.find(
+    (point) => point.id === contextHour.toString(),
+  );
+  if (!contextData) {
+    throw new Error(
+      `bruh : ${JSON.stringify(historicalData.slice(1, 5))} ---- ${contextHour}`,
+    );
+  }
+  return contextData;
+}
+
+// Define an interface for the expected API response to ensure type safety.
+interface HistoricalData {
+  total: number;
+  timestamp_start: number;
+  timestamp_end: number;
+  timestamp: number[];
+  maxApy: string[];
+  baseApy: string[];
+  underlyingApy: string[];
+  impliedApy: string[];
+  tvl: string[];
+}
+
+/**
+ * Fetches historical market data from the Pendle API.
+ * @param chainId The ID of the blockchain.
+ * @param address The market address.
+ * @param params The query parameters for the request.
+ * @returns A promise that resolves to the historical data in JSON Array format.
+ */
+async function getHistoricalMarketData(
+  chainId: EthChainId,
+  address: string,
+  // time_frame: "hour" | "day" | "week",
+  timestamp_start: bigint, //"2025-06-12 00:00:00",
+  timestamp_end: bigint, //"2025-07-17 00:00:00",
+): Promise<MarketDataPoint[]> {
+  console.log("fetching pendle data from api");
+  // Construct the base URL for the endpoint.
+  const baseUrl = `https://api-v2.pendle.finance/core/v1/${chainId}/markets/${address}/historical-data`;
+
+  // Create a URL object and append the search parameters.
+  // URLSearchParams automatically handles URL encoding of special characters[7].
+  const url = new URL(baseUrl);
+  const queryParams = {
+    time_frame: "hour",
+    timestamp_start: formatUnixTimestamp(
+      getStartOfHourTimestamp(timestamp_start),
+    ),
+    timestamp_end: formatUnixTimestamp(getStartOfHourTimestamp(timestamp_end)),
+  };
+  url.search = new URLSearchParams(queryParams).toString();
+
+  console.log(`Fetching data from: ${url}`);
+
+  // Set up the request headers.
+  const headers = {
+    accept: "application/json",
+  };
+
+  // Make the GET request using the fetch API.
+  const response = await fetch(url.toString(), {
+    method: "GET",
+    headers: headers,
+  });
+
+  // Check if the request was successful.
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+
+  // Parse the JSON response and cast it to our interface.
+  const historicalData: HistoricalData = await response.json();
+
+  const mappedData: MarketDataPoint[] = historicalData.timestamp.map(
+    (ts, index) => {
+      const hour = (BigInt(ts) * 1000n) / oneHour;
+      return new MarketDataPoint({
+        id: hour.toString(),
+        maxApy: parseFloat(historicalData.maxApy[index]),
+        baseApy: parseFloat(historicalData.baseApy[index]),
+        underlyingApy: parseFloat(historicalData.underlyingApy[index]),
+        impliedApy: parseFloat(historicalData.impliedApy[index]),
+        tvl: parseFloat(historicalData.tvl[index]),
+      });
+    },
+  );
+
+  return mappedData;
+}

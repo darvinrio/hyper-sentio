@@ -1,0 +1,143 @@
+import { EthContext } from "@sentio/sdk/eth";
+import { HourPoolFeeState, ProtocolState } from "./schema/schema.js";
+import { MissingStateError } from "./error.js";
+import { BigDecimal } from "@sentio/sdk";
+import { tickToPrice } from "@uniswap/v3-sdk";
+import { configs } from "./config.js";
+import { deploymentID } from "./deployment.js";
+import { AprOutput, BalanceOutput } from "./types.js";
+
+const config = configs[deploymentID];
+
+export async function updatePoolState(
+  ctx: EthContext,
+  liquidityDelta: bigint,
+  amount0Delta: bigint,
+  amount1Delta: bigint,
+  newActiveTick: bigint,
+  newsqrtPriceX96: bigint,
+  triggerEvent: string,
+): Promise<[ProtocolState, ProtocolState]> {
+  const prevState = await getCurrentState(ctx);
+  const [prevBalance0, prevBalance1, prevLiquidity, activeTick, sqrtPriceX96] =
+    [
+      prevState.balance0,
+      prevState.balance1,
+      prevState.liquidity,
+      prevState.activeTick,
+      prevState.sqrtPriceX96,
+    ];
+
+  const tokens = [config.token0, config.token1];
+  const tokenPrices = await getTokenExchangeRates(ctx);
+
+  const newState = new ProtocolState({
+    id: "latest",
+    liquidity:
+      triggerEvent === "Swap" ? liquidityDelta : prevLiquidity + liquidityDelta,
+    balance0: prevBalance0.plus(
+      amount0Delta.scaleDown(config.token0.token.decimals),
+    ),
+    balance1: prevBalance1.plus(
+      amount1Delta.scaleDown(config.token1.token.decimals),
+    ),
+    activeTick: triggerEvent === "Swap" ? newActiveTick : activeTick,
+    sqrtPriceX96: triggerEvent === "Swap" ? newsqrtPriceX96 : sqrtPriceX96,
+    token0Price: tokenPrices[0],
+    token1Price: tokenPrices[1],
+  });
+
+  const tokenBalances = [newState.balance0, newState.balance1];
+
+  let usdTvl = BigDecimal(0);
+  const supplyBreakdown: BalanceOutput[] = tokens.map((token, i) => {
+    const tokenPrice = tokenPrices[i];
+    const tokenBalance = tokenBalances[i];
+    const usd = tokenBalance.times(tokenPrice);
+
+    usdTvl = usdTvl.plus(usd);
+
+    return {
+      token: token.token.address,
+      symbol: token.token.symbol ?? "",
+      native: tokenBalance,
+      usd,
+    };
+  });
+
+  const last24HourFeesUSD = await get24HourFees(ctx);
+  const apr = last24HourFeesUSD.div(usdTvl).times(365 * 100);
+  const aprs: AprOutput[] = [
+    {
+      aprId: "supply",
+      apr: apr,
+    },
+  ];
+  const rateLastUpdatedAt = BigInt(ctx.timestamp.getTime());
+
+  ctx.eventLogger.emit("protocol_state", {
+    triggerEvent,
+    liquidity: newState.liquidity,
+    token0balance: newState.balance0,
+    token1balance: newState.balance1,
+    supplyBreakdown: JSON.stringify(supplyBreakdown),
+    supplyUsd: usdTvl,
+    apr: JSON.stringify(aprs),
+    rateLastUpdatedAt,
+    dailyFeesUSD: last24HourFeesUSD,
+    activeTick: newState.activeTick,
+    sqrtPriceX96: newState.sqrtPriceX96,
+    price: BigDecimal(
+      tickToPrice(
+        config.token0.token,
+        config.token1.token,
+        Number(newState.activeTick),
+      ).toSignificant(6),
+    ),
+    prevActiveTick: prevState.activeTick,
+    prevSqrtPriceX96: prevState.sqrtPriceX96,
+    prevPrice: BigDecimal(
+      tickToPrice(
+        config.token0.token,
+        config.token1.token,
+        Number(prevState.activeTick),
+      ).toSignificant(6),
+    ),
+  });
+
+  await ctx.store.upsert(newState);
+  return [prevState, newState];
+}
+
+export async function getCurrentState(ctx: EthContext): Promise<ProtocolState> {
+  const currentState = await ctx.store.get(ProtocolState, "latest");
+  if (!currentState) {
+    throw new MissingStateError(ctx);
+  }
+  return currentState;
+}
+
+async function get24HourFees(ctx: EthContext): Promise<BigDecimal> {
+  const currentHour = BigInt(ctx.timestamp.getTime()) / (60n * 60n * 1000n);
+  const hour24Hours = currentHour - 24n;
+  const last24HourFeeStates = await ctx.store.list(HourPoolFeeState, [
+    { field: "hour", op: ">=", value: hour24Hours },
+  ]);
+
+  const last24HourSwapFees = last24HourFeeStates.reduce((sum, feeState) => {
+    return sum.plus(feeState.feesUsd);
+  }, BigDecimal(0));
+
+  return last24HourSwapFees;
+}
+
+export async function getTokenExchangeRates(
+  ctx: EthContext,
+): Promise<[BigDecimal, BigDecimal]> {
+  // const tokenPrices = await Promise.all([
+  //   oracle.getUsdExchangeRate(ctx, config.token0.token.address),
+  //   oracle.getUsdExchangeRate(ctx, config.token1.token.address),
+  // ]);
+  const tokenPrices: [BigDecimal, BigDecimal] = [BigDecimal(1), BigDecimal(1)];
+  return tokenPrices;
+}
