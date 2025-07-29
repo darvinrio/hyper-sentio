@@ -11,7 +11,7 @@ export async function getOBunniPrice(ctx: EthContext): Promise<BigDecimal> {
     oBunniOracleAddress,
   );
   const priceInEth = await oBunniOracle.getPrice();
-  const priceEth = await getUsdPrice(ctx, "ETH");
+  const priceEth = await getEthUsdPrice(ctx);
   const oBunniUsdPrice = priceInEth.scaleDown(18).times(priceEth);
 
   return oBunniUsdPrice;

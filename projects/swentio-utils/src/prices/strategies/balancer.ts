@@ -2,7 +2,8 @@ import { EthContext, EthChainId } from "@sentio/sdk/eth";
 import { BigDecimal } from "@sentio/sdk";
 import { TokenOracleStrategy } from "../types.js";
 import { BALANCER_HELPERS, EARN_ACCOUNTANTS, HYPEREVM_TOKEN_ADDRESSES, MAINNET_TOKEN_ADDRESSES, SWELLCHAIN_TOKEN_ADDRESSES } from "../../shared/constants.js";
-import { getEthPrice, getRate, getUsdPrice } from "../utils.js";
+import { getRate } from "../utils.js";
+import { getBtcEthPrice, getBtcUsdPrice, getEthUsdPrice } from "../helpers.js";
 
 type UnderlyingAsset = "ETH" | "BTC" | "USD";
 
@@ -115,10 +116,10 @@ export class BalancerRateOracleStrategy implements TokenOracleStrategy {
         return rate;
       case "BTC":
         // Get BTC/ETH price
-        return rate.multipliedBy(await getEthPrice(ctx, "BTC"));
+        return rate.multipliedBy(await getBtcEthPrice(ctx));
       case "USD":
         // If rate is in USD, convert to ETH by dividing by ETH/USD
-        return rate.div(await getUsdPrice(ctx, "ETH"));
+        return rate.div(await getEthUsdPrice(ctx));
       default:
         throw new Error(`Unknown base asset: ${mapping.baseAsset}`);
     }
@@ -144,9 +145,9 @@ export class BalancerRateOracleStrategy implements TokenOracleStrategy {
       case "USD":
         return rate;
       case "BTC":
-        return rate.times(await getUsdPrice(ctx, "BTC"));
+        return rate.times(await getBtcUsdPrice(ctx));
       case "ETH":
-        return rate.times(await getUsdPrice(ctx, "ETH"));
+        return rate.times(await getEthUsdPrice(ctx));
       default:
         throw new Error(`Unknown base asset: ${mapping.baseAsset}`);
     }

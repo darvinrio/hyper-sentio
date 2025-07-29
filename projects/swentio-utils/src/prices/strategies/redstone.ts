@@ -1,14 +1,14 @@
 import { EthChainId, EthContext } from "@sentio/sdk/eth";
 import { TokenOracleStrategy } from "../types.js";
 import {
-  CHAINLINK_ORACLES,
   HYPEREVM_TOKEN_ADDRESSES,
   MAINNET_TOKEN_ADDRESSES,
   REDSTONE_ORACLES,
   SWELLCHAIN_TOKEN_ADDRESSES,
 } from "../../shared/constants.js";
 import { BigDecimal } from "@sentio/sdk";
-import { getEthPrice, getRedstonePrice, getUsdPrice } from "../utils.js";
+import { getRedstonePrice } from "../utils.js";
+import { getBtcEthPrice, getBtcUsdPrice, getEthUsdPrice } from "../helpers.js";
 
 interface RedstoneMapping {
   oracle: string; // Redstone oracle contract address
@@ -106,11 +106,11 @@ export class RedstoneOracleStrategy implements TokenOracleStrategy {
     if (denom === "ETH") return price;
     if (denom === "USD") {
       // Convert USD to ETH
-      const ethUsd = await getUsdPrice(ctx, "ETH");
+      const ethUsd = await getEthUsdPrice(ctx);
       return price.div(ethUsd);
     }
     if (denom === "BTC") {
-      const btcEth = await getEthPrice(ctx, "BTC");
+      const btcEth = await getBtcEthPrice(ctx);
       return price.div(btcEth);
     }
     throw new Error(`Unsupported Redstone denom: ${denom}`);
@@ -130,11 +130,11 @@ export class RedstoneOracleStrategy implements TokenOracleStrategy {
 
     if (denom === "USD") return price;
     if (denom === "ETH") {
-      const ethUsd = await getUsdPrice(ctx, "ETH");
+      const ethUsd = await getEthUsdPrice(ctx);
       return price.multipliedBy(ethUsd);
     }
     if (denom === "BTC") {
-      const btcUsd = await getUsdPrice(ctx, "BTC");
+      const btcUsd = await getBtcUsdPrice(ctx);
       return price.multipliedBy(btcUsd);
     }
     throw new Error(`Unsupported Redstone denom: ${denom}`);

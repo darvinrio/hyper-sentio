@@ -5,19 +5,11 @@ import { Price, Token } from "@uniswap/sdk-core";
 import { getChainlinkOracleContract } from "../types/eth/chainlinkoracle.js";
 import { getUniswapV3PoolContract } from "../types/eth/uniswapv3pool.js";
 
-import {
-  CHAINLINK_ORACLES,
-  EARN_ACCOUNTANTS,
-  MAINNET_TOKEN_ADDRESSES,
-  UNISWAP_V3_POOLS,
-} from "../shared/constants.js";
 import { tickToPrice } from "@uniswap/v3-sdk";
 import { getRedstoneOraclePriceFeedContract } from "../types/eth/redstoneoraclepricefeed.js";
 import { getCurveStableSwapContract } from "../types/eth/curvestableswap.js";
 import { getBalancerRateProviderContract } from "../types/eth/balancerrateprovider.js";
-import { FallthroughError } from "../shared/error.js";
 import { getChainBlockAtTimestamp } from "../shared/utils.js";
-import { MAINNET_TOKENS } from "../shared/tokens.js";
 
 /**
  * Retrieves the price from a Chainlink oracle at a specified timestamp on a given Ethereum chain.
@@ -118,96 +110,6 @@ export async function getRedstonePrice(
     }),
   ]);
   return priceRaw.scaleDown(decimals);
-}
-
-export async function getUsdPrice(
-  ctx: EthContext,
-  token: "BTC" | "ETH" | "SWELL" | "VELO",
-  targetTimestamp: Date = ctx.timestamp,
-): Promise<BigDecimal> {
-  switch (token) {
-    case "BTC":
-    case "ETH": {
-      const oracleAddress =
-        token === "BTC" ? CHAINLINK_ORACLES.BTC_USD : CHAINLINK_ORACLES.ETH_USD;
-      return getChainlinkPrice(
-        ctx,
-        oracleAddress,
-        EthChainId.ETHEREUM,
-        targetTimestamp,
-      );
-    }
-    case "SWELL": {
-      const [swellEthPrice, ethUsdPrice] = await Promise.all([
-        getEthPrice(ctx, "SWELL", targetTimestamp),
-        getUsdPrice(ctx, "ETH", targetTimestamp),
-      ]);
-      return swellEthPrice.multipliedBy(ethUsdPrice);
-    }
-    case "VELO": {
-      const veloUsdPrice = await getRedstonePrice(
-        ctx,
-        CHAINLINK_ORACLES.VELO_USD,
-        EthChainId.OPTIMISM,
-        targetTimestamp,
-      );
-      return veloUsdPrice;
-    }
-    default: {
-      // Exhaustive check: This should be unreachable if all cases are handled
-      const exhaustiveCheck: never = token;
-      throw new FallthroughError(
-        ctx,
-        `Input: ${exhaustiveCheck}`,
-        `getUsdPrice`,
-      );
-    }
-  }
-}
-
-export async function getEthPrice(
-  ctx: EthContext,
-  token: "BTC" | "ETH" | "SWELL" | "VELO",
-  targetTimestamp: Date = ctx.timestamp,
-): Promise<BigDecimal> {
-  if (token === "ETH") {
-    return BigDecimal(1);
-  }
-  if (["BTC"].includes(token)) {
-    const oracleAddress = CHAINLINK_ORACLES.BTC_ETH;
-    return getChainlinkPrice(
-      ctx,
-      oracleAddress,
-      EthChainId.ETHEREUM,
-      targetTimestamp,
-    );
-  }
-  if (token === "SWELL") {
-    let swellEthPrice;
-    try {
-      swellEthPrice = await getSlot0Price(
-        UNISWAP_V3_POOLS.SWELL_ETH,
-        MAINNET_TOKENS.SWELL,
-        MAINNET_TOKENS.WETH,
-        ctx,
-        EthChainId.ETHEREUM,
-        targetTimestamp,
-      );
-      swellEthPrice = BigDecimal(swellEthPrice.toSignificant(6));
-    } catch (error) {
-      console.warn("Error fetching SWELL/ETH rate:", error);
-      swellEthPrice = BigDecimal(0.000012);
-    }
-    return swellEthPrice;
-  }
-  if (token === "VELO") {
-    const [veloUsdPrice, ethUsdPrice] = await Promise.all([
-      getUsdPrice(ctx, "VELO", targetTimestamp),
-      getUsdPrice(ctx, "ETH", targetTimestamp),
-    ]);
-    return veloUsdPrice.div(ethUsdPrice);
-  }
-  return BigDecimal(0);
 }
 
 /**
@@ -425,29 +327,4 @@ export async function getBalancerRateApr(
     .div(7); // Annualize over 7 days
 
   return apr;
-}
-
-
-export async function getEarnAssetUsdPrice(
-  ctx: EthContext,
-  token: string,
-  targetTimestamp: Date = ctx.timestamp,
-): Promise<BigDecimal> {
-  const block = await getChainBlockAtTimestamp(
-    ctx,
-    EthChainId.ETHEREUM,
-    targetTimestamp,
-  );
-  const [accountant, decimals, underlying]: [string, number, "BTC" | "ETH"] = [
-    MAINNET_TOKEN_ADDRESSES.EARNBTC,
-  ].includes(token)
-    ? [EARN_ACCOUNTANTS.EARNBTC, 8, "BTC"]
-    : [EARN_ACCOUNTANTS.EARNETH, 18, "ETH"];
-
-  const earnPrice = await getBalancerRateProviderContract(
-    EthChainId.ETHEREUM,
-    accountant,
-  ).getRate({ blockTag: block });
-  const underlyingPrice = await getUsdPrice(ctx, underlying);
-  return earnPrice.scaleDown(decimals).multipliedBy(underlyingPrice);
 }

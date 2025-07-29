@@ -6,8 +6,8 @@ import {
 import { TokenOracleStrategy } from "../types.js";
 import { BigDecimal } from "@sentio/sdk";
 import { getChainBlockAtTimestamp } from "../../shared/utils.js";
-import { getUsdPrice } from "../utils.js";
 import { getWeETHContract } from "../../types/eth/weeth.js";
+import { getEthUsdPrice } from "../helpers.js";
 
 export class EtherFiOracleStrategy implements TokenOracleStrategy {
   supportedTokens = [
@@ -36,7 +36,7 @@ export class EtherFiOracleStrategy implements TokenOracleStrategy {
     token: string,
   ): Promise<BigDecimal> {
     const ethRate = await this.getEthExchangeRate(ctx, token);
-    const ethUsd = await getUsdPrice(ctx, "ETH");
+    const ethUsd = await getEthUsdPrice(ctx);
     return ethRate.multipliedBy(ethUsd);
   }
 }

@@ -7,7 +7,7 @@ import { TokenOracleStrategy } from "../types.js";
 import { BigDecimal } from "@sentio/sdk";
 import { getChainBlockAtTimestamp } from "../../shared/utils.js";
 import { getWstETHContract } from "../../types/eth/wsteth.js";
-import { getUsdPrice } from "../utils.js";
+import { getEthUsdPrice } from "../helpers.js";
 
 export class LidoOracleStrategy implements TokenOracleStrategy {
   supportedTokens = [
@@ -36,7 +36,7 @@ export class LidoOracleStrategy implements TokenOracleStrategy {
     token: string,
   ): Promise<BigDecimal> {
     const ethRate = await this.getEthExchangeRate(ctx, token);
-    const ethUsd = await getUsdPrice(ctx, "ETH");
+    const ethUsd = await getEthUsdPrice(ctx);
     return ethRate.multipliedBy(ethUsd);
   }
 }

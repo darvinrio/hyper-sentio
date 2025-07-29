@@ -2,7 +2,8 @@ import { EthChainId, EthContext } from "@sentio/sdk/eth";
 import { TokenOracleStrategy } from "../types.js";
 import { CURVE_POOLS, MAINNET_TOKEN_ADDRESSES } from "../../shared/constants.js";
 import { BigDecimal } from "@sentio/sdk";
-import { getCurveOraclePrice, getUsdPrice } from "../utils.js";
+import { getCurveOraclePrice } from "../utils.js";
+import { getEthUsdPrice } from "../helpers.js";
 
 interface CurveMapping {
   poolAddress: string;
@@ -33,7 +34,7 @@ export class CurveOracleStrategy implements TokenOracleStrategy {
 
     if (baseAsset === "ETH") return price;
     if (baseAsset === "USD") {
-      const ethUsd = await getUsdPrice(ctx, "ETH");
+      const ethUsd = await getEthUsdPrice(ctx);
       return price.div(ethUsd);
     }
     // ...handle BTC, etc.
@@ -48,7 +49,7 @@ export class CurveOracleStrategy implements TokenOracleStrategy {
 
     if (baseAsset === "USD") return price;
     if (baseAsset === "ETH") {
-      const ethUsd = await getUsdPrice(ctx, "ETH");
+      const ethUsd = await getEthUsdPrice(ctx);
       return price.times(ethUsd);
     }
     // ...handle BTC, etc.

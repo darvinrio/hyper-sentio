@@ -4,7 +4,8 @@ import { MAINNET_TOKENS } from "../../shared/tokens.js";
 import { TokenOracleStrategy } from "../types.js";
 import { EthChainId, EthContext } from "@sentio/sdk/eth";
 import { BigDecimal } from "@sentio/sdk";
-import { getSlot0Price, getUsdPrice } from "../utils.js";
+import { getSlot0Price } from "../utils.js";
+import { getEthUsdPrice } from "../helpers.js";
 
 interface UniswapMapping {
   poolAddress: string;         // Uniswap V3 pool
@@ -67,7 +68,7 @@ export class UniswapOracleStrategy implements TokenOracleStrategy {
     if (baseAsset === "ETH") return BigDecimal(price.toSignificant(6));
     if (baseAsset === "USD") {
       // Convert USD to ETH
-      const ethUsd = await getUsdPrice(ctx, "ETH");
+      const ethUsd = await getEthUsdPrice(ctx);
       return BigDecimal(price.toSignificant(6)).div(ethUsd);
     }
     // ...handle BTC, etc.
@@ -82,7 +83,7 @@ export class UniswapOracleStrategy implements TokenOracleStrategy {
     if (baseAsset === "USD") return BigDecimal(price.toSignificant(6));
     if (baseAsset === "ETH") {
       // Convert USD to ETH
-      const ethUsd = await getUsdPrice(ctx, "ETH");
+      const ethUsd = await getEthUsdPrice(ctx);
       return BigDecimal(price.toSignificant(6)).times(ethUsd);
     }
     // ...handle BTC, etc.

@@ -2,8 +2,8 @@ import { EthContext } from "@sentio/sdk/eth";
 import { MAINNET_TOKEN_ADDRESSES } from "../../shared/constants.js";
 import { TokenOracleStrategy } from "../types.js";
 import { BigDecimal } from "@sentio/sdk";
-import { getEthPrice, getUsdPrice } from "../utils.js";
 import { FallthroughError } from "../../shared/error.js";
+import { getBtcEthPrice, getBtcUsdPrice, getEthUsdPrice } from "../helpers.js";
 
 interface FixedRateConfig {
   value: number | string;                // The fixed price (can be string for high precision)
@@ -41,11 +41,11 @@ export class FixedRateOracleStrategy implements TokenOracleStrategy {
     if (this.isApplicable(now, config)) {
       if (config.baseAsset === "ETH") return BigDecimal(config.value);
       if (config.baseAsset === "USD") {
-        const ethUsd = await getUsdPrice(ctx, "ETH");
+        const ethUsd = await getEthUsdPrice(ctx);
         return BigDecimal(config.value).div(ethUsd);
       }
       if (config.baseAsset === "BTC") {
-        const btcEth = await getEthPrice(ctx, "BTC");
+        const btcEth = await getBtcEthPrice(ctx);
         return BigDecimal(config.value).div(btcEth);
       }
       throw new Error(`Unsupported fixed rate base asset: ${config.baseAsset}`);
@@ -66,11 +66,11 @@ export class FixedRateOracleStrategy implements TokenOracleStrategy {
     if (this.isApplicable(now, config)) {
       if (config.baseAsset === "USD") return BigDecimal(config.value);
       if (config.baseAsset === "ETH") {
-        const ethUsd = await getUsdPrice(ctx, "ETH");
+        const ethUsd = await getEthUsdPrice(ctx);
         return BigDecimal(config.value).times(ethUsd);
       }
       if (config.baseAsset === "BTC") {
-        const btcUsd = await getUsdPrice(ctx, "BTC");
+        const btcUsd = await getBtcUsdPrice(ctx);
         return BigDecimal(config.value).times(btcUsd);
       }
       throw new Error(`Unsupported fixed rate base asset: ${config.baseAsset}`);
