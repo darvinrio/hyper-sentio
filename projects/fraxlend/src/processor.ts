@@ -4,14 +4,14 @@ import { deploymentID } from "./deployment.js";
 import { FraxLendPairProcessor } from "./types/eth/fraxlendpair.js";
 import { PositionState, PositionType } from "./schema/schema.js";
 import { BigDecimal } from "@sentio/sdk";
+import { FraxlendState } from "./types.js";
+import { getProtocolState } from "./state.js";
+import { groupAndSumPoints } from "@swell-network/swentio-utils/dist/shared/utils.js";
 import {
   BalanceOutput,
-  FraxlendState,
-  GroupedPoints,
   PointOutput,
   TokenConfig,
-} from "./types.js";
-import { getProtocolState } from "./state.js";
+} from "@swell-network/swentio-utils/dist/shared/types.js";
 
 const config = configs[deploymentID];
 
@@ -297,32 +297,6 @@ function processPosition(
     newBalanceUSD: newBalanceUSD,
     newBalanceBreakDown: JSON.stringify(balanceBreakdown),
   });
-}
-
-function groupAndSumPoints(points: PointOutput[]): GroupedPoints[] {
-  const groupedMap = new Map<string, GroupedPoints>();
-
-  points.forEach((point) => {
-    const key = `${point.pointId}`;
-
-    if (groupedMap.has(key)) {
-      const existing = groupedMap.get(key)!;
-      existing.totalPointsEarned = existing.totalPointsEarned.plus(
-        point.pointsEarned,
-      );
-      existing.totalPointSpeed = existing.totalPointSpeed.plus(
-        point.pointSpeed,
-      );
-    } else {
-      groupedMap.set(key, {
-        pointId: point.pointId,
-        totalPointsEarned: point.pointsEarned,
-        totalPointSpeed: point.pointSpeed,
-      });
-    }
-  });
-
-  return Array.from(groupedMap.values());
 }
 
 function positionTypeToTokenConfig(positionType: PositionType): TokenConfig {

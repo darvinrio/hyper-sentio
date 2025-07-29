@@ -1,0 +1,30 @@
+
+import { BalancerRateOracleStrategy } from "../strategies/balancer.js";
+import { CurveOracleStrategy } from "../strategies/curve.js";
+import { DefaultOracleStrategy } from "../strategies/default.js";
+import { EtherFiOracleStrategy } from "../strategies/etherfi.js";
+import { FixedRateOracleStrategy } from "../strategies/fixed.js";
+import { LidoOracleStrategy } from "../strategies/lido.js";
+import { RedstoneOracleStrategy } from "../strategies/redstone.js";
+import { SwellEthOracleStrategy } from "../strategies/swell.js";
+import { UniswapOracleStrategy } from "../strategies/uniswap.js";
+import { TokenOracleStrategy } from "../types.js";
+
+export class OracleRegistry {
+  private strategies: TokenOracleStrategy[] = [
+    new RedstoneOracleStrategy(),
+    new SwellEthOracleStrategy(),
+    new BalancerRateOracleStrategy(),
+    new LidoOracleStrategy(),
+    new EtherFiOracleStrategy(),
+    new UniswapOracleStrategy(),
+    new CurveOracleStrategy(),
+    new FixedRateOracleStrategy(),
+    // ... add more strategies as you factor them out
+    new DefaultOracleStrategy()
+  ];
+
+  getStrategy(token: string): TokenOracleStrategy {
+    return this.strategies.find((s) => s.canHandle(token))!;
+  }
+}

@@ -4,17 +4,29 @@ import { BigDecimal } from "@sentio/sdk";
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import { getCurveStableSwapNGContractOnContext } from "./types/eth/curvestableswapng.js";
-import { AprOutput, BalanceOutput, PoolState } from "./types.js";
+import { PoolState } from "./types.js";
 import { PoolAprState, PositionType } from "./schema/schema.js";
 import { getLiquidityGaugeV6ContractOnContext } from "./types/eth/liquiditygaugev6.js";
+import { BalanceOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
+import {
+  AprOutput,
+  SingleAprOutput,
+} from "@swell-network/swentio-utils/dist/apr/types.js";
+import { getAPR } from "@swell-network/swentio-utils/dist/apr/apr.js";
+import {
+  AprMetaDataId,
+  getMetadataId,
+} from "@swell-network/swentio-utils/dist/apr/metadata.js";
+import { aprTypes } from "@swell-network/swentio-utils";
+import { sumAprOutputArray } from "@swell-network/swentio-utils/dist/apr/sum.js";
 
 const config = configs[deploymentID];
+const tokens = config.tokens;
 
 export async function getProtocolState(
   ctx: EthContext,
   triggerEvent: string = "Transfer",
 ): Promise<PoolState> {
-  const tokens = config.tokens;
   const tokenPrices: BigDecimal[] = await Promise.all(
     tokens.map((token) => BigDecimal(1)),
     // tokens.map((token) => oracle.getUsdExchangeRate(ctx, token.token.address)),
@@ -59,7 +71,10 @@ export async function getProtocolState(
   const [aprs, exchangeRate, rateLastUpdatedAt] = await getCurveAprs(
     ctx,
     triggerEvent,
+    supplyBreakdown,
+    usdTvl,
   );
+  const totalApr = sumAprOutputArray(aprs);
   const poolState = {
     supply: supply,
     supplyBreakdown: supplyBreakdown,
@@ -76,7 +91,8 @@ export async function getProtocolState(
     supplyBreakdown: JSON.stringify(poolState.supplyBreakdown),
     exchangeRate,
     rateLastUpdatedAt,
-    apr: JSON.stringify(poolState.apr),
+    apr: JSON.stringify(totalApr),
+    aprBreakdown: JSON.stringify(poolState.apr),
     tokenPrices: JSON.stringify(tokenPrices),
     tokenToSupplyRatios: JSON.stringify(tokenToSupplyRatios),
     // earnAPI
@@ -120,6 +136,8 @@ function logOthers(
         usd: tokenBalance.usd.times(balance).div(poolState.supply),
       };
     });
+
+    const totalApr = sumAprOutputArray(poolState.apr);
     ctx.eventLogger.emit("protocol_state", {
       triggerEvent,
       // protocol status
@@ -128,8 +146,8 @@ function logOthers(
       supplyBreakdown: JSON.stringify(balanceBreakdown),
       exchangeRate,
       rateLastUpdatedAt,
-      apr: JSON.stringify(poolState.apr),
-      tokenPrices: JSON.stringify(poolState.usdPrices),
+      apr: JSON.stringify(totalApr),
+      aprBreakdown: JSON.stringify(poolState.apr),
       tokenToSupplyRatios: JSON.stringify(poolState.tokenToSupplyRatios),
       // earnAPI
       supplyUsd: usdTvl,
@@ -140,43 +158,99 @@ function logOthers(
 async function getCurveAprs(
   ctx: EthContext,
   triggerEvent: string,
+  balanceBreakdown: BalanceOutput[],
+  usdTvl: BigDecimal,
 ): Promise<[AprOutput[], BigDecimal, BigInt]> {
-  const prevAprState = await ctx.store.get(PoolAprState, "latest");
-  const prevApr = prevAprState ? prevAprState.apr : BigDecimal(0);
-  const prevRate = prevAprState ? prevAprState.virtualPrice : BigDecimal(1);
+  const currentTime = BigInt(ctx.timestamp.getTime()) / 1000n; // seconds
+  const secondsIn4Hour = 4n * 60n * 60n;
+  const current4Hour = currentTime / secondsIn4Hour;
+  const id = current4Hour.toString();
+  const id24HrsAgo = (current4Hour - 6n).toString();
+
+  const prevAprState = await ctx.store.get(PoolAprState, id);
+  const prevDexApr = prevAprState ? prevAprState.dexApr : BigDecimal(0);
+  const prevExchangeRate = prevAprState
+    ? prevAprState.virtualPrice
+    : BigDecimal(1);
   const timeNow = BigInt(ctx.timestamp.getTime());
   const timeThen = prevAprState ? prevAprState.updatedAt : timeNow;
+  const prevTokenAprs = prevAprState ? prevAprState.tokenAprs : [];
+  const prevtokenAprsScaled: AprOutput[] = prevTokenAprs
+    .map((apr, i) => {
+      const tokenUsd = balanceBreakdown[i].usd;
+      // const token = balanceBreakdown[i].token
+      const scaledApr = apr.times(tokenUsd).div(usdTvl);
+      // const metadataId = getMetadataId(ctx, token)
+      const metadataId = balanceBreakdown[i].symbol;
+      return {
+        aprType: "SINGLE",
+        apr: scaledApr.decimalPlaces(4).toNumber(),
+        aprMetadata: metadataId,
+      } as SingleAprOutput;
+    })
+    .filter((item) => item.apr !== 0);
   if (triggerEvent != "TimeInterval") {
     return [
       [
         {
-          aprId: "supply",
-          apr: prevApr,
+          aprType: "SINGLE",
+          apr: prevDexApr.decimalPlaces(4).toNumber(),
+          aprMetadata: AprMetaDataId.curve_dex,
         },
+        ...prevtokenAprsScaled,
       ],
-      prevRate,
+      prevExchangeRate,
       timeThen,
     ];
   }
 
   const pool = getCurveStableSwapNGContractOnContext(ctx, config.poolAddress);
-  const currentRate = (
+  const currentExchangeRate = (
     await pool.get_virtual_price().catch(() => {
       return 10n ** BigInt(config.poolDecimals);
     })
   ).scaleDown(config.poolDecimals);
-  const timeDiff = (timeNow - timeThen) / 1000n;
-  const timeFactor = BigDecimal(31536000).div(timeDiff.asBigDecimal());
-  const newApr = currentRate
-    .div(prevRate)
-    .pow(timeFactor)
-    .minus(1)
-    .times(100)
-    .decimalPlaces(6);
+
+  const dayAgoState = await ctx.store.get(PoolAprState, id24HrsAgo);
+  const deltaRate = dayAgoState
+    ? currentExchangeRate.div(dayAgoState.virtualPrice)
+    : BigDecimal(0);
+  const newApr = deltaRate.pow(365).minus(1).times(100);
+
+  const tokenAprs = await Promise.all(
+    tokens.map((token) => getAPR(ctx, token)),
+  );
+
+  const tokenAprsScaled: AprOutput[] = tokenAprs
+    .map((apr, i) => {
+      const tokenUsd = balanceBreakdown[i].usd;
+      // const token = balanceBreakdown[i].token
+      const scaledApr = apr.times(tokenUsd).div(usdTvl);
+      // const metadataId = getMetadataId(ctx, token)
+      const metadataId = balanceBreakdown[i].symbol;
+      return {
+        aprType: "SINGLE",
+        apr: scaledApr.decimalPlaces(4).toNumber(),
+        aprMetadata: metadataId,
+      } as SingleAprOutput;
+    })
+    .filter((item) => item.apr !== 0);
+
+  ctx.eventLogger.emit("apr_log", {
+    currentExchangeRate,
+    prevExchangeRate: dayAgoState?.virtualPrice,
+    newApr,
+    prevDexApr,
+    prevTimestamp: dayAgoState?.updatedAt,
+    id,
+    id24HrsAgo,
+  });
+
   const newAprState = new PoolAprState({
-    id: "latest",
-    virtualPrice: currentRate,
-    apr: newApr,
+    id: id,
+    virtualPrice: currentExchangeRate,
+    dexApr: newApr,
+    tokenAprs: tokenAprs,
     updatedAt: timeNow,
   });
   await ctx.store.upsert(newAprState);
@@ -184,11 +258,13 @@ async function getCurveAprs(
   return [
     [
       {
-        aprId: "supply",
-        apr: newApr,
+        aprType: "SINGLE",
+        apr: newApr.decimalPlaces(4).toNumber(),
+        aprMetadata: AprMetaDataId.curve_dex,
       },
+      ...tokenAprsScaled,
     ],
-    currentRate,
+    currentExchangeRate,
     timeNow,
   ];
 }

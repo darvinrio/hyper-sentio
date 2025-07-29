@@ -16,6 +16,7 @@ type PositionState @entity {
 type PoolAprState @entity {
   id: ID!
   virtualPrice: BigDecimal!
-  apr: BigDecimal!
+  dexApr: BigDecimal!
+  tokenAprs: [BigDecimal!]!
   updatedAt: BigInt!
 }
