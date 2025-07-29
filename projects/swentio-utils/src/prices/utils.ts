@@ -359,7 +359,20 @@ export async function getRate(
   return rate.scaleDown(decimals);
 }
 
-
+/**
+ * Calculates the annualized percentage rate (APR) from a rate provider contract (e.g., Balancer)
+ * by comparing the current rate to the rate 7 days ago.
+ *
+ * If rateProvider fails (e.g., contract is upgraded/migrated), will attempt to use oldRateProvider.
+ *
+ * @param ctx - The Ethereum context (for block/timestamp lookup)
+ * @param rateProvider - The address of the (primary) contract exposing getRate()
+ * @param decimals - Number of decimals to scale returned values by (default: 18)
+ * @param oldRateProvider - Optional backup contract address, used as rescue fallback
+ * @param deployedChainId - Which chain to use (default: Ethereum)
+ * @param targetTimestamp - Date for "now" (default: ctx timestamp)
+ * @returns The computed APR as a percentage (e.g., 3.45 = 3.45%)
+ */
 export async function getBalancerRateApr(
   ctx: EthContext,
   rateProvider: string,
@@ -368,59 +381,52 @@ export async function getBalancerRateApr(
   deployedChainId: EthChainId = EthChainId.ETHEREUM,
   targetTimestamp: Date = ctx.timestamp,
 ): Promise<BigDecimal> {
-  const block = await getChainBlockAtTimestamp(
-    ctx,
-    deployedChainId,
-    targetTimestamp,
-  );
-  const rateProviderContract = getBalancerRateProviderContract(
-    deployedChainId,
-    rateProvider,
-  );
+  // Current block ("now")
+  const blockNow = await getChainBlockAtTimestamp(ctx, deployedChainId, targetTimestamp);
 
-  const oldRateProviderContract =
-    oldRateProvider !== rateProvider
-      ? getBalancerRateProviderContract(deployedChainId, oldRateProvider)
-      : rateProviderContract;
+  // Seven days (50400 Ethereum blocks) ago
+  const blocksPerDay = 7200; // 12s blocks; adjust if chain is not Ethereum
+  const block7daysAgo = blockNow - 7 * blocksPerDay;
 
-  const [currentRate, rate7daysAgo] = await Promise.all([
-    rateProviderContract
-      .getRate({
-        blockTag: block,
-      })
-      .catch(() =>
-        oldRateProviderContract
-          .getRate({
-            blockTag: block,
-          })
-          .catch(() => 0n),
-      ),
+  // Helper to "try primary, then fallback" fetch for a given block
+  async function tryGetRate(
+    blockTag: number
+  ): Promise<bigint> {
+    try {
+      // Try primary provider at this block
+      return await getBalancerRateProviderContract(deployedChainId, rateProvider).getRate({ blockTag });
+    } catch {
+      if (oldRateProvider && oldRateProvider !== rateProvider) {
+        try {
+          // Try old/fallback provider at this block
+          return await getBalancerRateProviderContract(deployedChainId, oldRateProvider).getRate({ blockTag });
+        } catch {
+          return 0n;
+        }
+      }
+      return 0n;
+    }
+  }
 
-    rateProviderContract
-      .getRate({
-        blockTag: block - 50400,
-      })
-      .catch(() =>
-        oldRateProviderContract
-          .getRate({
-            blockTag: block - 50400,
-          })
-          .catch(() => 0n),
-      ),
+  // Get both rates in parallel (current and 7 days ago)
+  const [currentRaw, pastRaw] = await Promise.all([
+    tryGetRate(blockNow),
+    tryGetRate(block7daysAgo),
   ]);
 
-  const rateDiff = currentRate - rate7daysAgo;
-  const timeDiff = 7; // days
+  // If past rate is zero, APR is zero or undefined
+  if (pastRaw === 0n) return BigDecimal(0);
 
-  const apr =
-    rate7daysAgo === 0n
-      ? BigDecimal(0)
-      : rateDiff
-          .scaleDown(decimals)
-          .times(365 * 100)
-          .div(timeDiff);
+  // Actual APR math from rate difference over 7 days, annualized
+  const rateDiff = currentRaw - pastRaw;
+  const apr = rateDiff
+    .scaleDown(decimals)
+    .times(365 * 100)
+    .div(7); // Annualize over 7 days
+
   return apr;
 }
+
 
 export async function getEarnAssetUsdPrice(
   ctx: EthContext,
