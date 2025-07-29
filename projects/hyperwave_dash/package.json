@@ -9,5 +9,6 @@
     "test": "sentio test",
     "upload": "sentio upload",
     "postinstall": "sentio gen"
-  }
+  },
+  "dependencies": {}
 }
