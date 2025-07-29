@@ -10,16 +10,16 @@ export const configs: Record<Id, BalConfig> = {
   bal_usdt0_hwhlp_999: {
     network: EthChainId.HYPER_EVM,
     vaultAddress: "0xbA1333333333a1BA1108E8412f11850A5C319bA9",
-    poolAddress: "0x69F3ac26f615A3517C8193D7D3faF18BB9F22775",
+    poolAddress: "0x768e4F8219095D714bc7dCFD60A5ECE67D32faF9",
     poolDecimals: 18,
-    startBlock: 6177158,
+    startBlock: 9707269,
     tokens: [
       // USDT0
       {
         token: HYPER_EVM_TOKENS.USDT0,
         points: [
           HWHLP_CAMPAIGN(),
-          HWHLP_CAMPAIGN({ campaignId: "lp_campaign" }),
+          HWHLP_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 2.5 }),
         ],
       },
       // hwHLP
@@ -28,7 +28,7 @@ export const configs: Record<Id, BalConfig> = {
         points: [
           HWHLP_INVARIANT,
           HWHLP_CAMPAIGN(),
-          HWHLP_CAMPAIGN({ campaignId: "lp_campaign" }),
+          HWHLP_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 2.5 }),
         ],
       },
     ],
