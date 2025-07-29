@@ -1,0 +1,5 @@
+type BlackListAddress @entity {
+  id: ID!
+  reason: String!
+  updatedAt: BigInt!
+}
