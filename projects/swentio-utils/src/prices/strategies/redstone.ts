@@ -59,6 +59,13 @@ export class RedstoneOracleStrategy implements TokenOracleStrategy {
         denom: "USD",
       },
     ],
+    [
+      HYPEREVM_TOKEN_ADDRESSES.WHYPE,
+      {
+        oracle: REDSTONE_ORACLES.HYPE,
+        denom: "USD",
+      },
+    ],
     // ETH-denominated feed (less common)
     [
       SWELLCHAIN_TOKEN_ADDRESSES.WEETH,
