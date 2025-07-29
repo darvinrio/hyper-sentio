@@ -200,7 +200,7 @@ async function getBalancerAprs(
         {
           aprType: "SINGLE",
           apr: prevDexApr.decimalPlaces(4).toNumber(),
-          aprMetadata: AprMetaDataId.curve_dex,
+          aprMetadata: AprMetaDataId.bal_dex,
         },
         ...prevtokenAprsScaled,
       ],
@@ -265,7 +265,7 @@ async function getBalancerAprs(
       {
         aprType: "SINGLE",
         apr: newApr.decimalPlaces(4).toNumber(),
-        aprMetadata: AprMetaDataId.curve_dex,
+        aprMetadata: AprMetaDataId.bal_dex,
       },
       ...tokenAprsScaled,
     ],
