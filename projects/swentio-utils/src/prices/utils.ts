@@ -310,6 +310,56 @@ export async function getCurveOraclePrice(
   return oraclePrice;
 }
 
+/**
+ * Retrieves and scales the rate from a contract with a `getRate` method at a specific timestamp/block.
+ *
+ * This function is generic and can be used with any contract (e.g., Balancer, EarnAccountant, etc.)
+ * that exposes a `getRate()` function and whose address is provided as `rateProvider`.
+ * The function will:
+ *   1. Look up the correct block number given the desired timestamp and chain.
+ *   2. Query the contract's `getRate()` function at that block.
+ *   3. Scale down the raw result by the specified number of decimals.
+ *
+ * @param ctx - Ethereum context for RPC and block estimation.
+ * @param rateProvider - The address of any contract exposing `getRate()`.
+ * @param decimals - The number of decimals for scaling the return value (default: 18).
+ * @param deployedChainId - The chain ID where the contract is deployed (default: Ethereum mainnet).
+ * @param targetTimestamp - The timestamp for which to fetch the rate (default: current context timestamp).
+ * @returns A Promise resolving to the rate (as a BigDecimal), appropriately scaled.
+ *
+ * @throws {Error} If block estimation fails, contract call fails, or scaling encounters issues.
+ *
+ * @example
+ * // Fetch rate from a Balancer or EarnAccountant provider
+ * const rate = await getRate(ctx, "0x...rateProvider", 18);
+ *
+ * @example
+ * // Use with a custom decimals and on a different chain
+ * const rate = await getRate(ctx, "0x...rateProvider", 6, EthChainId.OPTIMISM);
+ */
+export async function getRate(
+  ctx: EthContext,
+  rateProvider: string,
+  decimals: number = 18,
+  deployedChainId: EthChainId = EthChainId.ETHEREUM,
+  targetTimestamp: Date = ctx.timestamp,
+): Promise<BigDecimal> {
+  const block = await getChainBlockAtTimestamp(
+    ctx,
+    deployedChainId,
+    targetTimestamp,
+  );
+  const rateProviderContract = getBalancerRateProviderContract(
+    deployedChainId,
+    rateProvider,
+  );
+  const rate = await rateProviderContract.getRate({
+    blockTag: block,
+  });
+  return rate.scaleDown(decimals);
+}
+
+
 export async function getBalancerRateApr(
   ctx: EthContext,
   rateProvider: string,
