@@ -6,6 +6,7 @@ import { DefaultOracleStrategy } from "../strategies/default.js";
 import { EtherFiOracleStrategy } from "../strategies/etherfi.js";
 import { FixedRateOracleStrategy } from "../strategies/fixed.js";
 import { LidoOracleStrategy } from "../strategies/lido.js";
+import { M0Strategy } from "../strategies/m0.js";
 import { RedstoneOracleStrategy } from "../strategies/redstone.js";
 import { SwellEthOracleStrategy } from "../strategies/swell.js";
 import { UniswapOracleStrategy } from "../strategies/uniswap.js";
@@ -18,6 +19,7 @@ export class OracleRegistry {
     new SwellEthOracleStrategy(),
     new BalancerRateOracleStrategy(),
     new LidoOracleStrategy(),
+    new M0Strategy(),
     new EtherFiOracleStrategy(),
     new UniswapOracleStrategy(),
     new CurveOracleStrategy(),
