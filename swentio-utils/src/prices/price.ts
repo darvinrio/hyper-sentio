@@ -113,7 +113,14 @@ export async function getEthExchangeRate(
     }
   }
   // If none succeeded, throw the last error
-  throw lastError || new Error("No price strategy succeeded");
+  throw (
+    lastError ||
+    new FallthroughError(
+      ctx,
+      `Unsupported token for ETH price: ${tokenAddress}`,
+      "getEthExchangeRate",
+    )
+  );
 }
 
 /**
@@ -208,5 +215,12 @@ export async function getUsdExchangeRate(
     }
   }
   // If none succeeded, throw the last error
-  throw lastError || new Error("No price strategy succeeded");
+  throw (
+    lastError ||
+    new FallthroughError(
+      ctx,
+      `Unsupported token for USD price: ${tokenAddress}`,
+      "getUsdExchangeRate",
+    )
+  );
 }

@@ -2,7 +2,6 @@ import { BalancerRateOracleStrategy } from "../strategies/balancer.js";
 import { ChainlinkOracleStrategy } from "../strategies/chainlink.js";
 import { CoingeckoStrategy } from "../strategies/coingecko.js";
 import { CurveOracleStrategy } from "../strategies/curve.js";
-import { DefaultOracleStrategy } from "../strategies/default.js";
 import { ERC4626OracleStrategy } from "../strategies/erc4626.js";
 import { EtherFiOracleStrategy } from "../strategies/etherfi.js";
 import { FixedRateOracleStrategy } from "../strategies/fixed.js";
@@ -28,7 +27,6 @@ export class OracleRegistry {
     new FixedRateOracleStrategy(),
     // ... add more strategies as you factor them out
     new CoingeckoStrategy(),
-    new DefaultOracleStrategy(),
   ];
 
   getStrategies(token: string): TokenOracleStrategy[] {
