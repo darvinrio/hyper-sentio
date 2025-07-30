@@ -220,7 +220,9 @@ async function getBalancerAprs(
   const deltaRate = dayAgoState
     ? currentExchangeRate.div(dayAgoState.virtualPrice)
     : BigDecimal(0);
-  const newApr = deltaRate.pow(365).minus(1).times(100);
+  const newApr = deltaRate.eq(0)
+    ? BigDecimal(0)
+    : deltaRate.pow(365).minus(1).times(100);
 
   const tokenAprs = await Promise.all(
     tokens.map((token) => getAPR(ctx, token)),
