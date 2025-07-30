@@ -137,6 +137,7 @@ export class RedstoneOracleStrategy implements TokenOracleStrategy {
       decimals = 18,
     } = this.tokenToRedstone.get(token)!;
     const price = await getRedstonePrice(ctx, oracle, chainId);
+    console.log(`redstone price, ctx${ctx.blockNumber}, price: ${price}`);
 
     if (denom === "USD") return price;
     if (denom === "ETH") {
