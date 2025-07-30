@@ -2,7 +2,7 @@ import { EthChainId } from "@sentio/sdk/eth";
 import { Id, VaultConfig } from "./types.js";
 
 export const configs: Record<Id, VaultConfig> = {
-  hyperbeat_hypeusd: {
+  hyperbeat_hypeusd_1: {
     network: EthChainId.ETHEREUM,
     vaultName: "HyperBeat hypeUSD",
     vaultType: "Veda",
@@ -11,7 +11,7 @@ export const configs: Record<Id, VaultConfig> = {
     accountantAddress: "0x9212cA0805D9fEAB6E02a9642f5df33bc970eC13",
     startBlock: 21875292,
   },
-  hyperbeat_hypeeth: {
+  hyperbeat_hypeeth_1: {
     network: EthChainId.ETHEREUM,
     vaultName: "HyperBeat hypeETH",
     vaultType: "Veda",
@@ -20,7 +20,7 @@ export const configs: Record<Id, VaultConfig> = {
     accountantAddress: "0xFD3d3AA636E3d0e702449CEE17F902eaf9c0B57e",
     startBlock: 21875538,
   },
-  hyperbeat_hypebtc: {
+  hyperbeat_hypebtc_1: {
     network: EthChainId.ETHEREUM,
     vaultName: "HyperBeat hypeBTC",
     vaultType: "Veda",
@@ -29,7 +29,7 @@ export const configs: Record<Id, VaultConfig> = {
     accountantAddress: "0xE7168910FAd153C123160AE87A84E0edbC393872",
     startBlock: 21875838,
   },
-  swell_earneth: {
+  swell_earneth_1: {
     network: EthChainId.ETHEREUM,
     vaultName: "Swell earnETH",
     vaultType: "Nucleus",
@@ -38,7 +38,7 @@ export const configs: Record<Id, VaultConfig> = {
     accountantAddress: "0x411c78BC8c36c3c66784514f28c56209e1DF2755",
     startBlock: 20731885,
   },
-  swell_earnbtc: {
+  swell_earnbtc_1: {
     network: EthChainId.ETHEREUM,
     vaultName: "Swell earnBTC",
     vaultType: "Nucleus",

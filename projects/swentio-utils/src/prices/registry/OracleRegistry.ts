@@ -1,5 +1,6 @@
-
 import { BalancerRateOracleStrategy } from "../strategies/balancer.js";
+import { ChainlinkOracleStrategy } from "../strategies/chainlink.js";
+import { CoingeckoStrategy } from "../strategies/coingecko.js";
 import { CurveOracleStrategy } from "../strategies/curve.js";
 import { DefaultOracleStrategy } from "../strategies/default.js";
 import { EtherFiOracleStrategy } from "../strategies/etherfi.js";
@@ -13,6 +14,7 @@ import { TokenOracleStrategy } from "../types.js";
 export class OracleRegistry {
   private strategies: TokenOracleStrategy[] = [
     new RedstoneOracleStrategy(),
+    new ChainlinkOracleStrategy(),
     new SwellEthOracleStrategy(),
     new BalancerRateOracleStrategy(),
     new LidoOracleStrategy(),
@@ -21,10 +23,11 @@ export class OracleRegistry {
     new CurveOracleStrategy(),
     new FixedRateOracleStrategy(),
     // ... add more strategies as you factor them out
-    new DefaultOracleStrategy()
+    new CoingeckoStrategy(),
+    new DefaultOracleStrategy(),
   ];
 
-  getStrategy(token: string): TokenOracleStrategy {
-    return this.strategies.find((s) => s.canHandle(token))!;
+  getStrategies(token: string): TokenOracleStrategy[] {
+    return this.strategies.filter((s) => s.canHandle(token));
   }
 }

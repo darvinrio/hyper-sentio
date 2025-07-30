@@ -4,6 +4,7 @@ import { BigDecimal, LogLevel } from "@sentio/sdk";
 import { isTokenConfig } from "../shared/utils.js";
 import { TokenConfig } from "../shared/types.js";
 import { OracleRegistry } from "./registry/OracleRegistry.js";
+import { FallthroughError } from "../shared/error.js";
 
 const oracleRegistry = new OracleRegistry();
 
@@ -79,19 +80,40 @@ export async function getEthExchangeRate(
   ctx: EthContext,
   tokenOrConfig: string | Token | TokenConfig,
 ): Promise<BigDecimal> {
-  try {
-    const tokenAddress = getTokenAddress(tokenOrConfig);
-    const strategy = oracleRegistry.getStrategy(tokenAddress);
-    return await strategy.getEthExchangeRate(ctx, tokenAddress);
-  } catch (error) {
-    ctx.eventLogger.emit("oracleError", {
-      severity: LogLevel.ERROR,
-      error: error.message,
-      method: "getEthExchangeRate",
-      metadata: JSON.stringify({ token: getTokenAddress(tokenOrConfig)}),
-    });
-    throw error;
+  const tokenAddress = getTokenAddress(tokenOrConfig);
+  const strategies = oracleRegistry.getStrategies(tokenAddress);
+
+  let lastError: any = null;
+
+  if (!strategies || strategies.length === 0) {
+    // No strategies found for this token, throw error
+    throw new FallthroughError(
+      ctx,
+      `No oracle strategy found for token: ${tokenAddress}`,
+      "getEthExchangeRate",
+    );
   }
+
+  for (const strategy of strategies) {
+    try {
+      return await strategy.getEthExchangeRate(ctx, tokenAddress);
+    } catch (e) {
+      lastError = e;
+      // If the error is a FallthroughError (from Default), rethrow immediately
+      if (e instanceof FallthroughError) {
+        throw e;
+      }
+      ctx.eventLogger.emit("priceError", {
+        severity: LogLevel.ERROR,
+        error: e.message,
+        method: "getEthExchangeRate",
+        strategy: strategy.name(),
+        metadata: JSON.stringify({ token: getTokenAddress(tokenOrConfig) }),
+      });
+    }
+  }
+  // If none succeeded, throw the last error
+  throw lastError || new Error("No price strategy succeeded");
 }
 
 /**
@@ -153,17 +175,38 @@ export async function getUsdExchangeRate(
   ctx: EthContext,
   tokenOrConfig: string | Token | TokenConfig,
 ): Promise<BigDecimal> {
-  try {
-    const tokenAddress = getTokenAddress(tokenOrConfig);
-    const strategy = oracleRegistry.getStrategy(tokenAddress);
-    return await strategy.getUsdExchangeRate(ctx, tokenAddress);
-  } catch (error) {
-    ctx.eventLogger.emit("oracleError", {
-      severity: LogLevel.ERROR,
-      error: error.message,
-      method: "getUsdExchangeRate",
-      metadata: JSON.stringify({ token: getTokenAddress(tokenOrConfig) }),
-    });
-    throw error;
+  const tokenAddress = getTokenAddress(tokenOrConfig);
+  const strategies = oracleRegistry.getStrategies(tokenAddress);
+
+  let lastError: any = null;
+
+  if (!strategies || strategies.length === 0) {
+    // No strategies found for this token, throw error
+    throw new FallthroughError(
+      ctx,
+      `No oracle strategy found for token: ${tokenAddress}`,
+      "getUsdExchangeRate",
+    );
   }
+
+  for (const strategy of strategies) {
+    try {
+      return await strategy.getUsdExchangeRate(ctx, tokenAddress);
+    } catch (e) {
+      lastError = e;
+      // If the error is a FallthroughError (from Default), rethrow immediately
+      if (e instanceof FallthroughError) {
+        throw e;
+      }
+      ctx.eventLogger.emit("priceError", {
+        severity: LogLevel.ERROR,
+        error: e.message,
+        method: "getUsdExchangeRate",
+        strategy: strategy.name(),
+        metadata: JSON.stringify({ token: getTokenAddress(tokenOrConfig) }),
+      });
+    }
+  }
+  // If none succeeded, throw the last error
+  throw lastError || new Error("No price strategy succeeded");
 }

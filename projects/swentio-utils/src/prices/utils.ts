@@ -284,24 +284,32 @@ export async function getBalancerRateApr(
   targetTimestamp: Date = ctx.timestamp,
 ): Promise<BigDecimal> {
   // Current block ("now")
-  const blockNow = await getChainBlockAtTimestamp(ctx, deployedChainId, targetTimestamp);
+  const blockNow = await getChainBlockAtTimestamp(
+    ctx,
+    deployedChainId,
+    targetTimestamp,
+  );
 
   // Seven days (50400 Ethereum blocks) ago
   const blocksPerDay = 7200; // 12s blocks; adjust if chain is not Ethereum
   const block7daysAgo = blockNow - 7 * blocksPerDay;
 
   // Helper to "try primary, then fallback" fetch for a given block
-  async function tryGetRate(
-    blockTag: number
-  ): Promise<bigint> {
+  async function tryGetRate(blockTag: number): Promise<bigint> {
     try {
       // Try primary provider at this block
-      return await getBalancerRateProviderContract(deployedChainId, rateProvider).getRate({ blockTag });
+      return await getBalancerRateProviderContract(
+        deployedChainId,
+        rateProvider,
+      ).getRate({ blockTag });
     } catch {
       if (oldRateProvider && oldRateProvider !== rateProvider) {
         try {
           // Try old/fallback provider at this block
-          return await getBalancerRateProviderContract(deployedChainId, oldRateProvider).getRate({ blockTag });
+          return await getBalancerRateProviderContract(
+            deployedChainId,
+            oldRateProvider,
+          ).getRate({ blockTag });
         } catch {
           return 0n;
         }

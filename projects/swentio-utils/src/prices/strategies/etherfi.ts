@@ -10,6 +10,9 @@ import { getWeETHContract } from "../../types/eth/weeth.js";
 import { getEthUsdPrice } from "../helpers.js";
 
 export class EtherFiOracleStrategy implements TokenOracleStrategy {
+  name = () => {
+    return "EtherFi";
+  };
   supportedTokens = [
     MAINNET_TOKEN_ADDRESSES.WEETH,
     SWELLCHAIN_TOKEN_ADDRESSES.WEETH,
