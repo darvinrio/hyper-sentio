@@ -4,8 +4,8 @@ import { AprOutput, ERC20State } from "./types.js";
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
-import { oracle } from "@swell-network/swentio-utils";
 import { getAaveLendingPoolContractOnContext } from "./types/eth/aavelendingpool.js";
+import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
 
 const config = configs[deploymentID];
 
@@ -20,7 +20,7 @@ export async function getProtocolState(
     reserveData,
   ] = await Promise.all([
     getERC20ContractOnContext(ctx, config.tokenAddress).totalSupply(),
-    oracle.getUsdExchangeRate(ctx, config.underlyingAddress),
+    getUsdExchangeRate(ctx, config.underlyingAddress),
     // oracle.getEthExchangeRate(ctx, config.underlyingAddress),
     getAaveLendingPoolContractOnContext(
       ctx,
