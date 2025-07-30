@@ -84,7 +84,7 @@ export async function getEthExchangeRate(
     const strategy = oracleRegistry.getStrategy(tokenAddress);
     return await strategy.getEthExchangeRate(ctx, tokenAddress);
   } catch (error) {
-    ctx.eventLogger.emit("oracleError", {
+    ctx.eventLogger.emit("priceError", {
       severity: LogLevel.ERROR,
       error: error.message,
       method: "getEthExchangeRate",
@@ -158,7 +158,7 @@ export async function getUsdExchangeRate(
     const strategy = oracleRegistry.getStrategy(tokenAddress);
     return await strategy.getUsdExchangeRate(ctx, tokenAddress);
   } catch (error) {
-    ctx.eventLogger.emit("oracleError", {
+    ctx.eventLogger.emit("priceError", {
       severity: LogLevel.ERROR,
       error: error.message,
       method: "getUsdExchangeRate",

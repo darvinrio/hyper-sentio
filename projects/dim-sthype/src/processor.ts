@@ -3,8 +3,6 @@ import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import { OverseerProcessor, RebaseEventObject } from "./types/eth/overseer.js";
 import { AprState } from "./schema/schema.js";
-import { getStHYPEContractOnContext } from "./types/eth/sthype.js";
-import { BigDecimal } from "@sentio/sdk";
 
 const config = configs[deploymentID];
 const vaultType = "Thunderhead";
