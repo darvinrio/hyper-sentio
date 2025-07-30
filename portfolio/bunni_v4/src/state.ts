@@ -4,8 +4,6 @@ import { BigDecimal } from "@sentio/sdk";
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import {
-  AprOutput,
-  BalanceOutput,
   PoolState,
   RecurPoolState,
 } from "./types.js";
@@ -18,6 +16,9 @@ import { PositionType } from "./schema/schema.js";
 import { getEulerVaultApy } from "./euler.js";
 import { getBunniMasterContractOnContext } from "./types/eth/bunnimaster.js";
 import { getOBunniPrice } from "./bunni.js";
+import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
+import { AprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
+import { BalanceOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
 
 const config = configs[deploymentID];
 
@@ -27,8 +28,7 @@ export async function getProtocolState(
 ): Promise<PoolState> {
   const tokens = config.tokens;
   const tokenPrices: BigDecimal[] = await Promise.all(
-    tokens.map((token) => BigDecimal(1)),
-    // tokens.map((token) => oracle.getUsdExchangeRate(ctx, token.token.address)),
+    tokens.map((token) => getUsdExchangeRate(ctx, token)),
   );
   const bunniHub = getBunniHubContractOnContext(ctx, config.bunniHub);
   const bunniToken = getBunniTokenContractOnContext(ctx, config.bunniToken);
