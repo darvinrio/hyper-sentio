@@ -3,6 +3,8 @@ import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import { OverseerProcessor, RebaseEventObject } from "./types/eth/overseer.js";
 import { AprState } from "./schema/schema.js";
+import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
+import { HYPEREVM_TOKEN_ADDRESSES } from "@swell-network/swentio-utils/dist/shared/constants.js";
 
 const config = configs[deploymentID];
 const vaultType = "Thunderhead";
@@ -38,6 +40,10 @@ async function updateApr(
     timeElapsed,
   } = newData;
 
+  const hypePrice = await getUsdExchangeRate(ctx, HYPEREVM_TOKEN_ADDRESSES.WHYPE)
+  const supply = newSupply.scaleDown(config.decimals)
+  const usdSupply = supply.times(hypePrice)
+
   const newState = new AprState({
     id: "lastUpdate",
     supply: newSupply,
@@ -69,6 +75,8 @@ async function updateApr(
     lastUpdatedAt: BigInt(ctx.timestamp.getTime() / 1000),
     lastApr: apr.scaleDown(2),
     lastRate: currentShareRate.scaleDown(config.decimals),
+    supply: supply,
+    usdSupply: usdSupply,
   });
 }
 
@@ -84,6 +92,9 @@ async function logApr(ctx: EthContext, eventName: string) {
     });
     await ctx.store.upsert(lastState);
   }
+  const hypePrice = await getUsdExchangeRate(ctx, HYPEREVM_TOKEN_ADDRESSES.WHYPE)
+  const supply = lastState.supply.scaleDown(config.decimals)
+  const usdSupply = supply.times(hypePrice)
 
   ctx.eventLogger.emit("yieldAPR", {
     vaultType: vaultType,
@@ -94,5 +105,7 @@ async function logApr(ctx: EthContext, eventName: string) {
     lastUpdatedAt: lastState.timestamp,
     lastApr: lastState.apr.scaleDown(2),
     lastRate: lastState.currentShareRate.scaleDown(config.decimals),
+    supply: supply,
+    usdSupply: usdSupply,
   });
 }
