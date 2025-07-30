@@ -13,11 +13,7 @@ import {
   SingleAprOutput,
 } from "@swell-network/swentio-utils/dist/apr/types.js";
 import { getAPR } from "@swell-network/swentio-utils/dist/apr/apr.js";
-import {
-  AprMetaDataId,
-  getMetadataId,
-} from "@swell-network/swentio-utils/dist/apr/metadata.js";
-import { aprTypes } from "@swell-network/swentio-utils";
+import { AprMetaDataId } from "@swell-network/swentio-utils/dist/apr/metadata.js";
 import { sumAprOutputArray } from "@swell-network/swentio-utils/dist/apr/sum.js";
 
 const config = configs[deploymentID];
