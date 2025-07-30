@@ -80,6 +80,7 @@ async function updateApr(
     lastRate: currentShareRate.scaleDown(config.decimals),
     supply: supply,
     usdSupply: usdSupply,
+    usdPrice: hypePrice,
   });
 }
 
@@ -113,5 +114,6 @@ async function logApr(ctx: EthContext, eventName: string) {
     lastRate: lastState.currentShareRate.scaleDown(config.decimals),
     supply: supply,
     usdSupply: usdSupply,
+    usdPrice: hypePrice,
   });
 }
