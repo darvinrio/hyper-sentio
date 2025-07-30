@@ -2,9 +2,20 @@ import { EthContext } from "@sentio/sdk/eth";
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import { getFraxLendPairContractOnContext } from "./types/eth/fraxlendpair.js";
-import { BalanceOutput, FraxlendState } from "./types.js";
+import { FraxlendState } from "./types.js";
 import { PositionType } from "./schema/schema.js";
 import { BigDecimal } from "@sentio/sdk";
+import { BalanceOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
+import { getAPR } from "@swell-network/swentio-utils/dist/apr/apr.js";
+import {
+  AprOutput,
+  TotalAprOutput,
+} from "@swell-network/swentio-utils/dist/apr/types.js";
+import {
+  AprMetaDataId,
+  getMetadataId,
+} from "@swell-network/swentio-utils/dist/apr/metadata.js";
+import { sumAprOutputArray } from "@swell-network/swentio-utils/dist/apr/sum.js";
 
 export async function getProtocolState(
   ctx: EthContext,
@@ -65,19 +76,49 @@ export async function getProtocolState(
   const supplyApr = borrowApr
     .times(BigDecimal(1).minus(feeToProtocolRateScaled))
     .div(supplyToBorrowRatio);
+  const tokenAprs = await Promise.all(
+    [config.collateral, config.borrowable].map((token) => getAPR(ctx, token)),
+  );
 
-  const supplyAprOutput = [
+  const collateralAprBreakdown: AprOutput[] = [
     {
-      aprId: "supply",
-      apr: supplyApr,
+      apr: tokenAprs[0].decimalPlaces(4).toNumber(),
+      aprType: "SINGLE",
+      aprMetadata: getMetadataId(ctx, config.collateral.token.address),
     },
   ];
-  const borrowAprOutput = [
+  const supplyAprBreakdown: AprOutput[] = [
     {
-      aprId: "borrow",
-      apr: borrowApr,
+      apr: supplyApr.decimalPlaces(4).toNumber(),
+      aprType: "SINGLE",
+      aprMetadata: AprMetaDataId.hypurr_lend,
+    },
+    {
+      apr: tokenAprs[1].decimalPlaces(4).toNumber(),
+      aprType: "SINGLE",
+      aprMetadata: getMetadataId(ctx, config.supply.token.address),
     },
   ];
+  const borrowAprBreakdown: AprOutput[] = [
+    {
+      apr: borrowApr.negated().decimalPlaces(4).toNumber(),
+      aprType: "SINGLE",
+      aprMetadata: AprMetaDataId.hypurr_borrow,
+    },
+    {
+      apr: tokenAprs[1].negated().decimalPlaces(4).toNumber(),
+      aprType: "SINGLE",
+      aprMetadata: getMetadataId(ctx, config.borrowable.token.address),
+    },
+  ];
+
+  const collateralTotalApr: TotalAprOutput[] = sumAprOutputArray(
+    collateralAprBreakdown,
+  );
+  const supplyTotalApr: TotalAprOutput[] =
+    sumAprOutputArray(supplyAprBreakdown);
+  const borrowTotalApr: TotalAprOutput[] =
+    sumAprOutputArray(borrowAprBreakdown);
 
   const borrowBreakdown: BalanceOutput[] = [
     {
@@ -112,7 +153,8 @@ export async function getProtocolState(
     supplyBreakdown: JSON.stringify(collateralBreakdown),
     exchangeRate: BigDecimal(1),
     rateLastUpdatedAt: BigInt(lastTimestamp),
-    apr: JSON.stringify([]),
+    apr: JSON.stringify(collateralTotalApr),
+    aprBreakdown: JSON.stringify(collateralAprBreakdown),
     // earnAPI
     supplyUsd: totalCollateral,
   });
@@ -125,7 +167,8 @@ export async function getProtocolState(
     supplyBreakdown: JSON.stringify(supplyBreakdown),
     exchangeRate: BigDecimal(supplyExchangeRate),
     rateLastUpdatedAt: BigInt(lastTimestamp),
-    apr: JSON.stringify(supplyAprOutput),
+    apr: JSON.stringify(supplyTotalApr),
+    aprBreakdown: JSON.stringify(supplyAprBreakdown),
     // earnAPI
     supplyUsd: totalSupplyAmount,
   });
@@ -138,7 +181,8 @@ export async function getProtocolState(
     supplyBreakdown: JSON.stringify(borrowBreakdown),
     exchangeRate: BigDecimal(borrowExchangeRate),
     rateLastUpdatedAt: BigInt(lastTimestamp),
-    apr: JSON.stringify(borrowAprOutput),
+    apr: JSON.stringify(borrowTotalApr),
+    aprBreakdown: JSON.stringify(borrowAprBreakdown),
     // earnAPI
     supplyUsd: totalBorrowAmount,
   });
