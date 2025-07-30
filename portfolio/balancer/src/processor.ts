@@ -9,6 +9,7 @@ import { getProtocolState } from "./state.js";
 import { PointOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
 import { groupAndSumPoints } from "@swell-network/swentio-utils/dist/shared/utils.js";
 import { Vault3Processor } from "./types/eth/vault3.js";
+import { logSwap } from "./swap.js";
 
 const config = configs[deploymentID];
 
@@ -38,7 +39,8 @@ ERC20Processor.bind({
   })
   .onTimeInterval(
     async (_, ctx) => {
-      await updateAll(ctx, "TimeInterval");
+      const poolState = await getProtocolState(ctx, "TimeInterval");
+      await updateAll(ctx, poolState, "TimeInterval");
     },
     4 * 60,
     4 * 60,
@@ -116,11 +118,16 @@ Vault3Processor.bind({
   address: config.vaultAddress,
   startBlock: config.startBlock,
 }).onEventSwap(async (event, ctx) => {
-  await updateAll(ctx, "Swap");
+  const poolState = await getProtocolState(ctx, event.name);
+  await logSwap(ctx, poolState, event.args);
+  await updateAll(ctx, poolState, "Swap");
 }, swapFilter);
 
-async function updateAll(ctx: EthContext, triggerEvent: string) {
-  const poolState = await getProtocolState(ctx, triggerEvent);
+async function updateAll(
+  ctx: EthContext,
+  poolState: PoolState,
+  triggerEvent: string,
+) {
   const positions = await ctx.store.list(PositionState);
   let newPositions: PositionState[] = [];
   positions.map(async (position) => {

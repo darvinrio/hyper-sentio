@@ -156,41 +156,54 @@ function logOthers(
   });
 }
 
-async function getBalancerAprs(
+function scaleApr(
+  apr: BigDecimal,
+  usd: BigDecimal,
+  usdTvl: BigDecimal,
+  symbol: string,
+): SingleAprOutput {
+  return {
+    aprType: "SINGLE",
+    apr: apr.times(usd).div(usdTvl).decimalPlaces(4).toNumber(),
+    aprMetadata: symbol,
+  };
+}
+
+export async function getBalancerAprs(
   ctx: EthContext,
   triggerEvent: string,
   balanceBreakdown: BalanceOutput[],
   usdTvl: BigDecimal,
-): Promise<[AprOutput[], BigDecimal, BigInt]> {
-  const currentTime = BigInt(ctx.timestamp.getTime()) / 1000n; // seconds
-  const secondsIn4Hour = 4n * 60n * 60n;
-  const current4Hour = currentTime / secondsIn4Hour;
+): Promise<[AprOutput[], BigDecimal, bigint]> {
+  const SECONDS_IN_4H = 4 * 60 * 60;
+  const nowSec = BigInt(ctx.timestamp.getTime()) / 1000n;
+  const current4Hour = nowSec / BigInt(SECONDS_IN_4H);
   const id = current4Hour.toString();
 
   const prevAprState = await ctx.store.get(PoolAprState, id);
   const pool = getStablePoolContractOnContext(ctx, config.poolAddress);
   const currentExchangeRate = (
-    await pool.getRate().catch(() => {
-      return 10n ** BigInt(config.poolDecimals);
-    })
+    await pool.getRate().catch(() => 10n ** BigInt(config.poolDecimals))
   ).scaleDown(config.poolDecimals);
+
   const last24HourFeesUSD = await get24HourFees(ctx);
   const dexApr = last24HourFeesUSD.div(usdTvl).times(365 * 100);
-  const timeNow = BigInt(ctx.timestamp.getTime());
-  const prevTokenAprs = prevAprState ? prevAprState.tokenAprs : [];
-  const prevtokenAprsScaled: AprOutput[] = prevTokenAprs
-    .map((apr, i) => {
-      const tokenUsd = balanceBreakdown[i].usd;
-      const scaledApr = apr.times(tokenUsd).div(usdTvl);
-      const metadataId = balanceBreakdown[i].symbol;
-      return {
-        aprType: "SINGLE",
-        apr: scaledApr.decimalPlaces(4).toNumber(),
-        aprMetadata: metadataId,
-      } as SingleAprOutput;
-    })
+  const now = BigInt(ctx.timestamp.getTime());
+
+  // Previous token APRs (scaled)
+  const prevTokenAprsScaled: SingleAprOutput[] = (prevAprState?.tokenAprs || [])
+    .map((apr, i) =>
+      scaleApr(
+        apr,
+        balanceBreakdown[i].usd,
+        usdTvl,
+        balanceBreakdown[i].symbol,
+      ),
+    )
     .filter((item) => item.apr !== 0);
-  if (triggerEvent != "TimeInterval") {
+
+  // If not time interval, return only dex APR and previous token APRs
+  if (triggerEvent !== "TimeInterval") {
     return [
       [
         {
@@ -198,43 +211,40 @@ async function getBalancerAprs(
           apr: dexApr.decimalPlaces(4).toNumber(),
           aprMetadata: AprMetaDataId.bal_dex,
         },
-        ...prevtokenAprsScaled,
+        ...prevTokenAprsScaled,
       ],
       currentExchangeRate,
-      timeNow
+      now,
     ];
   }
 
-
+  // Fresh token APRs
   const tokenAprs = await Promise.all(
     tokens.map((token) => getAPR(ctx, token)),
   );
-
-  const tokenAprsScaled: AprOutput[] = tokenAprs
-    .map((apr, i) => {
-      const tokenUsd = balanceBreakdown[i].usd;
-      const scaledApr = apr.times(tokenUsd).div(usdTvl);
-      const metadataId = balanceBreakdown[i].symbol;
-      return {
-        aprType: "SINGLE",
-        apr: scaledApr.decimalPlaces(4).toNumber(),
-        aprMetadata: metadataId,
-      } as SingleAprOutput;
-    })
+  const tokenAprsScaled: SingleAprOutput[] = tokenAprs
+    .map((apr, i) =>
+      scaleApr(
+        apr,
+        balanceBreakdown[i].usd,
+        usdTvl,
+        balanceBreakdown[i].symbol,
+      ),
+    )
     .filter((item) => item.apr !== 0);
 
   ctx.eventLogger.emit("apr_log", {
     currentExchangeRate,
-    dexApr: dexApr,
+    dexApr,
     id,
   });
 
   const newAprState = new PoolAprState({
-    id: id,
+    id,
     virtualPrice: currentExchangeRate,
-    dexApr: dexApr,
-    tokenAprs: tokenAprs,
-    updatedAt: timeNow,
+    dexApr,
+    tokenAprs,
+    updatedAt: now,
   });
   await ctx.store.upsert(newAprState);
 
@@ -248,6 +258,6 @@ async function getBalancerAprs(
       ...tokenAprsScaled,
     ],
     currentExchangeRate,
-    timeNow,
+    now,
   ];
 }

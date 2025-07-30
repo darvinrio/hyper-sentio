@@ -5,132 +5,96 @@ import { deploymentID } from "./deployment.js";
 import { configs } from "./config.js";
 import { BigDecimal } from "@sentio/sdk";
 import { HourPoolFeeState } from "./schema/schema.js";
+import { Token } from "@uniswap/sdk-core";
 
 const config = configs[deploymentID];
 const tokens = config.tokens;
+
+function getTokenSwapData(
+  token: Token,
+  price: BigDecimal,
+  decimals: number,
+  { amountIn, amountOut, tokenIn, tokenOut, swapFeeAmount }: SwapEventObject,
+) {
+  let amountInAdj = BigDecimal(0),
+    amountOutAdj = BigDecimal(0),
+    fee = BigDecimal(0);
+  if (token.address === tokenIn) amountInAdj = amountIn.scaleDown(decimals);
+  if (token.address === tokenOut) {
+    amountOutAdj = amountOut.scaleDown(decimals);
+    fee = swapFeeAmount.scaleDown(decimals);
+  }
+  return {
+    token,
+    amountInAdj,
+    amountInUsd: amountInAdj.times(price),
+    amountOutAdj,
+    amountOutUsd: amountOutAdj.times(price),
+    fee,
+    feeUsd: fee.times(price),
+  };
+}
 
 export async function logSwap(
   ctx: EthContext,
   currentState: PoolState,
   swapData: SwapEventObject,
 ) {
-  const {
-    amountIn,
-    amountOut,
-    tokenIn,
-    tokenOut,
-    swapFeePercentage,
-    swapFeeAmount,
-    pool,
-  } = swapData;
+  const tokenData = tokens.map((t, i) =>
+    getTokenSwapData(
+      t.token,
+      currentState.usdPrices[i],
+      t.token.decimals,
+      swapData,
+    ),
+  );
 
-  const swapAmountData = tokens.map((token, i) => {
-    let amountAdj = BigDecimal(0);
-    let amountUsd = BigDecimal(0);
-    let fee = BigDecimal(0);
-    let feeUsd = BigDecimal(0);
-    let amountInAdj = BigDecimal(0);
-    let amountOutAdj = BigDecimal(0);
-    let amountInUsd = BigDecimal(0);
-    let amountOutUsd = BigDecimal(0);
-    if (token.token.address === tokenIn) {
-      amountAdj = amountIn.scaleDown(token.token.decimals);
-      amountUsd = amountAdj.times(currentState.usdPrices[i]);
-      amountInAdj = amountAdj;
-      amountInUsd = amountUsd;
-    } else if (token.token.address === tokenOut) {
-      amountAdj = amountOut.scaleDown(token.token.decimals);
-      amountUsd = amountAdj.times(currentState.usdPrices[i]);
-      amountOutAdj = amountAdj;
-      amountOutUsd = amountUsd;
-      fee = swapFeeAmount.scaleDown(token.token.decimals);
-      feeUsd = fee.times(currentState.usdPrices[i]);
-    }
-    return {
-      token,
-      amountAdj,
-      amountUsd,
-      fee,
-      feeUsd,
-      amountInAdj,
-      amountOutAdj,
-      amountInUsd,
-      amountOutUsd,
-    };
-  });
+  type TokenBigDecimalKeys =
+    | "amountInAdj"
+    | "amountInUsd"
+    | "amountOutAdj"
+    | "amountOutUsd"
+    | "fee"
+    | "feeUsd";
+  const sum = (key: TokenBigDecimalKeys) =>
+    tokenData.reduce((a, d) => a.plus(d[key]), BigDecimal(0));
 
-  const swapFees = swapAmountData.reduce(
-    (sum, d) => sum.plus(d.fee),
-    BigDecimal(0),
-  );
-  const swapFeesUsd = swapAmountData.reduce(
-    (sum, d) => sum.plus(d.feeUsd),
-    BigDecimal(0),
-  );
-  const swapInVolume = swapAmountData.reduce(
-    (sum, d) => sum.plus(d.amountInAdj),
-    BigDecimal(0),
-  );
-  const swapOutVolume = swapAmountData.reduce(
-    (sum, d) => sum.plus(d.amountOutAdj),
-    BigDecimal(0),
-  );
-  const swapInVolumeUsd = swapAmountData.reduce(
-    (sum, d) => sum.plus(d.amountInUsd),
-    BigDecimal(0),
-  );
-  const swapOutVolumeUsd = swapAmountData.reduce(
-    (sum, d) => sum.plus(d.amountOutUsd),
-    BigDecimal(0),
+  // Find in/out token objects
+  const swapInToken = tokens.find((t) => t.token.address === swapData.tokenIn);
+  const swapOutToken = tokens.find(
+    (t) => t.token.address === swapData.tokenOut,
   );
 
   ctx.eventLogger.emit("swap", {
-    // data
-    swapInToken: JSON.stringify(
-      tokens.filter((token) => token.token.address === tokenIn),
-    ),
-    swapInVolume,
-    swapInVolumeUsd,
-
-    swapOutToken: JSON.stringify(
-      tokens.filter((token) => token.token.address === tokenOut),
-    ),
-    swapOutVolume,
-    swapOutVolumeUsd,
-
-    swapFees: swapFees,
-    swapFeesUsd: swapFeesUsd,
+    swapInToken: swapInToken ? JSON.stringify(swapInToken) : undefined,
+    swapInVolume: sum("amountInAdj"),
+    swapInVolumeUsd: sum("amountInUsd"),
+    swapOutToken: swapOutToken ? JSON.stringify(swapOutToken) : undefined,
+    swapOutVolume: sum("amountOutAdj"),
+    swapOutVolumeUsd: sum("amountOutUsd"),
+    swapFees: sum("fee"),
+    swapFeesUsd: sum("feeUsd"),
   });
 
   const thisHour = BigInt(ctx.timestamp.getTime()) / (60n * 60n * 1000n);
-  const thisHourFeeState = await ctx.store.get(
-    HourPoolFeeState,
-    thisHour.toString(),
-  );
-  if (!thisHourFeeState) {
-    const newHourVol = new HourPoolFeeState({
+  let state = await ctx.store.get(HourPoolFeeState, thisHour.toString());
+  if (!state) {
+    state = new HourPoolFeeState({
       id: thisHour.toString(),
       hour: thisHour,
-      fees: swapAmountData.map((d) => d.fee),
-      feesUsd: swapFeesUsd,
+      fees: tokenData.map((d) => d.fee),
+      feesUsd: sum("feeUsd"),
       updatedAt: BigInt(ctx.timestamp.getTime()),
     });
-
-    await ctx.store.upsert(newHourVol);
   } else {
-    const newFees = thisHourFeeState.fees.map((fee, i) => {
-      return fee.plus(swapAmountData[i].fee);
-    });
-    const newHourVol = new HourPoolFeeState({
-      id: thisHour.toString(),
-      hour: thisHour,
-      fees: newFees,
-      feesUsd: thisHourFeeState.feesUsd.plus(swapFeesUsd),
+    state = new HourPoolFeeState({
+      ...state,
+      fees: state.fees.map((f, i) => f.plus(tokenData[i].fee)),
+      feesUsd: state.feesUsd.plus(sum("feeUsd")),
       updatedAt: BigInt(ctx.timestamp.getTime()),
     });
-
-    await ctx.store.upsert(newHourVol);
   }
+  await ctx.store.upsert(state);
 }
 
 export async function get24HourFees(ctx: EthContext): Promise<BigDecimal> {
