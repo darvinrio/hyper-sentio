@@ -10,6 +10,9 @@ import { getRswETHContract } from "../../types/eth/rsweth.js";
 import { getEthUsdPrice } from "../helpers.js";
 
 export class SwellEthOracleStrategy implements TokenOracleStrategy {
+  name = () => {
+    return "SwellEth";
+  };
   supportedTokens = [
     SWELLCHAIN_TOKEN_ADDRESSES.RSWETH,
     MAINNET_TOKEN_ADDRESSES.RSWETH,

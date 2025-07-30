@@ -16,6 +16,9 @@ interface CurveMapping {
 }
 
 export class CurveOracleStrategy implements TokenOracleStrategy {
+  name = () => {
+    return "Curve";
+  };
   private tokenToPool = new Map<string, CurveMapping>([
     [
       MAINNET_TOKEN_ADDRESSES.MSETH,

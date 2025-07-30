@@ -10,6 +10,9 @@ import { getWstETHContract } from "../../types/eth/wsteth.js";
 import { getEthUsdPrice } from "../helpers.js";
 
 export class LidoOracleStrategy implements TokenOracleStrategy {
+  name = () => {
+    return "Lido";
+  };
   supportedTokens = [
     MAINNET_TOKEN_ADDRESSES.WSTETH,
     SWELLCHAIN_TOKEN_ADDRESSES.WSTETH,

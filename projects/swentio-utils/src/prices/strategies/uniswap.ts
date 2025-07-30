@@ -20,6 +20,9 @@ interface UniswapMapping {
 }
 
 export class UniswapOracleStrategy implements TokenOracleStrategy {
+  name = () => {
+    return "Uniswap";
+  };
   private tokenToPool = new Map<string, UniswapMapping>([
     [
       SWELLCHAIN_TOKEN_ADDRESSES.KING,

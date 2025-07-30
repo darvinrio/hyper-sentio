@@ -17,6 +17,9 @@ interface ChainlinkMapping {
 }
 
 export class ChainlinkOracleStrategy implements TokenOracleStrategy {
+  name = () => {
+    return "Chainlink";
+  };
   private readonly tokenToChainlink = new Map<string, ChainlinkMapping>([
     // USD-denominated feed (most common)
     [

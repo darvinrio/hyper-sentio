@@ -21,6 +21,9 @@ interface BalancerMapping {
 }
 
 export class BalancerRateOracleStrategy implements TokenOracleStrategy {
+  name = () => {
+    return "BalancerGetRate";
+  };
   private tokenToMapping = new Map<string, BalancerMapping>([
     [
       MAINNET_TOKEN_ADDRESSES.EZETH,

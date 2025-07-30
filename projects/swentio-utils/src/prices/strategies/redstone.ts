@@ -18,6 +18,9 @@ interface RedstoneMapping {
 }
 
 export class RedstoneOracleStrategy implements TokenOracleStrategy {
+  name = () => {
+    return "RedStone";
+  };
   private readonly tokenToRedstone = new Map<string, RedstoneMapping>([
     // USD-denominated feed (most common)
     [

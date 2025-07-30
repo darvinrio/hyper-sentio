@@ -156,6 +156,7 @@ export async function getUsdExchangeRate(
   try {
     const tokenAddress = getTokenAddress(tokenOrConfig);
     const strategy = oracleRegistry.getStrategy(tokenAddress);
+    console.log(`ctx: ${ctx.blockNumber}, strategy:${strategy.name()}`);
     return await strategy.getUsdExchangeRate(ctx, tokenAddress);
   } catch (error) {
     ctx.eventLogger.emit("priceError", {

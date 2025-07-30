@@ -4,6 +4,9 @@ import { TokenOracleStrategy } from "../types.js";
 import { BigDecimal } from "@sentio/sdk";
 
 export class DefaultOracleStrategy implements TokenOracleStrategy {
+  name = () => {
+    return "Default";
+  };
   canHandle(token: string): boolean {
     // Always returns true as a catch-all
     return true;

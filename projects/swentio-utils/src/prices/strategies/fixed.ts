@@ -12,6 +12,9 @@ interface FixedRateConfig {
 }
 
 export class FixedRateOracleStrategy implements TokenOracleStrategy {
+  name = () => {
+    return "FixedRate";
+  };
   private readonly tokenToFixed: Map<string, FixedRateConfig> = new Map([
     [
       MAINNET_TOKEN_ADDRESSES.SWELL,

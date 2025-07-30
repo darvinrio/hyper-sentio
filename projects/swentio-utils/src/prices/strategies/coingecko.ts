@@ -10,6 +10,9 @@ interface CoingeckoConfig {
 }
 
 export class CoingeckoStrategy implements TokenOracleStrategy {
+  name = () => {
+    return "Coingecko";
+  };
   private readonly tokenToCoingecko: Map<string, CoingeckoConfig> = new Map([
     [
       HYPEREVM_TOKEN_ADDRESSES.WHYPE,
