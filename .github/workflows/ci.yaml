@@ -46,15 +46,16 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" == "pull_request" ]; then
             # For PR, compare with the base branch
-            CHANGED_DIRS=$(git diff --name-only origin/${{ github.base_ref }}...HEAD | grep "^projects/" || true)
+            BASE=origin/${{ github.base_ref }}
+            CHANGED_DIRS=$(git diff --name-only $BASE...HEAD | grep -E "^(portfolio|yield)/" || true)
           else
             # For push, compare with the previous commit
-            CHANGED_DIRS=$(git diff --name-only HEAD^ HEAD | grep "^projects/" || true)
+            CHANGED_DIRS=$(git diff --name-only HEAD^ HEAD | grep -E "^(portfolio|yield)/" || true)
           fi
 
           if [ -n "$CHANGED_DIRS" ]; then
-            # Extract unique project names
-            PROJECTS=$(echo "$CHANGED_DIRS" | cut -d'/' -f2 | sort -u | tr '\n' ' ')
+            # Extract unique project names (e.g., yield/dim-dash)
+            PROJECTS=$(echo "$CHANGED_DIRS" | cut -d'/' -f1,2 | sort -u | tr '\n' ' ')
             echo "Changed projects: $PROJECTS"
             echo "dirs=$PROJECTS" >> $GITHUB_OUTPUT
           else
@@ -63,21 +64,20 @@ jobs:
           fi
 
       - name: Build Utils First
-        run: make projects/swentio-utils
+        run: make swentio-utils
 
       - name: Build All Projects
         if: |
           github.event_name == 'workflow_dispatch' && inputs.specific_project == '' ||
           github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')
         run: |
-          # Skip swentio-utils since it's already built
           make all
 
       - name: Build Specific Project
         if: github.event_name == 'workflow_dispatch' && inputs.specific_project != ''
         run: |
           # Only build if it's not swentio-utils (which was already built)
-          if [ "${{ inputs.specific_project }}" != "projects/swentio-utils" ] && [ "${{ inputs.specific_project }}" != "swentio-utils" ]; then
+          if [ "${{ inputs.specific_project }}" != "swentio-utils" ]; then
             make ${{ inputs.specific_project }}
           fi
 
@@ -102,5 +102,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: build-output
-          path: projects/*/dist
+          path: |
+            portfolio/*/dist
+            yield/*/dist
           retention-days: 7
