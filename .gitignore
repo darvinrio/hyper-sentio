@@ -1,4 +1,8 @@
-node_modules
-projects/*/src/types
-projects/*/dist
-projects/*/src/schema
+node_modules/
+portfolio/*/src/types/
+portfolio/*/dist/
+portfolio/*/src/schema/
+yield/*/src/types/
+yield/*/dist/
+yield/*/src/schema/
+swentio-utils/dist/
