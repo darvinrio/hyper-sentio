@@ -8,7 +8,6 @@ import {
   HWHLP_CAMPAIGN,
   HWHLP_INVARIANT,
 } from "@swell-network/swentio-utils/dist/shared/points.js";
-import { FRAXLEND_PAIRS } from "@swell-network/swentio-utils/dist/shared/constants.js";
 
 export const configs: Record<Id, BalConfig> = {
   bal_usdt0_hwhlp_999: {
