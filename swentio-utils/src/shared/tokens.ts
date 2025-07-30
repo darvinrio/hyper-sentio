@@ -1,4 +1,5 @@
 import {
+  FRAXLEND_PAIRS,
   HYPEREVM_TOKEN_ADDRESSES,
   MAINNET_TOKEN_ADDRESSES,
 } from "./constants.js";
@@ -27,4 +28,9 @@ export const HYPER_EVM_TOKENS: Record<HyperEvmTokens, Token> = {
   HWHLP: new Token(999, HYPEREVM_TOKEN_ADDRESSES.HWHLP, 6, "hwHLP"),
   USDHL: new Token(999, HYPEREVM_TOKEN_ADDRESSES.USDHL, 6, "USDhl"),
   USDXL: new Token(999, HYPEREVM_TOKEN_ADDRESSES.USDXL, 18, "USDXL"),
+};
+
+export type FraxlendPairTokens = "HYUSDT";
+export const FRAXLEND_PAIR_TOKENS: Record<FraxlendPairTokens, Token> = {
+  HYUSDT: new Token(999, FRAXLEND_PAIRS.HWHLP_USDT0, 6, "hyUSDT"),
 };

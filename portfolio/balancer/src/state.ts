@@ -1,0 +1,263 @@
+import { EthContext } from "@sentio/sdk/eth";
+import { BigDecimal } from "@sentio/sdk";
+
+import { configs } from "./config.js";
+import { deploymentID } from "./deployment.js";
+import { PoolState } from "./types.js";
+import { PoolAprState, PositionType } from "./schema/schema.js";
+import { BalanceOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
+import {
+  AprOutput,
+  SingleAprOutput,
+} from "@swell-network/swentio-utils/dist/apr/types.js";
+import { getAPR } from "@swell-network/swentio-utils/dist/apr/apr.js";
+import { AprMetaDataId } from "@swell-network/swentio-utils/dist/apr/metadata.js";
+import { sumAprOutputArray } from "@swell-network/swentio-utils/dist/apr/sum.js";
+import { getStablePoolContractOnContext } from "./types/eth/stablepool.js";
+import { getIncentivesGaugeContractOnContext } from "./types/eth/incentivesgauge.js";
+import { getVault3ExtensionContractOnContext } from "./types/eth/vault3extension.js";
+import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
+import { get24HourFees } from "./swap.js";
+
+const config = configs[deploymentID];
+const tokens = config.tokens;
+
+export async function getProtocolState(
+  ctx: EthContext,
+  triggerEvent: string = "Transfer",
+): Promise<PoolState> {
+  const tokenPrices: BigDecimal[] = await Promise.all(
+    tokens.map((token) => getUsdExchangeRate(ctx, token)),
+  );
+  const pool = getStablePoolContractOnContext(ctx, config.poolAddress);
+  const vault = getVault3ExtensionContractOnContext(ctx, config.vaultAddress);
+
+  const promises = [
+    pool.totalSupply(),
+    config.gauge ? pool.balanceOf(config.gauge.address) : 0n,
+    config.aura && config.gauge
+      ? getIncentivesGaugeContractOnContext(
+          ctx,
+          config.gauge?.address,
+        ).balanceOf(config.aura.voterProxy)
+      : 0n,
+  ];
+
+  const [rawSupply, rawGaugeBalance, rawConvexBalance] =
+    await Promise.all(promises);
+  const supply = rawSupply.scaleDown(config.poolDecimals);
+  const balances = (await vault.getPoolTokenInfo(config.poolAddress))
+    .balancesRaw;
+
+  let usdTvl = BigDecimal(0);
+  let tokenToSupplyRatios: BigDecimal[] = [];
+  const supplyBreakdown: BalanceOutput[] = await Promise.all(
+    tokens.map(async (tokenInfo, i) => {
+      const tokenPrice = tokenPrices[i];
+      const tokenBalance = balances[i].scaleDown(tokenInfo.token.decimals);
+      const usd = tokenBalance.times(tokenPrice);
+
+      usdTvl = usdTvl.plus(usd);
+      tokenToSupplyRatios.push(tokenBalance.div(supply));
+
+      return {
+        token: tokenInfo.token.address,
+        symbol: tokenInfo.token.symbol ?? "",
+        native: tokenBalance,
+        usd,
+      };
+    }),
+  );
+
+  const [aprs, exchangeRate, rateLastUpdatedAt] = await getBalancerAprs(
+    ctx,
+    triggerEvent,
+    supplyBreakdown,
+    usdTvl,
+  );
+  const totalApr = sumAprOutputArray(aprs);
+  const poolState = {
+    supply: supply,
+    supplyBreakdown: supplyBreakdown,
+    apr: aprs,
+    usdPrices: tokenPrices,
+    tokenToSupplyRatios,
+    // emissionPerStaked: emissionPerStaked,
+  };
+  ctx.eventLogger.emit("protocol_state", {
+    triggerEvent,
+    // protocol status
+    sub_protocol_id: PositionType.LP,
+    supply: supply,
+    supplyBreakdown: JSON.stringify(poolState.supplyBreakdown),
+    exchangeRate,
+    rateLastUpdatedAt,
+    apr: JSON.stringify(totalApr),
+    aprBreakdown: JSON.stringify(poolState.apr),
+    tokenPrices: JSON.stringify(tokenPrices),
+    tokenToSupplyRatios: JSON.stringify(tokenToSupplyRatios),
+    // earnAPI
+    supplyUsd: usdTvl,
+  });
+  logOthers(ctx, poolState, triggerEvent, exchangeRate, rateLastUpdatedAt, [
+    {
+      type: PositionType.GAUGE,
+      balance: rawGaugeBalance.scaleDown(config.poolDecimals),
+    },
+    {
+      type: PositionType.AURA,
+      balance: rawConvexBalance.scaleDown(config.poolDecimals),
+    },
+  ]);
+  return poolState;
+}
+
+function logOthers(
+  ctx: EthContext,
+  poolState: PoolState,
+  triggerEvent: string,
+  exchangeRate: BigDecimal,
+  rateLastUpdatedAt: BigInt,
+  balanceMap: { type: PositionType; balance: BigDecimal }[],
+) {
+  balanceMap.map((subProtocol) => {
+    const balance = subProtocol.balance;
+    if (balance.eq(0)) {
+      return;
+    }
+    let usdTvl = BigDecimal(0);
+    const balanceBreakdown = poolState.supplyBreakdown.map((tokenBalance) => {
+      usdTvl = usdTvl.plus(
+        tokenBalance.usd.times(balance).div(poolState.supply),
+      );
+      return {
+        token: tokenBalance.token,
+        symbol: tokenBalance.symbol,
+        native: tokenBalance.native.times(balance).div(poolState.supply),
+        usd: tokenBalance.usd.times(balance).div(poolState.supply),
+      };
+    });
+
+    const totalApr = sumAprOutputArray(poolState.apr);
+    ctx.eventLogger.emit("protocol_state", {
+      triggerEvent,
+      // protocol status
+      sub_protocol_id: subProtocol.type,
+      supply: balance,
+      supplyBreakdown: JSON.stringify(balanceBreakdown),
+      exchangeRate,
+      rateLastUpdatedAt,
+      apr: JSON.stringify(totalApr),
+      aprBreakdown: JSON.stringify(poolState.apr),
+      tokenToSupplyRatios: JSON.stringify(poolState.tokenToSupplyRatios),
+      // earnAPI
+      supplyUsd: usdTvl,
+    });
+  });
+}
+
+function scaleApr(
+  apr: BigDecimal,
+  usd: BigDecimal,
+  usdTvl: BigDecimal,
+  symbol: string,
+): SingleAprOutput {
+  return {
+    aprType: "SINGLE",
+    apr: apr.times(usd).div(usdTvl).decimalPlaces(4).toNumber(),
+    aprMetadata: symbol,
+  };
+}
+
+export async function getBalancerAprs(
+  ctx: EthContext,
+  triggerEvent: string,
+  balanceBreakdown: BalanceOutput[],
+  usdTvl: BigDecimal,
+): Promise<[AprOutput[], BigDecimal, bigint]> {
+  const SECONDS_IN_4H = 4 * 60 * 60;
+  const nowSec = BigInt(ctx.timestamp.getTime()) / 1000n;
+  const current4Hour = nowSec / BigInt(SECONDS_IN_4H);
+  const id = current4Hour.toString();
+
+  const prevAprState = await ctx.store.get(PoolAprState, id);
+  const pool = getStablePoolContractOnContext(ctx, config.poolAddress);
+  const currentExchangeRate = (
+    await pool.getRate().catch(() => 10n ** BigInt(config.poolDecimals))
+  ).scaleDown(config.poolDecimals);
+
+  const last24HourFeesUSD = await get24HourFees(ctx);
+  const dexApr = last24HourFeesUSD.div(usdTvl).times(365 * 100);
+  const now = BigInt(ctx.timestamp.getTime());
+
+  // Previous token APRs (scaled)
+  const prevTokenAprsScaled: SingleAprOutput[] = (prevAprState?.tokenAprs || [])
+    .map((apr, i) =>
+      scaleApr(
+        apr,
+        balanceBreakdown[i].usd,
+        usdTvl,
+        balanceBreakdown[i].symbol,
+      ),
+    )
+    .filter((item) => item.apr !== 0);
+
+  // If not time interval, return only dex APR and previous token APRs
+  if (triggerEvent !== "TimeInterval") {
+    return [
+      [
+        {
+          aprType: "SINGLE",
+          apr: dexApr.decimalPlaces(4).toNumber(),
+          aprMetadata: AprMetaDataId.bal_dex,
+        },
+        ...prevTokenAprsScaled,
+      ],
+      currentExchangeRate,
+      now,
+    ];
+  }
+
+  // Fresh token APRs
+  const tokenAprs = await Promise.all(
+    tokens.map((token) => getAPR(ctx, token)),
+  );
+  const tokenAprsScaled: SingleAprOutput[] = tokenAprs
+    .map((apr, i) =>
+      scaleApr(
+        apr,
+        balanceBreakdown[i].usd,
+        usdTvl,
+        balanceBreakdown[i].symbol,
+      ),
+    )
+    .filter((item) => item.apr !== 0);
+
+  ctx.eventLogger.emit("apr_log", {
+    currentExchangeRate,
+    dexApr,
+    id,
+  });
+
+  const newAprState = new PoolAprState({
+    id,
+    virtualPrice: currentExchangeRate,
+    dexApr,
+    tokenAprs,
+    updatedAt: now,
+  });
+  await ctx.store.upsert(newAprState);
+
+  return [
+    [
+      {
+        aprType: "SINGLE",
+        apr: dexApr.decimalPlaces(4).toNumber(),
+        aprMetadata: AprMetaDataId.bal_dex,
+      },
+      ...tokenAprsScaled,
+    ],
+    currentExchangeRate,
+    now,
+  ];
+}

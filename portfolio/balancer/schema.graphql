@@ -1,0 +1,30 @@
+enum PositionType {
+  LP
+  GAUGE
+  AURA
+}
+
+type PositionState @entity {
+  id: ID!
+  address: String!
+  type: PositionType!
+  updatedAt: BigInt!
+  balance: BigDecimal!
+  tokenBalances: [BigDecimal!]!
+}
+
+type PoolAprState @entity {
+  id: ID!
+  virtualPrice: BigDecimal!
+  dexApr: BigDecimal!
+  tokenAprs: [BigDecimal!]!
+  updatedAt: BigInt!
+}
+
+type HourPoolFeeState @entity {
+  id: ID!
+  hour: BigInt!
+  fees: [BigDecimal!]!
+  feesUsd: BigDecimal!
+  updatedAt: BigInt!
+}
