@@ -1,14 +1,16 @@
 PROJECT_DIRS := portfolio yield
 PROJECTS := $(foreach dir,$(PROJECT_DIRS),$(wildcard $(dir)/*))
 
-.PHONY: all clean $(PROJECTS)
+.PHONY: all clean swentio-utils $(PROJECTS)
 
-all: $(PROJECTS)
+all: swentio-utils $(PROJECTS)
+
+swentio-utils:
+	cd swentio-utils && yarn install && yarn build
 
 $(PROJECTS):
 	cd $@ && rm -rf src/types src/schema && yarn install && yarn build
 
-# Usage: make portfolio/balancer or make yield/dim-dash
 %:
 	@if [ -d "portfolio/$@" ]; then \
 		cd portfolio/$@ && rm -rf src/types src/schema && yarn install && yarn build; \
@@ -21,3 +23,4 @@ $(PROJECTS):
 
 clean:
 	find $(PROJECT_DIRS) -type d -name 'src/types' -o -name 'src/schema' | xargs rm -rf
+	rm -rf swentio-utils/dist
