@@ -110,13 +110,14 @@ if (config.aura) {
   });
 }
 
+const swapFilter = Vault3Processor.filters.Swap(config.poolAddress);
 Vault3Processor.bind({
   network: config.network,
   address: config.vaultAddress,
   startBlock: config.startBlock,
 }).onEventSwap(async (event, ctx) => {
   await updateAll(ctx, "Swap");
-});
+}, swapFilter);
 
 async function updateAll(ctx: EthContext, triggerEvent: string) {
   const poolState = await getProtocolState(ctx, triggerEvent);
