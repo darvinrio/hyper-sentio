@@ -17,7 +17,7 @@ export class CoingeckoStrategy implements TokenOracleStrategy {
     [
       HYPEREVM_TOKEN_ADDRESSES.WHYPE,
       {
-        id: "WHYPE",
+        id: "HYPE",
       },
     ],
     // ...add more tokens if needed

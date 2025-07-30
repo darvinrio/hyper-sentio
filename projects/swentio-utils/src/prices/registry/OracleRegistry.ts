@@ -27,7 +27,7 @@ export class OracleRegistry {
     new DefaultOracleStrategy(),
   ];
 
-  getStrategy(token: string): TokenOracleStrategy {
-    return this.strategies.find((s) => s.canHandle(token))!;
+  getStrategies(token: string): TokenOracleStrategy[] {
+    return this.strategies.filter((s) => s.canHandle(token));
   }
 }
