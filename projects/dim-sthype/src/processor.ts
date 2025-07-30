@@ -40,9 +40,12 @@ async function updateApr(
     timeElapsed,
   } = newData;
 
-  const hypePrice = await getUsdExchangeRate(ctx, HYPEREVM_TOKEN_ADDRESSES.WHYPE)
-  const supply = newSupply.scaleDown(config.decimals)
-  const usdSupply = supply.times(hypePrice)
+  const hypePrice = await getUsdExchangeRate(
+    ctx,
+    HYPEREVM_TOKEN_ADDRESSES.WHYPE,
+  );
+  const supply = newSupply.scaleDown(config.decimals);
+  const usdSupply = supply.times(hypePrice);
 
   const newState = new AprState({
     id: "lastUpdate",
@@ -92,9 +95,12 @@ async function logApr(ctx: EthContext, eventName: string) {
     });
     await ctx.store.upsert(lastState);
   }
-  const hypePrice = await getUsdExchangeRate(ctx, HYPEREVM_TOKEN_ADDRESSES.WHYPE)
-  const supply = lastState.supply.scaleDown(config.decimals)
-  const usdSupply = supply.times(hypePrice)
+  const hypePrice = await getUsdExchangeRate(
+    ctx,
+    HYPEREVM_TOKEN_ADDRESSES.WHYPE,
+  );
+  const supply = lastState.supply.scaleDown(config.decimals);
+  const usdSupply = supply.times(hypePrice);
 
   ctx.eventLogger.emit("yieldAPR", {
     vaultType: vaultType,

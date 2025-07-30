@@ -1,4 +1,3 @@
-
 import { BalancerRateOracleStrategy } from "../strategies/balancer.js";
 import { ChainlinkOracleStrategy } from "../strategies/chainlink.js";
 import { CoingeckoStrategy } from "../strategies/coingecko.js";
@@ -25,7 +24,7 @@ export class OracleRegistry {
     new FixedRateOracleStrategy(),
     // ... add more strategies as you factor them out
     new CoingeckoStrategy(),
-    new DefaultOracleStrategy()
+    new DefaultOracleStrategy(),
   ];
 
   getStrategy(token: string): TokenOracleStrategy {

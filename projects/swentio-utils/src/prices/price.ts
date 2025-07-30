@@ -88,7 +88,7 @@ export async function getEthExchangeRate(
       severity: LogLevel.ERROR,
       error: error.message,
       method: "getEthExchangeRate",
-      metadata: JSON.stringify({ token: getTokenAddress(tokenOrConfig)}),
+      metadata: JSON.stringify({ token: getTokenAddress(tokenOrConfig) }),
     });
     throw error;
   }

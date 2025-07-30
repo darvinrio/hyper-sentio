@@ -6,14 +6,17 @@ import { getEthUsdPrice } from "../helpers.js";
 import { getPriceBySymbol } from "@sentio/sdk/utils";
 
 interface CoingeckoConfig {
-  id: string;                // The Coingecko id
+  id: string; // The Coingecko id
 }
 
 export class CoingeckoStrategy implements TokenOracleStrategy {
   private readonly tokenToCoingecko: Map<string, CoingeckoConfig> = new Map([
-    [HYPEREVM_TOKEN_ADDRESSES.WHYPE, {
-      id: "WHYPE",
-    }],
+    [
+      HYPEREVM_TOKEN_ADDRESSES.WHYPE,
+      {
+        id: "WHYPE",
+      },
+    ],
     // ...add more tokens if needed
   ]);
 
@@ -21,26 +24,32 @@ export class CoingeckoStrategy implements TokenOracleStrategy {
     return this.tokenToCoingecko.has(token);
   }
 
-  async getEthExchangeRate(ctx: EthContext, token: string): Promise<BigDecimal> {
+  async getEthExchangeRate(
+    ctx: EthContext,
+    token: string,
+  ): Promise<BigDecimal> {
     const config = this.tokenToCoingecko.get(token);
     if (!config) throw new Error("No Coingecko config for token");
 
-    const usdRate = await this.getUsdExchangeRate(ctx, token)
+    const usdRate = await this.getUsdExchangeRate(ctx, token);
 
     const ethUsd = await getEthUsdPrice(ctx);
     return BigDecimal(usdRate).div(ethUsd);
   }
 
-  async getUsdExchangeRate(ctx: EthContext, token: string): Promise<BigDecimal> {
+  async getUsdExchangeRate(
+    ctx: EthContext,
+    token: string,
+  ): Promise<BigDecimal> {
     const config = this.tokenToCoingecko.get(token);
     if (!config) throw new Error("No Coingecko config for token");
 
     // Use context timestamp (default to now if not provided)
-    const now = ctx.timestamp
-    const usdRate = await getPriceBySymbol(config.id, now)
+    const now = ctx.timestamp;
+    const usdRate = await getPriceBySymbol(config.id, now);
     if (!usdRate) {
-        throw new Error("No Coingecko rate for token")
+      throw new Error("No Coingecko rate for token");
     }
-    return BigDecimal(usdRate)
+    return BigDecimal(usdRate);
   }
 }
