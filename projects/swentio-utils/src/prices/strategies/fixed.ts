@@ -6,18 +6,24 @@ import { FallthroughError } from "../../shared/error.js";
 import { getBtcEthPrice, getBtcUsdPrice, getEthUsdPrice } from "../helpers.js";
 
 interface FixedRateConfig {
-  value: number | string;                // The fixed price (can be string for high precision)
-  baseAsset: "ETH" | "USD" | "BTC";      // What the value means
-  validUntil?: number;                   // UNIX timestamp (seconds) before which the value is valid
+  value: number | string; // The fixed price (can be string for high precision)
+  baseAsset: "ETH" | "USD" | "BTC"; // What the value means
+  validUntil?: number; // UNIX timestamp (seconds) before which the value is valid
 }
 
 export class FixedRateOracleStrategy implements TokenOracleStrategy {
+  name = () => {
+    return "FixedRate";
+  };
   private readonly tokenToFixed: Map<string, FixedRateConfig> = new Map([
-    [MAINNET_TOKEN_ADDRESSES.SWELL, {
-      value: 0.000012,
-      baseAsset: "ETH",
-      validUntil: 1750000000, // Example: valid until this UNIX time (seconds)
-    }],
+    [
+      MAINNET_TOKEN_ADDRESSES.SWELL,
+      {
+        value: 0.000012,
+        baseAsset: "ETH",
+        validUntil: 1750000000, // Example: valid until this UNIX time (seconds)
+      },
+    ],
     // ...add more tokens if needed
   ]);
 
@@ -29,7 +35,10 @@ export class FixedRateOracleStrategy implements TokenOracleStrategy {
     return !config.validUntil || timestamp <= config.validUntil;
   }
 
-  async getEthExchangeRate(ctx: EthContext, token: string): Promise<BigDecimal> {
+  async getEthExchangeRate(
+    ctx: EthContext,
+    token: string,
+  ): Promise<BigDecimal> {
     const config = this.tokenToFixed.get(token);
     if (!config) throw new Error("Not a fixed-rate token");
 
@@ -51,10 +60,17 @@ export class FixedRateOracleStrategy implements TokenOracleStrategy {
       throw new Error(`Unsupported fixed rate base asset: ${config.baseAsset}`);
     }
     // If not applicable, throw so the registry can try the next strategy
-    throw new FallthroughError(ctx, "Fixed rate rule not active", "getEthExchangeRate");
+    throw new FallthroughError(
+      ctx,
+      "Fixed rate rule not active",
+      "getEthExchangeRate",
+    );
   }
 
-  async getUsdExchangeRate(ctx: EthContext, token: string): Promise<BigDecimal> {
+  async getUsdExchangeRate(
+    ctx: EthContext,
+    token: string,
+  ): Promise<BigDecimal> {
     const config = this.tokenToFixed.get(token);
     if (!config) throw new Error("Not a fixed-rate token");
 
@@ -76,6 +92,10 @@ export class FixedRateOracleStrategy implements TokenOracleStrategy {
       throw new Error(`Unsupported fixed rate base asset: ${config.baseAsset}`);
     }
     // If not applicable, throw so the registry can try the next strategy
-    throw new FallthroughError(ctx, "Fixed rate rule not active", "getEthExchangeRate");
+    throw new FallthroughError(
+      ctx,
+      "Fixed rate rule not active",
+      "getEthExchangeRate",
+    );
   }
 }

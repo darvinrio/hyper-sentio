@@ -14,10 +14,12 @@ interface RedstoneMapping {
   oracle: string; // Redstone oracle contract address
   denom: "USD" | "ETH" | "BTC"; // What value is returned as
   chainId?: EthChainId; // Optional, defaults to Ethereum
-  decimals?: number;
 }
 
 export class RedstoneOracleStrategy implements TokenOracleStrategy {
+  name = () => {
+    return "RedStone";
+  };
   private readonly tokenToRedstone = new Map<string, RedstoneMapping>([
     // USD-denominated feed (most common)
     [
@@ -64,6 +66,7 @@ export class RedstoneOracleStrategy implements TokenOracleStrategy {
       {
         oracle: REDSTONE_ORACLES.HYPE,
         denom: "USD",
+        chainId: EthChainId.HYPER_EVM,
       },
     ],
     // ETH-denominated feed (less common)
@@ -106,7 +109,6 @@ export class RedstoneOracleStrategy implements TokenOracleStrategy {
       oracle,
       denom,
       chainId = EthChainId.ETHEREUM,
-      decimals = 18,
     } = this.tokenToRedstone.get(token)!;
     const price = await getRedstonePrice(ctx, oracle, chainId);
 
@@ -131,7 +133,6 @@ export class RedstoneOracleStrategy implements TokenOracleStrategy {
       oracle,
       denom,
       chainId = EthChainId.ETHEREUM,
-      decimals = 18,
     } = this.tokenToRedstone.get(token)!;
     const price = await getRedstonePrice(ctx, oracle, chainId);
 

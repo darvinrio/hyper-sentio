@@ -11,11 +11,11 @@ export interface VaultConfig {
 }
 
 export type Id =
-  | "hyperbeat_hypeeth"
-  | "hyperbeat_hypeusd"
-  | "hyperbeat_hypebtc"
-  | "swell_earneth"
-  | "swell_earnbtc";
+  | "hyperbeat_hypeeth_1"
+  | "hyperbeat_hypeusd_1"
+  | "hyperbeat_hypebtc_1"
+  | "swell_earneth_1"
+  | "swell_earnbtc_1";
 
 // additions here will require additons in processor.ts -> L52
 // `const accountantContract =`

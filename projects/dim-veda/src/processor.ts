@@ -8,6 +8,7 @@ import {
   VedaAccountantWithRateProvidersProcessor,
 } from "./types/eth/vedaaccountantwithrateproviders.js";
 import { getNucleusAccountantWithRateProvidersContract } from "./types/eth/nucleusaccountantwithrateproviders.js";
+import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
 
 const config = configs[deploymentID];
 const vaultType = config.vaultType;
@@ -31,6 +32,7 @@ VedaAccountantWithRateProvidersProcessor.bind({
 async function logRates(ctx: EthContext, eventName: string) {
   const { lastUpdateTimestamp, currentIndex, annualizedApr } =
     await getAccountantRates(ctx, config.accountantAddress, config.decimals);
+  const { supply, usdSupply } = await getSupply(ctx, eventName);
 
   ctx.eventLogger.emit("yieldAPR", {
     vaultType: vaultType,
@@ -41,6 +43,8 @@ async function logRates(ctx: EthContext, eventName: string) {
     lastUpdatedAt: Number(lastUpdateTimestamp),
     lastApr: annualizedApr,
     lastRate: currentIndex.scaleDown(config.decimals),
+    supply: supply,
+    usdSupply: usdSupply,
   });
 }
 
@@ -124,5 +128,16 @@ async function getAccountantRates(
     lastUpdateTimestamp,
     currentIndex,
     annualizedApr,
+  };
+}
+
+async function getSupply(ctx: EthContext, eventName: string) {
+  const vault = getERC20ContractOnContext(ctx, config.vaultAddress);
+  const supply = (await vault.totalSupply()).scaleDown(config.decimals);
+  const price = BigDecimal(1);
+
+  return {
+    supply: supply,
+    usdSupply: supply.times(price),
   };
 }
