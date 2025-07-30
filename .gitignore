@@ -1,8 +1,10 @@
 node_modules/
-portfolio/*/src/types/
 portfolio/*/dist/
+portfolio/*/src/types/
 portfolio/*/src/schema/
-yield/*/src/types/
 yield/*/dist/
+yield/*/src/types/
 yield/*/src/schema/
 swentio-utils/dist/
+swentio-utils/src/types/
+swentio-utils/src/schema/

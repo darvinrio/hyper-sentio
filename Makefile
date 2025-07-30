@@ -6,7 +6,7 @@ PROJECTS := $(foreach dir,$(PROJECT_DIRS),$(wildcard $(dir)/*))
 all: swentio-utils $(PROJECTS)
 
 swentio-utils:
-	cd swentio-utils && yarn install && yarn build
+	cd swentio-utils && rm -rf swentio-utils/dist && yarn install && yarn build
 
 $(PROJECTS):
 	cd $@ && rm -rf src/types src/schema && yarn install && yarn build
