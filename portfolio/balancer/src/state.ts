@@ -17,6 +17,7 @@ import { getStablePoolContractOnContext } from "./types/eth/stablepool.js";
 import { getIncentivesGaugeContractOnContext } from "./types/eth/incentivesgauge.js";
 import { getVault3ExtensionContractOnContext } from "./types/eth/vault3extension.js";
 import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
+import { get24HourFees } from "./swap.js";
 
 const config = configs[deploymentID];
 const tokens = config.tokens;
@@ -165,22 +166,22 @@ async function getBalancerAprs(
   const secondsIn4Hour = 4n * 60n * 60n;
   const current4Hour = currentTime / secondsIn4Hour;
   const id = current4Hour.toString();
-  const id24HrsAgo = (current4Hour - 6n).toString();
 
   const prevAprState = await ctx.store.get(PoolAprState, id);
-  const prevDexApr = prevAprState ? prevAprState.dexApr : BigDecimal(0);
-  const prevExchangeRate = prevAprState
-    ? prevAprState.virtualPrice
-    : BigDecimal(1);
+  const pool = getStablePoolContractOnContext(ctx, config.poolAddress);
+  const currentExchangeRate = (
+    await pool.getRate().catch(() => {
+      return 10n ** BigInt(config.poolDecimals);
+    })
+  ).scaleDown(config.poolDecimals);
+  const last24HourFeesUSD = await get24HourFees(ctx);
+  const dexApr = last24HourFeesUSD.div(usdTvl).times(365 * 100);
   const timeNow = BigInt(ctx.timestamp.getTime());
-  const timeThen = prevAprState ? prevAprState.updatedAt : timeNow;
   const prevTokenAprs = prevAprState ? prevAprState.tokenAprs : [];
   const prevtokenAprsScaled: AprOutput[] = prevTokenAprs
     .map((apr, i) => {
       const tokenUsd = balanceBreakdown[i].usd;
-      // const token = balanceBreakdown[i].token
       const scaledApr = apr.times(tokenUsd).div(usdTvl);
-      // const metadataId = getMetadataId(ctx, token)
       const metadataId = balanceBreakdown[i].symbol;
       return {
         aprType: "SINGLE",
@@ -194,30 +195,16 @@ async function getBalancerAprs(
       [
         {
           aprType: "SINGLE",
-          apr: prevDexApr.decimalPlaces(4).toNumber(),
+          apr: dexApr.decimalPlaces(4).toNumber(),
           aprMetadata: AprMetaDataId.bal_dex,
         },
         ...prevtokenAprsScaled,
       ],
-      prevExchangeRate,
-      timeThen,
+      currentExchangeRate,
+      timeNow
     ];
   }
 
-  const pool = getStablePoolContractOnContext(ctx, config.poolAddress);
-  const currentExchangeRate = (
-    await pool.getRate().catch(() => {
-      return 10n ** BigInt(config.poolDecimals);
-    })
-  ).scaleDown(config.poolDecimals);
-
-  const dayAgoState = await ctx.store.get(PoolAprState, id24HrsAgo);
-  const deltaRate = dayAgoState
-    ? currentExchangeRate.div(dayAgoState.virtualPrice)
-    : BigDecimal(0);
-  const newApr = deltaRate.eq(0)
-    ? BigDecimal(0)
-    : deltaRate.pow(365).minus(1).times(100);
 
   const tokenAprs = await Promise.all(
     tokens.map((token) => getAPR(ctx, token)),
@@ -226,9 +213,7 @@ async function getBalancerAprs(
   const tokenAprsScaled: AprOutput[] = tokenAprs
     .map((apr, i) => {
       const tokenUsd = balanceBreakdown[i].usd;
-      // const token = balanceBreakdown[i].token
       const scaledApr = apr.times(tokenUsd).div(usdTvl);
-      // const metadataId = getMetadataId(ctx, token)
       const metadataId = balanceBreakdown[i].symbol;
       return {
         aprType: "SINGLE",
@@ -240,18 +225,14 @@ async function getBalancerAprs(
 
   ctx.eventLogger.emit("apr_log", {
     currentExchangeRate,
-    prevExchangeRate: dayAgoState?.virtualPrice,
-    newApr,
-    prevDexApr,
-    prevTimestamp: dayAgoState?.updatedAt,
+    dexApr: dexApr,
     id,
-    id24HrsAgo,
   });
 
   const newAprState = new PoolAprState({
     id: id,
     virtualPrice: currentExchangeRate,
-    dexApr: newApr,
+    dexApr: dexApr,
     tokenAprs: tokenAprs,
     updatedAt: timeNow,
   });
@@ -261,7 +242,7 @@ async function getBalancerAprs(
     [
       {
         aprType: "SINGLE",
-        apr: newApr.decimalPlaces(4).toNumber(),
+        apr: dexApr.decimalPlaces(4).toNumber(),
         aprMetadata: AprMetaDataId.bal_dex,
       },
       ...tokenAprsScaled,

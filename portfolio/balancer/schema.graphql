@@ -20,3 +20,11 @@ type PoolAprState @entity {
   tokenAprs: [BigDecimal!]!
   updatedAt: BigInt!
 }
+
+type HourPoolFeeState @entity {
+  id: ID!
+  hour: BigInt!
+  fees: [BigDecimal!]!
+  feesUsd: BigDecimal!
+  updatedAt: BigInt!
+}
