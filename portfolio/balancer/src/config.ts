@@ -1,10 +1,14 @@
 import { EthChainId } from "@sentio/sdk/eth";
 import { Id, BalConfig } from "./types.js";
-import { HYPER_EVM_TOKENS } from "@swell-network/swentio-utils/dist/shared/tokens.js";
+import {
+  FRAXLEND_PAIR_TOKENS,
+  HYPER_EVM_TOKENS,
+} from "@swell-network/swentio-utils/dist/shared/tokens.js";
 import {
   HWHLP_CAMPAIGN,
   HWHLP_INVARIANT,
 } from "@swell-network/swentio-utils/dist/shared/points.js";
+import { FRAXLEND_PAIRS } from "@swell-network/swentio-utils/dist/shared/constants.js";
 
 export const configs: Record<Id, BalConfig> = {
   bal_usdt0_hwhlp_999: {
@@ -14,9 +18,9 @@ export const configs: Record<Id, BalConfig> = {
     poolDecimals: 18,
     startBlock: 9707269,
     tokens: [
-      // USDT0
+      // hyUSDT0
       {
-        token: HYPER_EVM_TOKENS.USDT0,
+        token: FRAXLEND_PAIR_TOKENS.HYUSDT,
         points: [
           HWHLP_CAMPAIGN(),
           HWHLP_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 2.5 }),

@@ -7,6 +7,7 @@ import { ZEROAprStrategy } from "../strategies/zero.js";
 import { TokenAPRStrategy } from "../types.js";
 import { HWHLPStrategy } from "../strategies/hyperwave.js";
 import { M0Strategy } from "../strategies/m0.js";
+import { FraxLendStrategy } from "../strategies/fraxlend.js";
 
 export class TokenRegistry {
   private strategies: TokenAPRStrategy[] = [
@@ -16,6 +17,7 @@ export class TokenRegistry {
     new ZEROAprStrategy(),
     new HWHLPStrategy(),
     new M0Strategy(),
+    new FraxLendStrategy(),
   ];
 
   getStrategy(ctx: EthContext, token: string): TokenAPRStrategy {
