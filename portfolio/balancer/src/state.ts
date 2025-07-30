@@ -13,14 +13,12 @@ import {
 import { getAPR } from "@swell-network/swentio-utils/dist/apr/apr.js";
 import {
   AprMetaDataId,
-  getMetadataId,
 } from "@swell-network/swentio-utils/dist/apr/metadata.js";
-import { aprTypes } from "@swell-network/swentio-utils";
 import { sumAprOutputArray } from "@swell-network/swentio-utils/dist/apr/sum.js";
 import { getStablePoolContractOnContext } from "./types/eth/stablepool.js";
-import { getVault3ContractOnContext } from "./types/eth/vault3.js";
 import { getIncentivesGaugeContractOnContext } from "./types/eth/incentivesgauge.js";
 import { getVault3ExtensionContractOnContext } from "./types/eth/vault3extension.js";
+import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
 
 const config = configs[deploymentID];
 const tokens = config.tokens;
@@ -30,8 +28,7 @@ export async function getProtocolState(
   triggerEvent: string = "Transfer",
 ): Promise<PoolState> {
   const tokenPrices: BigDecimal[] = await Promise.all(
-    tokens.map((token) => BigDecimal(1)),
-    // tokens.map((token) => oracle.getUsdExchangeRate(ctx, token.token.address)),
+    tokens.map((token) => getUsdExchangeRate(ctx, token)),
   );
   const pool = getStablePoolContractOnContext(ctx, config.poolAddress);
   const vault = getVault3ExtensionContractOnContext(ctx, config.vaultAddress);
