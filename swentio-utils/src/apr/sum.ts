@@ -41,9 +41,9 @@ import { AprOutput, TotalAprOutput } from "./types.js";
  * sumAprOutputArray([]);
  * // Returns: [{ apr: 0, aprType: "SINGLE" }]
  */
-export function sumAprOutputArray(aprOutputs: AprOutput[]): [TotalAprOutput] {
+export function sumAprOutputArray(aprOutputs: AprOutput[]): TotalAprOutput {
   if (aprOutputs.length === 0) {
-    return [{ apr: 0, aprType: "SINGLE" }];
+    return { apr: 0, aprType: "SINGLE" };
   }
 
   let lowerSum = 0;
@@ -65,18 +65,14 @@ export function sumAprOutputArray(aprOutputs: AprOutput[]): [TotalAprOutput] {
 
   // If any range was encountered, return a range output
   if (hasRange) {
-    return [
-      {
-        apr: [lowerSum, upperSum],
-        aprType: "RANGE",
-      },
-    ];
+    return {
+      apr: [lowerSum, upperSum],
+      aprType: "RANGE",
+    };
   } else {
-    return [
-      {
-        apr: lowerSum,
-        aprType: "SINGLE",
-      },
-    ];
+    return {
+      apr: lowerSum,
+      aprType: "SINGLE",
+    };
   }
 }
