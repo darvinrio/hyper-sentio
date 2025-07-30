@@ -16,6 +16,7 @@ import {
   getMetadataId,
 } from "@swell-network/swentio-utils/dist/apr/metadata.js";
 import { sumAprOutputArray } from "@swell-network/swentio-utils/dist/apr/sum.js";
+import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
 
 export async function getProtocolState(
   ctx: EthContext,
@@ -120,12 +121,18 @@ export async function getProtocolState(
   const borrowTotalApr: TotalAprOutput[] =
     sumAprOutputArray(borrowAprBreakdown);
 
+  const [borrowablePrice, collateralPrice] = await Promise.all([
+    getUsdExchangeRate(ctx, config.borrowable),
+    getUsdExchangeRate(ctx, config.collateral),
+  ])
+  const supplyPrice = borrowablePrice
+
   const borrowBreakdown: BalanceOutput[] = [
     {
       token: config.borrowable.token.address,
       symbol: config.borrowable.token.symbol ?? "",
       native: totalBorrowAmount,
-      usd: totalBorrowAmount,
+      usd: totalBorrowAmount.times(borrowablePrice),
     },
   ];
   const supplyBreakdown: BalanceOutput[] = [
@@ -133,7 +140,7 @@ export async function getProtocolState(
       token: config.supply.token.address,
       symbol: config.supply.token.symbol ?? "",
       native: totalSupplyAmount,
-      usd: totalSupplyAmount,
+      usd: totalSupplyAmount.times(supplyPrice),
     },
   ];
   const collateralBreakdown: BalanceOutput[] = [
@@ -141,7 +148,7 @@ export async function getProtocolState(
       token: config.collateral.token.address,
       symbol: config.collateral.token.symbol ?? "",
       native: totalCollateral,
-      usd: totalCollateral,
+      usd: totalCollateral.times(collateralPrice),
     },
   ];
 
@@ -156,7 +163,7 @@ export async function getProtocolState(
     apr: JSON.stringify(collateralTotalApr),
     aprBreakdown: JSON.stringify(collateralAprBreakdown),
     // earnAPI
-    supplyUsd: totalCollateral,
+    supplyUsd: totalCollateral.times(collateralPrice),
   });
 
   ctx.eventLogger.emit("protocol_state", {
@@ -170,7 +177,7 @@ export async function getProtocolState(
     apr: JSON.stringify(supplyTotalApr),
     aprBreakdown: JSON.stringify(supplyAprBreakdown),
     // earnAPI
-    supplyUsd: totalSupplyAmount,
+    supplyUsd: totalSupplyAmount.times(supplyPrice),
   });
 
   ctx.eventLogger.emit("protocol_state", {
@@ -184,7 +191,7 @@ export async function getProtocolState(
     apr: JSON.stringify(borrowTotalApr),
     aprBreakdown: JSON.stringify(borrowAprBreakdown),
     // earnAPI
-    supplyUsd: totalBorrowAmount,
+    supplyUsd: totalBorrowAmount.times(borrowablePrice),
   });
 
   return {
