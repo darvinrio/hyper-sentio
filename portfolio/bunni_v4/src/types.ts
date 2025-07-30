@@ -1,7 +1,10 @@
 import { BigDecimal } from "@sentio/sdk";
 import { EthChainId } from "@sentio/sdk/eth";
 import { AprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
-import { BalanceOutput, PointInfo } from "@swell-network/swentio-utils/dist/shared/types.js";
+import {
+  BalanceOutput,
+  PointInfo,
+} from "@swell-network/swentio-utils/dist/shared/types.js";
 import { Token } from "@uniswap/sdk-core";
 import { BytesLike } from "ethers";
 

@@ -1,7 +1,10 @@
 import { EthChainId } from "@sentio/sdk/eth";
 import { Id, BunniConfig } from "./types.js";
 import { HYPER_EVM_TOKENS } from "@swell-network/swentio-utils/dist/shared/tokens.js";
-import { HWHLP_CAMPAIGN, HWHLP_INVARIANT } from "@swell-network/swentio-utils/dist/shared/points.js";
+import {
+  HWHLP_CAMPAIGN,
+  HWHLP_INVARIANT,
+} from "@swell-network/swentio-utils/dist/shared/points.js";
 
 export const configs: Record<Id, BunniConfig> = {
   bunni_hwhlp_usdt_1: {
