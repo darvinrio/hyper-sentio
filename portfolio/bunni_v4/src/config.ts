@@ -1,6 +1,9 @@
 import { EthChainId } from "@sentio/sdk/eth";
 import { Id, BunniConfig } from "./types.js";
-import { HYPER_EVM_TOKENS } from "@swell-network/swentio-utils/dist/shared/tokens.js";
+import {
+  HYPER_EVM_TOKENS,
+  MAINNET_TOKENS,
+} from "@swell-network/swentio-utils/dist/shared/tokens.js";
 import {
   HWHLP_CAMPAIGN,
   HWHLP_INVARIANT,
@@ -22,7 +25,7 @@ export const configs: Record<Id, BunniConfig> = {
     tokens: [
       // hwHLP
       {
-        token: HYPER_EVM_TOKENS.HWHLP,
+        token: MAINNET_TOKENS.HWHLP,
         points: [
           HWHLP_INVARIANT,
           HWHLP_CAMPAIGN(),
@@ -31,7 +34,7 @@ export const configs: Record<Id, BunniConfig> = {
       },
       // USDT
       {
-        token: HYPER_EVM_TOKENS.USDT0,
+        token: MAINNET_TOKENS.USDT,
         hypothecation: {
           vaultType: "euler",
           vault: "0x313603FA690301b0CaeEf8069c065862f9162162",

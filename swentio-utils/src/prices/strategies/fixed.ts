@@ -24,6 +24,13 @@ export class FixedRateOracleStrategy implements TokenOracleStrategy {
         validUntil: 1750000000, // Example: valid until this UNIX time (seconds)
       },
     ],
+    [
+      MAINNET_TOKEN_ADDRESSES.USDT,
+      {
+        value: 1,
+        baseAsset: "USD",
+      },
+    ],
     // ...add more tokens if needed
   ]);
 
