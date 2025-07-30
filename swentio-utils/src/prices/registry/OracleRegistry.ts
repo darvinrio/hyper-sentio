@@ -3,6 +3,7 @@ import { ChainlinkOracleStrategy } from "../strategies/chainlink.js";
 import { CoingeckoStrategy } from "../strategies/coingecko.js";
 import { CurveOracleStrategy } from "../strategies/curve.js";
 import { DefaultOracleStrategy } from "../strategies/default.js";
+import { ERC4626OracleStrategy } from "../strategies/erc4626.js";
 import { EtherFiOracleStrategy } from "../strategies/etherfi.js";
 import { FixedRateOracleStrategy } from "../strategies/fixed.js";
 import { LidoOracleStrategy } from "../strategies/lido.js";
@@ -15,8 +16,9 @@ export class OracleRegistry {
   private strategies: TokenOracleStrategy[] = [
     new RedstoneOracleStrategy(),
     new ChainlinkOracleStrategy(),
-    new SwellEthOracleStrategy(),
+    new ERC4626OracleStrategy(),
     new BalancerRateOracleStrategy(),
+    new SwellEthOracleStrategy(),
     new LidoOracleStrategy(),
     new EtherFiOracleStrategy(),
     new UniswapOracleStrategy(),
