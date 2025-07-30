@@ -9,4 +9,4 @@ export interface VaultConfig {
   startBlock: number;
 }
 
-export type Id = "sthype";
+export type Id = "sthype_999";

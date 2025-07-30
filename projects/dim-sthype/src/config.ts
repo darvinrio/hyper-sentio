@@ -2,7 +2,7 @@ import { EthChainId } from "@sentio/sdk/eth";
 import { Id, VaultConfig } from "./types.js";
 
 export const configs: Record<Id, VaultConfig> = {
-  sthype: {
+  sthype_999: {
     network: EthChainId.HYPER_EVM,
     vaultName: "Thunderhead stHYPE",
     decimals: 18,
