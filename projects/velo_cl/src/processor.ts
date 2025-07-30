@@ -19,7 +19,6 @@ import {
   getTokenExchangeRates,
   updatePoolState,
 } from "./state.js";
-import { oracle } from "@swell-network/swentio-utils";
 
 const config = configs[deploymentID];
 

@@ -5,19 +5,11 @@ import { Price, Token } from "@uniswap/sdk-core";
 import { getChainlinkOracleContract } from "../types/eth/chainlinkoracle.js";
 import { getUniswapV3PoolContract } from "../types/eth/uniswapv3pool.js";
 
-import {
-  CHAINLINK_ORACLES,
-  EARN_ACCOUNTANTS,
-  MAINNET_TOKEN_ADDRESSES,
-  UNISWAP_V3_POOLS,
-} from "../shared/constants.js";
 import { tickToPrice } from "@uniswap/v3-sdk";
 import { getRedstoneOraclePriceFeedContract } from "../types/eth/redstoneoraclepricefeed.js";
 import { getCurveStableSwapContract } from "../types/eth/curvestableswap.js";
 import { getBalancerRateProviderContract } from "../types/eth/balancerrateprovider.js";
-import { FallthroughError } from "../shared/error.js";
 import { getChainBlockAtTimestamp } from "../shared/utils.js";
-import { MAINNET_TOKENS } from "../shared/tokens.js";
 
 /**
  * Retrieves the price from a Chainlink oracle at a specified timestamp on a given Ethereum chain.
@@ -120,96 +112,6 @@ export async function getRedstonePrice(
   return priceRaw.scaleDown(decimals);
 }
 
-export async function getUsdPrice(
-  ctx: EthContext,
-  token: "BTC" | "ETH" | "SWELL" | "VELO",
-  targetTimestamp: Date = ctx.timestamp,
-): Promise<BigDecimal> {
-  switch (token) {
-    case "BTC":
-    case "ETH": {
-      const oracleAddress =
-        token === "BTC" ? CHAINLINK_ORACLES.BTC_USD : CHAINLINK_ORACLES.ETH_USD;
-      return getChainlinkPrice(
-        ctx,
-        oracleAddress,
-        EthChainId.ETHEREUM,
-        targetTimestamp,
-      );
-    }
-    case "SWELL": {
-      const [swellEthPrice, ethUsdPrice] = await Promise.all([
-        getEthPrice(ctx, "SWELL", targetTimestamp),
-        getUsdPrice(ctx, "ETH", targetTimestamp),
-      ]);
-      return swellEthPrice.multipliedBy(ethUsdPrice);
-    }
-    case "VELO": {
-      const veloUsdPrice = await getRedstonePrice(
-        ctx,
-        CHAINLINK_ORACLES.VELO_USD,
-        EthChainId.OPTIMISM,
-        targetTimestamp,
-      );
-      return veloUsdPrice;
-    }
-    default: {
-      // Exhaustive check: This should be unreachable if all cases are handled
-      const exhaustiveCheck: never = token;
-      throw new FallthroughError(
-        ctx,
-        `Input: ${exhaustiveCheck}`,
-        `getUsdPrice`,
-      );
-    }
-  }
-}
-
-export async function getEthPrice(
-  ctx: EthContext,
-  token: "BTC" | "ETH" | "SWELL" | "VELO",
-  targetTimestamp: Date = ctx.timestamp,
-): Promise<BigDecimal> {
-  if (token === "ETH") {
-    return BigDecimal(1);
-  }
-  if (["BTC"].includes(token)) {
-    const oracleAddress = CHAINLINK_ORACLES.BTC_ETH;
-    return getChainlinkPrice(
-      ctx,
-      oracleAddress,
-      EthChainId.ETHEREUM,
-      targetTimestamp,
-    );
-  }
-  if (token === "SWELL") {
-    let swellEthPrice;
-    try {
-      swellEthPrice = await getSlot0Price(
-        UNISWAP_V3_POOLS.SWELL_ETH,
-        MAINNET_TOKENS.SWELL,
-        MAINNET_TOKENS.WETH,
-        ctx,
-        EthChainId.ETHEREUM,
-        targetTimestamp,
-      );
-      swellEthPrice = BigDecimal(swellEthPrice.toSignificant(6));
-    } catch (error) {
-      console.warn("Error fetching SWELL/ETH rate:", error);
-      swellEthPrice = BigDecimal(0.000012);
-    }
-    return swellEthPrice;
-  }
-  if (token === "VELO") {
-    const [veloUsdPrice, ethUsdPrice] = await Promise.all([
-      getUsdPrice(ctx, "VELO", targetTimestamp),
-      getUsdPrice(ctx, "ETH", targetTimestamp),
-    ]);
-    return veloUsdPrice.div(ethUsdPrice);
-  }
-  return BigDecimal(0);
-}
-
 /**
  * Retrieves the instantaneous price from a Uniswap V3 pool's slot0 at a specified timestamp on a given Ethereum chain.
  *
@@ -310,11 +212,37 @@ export async function getCurveOraclePrice(
   return oraclePrice;
 }
 
-export async function getBalancerRateApr(
+/**
+ * Retrieves and scales the rate from a contract with a `getRate` method at a specific timestamp/block.
+ *
+ * This function is generic and can be used with any contract (e.g., Balancer, EarnAccountant, etc.)
+ * that exposes a `getRate()` function and whose address is provided as `rateProvider`.
+ * The function will:
+ *   1. Look up the correct block number given the desired timestamp and chain.
+ *   2. Query the contract's `getRate()` function at that block.
+ *   3. Scale down the raw result by the specified number of decimals.
+ *
+ * @param ctx - Ethereum context for RPC and block estimation.
+ * @param rateProvider - The address of any contract exposing `getRate()`.
+ * @param decimals - The number of decimals for scaling the return value (default: 18).
+ * @param deployedChainId - The chain ID where the contract is deployed (default: Ethereum mainnet).
+ * @param targetTimestamp - The timestamp for which to fetch the rate (default: current context timestamp).
+ * @returns A Promise resolving to the rate (as a BigDecimal), appropriately scaled.
+ *
+ * @throws {Error} If block estimation fails, contract call fails, or scaling encounters issues.
+ *
+ * @example
+ * // Fetch rate from a Balancer or EarnAccountant provider
+ * const rate = await getRate(ctx, "0x...rateProvider", 18);
+ *
+ * @example
+ * // Use with a custom decimals and on a different chain
+ * const rate = await getRate(ctx, "0x...rateProvider", 6, EthChainId.OPTIMISM);
+ */
+export async function getRate(
   ctx: EthContext,
   rateProvider: string,
   decimals: number = 18,
-  oldRateProvider: string = rateProvider,
   deployedChainId: EthChainId = EthChainId.ETHEREUM,
   targetTimestamp: Date = ctx.timestamp,
 ): Promise<BigDecimal> {
@@ -327,71 +255,76 @@ export async function getBalancerRateApr(
     deployedChainId,
     rateProvider,
   );
-
-  const oldRateProviderContract =
-    oldRateProvider !== rateProvider
-      ? getBalancerRateProviderContract(deployedChainId, oldRateProvider)
-      : rateProviderContract;
-
-  const [currentRate, rate7daysAgo] = await Promise.all([
-    rateProviderContract
-      .getRate({
-        blockTag: block,
-      })
-      .catch(() =>
-        oldRateProviderContract
-          .getRate({
-            blockTag: block,
-          })
-          .catch(() => 0n),
-      ),
-
-    rateProviderContract
-      .getRate({
-        blockTag: block - 50400,
-      })
-      .catch(() =>
-        oldRateProviderContract
-          .getRate({
-            blockTag: block - 50400,
-          })
-          .catch(() => 0n),
-      ),
-  ]);
-
-  const rateDiff = currentRate - rate7daysAgo;
-  const timeDiff = 7; // days
-
-  const apr =
-    rate7daysAgo === 0n
-      ? BigDecimal(0)
-      : rateDiff
-          .scaleDown(decimals)
-          .times(365 * 100)
-          .div(timeDiff);
-  return apr;
+  const rate = await rateProviderContract.getRate({
+    blockTag: block,
+  });
+  return rate.scaleDown(decimals);
 }
 
-export async function getEarnAssetUsdPrice(
+/**
+ * Calculates the annualized percentage rate (APR) from a rate provider contract (e.g., Balancer)
+ * by comparing the current rate to the rate 7 days ago.
+ *
+ * If rateProvider fails (e.g., contract is upgraded/migrated), will attempt to use oldRateProvider.
+ *
+ * @param ctx - The Ethereum context (for block/timestamp lookup)
+ * @param rateProvider - The address of the (primary) contract exposing getRate()
+ * @param decimals - Number of decimals to scale returned values by (default: 18)
+ * @param oldRateProvider - Optional backup contract address, used as rescue fallback
+ * @param deployedChainId - Which chain to use (default: Ethereum)
+ * @param targetTimestamp - Date for "now" (default: ctx timestamp)
+ * @returns The computed APR as a percentage (e.g., 3.45 = 3.45%)
+ */
+export async function getBalancerRateApr(
   ctx: EthContext,
-  token: string,
+  rateProvider: string,
+  decimals: number = 18,
+  oldRateProvider: string = rateProvider,
+  deployedChainId: EthChainId = EthChainId.ETHEREUM,
   targetTimestamp: Date = ctx.timestamp,
 ): Promise<BigDecimal> {
-  const block = await getChainBlockAtTimestamp(
-    ctx,
-    EthChainId.ETHEREUM,
-    targetTimestamp,
-  );
-  const [accountant, decimals, underlying]: [string, number, "BTC" | "ETH"] = [
-    MAINNET_TOKEN_ADDRESSES.EARNBTC,
-  ].includes(token)
-    ? [EARN_ACCOUNTANTS.EARNBTC, 8, "BTC"]
-    : [EARN_ACCOUNTANTS.EARNETH, 18, "ETH"];
+  // Current block ("now")
+  const blockNow = await getChainBlockAtTimestamp(ctx, deployedChainId, targetTimestamp);
 
-  const earnPrice = await getBalancerRateProviderContract(
-    EthChainId.ETHEREUM,
-    accountant,
-  ).getRate({ blockTag: block });
-  const underlyingPrice = await getUsdPrice(ctx, underlying);
-  return earnPrice.scaleDown(decimals).multipliedBy(underlyingPrice);
+  // Seven days (50400 Ethereum blocks) ago
+  const blocksPerDay = 7200; // 12s blocks; adjust if chain is not Ethereum
+  const block7daysAgo = blockNow - 7 * blocksPerDay;
+
+  // Helper to "try primary, then fallback" fetch for a given block
+  async function tryGetRate(
+    blockTag: number
+  ): Promise<bigint> {
+    try {
+      // Try primary provider at this block
+      return await getBalancerRateProviderContract(deployedChainId, rateProvider).getRate({ blockTag });
+    } catch {
+      if (oldRateProvider && oldRateProvider !== rateProvider) {
+        try {
+          // Try old/fallback provider at this block
+          return await getBalancerRateProviderContract(deployedChainId, oldRateProvider).getRate({ blockTag });
+        } catch {
+          return 0n;
+        }
+      }
+      return 0n;
+    }
+  }
+
+  // Get both rates in parallel (current and 7 days ago)
+  const [currentRaw, pastRaw] = await Promise.all([
+    tryGetRate(blockNow),
+    tryGetRate(block7daysAgo),
+  ]);
+
+  // If past rate is zero, APR is zero or undefined
+  if (pastRaw === 0n) return BigDecimal(0);
+
+  // Actual APR math from rate difference over 7 days, annualized
+  const rateDiff = currentRaw - pastRaw;
+  const apr = rateDiff
+    .scaleDown(decimals)
+    .times(365 * 100)
+    .div(7); // Annualize over 7 days
+
+  return apr;
 }
