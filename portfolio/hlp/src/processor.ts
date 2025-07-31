@@ -15,6 +15,7 @@ import { groupAndSumPoints } from "@swell-network/swentio-utils/dist/shared/util
 import { PointOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
 import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
 import { TotalAprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
+import { AtomicQueueProcessor } from "./types/eth/atomicqueue.js";
 
 const config = configs[deploymentID];
 const vaultType = config.vaultType;
@@ -35,6 +36,9 @@ ERC20Processor.bind({
       triggerEvent = "Burn";
       await processStateUpdate(ctx, -value, 0n, event.name);
     }
+    if (config.atomicWithdrawal?.solver === to) {
+      triggerEvent = "AtomicWithdrawal";
+    }
     if (from === to) {
       await processTransfer(ctx, from, 0n, triggerEvent);
       return;
@@ -46,6 +50,7 @@ ERC20Processor.bind({
   })
   .onTimeInterval(
     async (_, ctx) => {
+      await processStateUpdate(ctx, 0n, 0n, "TimeInterval");
       await updateAllAccounts(ctx, "TimeInterval");
     },
     4 * 60, // 4 hours
@@ -61,6 +66,37 @@ NucleusAccountantWithRateProvidersProcessor.bind({
   await processStateUpdate(ctx, 0n, newRate, event.name);
   await updateAllAccounts(ctx, event.name);
 });
+
+if (config.atomicWithdrawal) {
+  AtomicQueueProcessor.bind({
+    address: config.atomicWithdrawal.queue,
+    network: config.network,
+    startBlock: config.startBlock,
+  })
+    .onEventAtomicRequestUpdated(async (event, ctx) => {
+      ctx.eventLogger.emit("atomic_request_updated", {
+        triggerEvent: event.name,
+        user: event.args.user,
+        offerToken: event.args.offerToken,
+        wantToken: event.args.wantToken,
+        amount: event.args.amount,
+        deadline: event.args.deadline,
+        minPrice: event.args.minPrice,
+        evtTimestamp: event.args.timestamp,
+      });
+    })
+    .onEventAtomicRequestFulfilled(async (event, ctx) => {
+      ctx.eventLogger.emit("atomic_request_fulfilled", {
+        triggerEvent: event.name,
+        user: event.args.user,
+        offerToken: event.args.offerToken,
+        wantToken: event.args.wantToken,
+        offerAmountSpent: event.args.offerAmountSpent,
+        wantAmountReceived: event.args.wantAmountReceived,
+        evtTimestamp: event.args.timestamp,
+      });
+    });
+}
 
 async function updateAllAccounts(
   ctx: NucleusAccountantWithRateProvidersContext | ERC20Context,

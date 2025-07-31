@@ -16,6 +16,10 @@ export interface VaultConfig {
   };
   startBlock: number;
   points: PointInfo[];
+  atomicWithdrawal?: {
+    queue: string;
+    solver: string;
+  }; // optional, used for atomic queue processing
 }
 
 export type Id =
