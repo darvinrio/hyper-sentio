@@ -5,18 +5,18 @@ import { BigDecimal } from "@sentio/sdk";
 import { deploymentID } from "./deployment.js";
 import { configs } from "./config.js";
 import {
-  BalanceOutput,
-  GroupedPoints,
-  PointOutput,
-  TokenConfig,
-} from "./types.js";
-import {
   AccrueInterestEvent,
   MorphoContext,
   MorphoProcessor,
 } from "./types/eth/morpho.js";
 import { MorphoState, PositionState, PositionType } from "./schema/schema.js";
 import { getProtocolState } from "./state.js";
+import {
+  BalanceOutput,
+  PointOutput,
+  TokenConfig,
+} from "@swell-network/swentio-utils/dist/shared/types.js";
+import { groupAndSumPoints } from "@swell-network/swentio-utils/dist/shared/utils.js";
 
 const config = configs[deploymentID];
 
@@ -331,32 +331,6 @@ function positionTypeToTokenConfig(positionType: PositionType): TokenConfig {
     default:
       throw new Error(`Unknown position type: ${positionType}`);
   }
-}
-
-function groupAndSumPoints(points: PointOutput[]): GroupedPoints[] {
-  const groupedMap = new Map<string, GroupedPoints>();
-
-  points.forEach((point) => {
-    const key = `${point.pointId}`;
-
-    if (groupedMap.has(key)) {
-      const existing = groupedMap.get(key)!;
-      existing.totalPointsEarned = existing.totalPointsEarned.plus(
-        point.pointsEarned,
-      );
-      existing.totalPointSpeed = existing.totalPointSpeed.plus(
-        point.pointSpeed,
-      );
-    } else {
-      groupedMap.set(key, {
-        pointId: point.pointId,
-        totalPointsEarned: point.pointsEarned,
-        totalPointSpeed: point.pointSpeed,
-      });
-    }
-  });
-
-  return Array.from(groupedMap.values());
 }
 
 function isProtocolAddress(address: string): boolean {
