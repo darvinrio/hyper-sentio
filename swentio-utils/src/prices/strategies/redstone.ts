@@ -41,7 +41,7 @@ export class RedstoneOracleStrategy implements TokenOracleStrategy {
     [
       SWELLCHAIN_TOKEN_ADDRESSES.USDE,
       {
-        oracle: REDSTONE_ORACLES.HYPEREVM_USDE,
+        oracle: REDSTONE_ORACLES.USDE,
         denom: "USD",
         chainId: EthChainId.SWELL_MAINNET,
       },
@@ -49,7 +49,7 @@ export class RedstoneOracleStrategy implements TokenOracleStrategy {
     [
       HYPEREVM_TOKEN_ADDRESSES.USDE,
       {
-        oracle: REDSTONE_ORACLES.USDE,
+        oracle: REDSTONE_ORACLES.HYPEREVM_USDE,
         denom: "USD",
         chainId: EthChainId.HYPER_EVM,
       },
@@ -108,7 +108,7 @@ export class RedstoneOracleStrategy implements TokenOracleStrategy {
     const {
       oracle,
       denom,
-      chainId = EthChainId.ETHEREUM,
+      chainId = ctx.chainId,
     } = this.tokenToRedstone.get(token)!;
     const price = await getRedstonePrice(ctx, oracle, chainId);
 
@@ -132,7 +132,7 @@ export class RedstoneOracleStrategy implements TokenOracleStrategy {
     const {
       oracle,
       denom,
-      chainId = EthChainId.ETHEREUM,
+      chainId = ctx.chainId,
     } = this.tokenToRedstone.get(token)!;
     const price = await getRedstonePrice(ctx, oracle, chainId);
 
