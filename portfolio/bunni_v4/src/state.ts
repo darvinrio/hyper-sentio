@@ -229,6 +229,7 @@ async function getBunniAprs(
     tokenAprsScaled: JSON.stringify(tokenAprsScaled),
     oBunniPrice: bunniPrice,
     stakedSupply: stakedSupply,
+    rewardRate: rewardRate,
     rewardApr: rewardApr,
   });
 
