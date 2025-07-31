@@ -1,6 +1,5 @@
 import { EthChainId } from "@sentio/sdk/eth";
-import { PointInfo } from "@swell-network/swentio-utils/dist/shared/types.js";
-import { Token } from "@uniswap/sdk-core";
+import { TokenConfig } from "@swell-network/swentio-utils/dist/shared/types.js";
 import { FeeAmount } from "@uniswap/v3-sdk";
 
 export type Id = "kittenswap_hwhlp_usdt0_999";
@@ -18,9 +17,4 @@ export interface VeloConcentratedConfig {
   nftManager: string;
   token0: TokenConfig;
   token1: TokenConfig;
-}
-
-interface TokenConfig {
-  token: Token;
-  points: PointInfo[];
 }
