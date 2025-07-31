@@ -76,7 +76,7 @@ export const configs: Record<Id, VaultConfig> = {
     vaultAddress: HYPEREVM_TOKEN_ADDRESSES.HWHYPE,
     accountantAddress: EARN_ACCOUNTANTS.HWHYPE,
     underlyingAddress: HYPEREVM_TOKEN_ADDRESSES.WHYPE,
-    startBlock: 9713308,
+    startBlock: 9855743,
     points: [HWHYPE_INVARIANT, HWHYPE_CAMPAIGN()],
   },
 };
