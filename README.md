@@ -1,45 +1,97 @@
-# Swell Hyper Liquid Yields
+# Swell Hyper Liquid Sentio
 
-Repo contains Sentio Processors tracking yields of different HyperEVM vaults
-Has `@swell-network/swentio-utils`, which provides sentio function and contants that can be reused, and act as source of truth for Swell ecosystem partners.
+This repository contains Sentio Processors tracking yields of various HyperEVM vaults and Hyperwave positions
+It uses `@swell-network/swentio-utils`: a shared utility package providing Sentio functions, constants, and oracle helpers as the single source of truth for Ecosystem partners.
 
-## Instructions
+## 🔧 Repo Structure
 
-### Inits
+```sh
+repo-root/
+│
+├── portfolio/           \# Core (non-dim) yield processors
+│   └── balancer/...
+├── yield/               \# All dim-* style processors
+│   └── dim-upshift/...
+├── swentio-utils/       \# Reusable helpers, constants, types
+│
+├── upload.sh            \# Script to build/upload indexers
+├── package.json, yarn.lock, README.md, Makefile, etc.
 
-1. `yarn install` - install dependencies
-2. `yarn format` - format code
-3. `make projects/swentio-utils` - build utilities package
-4. `./upload.sh <project> <config_id>` - build specific processor
-   1. `project` is the processor type
-   2. `config_id` is the config defined in `config.ts`
+```
 
-### Creating a processor
+## 🚀 Instructions
 
-1. `make projects/swentio-utils` - build utilities package
-2. `yarn sentio create <project> -p -d projects` - creates `project` folder within `/projects` with sentio defaults
-3. `cd /projects/<project>` and add following snippet to `package.json`
+### 🧑💻 Initial Setup
 
-   ```json
-   "dependencies": {
-      "@swell-network/swentio-utils": "^1.0.0"
-   }
+1. `yarn install` — install all dependencies.
+2. `yarn format` — auto-format codebase.
+3. `make swentio-utils` — build the shared utilities package.
+4. Run the upload script for any processor:
+
+   ```sh
+   ./upload.sh <project> <deployment_id1> [deployment_id2] ...
    ```
 
-   - adds sentio utils to new processor
+   - `<project>`: The processor’s folder name (e.g., `balancer` or `dim-upshift`; auto-detects in `portfolio` and `yield`).
+   - `<deployment_id>`: The deployment key, defined in that processor’s `src/config.ts`.
 
-4. run `yarn install` to add the sentio utils
-5. add necessary abis and schema and run `yarn sentio gen` to generate types for these
-6. add `swell-network/` to project in `sentio.yml`
+### 🏗️ Creating a New Processor
 
-### Swentio utils
+1. **Create processor using Sentio CLI:**
 
-Package containing:
+```sh
+yarn sentio create <project> -p -d portfolio
+```
 
-1. `utils` - functions that are required for various calculations
-2. `oracle` - functions that return prices for a sentio `ctx`, for different scenarios
-3. `constants` - constants like token address, block numbers, deployed contracts, oracles
-4. `types` - standard types for token balances and token config
-5. `apr` - apr of tokens (TBA)
+- or use `yield` as directory as appropriate.
 
-rebuild `swentio-utils` by running `make projects/swentio-utils` after changes, inorder to make it available for other processors.
+1. **Add sentio-utils as a dependency:**
+
+- In `portfolio/<project>/package.json` or `yield/<project>/package.json`, add:
+
+  ```json
+  "dependencies": {
+     "@swell-network/swentio-utils": "*"
+  }
+  ```
+
+1. **Install new dependencies:**
+
+```sh
+yarn install
+```
+
+1. **Add your ABIs and schemas, then generate Sentio types:**
+
+```sh
+yarn sentio gen
+```
+
+1. **Register with Swell’s Sentio registry:**
+
+- Add the processor path under `swell-network/` in your `sentio.yml`.
+
+### ⚡️ Using swentio-utils
+
+Package contains: [needs updating]
+
+| Directory      | Purpose                                                                   |
+|----------------|---------------------------------------------------------------------------|
+| `utils/`       | General-purpose helpers for calculations                                  |
+| `oracle/`      | Price-fetching functions (by context, scenario)                           |
+| `constants/`   | Token addresses, block numbers, contracts, oracle config                  |
+| `types/`       | Standard types for configs, balances, deployments                         |
+| `apr/`         | APR formulas and types for tokens                                         |
+
+- **To rebuild after changes:**  
+Run `make swentio-utils` to propagate updates for all processors.
+
+---
+**Note:**  
+
+- All subproject builds and the upload script now work for both `portfolio/` and `yield/` processors.
+- Use absolute imports for utilities, e.g.:
+  
+```js
+import { getEthUsdPrice } from "@swell-network/swentio-utils/oracle/helpers";
+```
