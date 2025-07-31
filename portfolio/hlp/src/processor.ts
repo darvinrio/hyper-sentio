@@ -14,6 +14,7 @@ import { deploymentID } from "./deployment.js";
 import { groupAndSumPoints } from "@swell-network/swentio-utils/dist/shared/utils.js";
 import { PointOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
 import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
+import { TotalAprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
 
 const config = configs[deploymentID];
 const vaultType = config.vaultType;
@@ -125,6 +126,7 @@ async function processStateUpdate(
       .div(timeElapsedSeconds.asBigDecimal().div(365 * 24 * 3600))
       .times(100);
   }
+
   const newState = new ProtocolState({
     id: "latest",
     updatedAt: BigInt(ctx.timestamp.getTime()),
@@ -151,6 +153,10 @@ async function processStateUpdate(
     .times(newState.exchangeRate.scaleDown(config.decimals))
     .times(underlyingPrice);
 
+  const totalApr: TotalAprOutput = {
+    apr: newState.apr.decimalPlaces(4).toNumber(),
+    aprType: "SINGLE",
+  };
   ctx.eventLogger.emit("protocol_state", {
     triggerEvent,
     prevExchangeRate: prevState.exchangeRate.scaleDown(config.decimals),
@@ -163,6 +169,7 @@ async function processStateUpdate(
     prevRateUpdatedAt: prevState.rateUpdatedAt,
     supplyUSD: supplyUSD,
     apr: newState.apr,
+    totalApr: JSON.stringify(totalApr),
   });
   await ctx.store.upsert(newState);
 }
