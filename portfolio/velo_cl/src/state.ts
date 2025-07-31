@@ -5,7 +5,9 @@ import { BigDecimal } from "@sentio/sdk";
 import { tickToPrice } from "@uniswap/v3-sdk";
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
-import { AprOutput, BalanceOutput } from "./types.js";
+import { BalanceOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
+import { TotalAprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
+import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
 
 const config = configs[deploymentID];
 
@@ -67,12 +69,10 @@ export async function updatePoolState(
 
   const last24HourFeesUSD = await get24HourFees(ctx);
   const apr = last24HourFeesUSD.div(usdTvl).times(365 * 100);
-  const aprs: AprOutput[] = [
-    {
-      aprId: "supply",
-      apr: apr,
-    },
-  ];
+  const aprs: TotalAprOutput = {
+    aprType: "SINGLE",
+    apr: apr.decimalPlaces(4).toNumber(),
+  };
   const rateLastUpdatedAt = BigInt(ctx.timestamp.getTime());
 
   ctx.eventLogger.emit("protocol_state", {
@@ -134,10 +134,9 @@ async function get24HourFees(ctx: EthContext): Promise<BigDecimal> {
 export async function getTokenExchangeRates(
   ctx: EthContext,
 ): Promise<[BigDecimal, BigDecimal]> {
-  // const tokenPrices = await Promise.all([
-  //   oracle.getUsdExchangeRate(ctx, config.token0.token.address),
-  //   oracle.getUsdExchangeRate(ctx, config.token1.token.address),
-  // ]);
-  const tokenPrices: [BigDecimal, BigDecimal] = [BigDecimal(1), BigDecimal(1)];
+  const tokenPrices = await Promise.all([
+    getUsdExchangeRate(ctx, config.token0.token.address),
+    getUsdExchangeRate(ctx, config.token1.token.address),
+  ]);
   return tokenPrices;
 }
