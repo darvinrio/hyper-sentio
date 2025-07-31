@@ -3,7 +3,7 @@ import { PendleConfig, Id } from "./types.js";
 import { BigDecimal } from "@sentio/sdk";
 
 export const configs: Record<Id, PendleConfig> = {
-  pendlesy_hwhlp: {
+  pendlesy_hwhlp_1: {
     network: EthChainId.ETHEREUM,
     SY: "0x86F6817C22a14393550B135710eA58F311E457Ed",
     LP: "0x71d4a6bAc0FE7210309b6A3807cf2BaD13d7C1E1",
