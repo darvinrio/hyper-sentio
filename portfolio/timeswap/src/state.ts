@@ -158,12 +158,7 @@ export async function getProtocolState(
     {
       aprType: "SINGLE",
       aprMetadata: config.token0.token.symbol ?? "",
-      apr: bigD2Num(token0Apr.negated()),
-    },
-    {
-      aprType: "SINGLE",
-      aprMetadata: config.token1.token.symbol ?? "",
-      apr: bigD2Num(token1Apr.negated()),
+      apr: bigD2Num(token0Apr),
     },
   ];
 
