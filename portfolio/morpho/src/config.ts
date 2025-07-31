@@ -1,8 +1,10 @@
 import { EthChainId } from "@sentio/sdk/eth";
-import { Token } from "@uniswap/sdk-core";
-import { constants } from "@swell-network/swentio-utils";
 import { Id, MorphoConfig } from "./types.js";
-import { BigDecimal } from "@sentio/sdk";
+import {
+  HWHLP_CAMPAIGN,
+  HWHLP_INVARIANT,
+} from "@swell-network/swentio-utils/dist/shared/points.js";
+import { HYPER_EVM_TOKENS } from "@swell-network/swentio-utils/dist/shared/tokens.js";
 
 export const configs: Record<Id, MorphoConfig> = {
   felix_hwhlp_usdhl_999: {
@@ -13,64 +15,18 @@ export const configs: Record<Id, MorphoConfig> = {
     marketId:
       "0xe500760b79e397869927a5275d64987325faae43326daf6be5a560184e30a521",
     collateral: {
-      token: new Token(
-        999,
-        "0x9FD7466f987Fd4C45a5BBDe22ED8aba5BC8D72d1",
-        6,
-        "hwHLP",
-      ),
-      points: [
-        {
-          campaignId: "invariant",
-          pointId: "invariant",
-          startTimestamp: BigInt(0) * 1000n, // from beginning
-          endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
-          baseRatePerHour: 1,
-          multiplier: 1,
-        },
-        {
-          campaignId: "base_campaign",
-          pointId: "wave",
-          startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
-          endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
-          baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
-          multiplier: 1,
-        },
-      ],
+      token: HYPER_EVM_TOKENS.HWHLP,
+      points: [HWHLP_INVARIANT, HWHLP_CAMPAIGN()],
     },
     supply: {
-      token: new Token(
-        999,
-        "0xb50A96253aBDF803D85efcDce07Ad8becBc52BD5",
-        6,
-        "USDHL",
-      ),
+      token: HYPER_EVM_TOKENS.USDHL,
       points: [],
     },
     loan: {
-      token: new Token(
-        999,
-        "0xb50A96253aBDF803D85efcDce07Ad8becBc52BD5",
-        6,
-        "USDHL",
-      ),
+      token: HYPER_EVM_TOKENS.USDHL,
       points: [
-        {
-          campaignId: "base_campaign",
-          pointId: "wave",
-          startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
-          endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
-          baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
-          multiplier: 1,
-        },
-        {
-          campaignId: "lp_campaign",
-          pointId: "wave",
-          startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
-          endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
-          baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
-          multiplier: 1.5,
-        },
+        HWHLP_CAMPAIGN(),
+        HWHLP_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 1.5 }),
       ],
     },
   },
