@@ -72,7 +72,7 @@ export const configs: Record<Id, VaultConfig> = {
     network: EthChainId.HYPER_EVM,
     vaultName: "hwHYPE",
     vaultType: "Nucleus",
-    decimals: 6,
+    decimals: 18,
     vaultAddress: HYPEREVM_TOKEN_ADDRESSES.HWHYPE,
     accountantAddress: EARN_ACCOUNTANTS.HWHYPE,
     underlyingAddress: HYPEREVM_TOKEN_ADDRESSES.WHYPE,
