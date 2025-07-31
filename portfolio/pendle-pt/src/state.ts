@@ -1,0 +1,76 @@
+import { EthContext, isNullAddress } from "@sentio/sdk/eth";
+import { BigDecimal } from "@sentio/sdk";
+import { AprOutput, BalanceOutput, ERC20State } from "./types.js";
+import { deploymentID } from "./deployment.js";
+import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
+import { configs } from "./config.js";
+import { getPendleApr, getPTRate, getYTPrice } from "./pendle_utils.js";
+
+const config = configs[deploymentID];
+
+export async function getProtocolState(
+  ctx: EthContext,
+  triggerEvent: string = "Transfer",
+): Promise<ERC20State> {
+  const underlyingUsdPrice = BigDecimal(1);
+  const currentTimestamp = ctx.timestamp.getTime();
+  const promises = await Promise.all([
+    getERC20ContractOnContext(ctx, config.YT).totalSupply(),
+  ]);
+
+  const promisedValues = await Promise.all(promises);
+  const [totalSupply] = promisedValues.map((value) =>
+    value.scaleDown(config.decimals),
+  );
+
+  const ptPrice = await getPTRate(ctx, config.PT, config.LP, config.expiry);
+  const ptUsdPrice = ptPrice.times(underlyingUsdPrice);
+  const ptUsdBalance = totalSupply.times(ptUsdPrice);
+
+  const supplyBreakdown: BalanceOutput[] = [
+    {
+      token: config.PT,
+      symbol: "PT",
+      native: totalSupply,
+      usd: ptUsdBalance,
+    },
+  ];
+
+  const poolAprs = await getPendleApr(ctx, config.LP, triggerEvent);
+  const { id, baseApy, impliedApy, maxApy, underlyingApy } = poolAprs;
+  ctx.eventLogger.emit("api_apr_log", {
+    id,
+    baseApy,
+    impliedApy,
+    maxApy,
+    underlyingApy,
+  });
+  const ptApr = impliedApy * 100;
+  const apr: AprOutput[] = [
+    {
+      aprId: "supply",
+      apr: BigDecimal(ptApr),
+    },
+  ];
+
+  ctx.eventLogger.emit("protocol_state", {
+    triggerEvent,
+    // protocol status
+    supply: totalSupply,
+    supplyBreakdown: JSON.stringify(supplyBreakdown),
+    exchangeRate: ptPrice,
+    rateLastUpdatedAt: BigInt(currentTimestamp),
+    apr: JSON.stringify(apr),
+    // earnAPI
+    supplyUsd: ptUsdBalance,
+  });
+
+  const protocolState = {
+    supply: totalSupply,
+    exchangeRate: ptPrice,
+    usdPrice: ptUsdPrice,
+    // ethPrice: ethPrice,
+  };
+
+  return protocolState;
+}

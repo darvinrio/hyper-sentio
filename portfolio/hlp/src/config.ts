@@ -1,0 +1,82 @@
+import { EthChainId } from "@sentio/sdk/eth";
+import { Id, VaultConfig } from "./types.js";
+import {
+  HWHLP_CAMPAIGN,
+  HWHLP_INVARIANT,
+  HWHYPE_CAMPAIGN,
+  HWHYPE_INVARIANT,
+} from "@swell-network/swentio-utils/dist/shared/points.js";
+import {
+  EARN_ACCOUNTANTS,
+  HYPEREVM_TOKEN_ADDRESSES,
+  MAINNET_TOKEN_ADDRESSES,
+} from "@swell-network/swentio-utils/dist/shared/constants.js";
+import { BigDecimal } from "@sentio/sdk";
+
+export const configs: Record<Id, VaultConfig> = {
+  lhype_999: {
+    network: EthChainId.HYPER_EVM,
+    vaultName: "loopedHype",
+    vaultType: "Nucleus",
+    decimals: 18,
+    vaultAddress: "0x5748ae796AE46A4F1348a1693de4b50560485562",
+    accountantAddress: "0xcE621a3CA6F72706678cFF0572ae8d15e5F001c3",
+    underlyingAddress: HYPEREVM_TOKEN_ADDRESSES.WHYPE,
+    startBlock: 8486,
+    // points: [],
+    points: [],
+  },
+  whlp_999: {
+    network: EthChainId.HYPER_EVM,
+    vaultName: "whlp",
+    vaultType: "Nucleus",
+    decimals: 6,
+    vaultAddress: "0x1b94752487465dD62b6B2782b83B9e631f6A870A",
+    accountantAddress: "0xCE5DB2c1C1deEffe26D18F64AAbD8F00877EC116",
+    underlyingAddress: HYPEREVM_TOKEN_ADDRESSES.USDT0, // resolves to price to 1$
+    startBlock: 4853490,
+    // points: [],
+    points: [],
+  },
+  hwhlp_999: {
+    network: EthChainId.HYPER_EVM,
+    vaultName: "hwHLP",
+    vaultType: "Nucleus",
+    decimals: 6,
+    vaultAddress: HYPEREVM_TOKEN_ADDRESSES.HWHLP,
+    accountantAddress: EARN_ACCOUNTANTS.HWHLP,
+    underlyingAddress: HYPEREVM_TOKEN_ADDRESSES.USDT0, // resolves to price to 1$
+    startBlock: 6030819,
+    annualizeApr: {
+      startDate: "2025-06-24",
+      initialRate: BigDecimal(1.00273),
+    },
+    points: [HWHLP_INVARIANT, HWHLP_CAMPAIGN()],
+  },
+  hwhlp_1: {
+    network: EthChainId.ETHEREUM,
+    vaultName: "hwHLP",
+    vaultType: "Nucleus",
+    decimals: 6,
+    vaultAddress: MAINNET_TOKEN_ADDRESSES.HWHLP,
+    accountantAddress: EARN_ACCOUNTANTS.HWHLP,
+    underlyingAddress: HYPEREVM_TOKEN_ADDRESSES.USDT0, // resolves to price to 1$
+    startBlock: 22846950,
+    annualizeApr: {
+      startDate: "2025-06-24",
+      initialRate: BigDecimal(1.00273),
+    },
+    points: [HWHLP_INVARIANT, HWHLP_CAMPAIGN()],
+  },
+  hwhype_999: {
+    network: EthChainId.HYPER_EVM,
+    vaultName: "hwHYPE",
+    vaultType: "Nucleus",
+    decimals: 18,
+    vaultAddress: HYPEREVM_TOKEN_ADDRESSES.HWHYPE,
+    accountantAddress: EARN_ACCOUNTANTS.HWHYPE,
+    underlyingAddress: HYPEREVM_TOKEN_ADDRESSES.WHYPE,
+    startBlock: 9855743,
+    points: [HWHYPE_INVARIANT, HWHYPE_CAMPAIGN()],
+  },
+};

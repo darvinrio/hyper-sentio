@@ -1,2 +1,0 @@
-export const HYPE_VAULT_START_BLOCK = 2027830;
-export const BTC_VAULT_START_BLOCK = 2027830;
