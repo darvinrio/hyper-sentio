@@ -1,6 +1,6 @@
 import { ERC20Processor } from "@sentio/sdk/eth/builtin";
 import { ERC20Context } from "@sentio/sdk/eth/builtin/erc20";
-import { isNullAddress } from "@sentio/sdk/eth";
+import { getProvider, isNullAddress } from "@sentio/sdk/eth";
 import { BigDecimal } from "@sentio/sdk";
 
 import { Account, ProtocolState } from "./schema/schema.js";
@@ -11,7 +11,9 @@ import {
 
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
-import { GroupedPoints, PointOutput } from "./types.js";
+import { groupAndSumPoints } from "@swell-network/swentio-utils/dist/shared/utils.js";
+import { PointOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
+import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
 
 const config = configs[deploymentID];
 const vaultType = config.vaultType;
@@ -106,14 +108,21 @@ async function processStateUpdate(
   let apr = prevState.apr;
   if (newRate != 0n) {
     // APR calculation
-    const rateChange = newRate
-      .scaleDown(config.decimals)
-      .div(prevState.exchangeRate.scaleDown(config.decimals));
-    const timeElapsed =
-      (BigInt(ctx.timestamp.getTime()) - prevState.rateUpdatedAt) / 1000n; // in seconds
+    const startRate = config.annualizeApr?.initialRate ?? BigDecimal(1);
+    const startBlock = await getProvider(ctx.chainId).getBlock(
+      config.startBlock,
+    );
+    const startDate = new Date(
+      config.annualizeApr?.startDate ?? startBlock?.timestamp ?? 0,
+    );
+
+    const timeElapsedSeconds =
+      (BigInt(ctx.timestamp.getTime()) - BigInt(startDate.getTime())) / 1000n;
+    const rateChange = newRate.scaleDown(config.decimals).div(startRate);
+
     apr = rateChange
       .minus(1)
-      .div(timeElapsed.asBigDecimal().div(365 * 24 * 3600))
+      .div(timeElapsedSeconds.asBigDecimal().div(365 * 24 * 3600))
       .times(100);
   }
   const newState = new ProtocolState({
@@ -132,9 +141,15 @@ async function processStateUpdate(
     apr: apr,
   });
 
+  const underlyingPrice = await getUsdExchangeRate(
+    ctx,
+    config.underlyingAddress,
+  );
+
   const supplyUSD = newState.totalSupply
     .scaleDown(config.decimals)
-    .times(newState.exchangeRate.scaleDown(config.decimals));
+    .times(newState.exchangeRate.scaleDown(config.decimals))
+    .times(underlyingPrice);
 
   ctx.eventLogger.emit("protocol_state", {
     triggerEvent,
@@ -261,30 +276,4 @@ async function processAccount(
     rate,
     newBalanceUSD,
   });
-}
-
-function groupAndSumPoints(points: PointOutput[]): GroupedPoints[] {
-  const groupedMap = new Map<string, GroupedPoints>();
-
-  points.forEach((point) => {
-    const key = `${point.pointId}`;
-
-    if (groupedMap.has(key)) {
-      const existing = groupedMap.get(key)!;
-      existing.totalPointsEarned = existing.totalPointsEarned.plus(
-        point.pointsEarned,
-      );
-      existing.totalPointSpeed = existing.totalPointSpeed.plus(
-        point.pointSpeed,
-      );
-    } else {
-      groupedMap.set(key, {
-        pointId: point.pointId,
-        totalPointsEarned: point.pointsEarned,
-        totalPointSpeed: point.pointSpeed,
-      });
-    }
-  });
-
-  return Array.from(groupedMap.values());
 }
