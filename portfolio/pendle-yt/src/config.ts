@@ -2,6 +2,10 @@ import { EthChainId } from "@sentio/sdk/eth";
 import { PendleConfig, Id } from "./types.js";
 import { constants } from "@swell-network/swentio-utils";
 import { BigDecimal } from "@sentio/sdk";
+import {
+  HWHLP_CAMPAIGN,
+  HWHLP_INVARIANT,
+} from "@swell-network/swentio-utils/dist/shared/points.js";
 
 export const configs: Record<Id, PendleConfig> = {
   pendleyt_rsweth_20260626_1: {
@@ -78,30 +82,9 @@ export const configs: Record<Id, PendleConfig> = {
     minApiTimestamp: 1753254000n,
     // points are only defined for SY component
     points: [
-      {
-        campaignId: "invariant",
-        pointId: "invariant",
-        startTimestamp: BigInt(0) * 1000n, // from beginning
-        endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
-        baseRatePerHour: 1,
-        multiplier: 1,
-      },
-      {
-        campaignId: "base_campaign",
-        pointId: "wave",
-        startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
-        endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
-        baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
-        multiplier: 1,
-      },
-      {
-        campaignId: "lp_campaign",
-        pointId: "wave",
-        startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
-        endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
-        baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
-        multiplier: 3,
-      },
+      HWHLP_INVARIANT,
+      HWHLP_CAMPAIGN(),
+      HWHLP_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 3 }),
     ],
   },
 };
