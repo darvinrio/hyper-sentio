@@ -4,10 +4,6 @@ import { Token } from "@uniswap/sdk-core";
 export interface TokenConfig {
   token: Token;
   points: PointInfo[];
-  atomicWithdrawal?: {
-    queue: string;
-    solver: string;
-  }; // optional, used for atomic queue processing
 }
 
 export interface PointInfo {
