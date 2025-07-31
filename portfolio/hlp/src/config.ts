@@ -50,7 +50,7 @@ export const configs: Record<Id, VaultConfig> = {
     annualizeApr: {
       startDate: "2025-06-24",
       initialRate: BigDecimal(1.00273),
-    },    
+    },
     atomicWithdrawal: {
       queue: "0xfaf3288976f5548EBcfb1ba9e86cCc467a075c53",
       solver: "0x950F44e0E7C81306E36a203b7640034e2D0D2a82",

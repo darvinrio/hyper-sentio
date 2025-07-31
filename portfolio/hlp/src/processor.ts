@@ -15,6 +15,7 @@ import { groupAndSumPoints } from "@swell-network/swentio-utils/dist/shared/util
 import { PointOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
 import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
 import { TotalAprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
+import { AtomicQueueProcessor } from "./types/eth/atomicqueue.js";
 
 const config = configs[deploymentID];
 const vaultType = config.vaultType;

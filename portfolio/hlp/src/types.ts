@@ -15,7 +15,7 @@ export interface VaultConfig {
     initialRate: BigDecimal;
   };
   startBlock: number;
-  points: PointInfo[];  
+  points: PointInfo[];
   atomicWithdrawal?: {
     queue: string;
     solver: string;
