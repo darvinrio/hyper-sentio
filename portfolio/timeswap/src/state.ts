@@ -16,7 +16,14 @@ import { BigDecimal } from "@sentio/sdk";
 import { sqrtInterestRateToAPR } from "./helpers.js";
 import { BalanceOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
 import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
-import { TotalAprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
+import {
+  SingleAprOutput,
+  TotalAprOutput,
+} from "@swell-network/swentio-utils/dist/apr/types.js";
+import { getAPR } from "@swell-network/swentio-utils/dist/apr/apr.js";
+import { AprMetaDataId } from "@swell-network/swentio-utils/dist/apr/metadata.js";
+import { bigD2Num } from "@swell-network/swentio-utils/dist/apr/utils.js";
+import { sumAprOutputArray } from "@swell-network/swentio-utils/dist/apr/sum.js";
 
 const config = configs[deploymentID];
 
@@ -106,6 +113,10 @@ export async function getProtocolState(
     getUsdExchangeRate(ctx, config.token0),
     getUsdExchangeRate(ctx, config.token1),
   ]);
+  const [token0Apr, token1Apr] = await Promise.all([
+    getAPR(ctx, config.token0),
+    getAPR(ctx, config.token1),
+  ]);
 
   const apr = sqrtInterestRateToAPR(sqrtInterestRate);
   const totalCollateral = collateral.scaleDown(config.token0.token.decimals);
@@ -119,14 +130,42 @@ export async function getProtocolState(
   const liqudityTvlUsd = liqudityTvl.times(token1Price);
   const totalBorrowUsd = totalBorrow.times(token1Price);
 
-  const supplyAprOutput: TotalAprOutput = {
-    aprType: "SINGLE",
-    apr: apr,
-  };
-  const borrowAprOutput: TotalAprOutput = {
-    aprType: "SINGLE",
-    apr: apr,
-  };
+  const supplyAprs: SingleAprOutput[] = [
+    {
+      aprType: "SINGLE",
+      aprMetadata: AprMetaDataId.timeswap_supply,
+      apr: apr,
+    },
+    {
+      aprType: "SINGLE",
+      aprMetadata: config.token1.token.symbol ?? "",
+      apr: bigD2Num(token1Apr),
+    },
+  ];
+  const borrowAprs: SingleAprOutput[] = [
+    {
+      aprType: "SINGLE",
+      aprMetadata: AprMetaDataId.timeswap_borrow,
+      apr: -apr,
+    },
+    {
+      aprType: "SINGLE",
+      aprMetadata: config.token1.token.symbol ?? "",
+      apr: bigD2Num(token1Apr.negated()),
+    },
+  ];
+  const collateralAprs: SingleAprOutput[] = [
+    {
+      aprType: "SINGLE",
+      aprMetadata: config.token0.token.symbol ?? "",
+      apr: bigD2Num(token0Apr.negated()),
+    },
+    {
+      aprType: "SINGLE",
+      aprMetadata: config.token1.token.symbol ?? "",
+      apr: bigD2Num(token1Apr.negated()),
+    },
+  ];
 
   const borrowBreakdown: BalanceOutput[] = [
     {
@@ -169,7 +208,8 @@ export async function getProtocolState(
     supplyBreakdown: JSON.stringify(collateralBreakdown),
     exchangeRate: BigDecimal(1),
     rateLastUpdatedAt: BigInt(currentTimestamp),
-    apr: JSON.stringify([]),
+    apr: JSON.stringify(collateralAprs),
+    aprTotal: JSON.stringify(sumAprOutputArray(collateralAprs)),
     // earnAPI
     supplyUsd: totalCollateralUsd,
   });
@@ -182,7 +222,8 @@ export async function getProtocolState(
     supplyBreakdown: JSON.stringify(borrowBreakdown),
     exchangeRate: BigDecimal(1),
     rateLastUpdatedAt: BigInt(currentTimestamp),
-    apr: JSON.stringify(borrowAprOutput),
+    aprBreakdown: JSON.stringify(borrowAprs),
+    aprTotal: JSON.stringify(sumAprOutputArray(borrowAprs)),
     // earnAPI
     supplyUsd: totalBorrowUsd,
   });
@@ -195,7 +236,8 @@ export async function getProtocolState(
     supplyBreakdown: JSON.stringify(supplyBreakdown),
     exchangeRate: BigDecimal(1),
     rateLastUpdatedAt: BigInt(currentTimestamp),
-    apr: JSON.stringify(supplyAprOutput),
+    aprBreakdown: JSON.stringify(supplyAprs),
+    aprTotal: JSON.stringify(sumAprOutputArray(supplyAprs)),
     // earnAPI
     supplyUsd: totalSupplyUsd,
   });
