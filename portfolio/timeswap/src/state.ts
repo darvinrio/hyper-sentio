@@ -105,7 +105,7 @@ export async function getProtocolState(
   const [token0Price, token1Price] = await Promise.all([
     getUsdExchangeRate(ctx, config.token0),
     getUsdExchangeRate(ctx, config.token1),
-  ])
+  ]);
 
   const apr = sqrtInterestRateToAPR(sqrtInterestRate);
   const totalCollateral = collateral.scaleDown(config.token0.token.decimals);
@@ -114,19 +114,19 @@ export async function getProtocolState(
   const totalBorrow = totalCollateral.times(
     config.strike.zeroToOne.scaleDown(config.token1.token.decimals),
   );
-  const totalCollateralUsd = totalCollateral.times(token0Price)
-  const totalSupplyUsd = totalSupply.times(token1Price)
-  const liqudityTvlUsd = liqudityTvl.times(token1Price)
-  const totalBorrowUsd = totalBorrow.times(token1Price)
+  const totalCollateralUsd = totalCollateral.times(token0Price);
+  const totalSupplyUsd = totalSupply.times(token1Price);
+  const liqudityTvlUsd = liqudityTvl.times(token1Price);
+  const totalBorrowUsd = totalBorrow.times(token1Price);
 
-  const supplyAprOutput:TotalAprOutput = {
-      aprType: "SINGLE",
-      apr: apr,
-    };
-  const borrowAprOutput:TotalAprOutput = {
-      aprType: "SINGLE",
-      apr: apr,
-    };
+  const supplyAprOutput: TotalAprOutput = {
+    aprType: "SINGLE",
+    apr: apr,
+  };
+  const borrowAprOutput: TotalAprOutput = {
+    aprType: "SINGLE",
+    apr: apr,
+  };
 
   const borrowBreakdown: BalanceOutput[] = [
     {

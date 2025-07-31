@@ -10,7 +10,11 @@ import {
 import { BigDecimal } from "@sentio/sdk";
 import { getProtocolState, getUserState } from "./state.js";
 import { groupAndSumPoints } from "@swell-network/swentio-utils/dist/shared/utils.js";
-import { BalanceOutput, PointOutput, TokenConfig } from "@swell-network/swentio-utils/dist/shared/types.js";
+import {
+  BalanceOutput,
+  PointOutput,
+  TokenConfig,
+} from "@swell-network/swentio-utils/dist/shared/types.js";
 
 const config = configs[deploymentID];
 
