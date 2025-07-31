@@ -6,7 +6,8 @@
   "workspaces": [
     "portfolio/*",
     "yield/*",
-    "swentio-utils"
+    "swentio-utils",
+    "dashboards/*"
   ],
   "scripts": {
     "format": "prettier --write ."

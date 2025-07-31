@@ -8,3 +8,6 @@ yield/*/src/schema/
 swentio-utils/dist/
 swentio-utils/src/types/
 swentio-utils/src/schema/
+dashboards/*/dist/
+dashboards/*/src/types/
+dashboards/*/src/schema/
