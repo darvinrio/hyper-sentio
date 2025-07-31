@@ -9,9 +9,14 @@ import {
   SWELLCHAIN_TOKEN_ADDRESSES,
 } from "../../shared/constants.js";
 import { getRate } from "../utils.js";
-import { getBtcEthPrice, getBtcUsdPrice, getEthUsdPrice } from "../helpers.js";
+import {
+  getBtcEthPrice,
+  getBtcUsdPrice,
+  getEthUsdPrice,
+  getHypeUsdPrice,
+} from "../helpers.js";
 
-type UnderlyingAsset = "ETH" | "BTC" | "USD";
+type UnderlyingAsset = "ETH" | "BTC" | "USD" | "HYPE";
 
 interface BalancerMapping {
   rateProvider: string;
@@ -87,6 +92,14 @@ export class BalancerRateOracleStrategy implements TokenOracleStrategy {
         baseAsset: "USD",
       },
     ],
+    [
+      HYPEREVM_TOKEN_ADDRESSES.HWHYPE,
+      {
+        rateProvider: EARN_ACCOUNTANTS.HWHYPE,
+        decimals: 18,
+        baseAsset: "HYPE",
+      },
+    ],
     // ...add more tokens as required
   ]);
 
@@ -155,6 +168,8 @@ export class BalancerRateOracleStrategy implements TokenOracleStrategy {
         return rate.times(await getBtcUsdPrice(ctx));
       case "ETH":
         return rate.times(await getEthUsdPrice(ctx));
+      case "HYPE":
+        return rate.times(await getHypeUsdPrice(ctx));
       default:
         throw new Error(`Unknown base asset: ${mapping.baseAsset}`);
     }
