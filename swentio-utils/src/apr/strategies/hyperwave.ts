@@ -8,14 +8,54 @@ import { BigDecimal } from "@sentio/sdk";
 import { TokenAPRStrategy } from "../types.js";
 import { getAccountantWithRateProvidersContractOnContext } from "../../types/eth/accountantwithrateproviders.js";
 
+interface HyperWaveConfig {
+  accountant: string;
+  decimals: number;
+  startDate: Date;
+  startRate: BigDecimal;
+}
 export class HWHLPStrategy implements TokenAPRStrategy {
-  private readonly supportedTokens = [
-    HYPEREVM_TOKEN_ADDRESSES.HWHLP,
-    MAINNET_TOKEN_ADDRESSES.HWHLP,
-  ];
+  private readonly tokenToConfig = new Map<string, HyperWaveConfig>([
+    [
+      HYPEREVM_TOKEN_ADDRESSES.HWHLP,
+      {
+        accountant: EARN_ACCOUNTANTS.HWHLP,
+        decimals: 6,
+        startDate: new Date("2025-06-24"),
+        startRate: BigDecimal(1.00273),
+      },
+    ],
+    [
+      MAINNET_TOKEN_ADDRESSES.HWHLP,
+      {
+        accountant: EARN_ACCOUNTANTS.HWHLP,
+        decimals: 6,
+        startDate: new Date("2025-06-24"),
+        startRate: BigDecimal(1.00273),
+      },
+    ],
+    [
+      MAINNET_TOKEN_ADDRESSES.HWHYPE,
+      {
+        accountant: EARN_ACCOUNTANTS.HWHYPE,
+        decimals: 18,
+        startDate: new Date("2025-07-31"),
+        startRate: BigDecimal(1),
+      },
+    ],
+    [
+      HYPEREVM_TOKEN_ADDRESSES.HWHYPE,
+      {
+        accountant: EARN_ACCOUNTANTS.HWHYPE,
+        decimals: 18,
+        startDate: new Date("2025-07-31"),
+        startRate: BigDecimal(1),
+      },
+    ],
+  ]);
 
   canHandle(token: string): boolean {
-    return this.supportedTokens.includes(token);
+    return this.tokenToConfig.has(token);
   }
 
   async calculateAPR(
@@ -23,17 +63,19 @@ export class HWHLPStrategy implements TokenAPRStrategy {
     token: string,
     decimals: number,
   ): Promise<BigDecimal> {
-    const startDate = new Date("2025-06-24");
-    const startRate = BigDecimal(1.00273);
-
-    const hwhlp = getAccountantWithRateProvidersContractOnContext(
+    const config = this.tokenToConfig.get(token);
+    if (!config) {
+      throw new Error(`Hyperwave APR config issue at ctx: ${ctx.blockNumber}`);
+    }
+    const accountant = getAccountantWithRateProvidersContractOnContext(
       ctx,
-      EARN_ACCOUNTANTS.HWHLP,
+      config.accountant,
     );
-    const currentRate = (await hwhlp.getRate()).scaleDown(6);
+    const currentRate = (await accountant.getRate()).scaleDown(config.decimals);
 
-    const secondsSinceOrigin = ctx.timestamp.getTime() - startDate.getTime();
-    const rateDiffSinceOrigin = currentRate.minus(startRate);
+    const secondsSinceOrigin =
+      ctx.timestamp.getTime() - config.startDate.getTime();
+    const rateDiffSinceOrigin = currentRate.minus(config.startRate);
 
     const aprSinceOrigin =
       secondsSinceOrigin <= 0

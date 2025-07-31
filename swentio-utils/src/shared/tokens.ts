@@ -21,13 +21,20 @@ export const MAINNET_TOKENS: Record<MainnetTokens, Token> = {
   USDT: new Token(1, MAINNET_TOKEN_ADDRESSES.USDT, 6, "USDT"),
 };
 
-export type HyperEvmTokens = "USDE" | "USDHL" | "USDT0" | "HWHLP" | "USDXL";
+export type HyperEvmTokens =
+  | "USDE"
+  | "USDHL"
+  | "USDT0"
+  | "HWHLP"
+  | "USDXL"
+  | "HWHYPE";
 export const HYPER_EVM_TOKENS: Record<HyperEvmTokens, Token> = {
   USDE: new Token(999, HYPEREVM_TOKEN_ADDRESSES.USDE, 18, "USDe"),
   USDT0: new Token(999, HYPEREVM_TOKEN_ADDRESSES.USDT0, 6, "USDT0"),
   HWHLP: new Token(999, HYPEREVM_TOKEN_ADDRESSES.HWHLP, 6, "hwHLP"),
   USDHL: new Token(999, HYPEREVM_TOKEN_ADDRESSES.USDHL, 6, "USDhl"),
   USDXL: new Token(999, HYPEREVM_TOKEN_ADDRESSES.USDXL, 18, "USDXL"),
+  HWHYPE: new Token(999, HYPEREVM_TOKEN_ADDRESSES.HWHYPE, 16, "hwHYPE"),
 };
 
 export type FraxlendPairTokens = "HYUSDT";

@@ -1,5 +1,6 @@
 import { BigDecimal } from "@sentio/sdk";
 import { EthChainId } from "@sentio/sdk/eth";
+import { PointInfo } from "@swell-network/swentio-utils/dist/shared/types.js";
 
 export interface VaultConfig {
   network: EthChainId;
@@ -8,39 +9,22 @@ export interface VaultConfig {
   decimals: number;
   vaultAddress: string;
   accountantAddress: string;
+  underlyingAddress: string;
+  annualizeApr?: {
+    startDate: string;
+    initialRate: BigDecimal;
+  };
   startBlock: number;
   points: PointInfo[];
 }
 
-export type Id = "whlp_test" | "lhype" | "hwhlp_999" | "hwhlp_1";
+export type Id =
+  | "whlp_999"
+  | "lhype_999"
+  | "hwhlp_999"
+  | "hwhlp_1"
+  | "hwhype_999";
 
 // additions here will require additons in processor.ts -> L52
 // `const accountantContract =`
 export type vaultType = "Veda" | "Nucleus";
-
-// POINTS (might want to move to swentio-utils)
-export interface PointInfo {
-  campaignId: string;
-  pointId: string;
-  pointName: string;
-  startTimestamp: bigint;
-  endTimestamp: bigint;
-  baseRatePerHour: number | BigDecimal;
-  multiplier: number;
-}
-
-export interface PointOutput {
-  campaignId: string;
-  pointId: string;
-  pointSeconds: bigint;
-  pointsEarned: BigDecimal;
-  pointSpeed: BigDecimal;
-  calcStartTimestamp: bigint;
-  calcEndTimestamp: bigint;
-}
-
-export interface GroupedPoints {
-  pointId: string;
-  totalPointsEarned: BigDecimal;
-  totalPointSpeed: BigDecimal;
-}
