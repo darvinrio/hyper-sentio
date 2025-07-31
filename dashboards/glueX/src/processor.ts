@@ -1,5 +1,5 @@
 import { EthChainId, EthContext } from "@sentio/sdk/eth";
-import { GLUEX_HYPEREVM, GLUEX_HYPEREVM_PID } from "./constants.js";
+import { GLUEX_HYPEREVM, GLUEX_HYPEREVM_PID, START_BLOCK } from "./constants.js";
 import { GlueXRouterProcessor, RoutedEvent } from "./types/eth/gluexrouter.js";
 import { Counter } from "@sentio/sdk";
 import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
@@ -15,6 +15,7 @@ const hwhlpFee = Counter.register("hwhlp_fee")
 GlueXRouterProcessor.bind({
   address: GLUEX_HYPEREVM,
   network: EthChainId.HYPER_EVM,
+  startBlock: START_BLOCK,
 }).onEventRouted(handleRouted, hwHLPGlueXFilter);
 
 async function handleRouted(event: RoutedEvent, ctx: EthContext) {
@@ -34,7 +35,17 @@ async function handleRouted(event: RoutedEvent, ctx: EthContext) {
 
   ctx.eventLogger.emit('raw_gluex_routed', {
     distinctId: userAddress,
-    ...event.args
+    uniquePID,
+    userAddress,
+    outputReceiver,
+    inputToken,
+    inputAmount,
+    outputToken,
+    finalOutputAmount,
+    partnerFee,
+    routingFee,
+    partnerShare,
+    protocolShare,
   })
 
   const inputERC20 = getERC20ContractOnContext(ctx, inputToken)
