@@ -1,7 +1,13 @@
 import { EthChainId } from "@sentio/sdk/eth";
 import { Id, BunniConfig } from "./types.js";
-import { Token } from "@uniswap/sdk-core";
-import { BigDecimal } from "@sentio/sdk";
+import {
+  HYPER_EVM_TOKENS,
+  MAINNET_TOKENS,
+} from "@swell-network/swentio-utils/dist/shared/tokens.js";
+import {
+  HWHLP_CAMPAIGN,
+  HWHLP_INVARIANT,
+} from "@swell-network/swentio-utils/dist/shared/points.js";
 
 export const configs: Record<Id, BunniConfig> = {
   bunni_hwhlp_usdt_1: {
@@ -19,68 +25,23 @@ export const configs: Record<Id, BunniConfig> = {
     tokens: [
       // hwHLP
       {
-        token: new Token(
-          1,
-          "0x9FD7466f987Fd4C45a5BBDe22ED8aba5BC8D72d1",
-          6,
-          "hwHLP",
-        ),
+        token: MAINNET_TOKENS.HWHLP,
         points: [
-          {
-            campaignId: "invariant",
-            pointId: "invariant",
-            startTimestamp: BigInt(0) * 1000n, // from beginning
-            endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
-            baseRatePerHour: 1,
-            multiplier: 1,
-          },
-          {
-            campaignId: "base_campaign",
-            pointId: "wave",
-            startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
-            endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
-            baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
-            multiplier: 1,
-          },
-          {
-            campaignId: "lp_campaign",
-            pointId: "wave",
-            startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
-            endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
-            baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
-            multiplier: 1,
-          },
+          HWHLP_INVARIANT,
+          HWHLP_CAMPAIGN(),
+          HWHLP_CAMPAIGN({ campaignId: "lp_campaign" }),
         ],
       },
       // USDT
       {
-        token: new Token(
-          1,
-          "0xdAC17F958D2ee523a2206206994597C13D831ec7",
-          6,
-          "USDT",
-        ),
+        token: MAINNET_TOKENS.USDT,
         hypothecation: {
           vaultType: "euler",
           vault: "0x313603FA690301b0CaeEf8069c065862f9162162",
         },
         points: [
-          {
-            campaignId: "base_campaign",
-            pointId: "wave",
-            startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
-            endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
-            baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
-            multiplier: 1,
-          },
-          {
-            campaignId: "lp_campaign",
-            pointId: "wave",
-            startTimestamp: BigInt(0) * 1000n, // / 2025-03-18T00:00:00 IST
-            endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
-            baseRatePerHour: BigDecimal(1).div(BigDecimal(24)),
-            multiplier: 1,
-          },
+          HWHLP_CAMPAIGN(),
+          HWHLP_CAMPAIGN({ campaignId: "lp_campaign" }),
         ],
       },
     ],

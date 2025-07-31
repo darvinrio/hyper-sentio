@@ -5,12 +5,20 @@ import {
 } from "./constants.js";
 import { Token } from "@uniswap/sdk-core";
 
-export type MainnetTokens = "WETH" | "SWELL" | "KING" | "ENA";
+export type MainnetTokens =
+  | "WETH"
+  | "SWELL"
+  | "KING"
+  | "ENA"
+  | "HWHLP"
+  | "USDT";
 export const MAINNET_TOKENS: Record<MainnetTokens, Token> = {
   WETH: new Token(1, MAINNET_TOKEN_ADDRESSES.WETH, 18, "WETH"),
   SWELL: new Token(1, MAINNET_TOKEN_ADDRESSES.SWELL, 18, "SWELL"),
   KING: new Token(1, MAINNET_TOKEN_ADDRESSES.KING, 18, "KING"),
   ENA: new Token(1, MAINNET_TOKEN_ADDRESSES.ENA, 18, "ENA"),
+  HWHLP: new Token(1, MAINNET_TOKEN_ADDRESSES.HWHLP, 6, "hwHLP"),
+  USDT: new Token(1, MAINNET_TOKEN_ADDRESSES.USDT, 6, "USDT"),
 };
 
 export type HyperEvmTokens = "USDE" | "USDHL" | "USDT0" | "HWHLP" | "USDXL";

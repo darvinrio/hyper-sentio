@@ -5,7 +5,10 @@ import { getFraxLendPairContractOnContext } from "./types/eth/fraxlendpair.js";
 import { FraxlendState } from "./types.js";
 import { PositionType } from "./schema/schema.js";
 import { BigDecimal } from "@sentio/sdk";
-import { BalanceOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
+import {
+  BalanceOutput,
+  TokenConfig,
+} from "@swell-network/swentio-utils/dist/shared/types.js";
 import { getAPR } from "@swell-network/swentio-utils/dist/apr/apr.js";
 import {
   AprOutput,
@@ -16,17 +19,40 @@ import {
   getMetadataId,
 } from "@swell-network/swentio-utils/dist/apr/metadata.js";
 import { sumAprOutputArray } from "@swell-network/swentio-utils/dist/apr/sum.js";
+import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
+
+function formatBalance(
+  tokenCfg: TokenConfig,
+  amount: BigDecimal,
+  price?: BigDecimal,
+): BalanceOutput {
+  return {
+    token: tokenCfg.token.address,
+    symbol: tokenCfg.token.symbol ?? "",
+    native: amount,
+    usd: price ? amount.times(price) : BigDecimal(-1),
+  };
+}
+
+function aprEntry(apr: BigDecimal, aprMetadata: AprMetaDataId): AprOutput {
+  return {
+    apr: apr.decimalPlaces(4).toNumber(),
+    aprType: "SINGLE",
+    aprMetadata,
+  };
+}
 
 export async function getProtocolState(
   ctx: EthContext,
-  triggerEvent: string = "Transfer",
+  triggerEvent = "Transfer",
 ): Promise<FraxlendState> {
   const config = configs[deploymentID];
   const pool = getFraxLendPairContractOnContext(ctx, config.poolAddress);
 
-  const pairAccounting = await pool.getPairAccounting();
-  const currentRateInfo = await pool.currentRateInfo();
-
+  const [pairAccounting, currentRateInfo] = await Promise.all([
+    pool.getPairAccounting(),
+    pool.currentRateInfo(),
+  ]);
   const {
     _totalAssetAmount,
     _totalAssetShares,
@@ -34,14 +60,9 @@ export async function getProtocolState(
     _totalBorrowShares,
     _totalCollateral,
   } = pairAccounting;
-  const {
-    lastBlock,
-    feeToProtocolRate,
-    lastTimestamp,
-    ratePerSec,
-    fullUtilizationRate,
-  } = currentRateInfo;
+  const { lastTimestamp, feeToProtocolRate, ratePerSec } = currentRateInfo;
 
+  // Scale down for human readability
   const totalCollateral = _totalCollateral.scaleDown(
     config.collateral.token.decimals,
   );
@@ -57,6 +78,7 @@ export async function getProtocolState(
   const totalAssetShares = _totalAssetShares.scaleDown(
     config.supply.token.decimals,
   );
+
   const supplyExchangeRate = totalSupplyAmount.div(totalAssetShares);
   const borrowExchangeRate = totalBorrowAmount.div(totalBorrowShares);
 
@@ -76,117 +98,95 @@ export async function getProtocolState(
   const supplyApr = borrowApr
     .times(BigDecimal(1).minus(feeToProtocolRateScaled))
     .div(supplyToBorrowRatio);
-  const tokenAprs = await Promise.all(
+
+  const [collateralAPR, borrowableAPR] = await Promise.all(
     [config.collateral, config.borrowable].map((token) => getAPR(ctx, token)),
   );
 
+  const [borrowablePrice, collateralPrice] = await Promise.all([
+    getUsdExchangeRate(ctx, config.borrowable),
+    getUsdExchangeRate(ctx, config.collateral),
+  ]);
+  const supplyPrice = borrowablePrice;
+
+  // APR breakdowns
   const collateralAprBreakdown: AprOutput[] = [
-    {
-      apr: tokenAprs[0].decimalPlaces(4).toNumber(),
-      aprType: "SINGLE",
-      aprMetadata: getMetadataId(ctx, config.collateral.token.address),
-    },
+    aprEntry(
+      collateralAPR,
+      getMetadataId(ctx, config.collateral.token.address),
+    ),
   ];
   const supplyAprBreakdown: AprOutput[] = [
-    {
-      apr: supplyApr.decimalPlaces(4).toNumber(),
-      aprType: "SINGLE",
-      aprMetadata: AprMetaDataId.hypurr_lend,
-    },
-    {
-      apr: tokenAprs[1].decimalPlaces(4).toNumber(),
-      aprType: "SINGLE",
-      aprMetadata: getMetadataId(ctx, config.supply.token.address),
-    },
+    aprEntry(supplyApr, AprMetaDataId.hypurr_lend),
+    aprEntry(borrowableAPR, getMetadataId(ctx, config.supply.token.address)),
   ];
   const borrowAprBreakdown: AprOutput[] = [
+    aprEntry(borrowApr.negated(), AprMetaDataId.hypurr_borrow),
+    aprEntry(
+      borrowableAPR.negated(),
+      getMetadataId(ctx, config.borrowable.token.address),
+    ),
+  ];
+
+  // APR sums
+  const collateralTotalApr = sumAprOutputArray(collateralAprBreakdown);
+  const supplyTotalApr = sumAprOutputArray(supplyAprBreakdown);
+  const borrowTotalApr = sumAprOutputArray(borrowAprBreakdown);
+
+  // Balances
+  const collateralBreakdown = [
+    formatBalance(config.collateral, totalCollateral, collateralPrice),
+  ];
+  const supplyBreakdown = [
+    formatBalance(config.supply, totalSupplyAmount, supplyPrice),
+  ];
+  const borrowBreakdown = [
+    formatBalance(config.borrowable, totalBorrowAmount, borrowablePrice),
+  ];
+
+  // Protocol State Logging
+  const protocols = [
     {
-      apr: borrowApr.negated().decimalPlaces(4).toNumber(),
-      aprType: "SINGLE",
-      aprMetadata: AprMetaDataId.hypurr_borrow,
+      sub_protocol_id: PositionType.Collateral,
+      supply: totalCollateral,
+      supplyBreakdown: collateralBreakdown,
+      exchangeRate: BigDecimal(1),
+      apr: collateralTotalApr,
+      aprBreakdown: collateralAprBreakdown,
+      supplyUsd: totalCollateral.times(collateralPrice),
     },
     {
-      apr: tokenAprs[1].negated().decimalPlaces(4).toNumber(),
-      aprType: "SINGLE",
-      aprMetadata: getMetadataId(ctx, config.borrowable.token.address),
+      sub_protocol_id: PositionType.Supply,
+      supply: totalAssetShares,
+      supplyBreakdown: supplyBreakdown,
+      exchangeRate: BigDecimal(supplyExchangeRate),
+      apr: supplyTotalApr,
+      aprBreakdown: supplyAprBreakdown,
+      supplyUsd: totalSupplyAmount.times(supplyPrice),
+    },
+    {
+      sub_protocol_id: PositionType.Borrow,
+      supply: totalBorrowShares,
+      supplyBreakdown: borrowBreakdown,
+      exchangeRate: BigDecimal(borrowExchangeRate),
+      apr: borrowTotalApr,
+      aprBreakdown: borrowAprBreakdown,
+      supplyUsd: totalBorrowAmount.times(borrowablePrice),
     },
   ];
 
-  const collateralTotalApr: TotalAprOutput[] = sumAprOutputArray(
-    collateralAprBreakdown,
+  protocols.forEach((p) =>
+    ctx.eventLogger.emit("protocol_state", {
+      triggerEvent,
+      ...p,
+      supplyBreakdown: JSON.stringify(p.supplyBreakdown),
+      apr: JSON.stringify([p.apr]),
+      aprBreakdown: JSON.stringify(p.aprBreakdown),
+      rateLastUpdatedAt: BigInt(lastTimestamp),
+    }),
   );
-  const supplyTotalApr: TotalAprOutput[] =
-    sumAprOutputArray(supplyAprBreakdown);
-  const borrowTotalApr: TotalAprOutput[] =
-    sumAprOutputArray(borrowAprBreakdown);
 
-  const borrowBreakdown: BalanceOutput[] = [
-    {
-      token: config.borrowable.token.address,
-      symbol: config.borrowable.token.symbol ?? "",
-      native: totalBorrowAmount,
-      usd: totalBorrowAmount,
-    },
-  ];
-  const supplyBreakdown: BalanceOutput[] = [
-    {
-      token: config.supply.token.address,
-      symbol: config.supply.token.symbol ?? "",
-      native: totalSupplyAmount,
-      usd: totalSupplyAmount,
-    },
-  ];
-  const collateralBreakdown: BalanceOutput[] = [
-    {
-      token: config.collateral.token.address,
-      symbol: config.collateral.token.symbol ?? "",
-      native: totalCollateral,
-      usd: totalCollateral,
-    },
-  ];
-
-  ctx.eventLogger.emit("protocol_state", {
-    triggerEvent,
-    // protocol status
-    sub_protocol_id: PositionType.Collateral,
-    supply: totalCollateral,
-    supplyBreakdown: JSON.stringify(collateralBreakdown),
-    exchangeRate: BigDecimal(1),
-    rateLastUpdatedAt: BigInt(lastTimestamp),
-    apr: JSON.stringify(collateralTotalApr),
-    aprBreakdown: JSON.stringify(collateralAprBreakdown),
-    // earnAPI
-    supplyUsd: totalCollateral,
-  });
-
-  ctx.eventLogger.emit("protocol_state", {
-    triggerEvent,
-    // protocol status
-    sub_protocol_id: PositionType.Supply,
-    supply: totalAssetShares,
-    supplyBreakdown: JSON.stringify(supplyBreakdown),
-    exchangeRate: BigDecimal(supplyExchangeRate),
-    rateLastUpdatedAt: BigInt(lastTimestamp),
-    apr: JSON.stringify(supplyTotalApr),
-    aprBreakdown: JSON.stringify(supplyAprBreakdown),
-    // earnAPI
-    supplyUsd: totalSupplyAmount,
-  });
-
-  ctx.eventLogger.emit("protocol_state", {
-    triggerEvent,
-    // protocol status
-    sub_protocol_id: PositionType.Borrow,
-    supply: totalBorrowShares,
-    supplyBreakdown: JSON.stringify(borrowBreakdown),
-    exchangeRate: BigDecimal(borrowExchangeRate),
-    rateLastUpdatedAt: BigInt(lastTimestamp),
-    apr: JSON.stringify(borrowTotalApr),
-    aprBreakdown: JSON.stringify(borrowAprBreakdown),
-    // earnAPI
-    supplyUsd: totalBorrowAmount,
-  });
-
+  // Return summary
   return {
     totalCollateral,
     totalSupplyAmount,

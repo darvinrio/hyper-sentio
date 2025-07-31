@@ -85,16 +85,6 @@ export class BalancerRateOracleStrategy implements TokenOracleStrategy {
         rateProvider: EARN_ACCOUNTANTS.HWHLP,
         decimals: 6,
         baseAsset: "USD",
-        deployedChainId: EthChainId.HYPER_EVM,
-      },
-    ],
-    [
-      MAINNET_TOKEN_ADDRESSES.HWHLP,
-      {
-        rateProvider: EARN_ACCOUNTANTS.HWHLP,
-        decimals: 6,
-        baseAsset: "USD",
-        deployedChainId: EthChainId.ETHEREUM,
       },
     ],
     // ...add more tokens as required
@@ -120,7 +110,7 @@ export class BalancerRateOracleStrategy implements TokenOracleStrategy {
       ctx,
       mapping.rateProvider,
       mapping.decimals ?? 18,
-      mapping.deployedChainId ?? EthChainId.ETHEREUM, // explicit for clarity
+      mapping.deployedChainId ?? ctx.chainId, // explicit for clarity
     );
 
     // 2) Convert as necessary
@@ -154,7 +144,7 @@ export class BalancerRateOracleStrategy implements TokenOracleStrategy {
       ctx,
       mapping.rateProvider,
       mapping.decimals ?? 18,
-      mapping.deployedChainId ?? EthChainId.ETHEREUM, // explicit for clarity
+      mapping.deployedChainId ?? ctx.chainId, // explicit for clarity
     );
 
     // 2) Convert as necessary

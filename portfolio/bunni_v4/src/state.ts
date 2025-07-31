@@ -3,12 +3,7 @@ import { BigDecimal } from "@sentio/sdk";
 
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
-import {
-  AprOutput,
-  BalanceOutput,
-  PoolState,
-  RecurPoolState,
-} from "./types.js";
+import { PoolState, RecurPoolState } from "./types.js";
 import {
   getBunniHubContractOnContext,
   PoolStateStructOutput,
@@ -18,8 +13,18 @@ import { PositionType } from "./schema/schema.js";
 import { getEulerVaultApy } from "./euler.js";
 import { getBunniMasterContractOnContext } from "./types/eth/bunnimaster.js";
 import { getOBunniPrice } from "./bunni.js";
+import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
+import {
+  AprOutput,
+  SingleAprOutput,
+} from "@swell-network/swentio-utils/dist/apr/types.js";
+import { BalanceOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
+import { sumAprOutputArray } from "@swell-network/swentio-utils/dist/apr/sum.js";
+import { getAPR } from "@swell-network/swentio-utils/dist/apr/apr.js";
+import { AprMetaDataId } from "@swell-network/swentio-utils/dist/apr/metadata.js";
 
 const config = configs[deploymentID];
+const tokens = config.tokens;
 
 export async function getProtocolState(
   ctx: EthContext,
@@ -27,8 +32,7 @@ export async function getProtocolState(
 ): Promise<PoolState> {
   const tokens = config.tokens;
   const tokenPrices: BigDecimal[] = await Promise.all(
-    tokens.map((token) => BigDecimal(1)),
-    // tokens.map((token) => oracle.getUsdExchangeRate(ctx, token.token.address)),
+    tokens.map((token) => getUsdExchangeRate(ctx, token)),
   );
   const bunniHub = getBunniHubContractOnContext(ctx, config.bunniHub);
   const bunniToken = getBunniTokenContractOnContext(ctx, config.bunniToken);
@@ -72,6 +76,7 @@ export async function getProtocolState(
     recurPoolState,
     supplyBreakdown,
     supply,
+    usdTvl,
   );
   const exchangeRate = BigDecimal(1);
   const rateLastUpdatedAt = BigInt(ctx.timestamp.getTime());
@@ -83,6 +88,10 @@ export async function getProtocolState(
     tokenToSupplyRatios,
     // emissionPerStaked: emissionPerStaked,
   };
+  // non staked apr doesn't include obunni apr
+  const totalApr = sumAprOutputArray(
+    aprs.filter((apr) => apr.aprMetadata != AprMetaDataId.obunni),
+  );
   ctx.eventLogger.emit("protocol_state", {
     triggerEvent,
     // protocol status
@@ -91,7 +100,8 @@ export async function getProtocolState(
     supplyBreakdown: JSON.stringify(poolState.supplyBreakdown),
     exchangeRate,
     rateLastUpdatedAt,
-    apr: JSON.stringify([poolState.apr[0]]),
+    apr: JSON.stringify(totalApr),
+    aprBreakdown: JSON.stringify(poolState.apr),
     tokenPrices: JSON.stringify(tokenPrices),
     tokenToSupplyRatios: JSON.stringify(tokenToSupplyRatios),
     // earnAPI
@@ -114,6 +124,8 @@ export async function getProtocolState(
       usd: tokenBalance.usd.times(stakedSupply).div(poolState.supply),
     };
   });
+  // stake supply includes all aprs
+  const totalAprIncentives = sumAprOutputArray(aprs);
   ctx.eventLogger.emit("protocol_state", {
     triggerEvent,
     // protocol status
@@ -122,7 +134,8 @@ export async function getProtocolState(
     supplyBreakdown: JSON.stringify(stakedBreakdown),
     exchangeRate,
     rateLastUpdatedAt,
-    apr: JSON.stringify([poolState.apr[1]]),
+    apr: JSON.stringify(totalAprIncentives),
+    aprBreakdown: JSON.stringify(poolState.apr),
     tokenPrices: JSON.stringify(tokenPrices),
     tokenToSupplyRatios: JSON.stringify(tokenToSupplyRatios),
     // earnAPI
@@ -137,9 +150,10 @@ async function getBunniAprs(
   recurPoolState: RecurPoolState,
   supplyBreakdown: BalanceOutput[],
   totalSupply: BigDecimal,
+  usdTvl: BigDecimal,
 ): Promise<AprOutput[]> {
   const rehypothecations = config.tokens.map((token) => token.hypothecation);
-  const aprs = await Promise.all(
+  const rehypothecationAprs = await Promise.all(
     rehypothecations.map(async (rehypothecation) => {
       if (!rehypothecation) {
         return BigDecimal(0);
@@ -152,34 +166,50 @@ async function getBunniAprs(
       throw new Error("Bad Hypothecation params");
     }),
   );
-
   const rehypothecationBalances = [
     bunniPoolState.reserve0.scaleDown(bunniPoolState.vault0Decimals),
     bunniPoolState.reserve1.scaleDown(bunniPoolState.vault1Decimals),
   ];
-  const totalBalances = [supplyBreakdown[0].native, supplyBreakdown[1].native];
-  const totalUsdBalances = [supplyBreakdown[0].usd, supplyBreakdown[1].usd];
+  // scaling rehypothecation apr to rehypothecated tvl
+  const rehypothecatedAprs = rehypothecationAprs
+    .map((apr, i) => {
+      const rehypothecation = rehypothecations[i];
+      const rehypothecatedBalance = rehypothecationBalances[i];
+      const totalBalance = supplyBreakdown[i].native;
+      const totalUsdBalance = supplyBreakdown[i].usd;
+      const rehypothecatedApr = apr
+        .times(rehypothecatedBalance)
+        .div(totalBalance);
+      const symbol = tokens[i].token.symbol;
+      const scaledApr = rehypothecatedApr.times(totalUsdBalance).div(usdTvl);
+      const metadataId = `${rehypothecation?.vaultType}_${symbol}`;
+      return {
+        aprType: "SINGLE",
+        apr: scaledApr.decimalPlaces(4).toNumber(),
+        aprMetadata: metadataId,
+      } as SingleAprOutput;
+    })
+    .filter((item) => item.apr !== 0);
 
-  const rehypothecatedAprs = aprs.map((apr, i) => {
-    const scaledApr = apr
-      .times(rehypothecationBalances[i])
-      .div(totalBalances[i]);
-    return scaledApr;
-  });
-
-  const totalApr = calculateWeightedAPR(totalUsdBalances, rehypothecatedAprs);
-  ctx.eventLogger.emit("apr_log", {
-    aprs: JSON.stringify(aprs),
-    rehypothecationBalances: JSON.stringify(rehypothecationBalances),
-    totalBalances: JSON.stringify(totalBalances),
-    totalUsdBalances: JSON.stringify(totalUsdBalances),
-    rehypothecatedAprs: JSON.stringify(rehypothecatedAprs),
-    totalApr: totalApr,
-  });
+  const tokenAprs = await Promise.all(
+    tokens.map((token) => getAPR(ctx, token)),
+  );
+  const tokenAprsScaled: AprOutput[] = tokenAprs
+    .map((apr, i) => {
+      const tokenUsd = supplyBreakdown[i].usd;
+      const scaledApr = apr.times(tokenUsd).div(usdTvl);
+      // const metadataId = getMetadataId(ctx, token)
+      const metadataId = supplyBreakdown[i].symbol;
+      return {
+        aprType: "SINGLE",
+        apr: scaledApr.decimalPlaces(4).toNumber(),
+        aprMetadata: metadataId,
+      } as SingleAprOutput;
+    })
+    .filter((item) => item.apr !== 0);
 
   const bunniPrice = await getOBunniPrice(ctx);
   const rewardRate = recurPoolState.rewardRate.scaleDown(24);
-  const usdTvl = supplyBreakdown[0].usd.plus(supplyBreakdown[1].usd);
   const stakedSupply = recurPoolState.totalSupply.scaleDown(
     config.bunniDecimals,
   );
@@ -190,47 +220,26 @@ async function getBunniAprs(
     .div(usdTvl)
     .times(100);
 
+  ctx.eventLogger.emit("apr_log", {
+    supplyBreakdown: JSON.stringify(supplyBreakdown),
+    rehypothecatedAprs: JSON.stringify(rehypothecatedAprs),
+    rehypothecationAprs: JSON.stringify(rehypothecationAprs),
+    rehypothecationBalances: JSON.stringify(rehypothecationBalances),
+    tokenAprs: JSON.stringify(tokenAprs),
+    tokenAprsScaled: JSON.stringify(tokenAprsScaled),
+    oBunniPrice: bunniPrice,
+    stakedSupply: stakedSupply,
+    rewardRate: rewardRate,
+    rewardApr: rewardApr,
+  });
+
   return [
     {
-      aprId: "supply",
-      apr: totalApr,
+      aprType: "SINGLE",
+      apr: rewardApr.decimalPlaces(4).toNumber(),
+      aprMetadata: AprMetaDataId.obunni,
     },
-    {
-      aprId: "reward",
-      apr: rewardApr,
-    },
+    ...tokenAprsScaled,
+    ...rehypothecatedAprs,
   ];
-}
-
-function calculateWeightedAPR(
-  balances: BigDecimal[],
-  aprs: BigDecimal[],
-): BigDecimal {
-  if (balances.length !== aprs.length) {
-    throw new Error(
-      "Bunni APR: Balances and APRs arrays must have the same length",
-    );
-  }
-
-  if (balances.length === 0) {
-    throw new Error("Bunni APR: Arrays cannot be empty");
-  }
-
-  const totalBalance = balances.reduce(
-    (sum, balance) => sum.plus(balance),
-    BigDecimal(0),
-  );
-
-  if (totalBalance.eq(0)) {
-    console.warn("Bunni APR: Total balance is zero");
-    return BigDecimal(0);
-  }
-
-  const weightedAPR = balances
-    .reduce((sum, balance, index) => {
-      return sum.plus(balance.times(aprs[index]));
-    }, BigDecimal(0))
-    .div(totalBalance);
-
-  return weightedAPR;
 }

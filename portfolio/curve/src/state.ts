@@ -13,12 +13,9 @@ import {
   SingleAprOutput,
 } from "@swell-network/swentio-utils/dist/apr/types.js";
 import { getAPR } from "@swell-network/swentio-utils/dist/apr/apr.js";
-import {
-  AprMetaDataId,
-  getMetadataId,
-} from "@swell-network/swentio-utils/dist/apr/metadata.js";
-import { aprTypes } from "@swell-network/swentio-utils";
+import { AprMetaDataId } from "@swell-network/swentio-utils/dist/apr/metadata.js";
 import { sumAprOutputArray } from "@swell-network/swentio-utils/dist/apr/sum.js";
+import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
 
 const config = configs[deploymentID];
 const tokens = config.tokens;
@@ -28,8 +25,7 @@ export async function getProtocolState(
   triggerEvent: string = "Transfer",
 ): Promise<PoolState> {
   const tokenPrices: BigDecimal[] = await Promise.all(
-    tokens.map((token) => BigDecimal(1)),
-    // tokens.map((token) => oracle.getUsdExchangeRate(ctx, token.token.address)),
+    tokens.map((token) => getUsdExchangeRate(ctx, token.token.address)),
   );
   const pool = getCurveStableSwapNGContractOnContext(ctx, config.poolAddress);
   const promises = [

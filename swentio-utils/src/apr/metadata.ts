@@ -14,6 +14,8 @@ const MANUAL_APR_METADATA_IDS = [
   "hypurr_lend",
   "hypurr_borrow",
   "bal_dex",
+  "obunni",
+  "bunni_dex",
   // Add more as needed
 ] as const;
 

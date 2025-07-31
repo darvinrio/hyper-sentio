@@ -1,5 +1,8 @@
 import { EthContext } from "@sentio/sdk/eth";
-import { MAINNET_TOKEN_ADDRESSES } from "../../shared/constants.js";
+import {
+  HYPEREVM_TOKEN_ADDRESSES,
+  MAINNET_TOKEN_ADDRESSES,
+} from "../../shared/constants.js";
 import { TokenOracleStrategy } from "../types.js";
 import { BigDecimal } from "@sentio/sdk";
 import { FallthroughError } from "../../shared/error.js";
@@ -22,6 +25,27 @@ export class FixedRateOracleStrategy implements TokenOracleStrategy {
         value: 0.000012,
         baseAsset: "ETH",
         validUntil: 1750000000, // Example: valid until this UNIX time (seconds)
+      },
+    ],
+    [
+      HYPEREVM_TOKEN_ADDRESSES.USDT0,
+      {
+        value: 1,
+        baseAsset: "USD",
+      },
+    ],
+    [
+      MAINNET_TOKEN_ADDRESSES.USDT,
+      {
+        value: 1,
+        baseAsset: "USD",
+      },
+    ],
+    [
+      HYPEREVM_TOKEN_ADDRESSES.USDXL,
+      {
+        value: 1,
+        baseAsset: "USD",
       },
     ],
     // ...add more tokens if needed
