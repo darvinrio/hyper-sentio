@@ -5,7 +5,7 @@ import {
   PointInfo,
 } from "@swell-network/swentio-utils/dist/shared/types.js";
 
-export type Id = "pendlelp_rsweth_20260626_1" | "pendlelp_hwhlp_20260925_1";
+export type Id = "pendlelp_hwhlp_20260925_1";
 
 export interface PendleConfig {
   network: EthChainId;
