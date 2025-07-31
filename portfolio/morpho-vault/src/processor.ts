@@ -3,10 +3,12 @@ import { EthContext, isNullAddress } from "@sentio/sdk/eth";
 
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
-import { ERC20State, GroupedPoints, PointOutput } from "./types.js";
+import { ERC20State } from "./types.js";
 import { Account } from "./schema/schema.js";
 import { getProtocolState } from "./state.js";
 import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
+import { PointOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
+import { groupAndSumPoints } from "@swell-network/swentio-utils/dist/shared/utils.js";
 
 const config = configs[deploymentID];
 
@@ -130,11 +132,17 @@ async function processAccount(
       .times(baseRatePerHour)
       .times(multiplier);
 
+    const pointSpeed = newBalance
+      .times(baseRatePerHour)
+      .times(multiplier)
+      .div(3600); // convert 1 hour point to 1 second point
+
     return {
       campaignId,
       pointId,
       pointSeconds,
       pointsEarned,
+      pointSpeed,
       calcStartTimestamp,
       calcEndTimestamp,
     };
@@ -154,26 +162,4 @@ async function processAccount(
     balanceHours,
     newBalanceUSD,
   });
-}
-
-function groupAndSumPoints(points: PointOutput[]): GroupedPoints[] {
-  const groupedMap = new Map<string, GroupedPoints>();
-
-  points.forEach((point) => {
-    const key = `${point.pointId}`;
-
-    if (groupedMap.has(key)) {
-      const existing = groupedMap.get(key)!;
-      existing.totalPointsEarned = existing.totalPointsEarned.plus(
-        point.pointsEarned,
-      );
-    } else {
-      groupedMap.set(key, {
-        pointId: point.pointId,
-        totalPointsEarned: point.pointsEarned,
-      });
-    }
-  });
-
-  return Array.from(groupedMap.values());
 }

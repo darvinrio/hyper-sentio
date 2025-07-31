@@ -16,6 +16,11 @@ const MANUAL_APR_METADATA_IDS = [
   "bal_dex",
   "obunni",
   "bunni_dex",
+  "morpho_borrow",
+  "morpho_supply",
+  "timeswap_borrow",
+  "timeswap_supply",
+  "kitten_dex",
   // Add more as needed
 ] as const;
 
