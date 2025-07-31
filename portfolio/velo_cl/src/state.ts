@@ -6,10 +6,7 @@ import { tickToPrice } from "@uniswap/v3-sdk";
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import { BalanceOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
-import {
-  SingleAprOutput,
-  TotalAprOutput,
-} from "@swell-network/swentio-utils/dist/apr/types.js";
+import { SingleAprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
 import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
 import { getAPR } from "@swell-network/swentio-utils/dist/apr/apr.js";
 import { bigD2Num } from "@swell-network/swentio-utils/dist/apr/utils.js";
@@ -156,7 +153,7 @@ async function get24HourFees(ctx: EthContext): Promise<BigDecimal> {
   return last24HourSwapFees;
 }
 
-async function getTokenExchangeRates(
+export async function getTokenExchangeRates(
   ctx: EthContext,
 ): Promise<[BigDecimal, BigDecimal]> {
   const tokenPrices = await Promise.all([
