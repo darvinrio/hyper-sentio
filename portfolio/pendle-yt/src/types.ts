@@ -2,7 +2,7 @@ import { BigDecimal } from "@sentio/sdk";
 import { EthChainId } from "@sentio/sdk/eth";
 import { PointInfo } from "@swell-network/swentio-utils/dist/shared/types.js";
 
-export type Id = "pendleyt_rsweth_20260626_1" | "pendleyt_hwhlp_20260925_1";
+export type Id = "pendleyt_hwhlp_20260925_1";
 
 export interface PendleConfig {
   network: EthChainId;
