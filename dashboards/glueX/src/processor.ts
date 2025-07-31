@@ -2,7 +2,7 @@ import { EthChainId, EthContext } from "@sentio/sdk/eth";
 import { GLUEX_HYPEREVM, GLUEX_HYPEREVM_PID } from "./constants.js";
 import { GlueXRouterProcessor, RoutedEvent } from "./types/eth/gluexrouter.js";
 import { Counter } from "@sentio/sdk";
-import { token } from "@sentio/sdk/utils";
+import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
 
 const hwHLPGlueXFilter =
   GlueXRouterProcessor.filters.Routed(GLUEX_HYPEREVM_PID);
@@ -37,9 +37,13 @@ async function handleRouted(event: RoutedEvent, ctx: EthContext) {
     ...event.args
   })
 
-  const tokenInfo = await token.getERC20TokenInfo(ctx, inputToken)
+  const inputERC20 = getERC20ContractOnContext(ctx, inputToken)
+  const [inputDecimals, inputSymbol] = await Promise.all([
+    inputERC20.decimals(),
+    inputERC20.symbol(),
+  ])
 
-  hwHLPVol.add(ctx, finalOutputAmount.scaleDown(6).toNumber(), {token: inputToken, symbol: tokenInfo.symbol})
-  hwhlpFee.add(ctx, partnerShare.scaleDown(6).toNumber(), {token: inputToken, symbol: tokenInfo.symbol})
-  inputVol.add(ctx, partnerShare.scaleDown(tokenInfo.decimal).toNumber(), {token: inputToken, symbol: tokenInfo.symbol})
+  hwHLPVol.add(ctx, finalOutputAmount.scaleDown(6).toNumber(), {token: inputToken, symbol: inputSymbol})
+  hwhlpFee.add(ctx, partnerShare.scaleDown(6).toNumber(), {token: inputToken, symbol: inputSymbol})
+  inputVol.add(ctx, partnerShare.scaleDown(inputDecimals).toNumber(), {token: inputToken, symbol: inputSymbol})
 }
