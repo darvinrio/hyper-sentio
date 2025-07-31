@@ -1,10 +1,12 @@
-import { EthContext, isNullAddress } from "@sentio/sdk/eth";
+import { EthContext } from "@sentio/sdk/eth";
 import { BigDecimal } from "@sentio/sdk";
-import { AprOutput, BalanceOutput, ERC20State } from "./types.js";
+import { ERC20State } from "./types.js";
 import { deploymentID } from "./deployment.js";
 import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
 import { configs } from "./config.js";
 import { getYTPrice } from "./pendle_utils.js";
+import { BalanceOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
+import { TotalAprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
 
 const config = configs[deploymentID];
 
@@ -32,12 +34,12 @@ export async function getProtocolState(
   const supplyBreakdown: BalanceOutput[] = [
     {
       token: config.YT,
-      symbol: "YT",
+      symbol: `YT ${config.symbol}`,
       native: totalSupply,
       usd: ytUsdBalance,
     },
   ];
-  const apr: AprOutput[] = [];
+  const apr: TotalAprOutput[] = [];
   ctx.eventLogger.emit("protocol_state", {
     triggerEvent,
     // protocol status
@@ -46,6 +48,7 @@ export async function getProtocolState(
     exchangeRate: ytSYRatio,
     rateLastUpdatedAt: BigInt(currentTimestamp),
     apr: JSON.stringify(apr),
+    aprBreakdown: JSON.stringify([]),
     // earnAPI
     supplyUsd: ytUsdBalance,
   });

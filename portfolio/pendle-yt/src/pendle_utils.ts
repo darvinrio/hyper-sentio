@@ -4,8 +4,11 @@ import { BigDecimal } from "@sentio/sdk";
 import { deploymentID } from "./deployment.js";
 import { getPendleMarketV3ContractOnContext } from "./types/eth/pendlemarketv3.js";
 import { MarketDataPoint } from "./schema/schema.js";
-import { formatUnixTimestamp, getStartOfHourTimestamp } from "./time.js";
 import { configs } from "./config.js";
+import {
+  formatUnixTimestamp,
+  getStartOfHourTimestamp,
+} from "@swell-network/swentio-utils/dist/shared/utils.js";
 
 const pendleConfig = configs[deploymentID];
 const oneHour = 60n * 60n * 1000n; // in milliseconds
