@@ -37,19 +37,19 @@ export class HWHLPStrategy implements TokenAPRStrategy {
     [
       MAINNET_TOKEN_ADDRESSES.HWHYPE,
       {
-        accountant: EARN_ACCOUNTANTS.HWHLP,
+        accountant: EARN_ACCOUNTANTS.HWHYPE,
         decimals: 18,
-        startDate: new Date("2025-06-24"),
-        startRate: BigDecimal(1.00273),
+        startDate: new Date("2025-07-31"),
+        startRate: BigDecimal(1),
       },
     ],
     [
       HYPEREVM_TOKEN_ADDRESSES.HWHYPE,
       {
-        accountant: EARN_ACCOUNTANTS.HWHLP,
+        accountant: EARN_ACCOUNTANTS.HWHYPE,
         decimals: 18,
-        startDate: new Date("2025-06-24"),
-        startRate: BigDecimal(1.00273),
+        startDate: new Date("2025-07-31"),
+        startRate: BigDecimal(1),
       },
     ],
   ]);
