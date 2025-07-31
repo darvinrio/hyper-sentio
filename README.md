@@ -8,10 +8,12 @@ It uses `@swell-network/swentio-utils`: a shared utility package providing Senti
 ```sh
 repo-root/
 │
-├── portfolio/           \# Core (non-dim) yield processors
+├── dashboards/          \# Standalone processors
+│   └── glueX/...
+├── portfolio/           \# Hyperwave portfolio processors
 │   └── balancer/...
-├── yield/               \# All dim-* style processors
-│   └── dim-upshift/...
+├── yield/               \# Dimensional yield processors
+│   └── upshift/...
 ├── swentio-utils/       \# Reusable helpers, constants, types
 │
 ├── upload.sh            \# Script to build/upload indexers
