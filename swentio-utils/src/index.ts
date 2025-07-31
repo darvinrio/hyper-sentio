@@ -12,4 +12,5 @@ export * as priceHelpers from "./prices/helpers.js";
 export * as apr from "./apr/apr.js";
 export * as aprTypes from "./apr/types.js";
 export * as aprSum from "./apr/sum.js";
+export * as aprUtils from "./apr/utils.js";
 export * as aprMetadata from "./apr/metadata.js";

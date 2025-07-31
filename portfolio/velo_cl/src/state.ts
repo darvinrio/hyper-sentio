@@ -5,7 +5,13 @@ import { BigDecimal } from "@sentio/sdk";
 import { tickToPrice } from "@uniswap/v3-sdk";
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
-import { AprOutput, BalanceOutput } from "./types.js";
+import { BalanceOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
+import { SingleAprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
+import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
+import { getAPR } from "@swell-network/swentio-utils/dist/apr/apr.js";
+import { bigD2Num } from "@swell-network/swentio-utils/dist/apr/utils.js";
+import { AprMetaDataId } from "@swell-network/swentio-utils/dist/apr/metadata.js";
+import { sumAprOutputArray } from "@swell-network/swentio-utils/dist/apr/sum.js";
 
 const config = configs[deploymentID];
 
@@ -30,6 +36,20 @@ export async function updatePoolState(
 
   const tokens = [config.token0, config.token1];
   const tokenPrices = await getTokenExchangeRates(ctx);
+  const tokenAprs = await getTokenAprs(ctx);
+  const tokenAprOutputs: SingleAprOutput[] = tokenAprs
+    .map((tokenApr, i) => {
+      const metadata: AprMetaDataId =
+        i === 0
+          ? (config.token0.token.symbol ?? "")
+          : (config.token1.token.symbol ?? "");
+      return {
+        aprType: "SINGLE" as const,
+        aprMetadata: metadata,
+        apr: bigD2Num(tokenApr),
+      };
+    })
+    .filter((item) => item.apr !== 0);
 
   const newState = new ProtocolState({
     id: "latest",
@@ -66,13 +86,14 @@ export async function updatePoolState(
   });
 
   const last24HourFeesUSD = await get24HourFees(ctx);
-  const apr = last24HourFeesUSD.div(usdTvl).times(365 * 100);
-  const aprs: AprOutput[] = [
-    {
-      aprId: "supply",
-      apr: apr,
-    },
-  ];
+  const dexApr = last24HourFeesUSD.div(usdTvl).times(365 * 100);
+  const DexAprOutput: SingleAprOutput = {
+    aprType: "SINGLE",
+    aprMetadata: AprMetaDataId.kitten_dex,
+    apr: dexApr.decimalPlaces(4).toNumber(),
+  };
+  const aprs = [DexAprOutput, ...tokenAprOutputs];
+  const totalApr = sumAprOutputArray(aprs);
   const rateLastUpdatedAt = BigInt(ctx.timestamp.getTime());
 
   ctx.eventLogger.emit("protocol_state", {
@@ -82,7 +103,8 @@ export async function updatePoolState(
     token1balance: newState.balance1,
     supplyBreakdown: JSON.stringify(supplyBreakdown),
     supplyUsd: usdTvl,
-    apr: JSON.stringify(aprs),
+    aprBreakdown: JSON.stringify(aprs),
+    aprTotal: JSON.stringify(totalApr),
     rateLastUpdatedAt,
     dailyFeesUSD: last24HourFeesUSD,
     activeTick: newState.activeTick,
@@ -134,10 +156,19 @@ async function get24HourFees(ctx: EthContext): Promise<BigDecimal> {
 export async function getTokenExchangeRates(
   ctx: EthContext,
 ): Promise<[BigDecimal, BigDecimal]> {
-  // const tokenPrices = await Promise.all([
-  //   oracle.getUsdExchangeRate(ctx, config.token0.token.address),
-  //   oracle.getUsdExchangeRate(ctx, config.token1.token.address),
-  // ]);
-  const tokenPrices: [BigDecimal, BigDecimal] = [BigDecimal(1), BigDecimal(1)];
+  const tokenPrices = await Promise.all([
+    getUsdExchangeRate(ctx, config.token0.token.address),
+    getUsdExchangeRate(ctx, config.token1.token.address),
+  ]);
   return tokenPrices;
+}
+
+async function getTokenAprs(
+  ctx: EthContext,
+): Promise<[BigDecimal, BigDecimal]> {
+  const tokenAprs = await Promise.all([
+    getAPR(ctx, config.token0),
+    getAPR(ctx, config.token1),
+  ]);
+  return tokenAprs;
 }

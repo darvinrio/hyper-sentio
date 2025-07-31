@@ -3,12 +3,18 @@ import { BigDecimal } from "@sentio/sdk";
 
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
-import { BalanceOutput, PoolState } from "./types.js";
+import { PoolState } from "./types.js";
 import { PositionType } from "./schema/schema.js";
 import { getPendleMarketV3ContractOnContext } from "./types/eth/pendlemarketv3.js";
 import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
 import { getPendleApr, getPTRate } from "./pendle_utils.js";
-import { AprOutput, sumAprOutputArray, TotalAprOutput } from "./sum.js";
+import { BalanceOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
+import {
+  AprOutput,
+  TotalAprOutput,
+} from "@swell-network/swentio-utils/dist/apr/types.js";
+import { sumAprOutputArray } from "@swell-network/swentio-utils/dist/apr/sum.js";
+import { bigD2Num } from "@swell-network/swentio-utils/dist/apr/utils.js";
 
 const config = configs[deploymentID];
 
@@ -123,19 +129,19 @@ export async function getProtocolState(
     {
       aprType: "SINGLE",
       aprMetadata: `pendleSy_${config.underlyingSymbol}`,
-      apr: syScaledUnderlyingApy.times(100).decimalPlaces(4).toNumber(),
+      apr: bigD2Num(syScaledUnderlyingApy.times(100)),
     },
     {
       aprType: "SINGLE",
       aprMetadata: `pendlePt_${config.underlyingSymbol}`,
-      apr: ptScaledImpliedApy.times(100).decimalPlaces(4).toNumber(),
+      apr: bigD2Num(ptScaledImpliedApy.times(100)),
     },
     {
       aprType: "RANGE",
       aprMetadata: "pendle",
       apr: [
-        baseLpRewardApy.times(100).decimalPlaces(4).toNumber(),
-        maxLpRewardApy.times(100).decimalPlaces(4).toNumber(),
+        bigD2Num(baseLpRewardApy.times(100)),
+        bigD2Num(maxLpRewardApy.times(100)),
       ],
     },
   ];
@@ -158,7 +164,7 @@ export async function getProtocolState(
     supplyBreakdown: JSON.stringify(poolState.supplyBreakdown),
     exchangeRate,
     rateLastUpdatedAt,
-    apr: JSON.stringify([apr]),
+    apr: JSON.stringify(apr),
     aprBreakdown: JSON.stringify(multiApr),
     // earnAPI
     supplyUsd: usdTvl,
@@ -262,7 +268,7 @@ function logOthers(
       supplyBreakdown: JSON.stringify(balanceBreakdown),
       exchangeRate,
       rateLastUpdatedAt,
-      apr: JSON.stringify([apr]),
+      apr: JSON.stringify(apr),
       aprBreakdown: JSON.stringify(scaledMultiApr),
       //   tokenPrices: JSON.stringify(poolState.usdPrices),
       //   tokenToSupplyRatios: JSON.stringify(poolState.tokenToSupplyRatios),

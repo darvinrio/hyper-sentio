@@ -1,12 +1,18 @@
 import { EthContext, isNullAddress } from "@sentio/sdk/eth";
 import { BigDecimal } from "@sentio/sdk";
-import { AprOutput, BalanceOutput, ERC20State } from "./types.js";
+import { ERC20State } from "./types.js";
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
 import { getMorphoContractOnContext } from "./types/eth/morpho.js";
 import { getAdaptiveCurveIrmContractOnContext } from "./types/eth/adaptivecurveirm.js";
 import { wTaylorCompounded } from "./morphoUtils.js";
+import { BalanceOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
+import { SingleAprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
+import { AprMetaDataId } from "@swell-network/swentio-utils/dist/apr/metadata.js";
+import { bigD2Num } from "@swell-network/swentio-utils/dist/apr/utils.js";
+import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
+import { sumAprOutputArray } from "@swell-network/swentio-utils/dist/apr/sum.js";
 
 const config = configs[deploymentID];
 
@@ -68,13 +74,6 @@ export async function getProtocolState(
     throw e;
   }
 
-  const supplyAprOutput: AprOutput[] = [
-    {
-      aprId: "supply",
-      apr: supplyAPY,
-    },
-  ];
-
   // VAULT position
   const { supplyShares, borrowShares, collateral } = await morphoBlue.position(
     marketId,
@@ -83,7 +82,7 @@ export async function getProtocolState(
   const supplyBalance = supplyShares
     .scaleDown(loanDecimals + 6)
     .times(supplyToSharesRatio);
-  const vaultSupply = await (
+  const vaultSupply = (
     await getERC20ContractOnContext(ctx, config.tokenAddress).totalSupply()
   ).scaleDown(config.decimals);
   const newRatio = supplyBalance.div(vaultSupply);
@@ -97,6 +96,21 @@ export async function getProtocolState(
     },
   ];
 
+  const scaledSupplyApy = supplyAPY.times(newRatio);
+
+  const supplyAprOutput: SingleAprOutput = {
+    aprType: "SINGLE",
+    aprMetadata: AprMetaDataId.morpho_supply,
+    apr: bigD2Num(scaledSupplyApy),
+  };
+  const tokenApr: SingleAprOutput = {
+    aprType: "SINGLE",
+    aprMetadata: config.supplyToken.symbol!,
+    apr: bigD2Num(await getUsdExchangeRate(ctx, config.supplyToken)),
+  };
+  const aprs = [supplyAprOutput, tokenApr].filter((item) => item.apr !== 0);
+  const totalApr = sumAprOutputArray(aprs);
+
   ctx.eventLogger.emit("protocol_state", {
     triggerEvent,
     // protocol status
@@ -104,7 +118,8 @@ export async function getProtocolState(
     supplyBreakdown: JSON.stringify(supplyBreakdown),
     exchangeRate: newRatio,
     rateLastUpdatedAt: BigInt(currentTimestamp),
-    apr: JSON.stringify(supplyAprOutput),
+    aprTotal: JSON.stringify(totalApr),
+    aprBreakdown: JSON.stringify(aprs),
     // earnAPI
     supplyUsd: supplyBalance,
   });

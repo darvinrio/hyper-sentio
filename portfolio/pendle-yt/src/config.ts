@@ -13,7 +13,7 @@ export const configs: Record<Id, PendleConfig> = {
     UNDERLYING: constants.MAINNET_TOKEN_ADDRESSES.RSWETH,
     startBlock: 22681063,
     expiry: 1782345600000,
-    symbol: "LP rswETH 26 Jun 2026",
+    symbol: "rswETH 26 Jun 2026",
     decimals: 18,
     penpie: {
       proxy: "0x6E799758CEE75DAe3d84e09D40dc416eCf713652",
@@ -63,7 +63,7 @@ export const configs: Record<Id, PendleConfig> = {
     UNDERLYING: "0x9FD7466f987Fd4C45a5BBDe22ED8aba5BC8D72d1",
     startBlock: 22979965,
     expiry: 1758758400000,
-    symbol: "LP hwHLP 25 Sep 2026",
+    symbol: "hwHLP 25 Sep 2026",
     decimals: 6,
     penpie: {
       proxy: "0x6E799758CEE75DAe3d84e09D40dc416eCf713652",

@@ -3,11 +3,13 @@ import { deploymentID } from "./deployment.js";
 import { EthContext, isNullAddress } from "@sentio/sdk/eth";
 import { PositionState, PositionType } from "./schema/schema.js";
 import { BigDecimal } from "@sentio/sdk";
-import { GroupedPoints, PointOutput, PoolState } from "./types.js";
+import { PoolState } from "./types.js";
 import { ERC20Processor } from "@sentio/sdk/eth/builtin";
 import { EquilibriaBaseRewardPoolV2Processor } from "./types/eth/equilibriabaserewardpoolv2.js";
 import { getProtocolState } from "./state.js";
 import { PendleMarketV3Processor } from "./types/eth/pendlemarketv3.js";
+import { groupAndSumPoints } from "@swell-network/swentio-utils/dist/shared/utils.js";
+import { PointOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
 
 const config = configs[deploymentID];
 
@@ -274,32 +276,6 @@ function processPosition(
     newBalanceUSD: newBalanceUSD,
     newBalanceBreakDown: JSON.stringify(balanceBreakdown),
   });
-}
-
-function groupAndSumPoints(points: PointOutput[]): GroupedPoints[] {
-  const groupedMap = new Map<string, GroupedPoints>();
-
-  points.forEach((point) => {
-    const key = `${point.pointId}`;
-
-    if (groupedMap.has(key)) {
-      const existing = groupedMap.get(key)!;
-      existing.totalPointsEarned = existing.totalPointsEarned.plus(
-        point.pointsEarned,
-      );
-      existing.totalPointSpeed = existing.totalPointSpeed.plus(
-        point.pointSpeed,
-      );
-    } else {
-      groupedMap.set(key, {
-        pointId: point.pointId,
-        totalPointsEarned: point.pointsEarned,
-        totalPointSpeed: point.pointSpeed,
-      });
-    }
-  });
-
-  return Array.from(groupedMap.values());
 }
 
 function isProtocolAddress(address: string): boolean {

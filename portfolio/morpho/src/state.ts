@@ -8,8 +8,13 @@ import {
 } from "./types/eth/morpho.js";
 import { isNullAddress } from "@sentio/sdk/eth";
 import { getAdaptiveCurveIrmContractOnContext } from "./types/eth/adaptivecurveirm.js";
-import { AprOutput, BalanceOutput } from "./types.js";
 import { wTaylorCompounded } from "./morphoUtils.js";
+import { BalanceOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
+import { AprMetaDataId } from "@swell-network/swentio-utils/dist/apr/metadata.js";
+import { SingleAprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
+import { bigD2Num } from "@swell-network/swentio-utils/dist/apr/utils.js";
+import { getAPR } from "@swell-network/swentio-utils/dist/apr/apr.js";
+import { sumAprOutputArray } from "@swell-network/swentio-utils/dist/apr/sum.js";
 
 const config = configs[deploymentID];
 
@@ -94,16 +99,40 @@ export async function getProtocolState(
     throw e;
   }
 
-  const supplyAprOutput: AprOutput[] = [
+  const [collateralTokenApr, supplyTokenApr] = await Promise.all([
+    getAPR(ctx, config.collateral),
+    getAPR(ctx, config.supply),
+  ]);
+
+  const supplyAprs: SingleAprOutput[] = [
     {
-      aprId: "supply",
-      apr: supplyAPY,
+      aprType: "SINGLE",
+      aprMetadata: AprMetaDataId.morpho_supply,
+      apr: bigD2Num(supplyAPY),
+    },
+    {
+      aprType: "SINGLE",
+      aprMetadata: config.supply.token.symbol ?? "",
+      apr: bigD2Num(supplyTokenApr),
     },
   ];
-  const borrowAprOutput: AprOutput[] = [
+  const borrowAprs: SingleAprOutput[] = [
     {
-      aprId: "borrow",
-      apr: borrowAPY,
+      aprType: "SINGLE",
+      aprMetadata: AprMetaDataId.morpho_borrow,
+      apr: bigD2Num(borrowAPY.negated()),
+    },
+    {
+      aprType: "SINGLE",
+      aprMetadata: config.loan.token.symbol ?? "",
+      apr: bigD2Num(supplyTokenApr.negated()),
+    },
+  ];
+  const collateralAprs: SingleAprOutput[] = [
+    {
+      aprType: "SINGLE",
+      aprMetadata: config.collateral.token.symbol ?? "",
+      apr: bigD2Num(collateralTokenApr),
     },
   ];
 
@@ -150,7 +179,8 @@ export async function getProtocolState(
     supplyBreakdown: JSON.stringify(collateralBreakdown),
     exchangeRate: BigDecimal(1),
     rateLastUpdatedAt: BigInt(currentTimestamp),
-    apr: JSON.stringify([]),
+    apr: JSON.stringify(collateralAprs),
+    aprTotal: JSON.stringify(sumAprOutputArray(collateralAprs)),
     // earnAPI
     supplyUsd: newtotalCollateral,
   });
@@ -163,7 +193,8 @@ export async function getProtocolState(
     supplyBreakdown: JSON.stringify(borrowBreakdown),
     exchangeRate: loanToSharesRatio,
     rateLastUpdatedAt: BigInt(currentTimestamp),
-    apr: JSON.stringify(borrowAprOutput),
+    aprBreakdown: JSON.stringify(borrowAprs),
+    aprTotal: JSON.stringify(sumAprOutputArray(borrowAprs)),
     // earnAPI
     supplyUsd: totalBorrow,
   });
@@ -176,7 +207,8 @@ export async function getProtocolState(
     supplyBreakdown: JSON.stringify(supplyBreakdown),
     exchangeRate: supplyToSharesRatio,
     rateLastUpdatedAt: BigInt(currentTimestamp),
-    apr: JSON.stringify(supplyAprOutput),
+    aprBreakdown: JSON.stringify(supplyAprs),
+    aprTotal: JSON.stringify(sumAprOutputArray(supplyAprs)),
     // earnAPI
     supplyUsd: totalSupply,
   });
