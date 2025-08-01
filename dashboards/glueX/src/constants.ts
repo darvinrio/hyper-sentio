@@ -8,10 +8,12 @@ export const START_BLOCK = 9601800;
 const ADDRESS_TO_SYMBOL = Object.fromEntries(
   Object.entries(HYPEREVM_TOKEN_ADDRESSES).map(([symbol, address]) => [
     address.toLowerCase(),
-    symbol
-  ])
+    symbol,
+  ]),
 );
 
-export const getTokenSymbolByAddress = (address: string): string | undefined => {
+export const getTokenSymbolByAddress = (
+  address: string,
+): string | undefined => {
   return ADDRESS_TO_SYMBOL[address.toLowerCase()];
 };
