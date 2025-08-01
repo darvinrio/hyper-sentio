@@ -33,7 +33,10 @@ export async function getProtocolState(
 
   let supplyAPR = BigDecimal(0);
   let borrowAPR = BigDecimal(0);
-  if (vaultInfo.irmInfo) {
+  if (
+    vaultInfo.irmInfo &&
+    !isNullAddress(vaultInfo.irmInfo.interestRateModel)
+  ) {
     supplyAPR = vaultInfo.irmInfo.interestRateInfo[0].supplyAPY.scaleDown(25);
     borrowAPR = vaultInfo.irmInfo.interestRateInfo[0].borrowAPY.scaleDown(25);
   }
