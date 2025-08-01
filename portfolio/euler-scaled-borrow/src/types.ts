@@ -9,6 +9,7 @@ export interface EulerConfig {
   network: EthChainId;
   vaultAddress: string;
   vaultDecimals: number;
+  debtAddress: string;
   symbol: string;
   startBlock: number;
   points: PointInfo[];

@@ -3,14 +3,12 @@ import { BigDecimal } from "@sentio/sdk";
 import { ERC20State } from "./types.js";
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
-import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
 import { BalanceOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
 import { SingleAprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
 import { AprMetaDataId } from "@swell-network/swentio-utils/dist/apr/metadata.js";
 import { bigD2Num } from "@swell-network/swentio-utils/dist/apr/utils.js";
 import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
 import { sumAprOutputArray } from "@swell-network/swentio-utils/dist/apr/sum.js";
-import { EULER_HELPERS } from "@swell-network/swentio-utils/dist/shared/constants.js";
 import { getEulerLensContractOnContext } from "./types/eth/eulerlens.js";
 import { getAPR } from "@swell-network/swentio-utils/dist/apr/apr.js";
 
