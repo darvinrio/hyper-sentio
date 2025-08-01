@@ -2,6 +2,7 @@ import {
   FRAXLEND_PAIRS,
   HYPEREVM_TOKEN_ADDRESSES,
   MAINNET_TOKEN_ADDRESSES,
+  PENDLE_PTS,
 } from "./constants.js";
 import { Token } from "@uniswap/sdk-core";
 
@@ -27,14 +28,21 @@ export type HyperEvmTokens =
   | "USDT0"
   | "HWHLP"
   | "USDXL"
-  | "HWHYPE";
+  | "HWHYPE"
+  | "HWHLP_25_SEP_2025";
 export const HYPER_EVM_TOKENS: Record<HyperEvmTokens, Token> = {
   USDE: new Token(999, HYPEREVM_TOKEN_ADDRESSES.USDE, 18, "USDe"),
   USDT0: new Token(999, HYPEREVM_TOKEN_ADDRESSES.USDT0, 6, "USDT0"),
   HWHLP: new Token(999, HYPEREVM_TOKEN_ADDRESSES.HWHLP, 6, "hwHLP"),
   USDHL: new Token(999, HYPEREVM_TOKEN_ADDRESSES.USDHL, 6, "USDhl"),
   USDXL: new Token(999, HYPEREVM_TOKEN_ADDRESSES.USDXL, 18, "USDXL"),
-  HWHYPE: new Token(999, HYPEREVM_TOKEN_ADDRESSES.HWHYPE, 16, "hwHYPE"),
+  HWHYPE: new Token(999, HYPEREVM_TOKEN_ADDRESSES.HWHYPE, 18, "hwHYPE"),
+  HWHLP_25_SEP_2025: new Token(
+    999,
+    PENDLE_PTS.HWHLP_25_SEP_2025,
+    6,
+    "PT-HWHLP",
+  ),
 };
 
 export type FraxlendPairTokens = "HYUSDT";

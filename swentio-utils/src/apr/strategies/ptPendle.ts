@@ -17,7 +17,7 @@ export class PtPendleAprStrategy implements TokenAPRStrategy {
     Object.values(pendleConfigs).map((config) => [
       config.PT,
       {
-        config: config
+        config: config,
       },
     ]),
   );
@@ -32,7 +32,7 @@ export class PtPendleAprStrategy implements TokenAPRStrategy {
     decimals: number,
   ): Promise<BigDecimal> {
     const { config } = this.ptToConfig.get(token)!;
-    const aprs = await getPendleApr(ctx, config, '')
-    return BigDecimal(aprs.impliedApy)
+    const aprs = await getPendleApr(ctx, config, "");
+    return BigDecimal(aprs.impliedApy);
   }
 }
