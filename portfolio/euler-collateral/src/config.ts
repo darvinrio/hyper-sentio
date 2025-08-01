@@ -6,11 +6,12 @@ import { HWHLP_CAMPAIGN } from "@swell-network/swentio-utils/dist/shared/points.
 export const configs: Record<Id, EulerConfig> = {
   euler_col_hwhlp_1: {
     network: EthChainId.ETHEREUM,
-    vaultAddress: "0x4f36Bebf5dDb4b804F9C72644aEe82BAd165BFfc", 
+    vaultAddress: "0x4f36Bebf5dDb4b804F9C72644aEe82BAd165BFfc",
     symbol: "hwHLP",
-    vaultDecimals: 18,
+    vaultDecimals: 6,
     startBlock: 23027602,
     underlying: HYPER_EVM_TOKENS.HWHLP,
+    vaultLens: "0x079FA5cdE9c9647D26E79F3520Fbdf9dbCC0E45e",
     // points: [],
     points: [
       HWHLP_CAMPAIGN(),

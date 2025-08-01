@@ -34,7 +34,7 @@ export async function getOwner(
 ): Promise<string> {
   const owner = await getEVCContractOnContext(
     ctx,
-    constants.EULER_HELPERS.EVC,
+    "0x0C9a3dd6b8F28529d72d7f9cE918D493519EE383",
   ).getAccountOwner(address);
 
   if (isNullAddress(owner)) {

@@ -13,6 +13,7 @@ export interface EulerConfig {
   startBlock: number;
   points: PointInfo[];
   underlying: Token;
+  vaultLens: string;
 }
 
 // ERC20 State

@@ -22,12 +22,14 @@ export async function getProtocolState(
 ): Promise<ERC20State> {
   const currentTimestamp = ctx.timestamp.getTime();
 
-  let lens = EULER_HELPERS.LENS;
+  let lens = config.vaultLens;
   const eulerLens = getEulerLensContractOnContext(ctx, lens);
   const vaultInfo = await eulerLens.getVaultInfoFull(config.vaultAddress);
   const vaultSupply = vaultInfo.totalShares.scaleDown(config.vaultDecimals);
   const vaultBalance = vaultInfo.totalAssets.scaleDown(config.vaultDecimals);
-  const ratio = vaultBalance.div(vaultSupply)
+  const ratio = vaultSupply.eq(0)
+    ? BigDecimal(0)
+    : vaultBalance.div(vaultSupply);
 
   let supplyAPR = BigDecimal(0);
   let borrowAPR = BigDecimal(0);
@@ -35,7 +37,7 @@ export async function getProtocolState(
     supplyAPR = vaultInfo.irmInfo.interestRateInfo[0].supplyAPY.scaleDown(25);
     borrowAPR = vaultInfo.irmInfo.interestRateInfo[0].borrowAPY.scaleDown(25);
   }
-  const underlyingApr = await getAPR(ctx, config.underlying)
+  const underlyingApr = await getAPR(ctx, config.underlying);
   const underlyingPrice = await getUsdExchangeRate(ctx, config.underlying);
 
   const supplyBreakdown: BalanceOutput[] = [
@@ -51,13 +53,13 @@ export async function getProtocolState(
     {
       apr: bigD2Num(supplyAPR),
       aprMetadata: AprMetaDataId.euler_supply,
-      aprType: "SINGLE" as const
-    }, 
+      aprType: "SINGLE" as const,
+    },
     {
       apr: bigD2Num(underlyingApr),
       aprMetadata: config.symbol,
-      aprType: "SINGLE" as const
-    }
+      aprType: "SINGLE" as const,
+    },
   ].filter((item) => item.apr !== 0);
   const totalApr = sumAprOutputArray(aprs);
 

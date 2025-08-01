@@ -9,6 +9,7 @@ import { getProtocolState } from "./state.js";
 import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
 import { PointOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
 import { groupAndSumPoints } from "@swell-network/swentio-utils/dist/shared/utils.js";
+import { findSubAccountId, getOwner } from "./eulerUtils.js";
 
 const config = configs[deploymentID];
 
@@ -45,6 +46,7 @@ async function updateAllAccounts(ctx: EthContext, triggerEvent: string) {
   accounts.map(async (account) => {
     const newAccount = new Account({
       id: account.id,
+      owner: account.owner,
       updatedAt: BigInt(ctx.timestamp.getTime()),
       balance: account.balance,
     });
@@ -66,8 +68,10 @@ async function processTransfer(
   }
   let account = await ctx.store.get(Account, address);
   if (!account) {
+    const owner = await getOwner(ctx, address);
     account = new Account({
       id: address,
+      owner: owner,
       updatedAt: BigInt(ctx.timestamp.getTime()),
       balance: 0n,
     });
@@ -78,6 +82,7 @@ async function processTransfer(
   ).balanceOf(address);
   const newAccount = new Account({
     id: account.id,
+    owner: account.owner,
     updatedAt: BigInt(ctx.timestamp.getTime()),
     balance: newBalance,
   });
@@ -151,7 +156,12 @@ async function processAccount(
   const newBalanceUSD = newBalance.times(protocolState.usdPrice);
 
   ctx.eventLogger.emit("account_snapshot", {
-    account: oldAccount.id,
+    sub_protocol_id: findSubAccountId(
+      oldAccount.owner as string,
+      oldAccount.id as string,
+    ).toString(),
+    id: oldAccount.id,
+    account: oldAccount.owner,
     triggerEvent,
     points: JSON.stringify(groupAndSumPoints(points)),
     pointsBreakDown: JSON.stringify(points),
