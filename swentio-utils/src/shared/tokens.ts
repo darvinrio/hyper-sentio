@@ -12,7 +12,8 @@ export type MainnetTokens =
   | "KING"
   | "ENA"
   | "HWHLP"
-  | "USDT";
+  | "USDT"
+  | "USDC";
 export const MAINNET_TOKENS: Record<MainnetTokens, Token> = {
   WETH: new Token(1, MAINNET_TOKEN_ADDRESSES.WETH, 18, "WETH"),
   SWELL: new Token(1, MAINNET_TOKEN_ADDRESSES.SWELL, 18, "SWELL"),
@@ -20,6 +21,7 @@ export const MAINNET_TOKENS: Record<MainnetTokens, Token> = {
   ENA: new Token(1, MAINNET_TOKEN_ADDRESSES.ENA, 18, "ENA"),
   HWHLP: new Token(1, MAINNET_TOKEN_ADDRESSES.HWHLP, 6, "hwHLP"),
   USDT: new Token(1, MAINNET_TOKEN_ADDRESSES.USDT, 6, "USDT"),
+  USDC: new Token(1, MAINNET_TOKEN_ADDRESSES.USDC, 6, "USDC"),
 };
 
 export type HyperEvmTokens =

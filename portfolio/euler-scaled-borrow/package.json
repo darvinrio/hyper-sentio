@@ -1,6 +1,6 @@
 {
   "private": true,
-  "name": "euler-collateral",
+  "name": "euler-borrow-scaled",
   "version": "1.0.0",
   "type": "module",
   "scripts": {

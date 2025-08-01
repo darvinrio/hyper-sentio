@@ -3,17 +3,15 @@ import { EthChainId } from "@sentio/sdk/eth";
 import { PointInfo } from "@swell-network/swentio-utils/dist/shared/types.js";
 import { Token } from "@uniswap/sdk-core";
 
-export type Id = "euler_col_hwhlp_1" | "euler_col_pthwhlp_1";
+export type Id = "euler_borrow_frontier_usdc_1";
 
-export interface EulerConfig {
+export interface EulerBorrowConfig {
   network: EthChainId;
-  vaultAddress: string;
-  vaultDecimals: number;
-  debtAddress: string;
-  symbol: string;
+  debtVaultAddress: string;
+  debtUnderlying: Token;
+  whitelistedCollaterals: string[];
   startBlock: number;
   points: PointInfo[];
-  underlying: Token;
   vaultLens: string;
 }
 
