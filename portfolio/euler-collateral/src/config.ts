@@ -10,6 +10,7 @@ export const configs: Record<Id, EulerConfig> = {
   euler_col_hwhlp_1: {
     network: EthChainId.ETHEREUM,
     vaultAddress: "0x4f36Bebf5dDb4b804F9C72644aEe82BAd165BFfc",
+    debtAddress: "0xA2A53B53243B1EE42cBa47de6cc0DA1A4C433562",
     symbol: "hwHLP",
     vaultDecimals: 6,
     startBlock: 23027602,
@@ -25,6 +26,7 @@ export const configs: Record<Id, EulerConfig> = {
   euler_col_pthwhlp_1: {
     network: EthChainId.ETHEREUM,
     vaultAddress: "0x9c6bDF412723ADF2798B163638083783506B26e3",
+    debtAddress: "0xE8EDe8B264e2d0C89bb7E2b8c8CC5F58B83Ac4f6",
     symbol: "PT-hwHLP",
     vaultDecimals: 6,
     startBlock: 23027602,
