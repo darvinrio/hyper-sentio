@@ -8,11 +8,13 @@ import { TokenAPRStrategy } from "../types.js";
 import { HWHLPStrategy } from "../strategies/hyperwave.js";
 import { M0Strategy } from "../strategies/m0.js";
 import { FraxLendStrategy } from "../strategies/fraxlend.js";
+import { PtPendleAprStrategy } from "../strategies/ptPendle.js";
 
 export class TokenRegistry {
   private strategies: TokenAPRStrategy[] = [
     new SWETHStrategy(),
     new BalancerTokenStrategy(),
+    new PtPendleAprStrategy(),
     new SUSDEStrategy(),
     new ZEROAprStrategy(),
     new HWHLPStrategy(),

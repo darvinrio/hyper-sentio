@@ -7,6 +7,7 @@ import { EtherFiOracleStrategy } from "../strategies/etherfi.js";
 import { FixedRateOracleStrategy } from "../strategies/fixed.js";
 import { LidoOracleStrategy } from "../strategies/lido.js";
 import { M0Strategy } from "../strategies/m0.js";
+import { PtPendleOracleStrategy } from "../strategies/ptPendle.js";
 import { RedstoneOracleStrategy } from "../strategies/redstone.js";
 import { SwellEthOracleStrategy } from "../strategies/swell.js";
 import { UniswapOracleStrategy } from "../strategies/uniswap.js";
@@ -18,6 +19,7 @@ export class OracleRegistry {
     new ChainlinkOracleStrategy(),
     new ERC4626OracleStrategy(),
     new BalancerRateOracleStrategy(),
+    new PtPendleOracleStrategy(),
     new SwellEthOracleStrategy(),
     new LidoOracleStrategy(),
     new M0Strategy(),
