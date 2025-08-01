@@ -4,22 +4,21 @@ import { BigDecimal } from "@sentio/sdk";
 import { pendleConfigs } from "../../pendle/constants.js";
 import { getPTRate } from "../../pendle/utils.js";
 import { getEthExchangeRate, getUsdExchangeRate } from "../price.js";
+import { PendleConfig } from "../../pendle/types.js";
 
-interface PTMarketMapping {
-  market: string;
-  underlying: string;
+interface PTConfigMapping {
+  config: PendleConfig;
 }
 
 export class PtPendleOracleStrategy implements TokenOracleStrategy {
   name = () => {
     return "Pendle-PT";
   };
-  private readonly ptToMarket = new Map<string, PTMarketMapping>(
+  private readonly ptToMarket = new Map<string, PTConfigMapping>(
     Object.values(pendleConfigs).map((config) => [
       config.PT,
       {
-        market: config.PT,
-        underlying: config.UNDERLYING,
+        config: config,
       },
     ]),
   );
@@ -32,10 +31,10 @@ export class PtPendleOracleStrategy implements TokenOracleStrategy {
     ctx: EthContext,
     token: string,
   ): Promise<BigDecimal> {
-    const { market, underlying } = this.ptToMarket.get(token)!;
+    const { config } = this.ptToMarket.get(token)!;
     const [ptPrice, underlyingPrice] = await Promise.all([
-      getPTRate(ctx, market),
-      getEthExchangeRate(ctx, underlying),
+      getPTRate(ctx, config.LP),
+      getEthExchangeRate(ctx, config.UNDERLYING),
     ]);
     return ptPrice.multipliedBy(underlyingPrice);
   }
@@ -44,10 +43,10 @@ export class PtPendleOracleStrategy implements TokenOracleStrategy {
     ctx: EthContext,
     token: string,
   ): Promise<BigDecimal> {
-    const { market, underlying } = this.ptToMarket.get(token)!;
+    const { config } = this.ptToMarket.get(token)!;
     const [ptPrice, underlyingPrice] = await Promise.all([
-      getPTRate(ctx, market),
-      getUsdExchangeRate(ctx, underlying),
+      getPTRate(ctx, config.LP),
+      getUsdExchangeRate(ctx, config.UNDERLYING),
     ]);
     return ptPrice.multipliedBy(underlyingPrice);
   }
