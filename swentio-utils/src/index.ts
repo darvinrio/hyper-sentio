@@ -14,3 +14,7 @@ export * as aprTypes from "./apr/types.js";
 export * as aprSum from "./apr/sum.js";
 export * as aprUtils from "./apr/utils.js";
 export * as aprMetadata from "./apr/metadata.js";
+
+export * as pendleUtils from "./pendle/utils.js";
+export * as pendleTypes from "./pendle/types.js";
+export * as pendleConstants from "./pendle/constants.js";

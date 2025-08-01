@@ -77,23 +77,24 @@ yarn sentio gen
 
 Package contains: [needs updating]
 
-| Directory      | Purpose                                                                   |
-|----------------|---------------------------------------------------------------------------|
-| `utils/`       | General-purpose helpers for calculations                                  |
-| `oracle/`      | Price-fetching functions (by context, scenario)                           |
-| `constants/`   | Token addresses, block numbers, contracts, oracle config                  |
-| `types/`       | Standard types for configs, balances, deployments                         |
-| `apr/`         | APR formulas and types for tokens                                         |
+| Directory    | Purpose                                                  |
+| ------------ | -------------------------------------------------------- |
+| `utils/`     | General-purpose helpers for calculations                 |
+| `oracle/`    | Price-fetching functions (by context, scenario)          |
+| `constants/` | Token addresses, block numbers, contracts, oracle config |
+| `types/`     | Standard types for configs, balances, deployments        |
+| `apr/`       | APR formulas and types for tokens                        |
 
 - **To rebuild after changes:**  
-Run `make swentio-utils` to propagate updates for all processors.
+  Run `make swentio-utils` to propagate updates for all processors.
 
 ---
-**Note:**  
+
+**Note:**
 
 - All subproject builds and the upload script now work for both `portfolio/` and `yield/` processors.
 - Use absolute imports for utilities, e.g.:
-  
+
 ```js
 import { getEthUsdPrice } from "@swell-network/swentio-utils/oracle/helpers";
 ```

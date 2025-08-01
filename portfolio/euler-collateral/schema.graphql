@@ -1,0 +1,6 @@
+type Account @entity {
+  id: ID!
+  owner: String!
+  updatedAt: BigInt!
+  balance: BigInt!
+}
