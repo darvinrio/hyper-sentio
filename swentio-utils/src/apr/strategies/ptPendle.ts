@@ -33,6 +33,6 @@ export class PtPendleAprStrategy implements TokenAPRStrategy {
   ): Promise<BigDecimal> {
     const { config } = this.ptToConfig.get(token)!;
     const aprs = await getPendleApr(ctx, config, "");
-    return BigDecimal(aprs.impliedApy*100);
+    return BigDecimal(aprs.impliedApy * 100);
   }
 }

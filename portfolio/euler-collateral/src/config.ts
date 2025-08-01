@@ -16,10 +16,7 @@ export const configs: Record<Id, EulerConfig> = {
     underlying: HYPER_EVM_TOKENS.HWHLP,
     vaultLens: "0x079FA5cdE9c9647D26E79F3520Fbdf9dbCC0E45e",
     // points: [],
-    points: [
-      HWHLP_INVARIANT,
-      HWHLP_CAMPAIGN(),
-    ],
+    points: [HWHLP_INVARIANT, HWHLP_CAMPAIGN()],
   },
   euler_col_pthwhlp_1: {
     network: EthChainId.ETHEREUM,
