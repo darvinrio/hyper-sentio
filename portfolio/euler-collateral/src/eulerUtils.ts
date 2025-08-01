@@ -1,7 +1,6 @@
 import { EthContext, isNullAddress } from "@sentio/sdk/eth";
 import { getAddress, toBigInt } from "ethers";
 import { getEVCContractOnContext } from "./types/eth/evc.js";
-import { constants } from "@swell-network/swentio-utils";
 
 /**
  * @notice Finds the sub-account ID given an owner address and a sub-account address.

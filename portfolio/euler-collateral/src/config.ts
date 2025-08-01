@@ -19,7 +19,6 @@ export const configs: Record<Id, EulerConfig> = {
     points: [
       HWHLP_INVARIANT,
       HWHLP_CAMPAIGN(),
-      HWHLP_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 1.5 }),
     ],
   },
   euler_col_pthwhlp_1: {
