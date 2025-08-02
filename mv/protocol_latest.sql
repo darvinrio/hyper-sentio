@@ -1,7 +1,7 @@
 with 
 hypurr_data as (
     select 
-        'hypurr_hwhlp_usdt0_999' as protocol_id
+        'hypurr_hwhlp_usdt0_999' as protocol_id,
         sub_protocol_id,
         max(timestamp) as last_update_timestamp,
         argMax(supply, (block_number, log_index)) as last_updated_total_supply,
@@ -25,7 +25,7 @@ hypurr_data as (
 
     union all
     select 
-        'hypurr_hwhlp_usdhl_999' as protocol_id
+        'hypurr_hwhlp_usdhl_999' as protocol_id,
         sub_protocol_id,
         max(timestamp) as last_update_timestamp,
         argMax(supply, (block_number, log_index)) as last_updated_total_supply,
@@ -49,7 +49,7 @@ hypurr_data as (
 
     union all
     select 
-        'timeswap_hwhlp_usdt0_999' as protocol_id
+        'timeswap_hwhlp_usdt0_999' as protocol_id,
         sub_protocol_id,
         max(timestamp) as last_update_timestamp,
         argMax(supply, (block_number, log_index)) as last_updated_total_supply,
@@ -73,7 +73,7 @@ hypurr_data as (
 
     union all
     select 
-        'felix_hwhlp_usdhl_999' as protocol_id
+        'felix_hwhlp_usdhl_999' as protocol_id,
         sub_protocol_id,
         max(timestamp) as last_update_timestamp,
         argMax(supply, (block_number, log_index)) as last_updated_total_supply,
@@ -97,7 +97,7 @@ hypurr_data as (
 ),
 bunni_data as (
     select 
-        'bunni_hwhlp_usdt_1' as protocol_id
+        'bunni_hwhlp_usdt_1' as protocol_id,
         sub_protocol_id,
         max(timestamp) as last_update_timestamp,
         argMax(supply, (block_number, log_index)) as last_updated_total_supply,
@@ -121,7 +121,7 @@ bunni_data as (
 ),
 hw_data as (
     select 
-        'hwhlp_999' as protocol_id
+        'hwhlp_999' as protocol_id,
         '' as sub_protocol_id,
         max(timestamp) as last_update_timestamp,
         argMax(supply, (block_number, log_index)) as last_updated_total_supply,
@@ -145,7 +145,7 @@ hw_data as (
 
     union all
     select 
-        'hwhlp_1' as protocol_id
+        'hwhlp_1' as protocol_id,
         '' as sub_protocol_id,
         max(timestamp) as last_update_timestamp,
         argMax(supply, (block_number, log_index)) as last_updated_total_supply,
@@ -169,7 +169,7 @@ hw_data as (
 ),
 erc_data as (
     select 
-        'felix_vault_usdhl_999' as protocol_id
+        'felix_vault_usdhl_999' as protocol_id,
         '' as sub_protocol_id,
         max(timestamp) as last_update_timestamp,
         argMax(supply, (block_number, log_index)) as last_updated_total_supply,
@@ -193,7 +193,7 @@ erc_data as (
 
     union all
     select 
-        'pendlesy_hwhlp_1' as protocol_id
+        'pendlesy_hwhlp_1' as protocol_id,
         '' as sub_protocol_id,
         max(timestamp) as last_update_timestamp,
         argMax(supply, (block_number, log_index)) as last_updated_total_supply,
@@ -217,7 +217,7 @@ erc_data as (
 
     union all
     select 
-        'pendlept_hwhlp_20260925_1' as protocol_id
+        'pendlept_hwhlp_20260925_1' as protocol_id,
         '' as sub_protocol_id,
         max(timestamp) as last_update_timestamp,
         argMax(supply, (block_number, log_index)) as last_updated_total_supply,
@@ -241,7 +241,7 @@ erc_data as (
 
     union all
     select 
-        'pendleyt_hwhlp_20260925_1' as protocol_id
+        'pendleyt_hwhlp_20260925_1' as protocol_id,
         '' as sub_protocol_id,
         max(timestamp) as last_update_timestamp,
         argMax(supply, (block_number, log_index)) as last_updated_total_supply,
@@ -265,7 +265,7 @@ erc_data as (
 ),
 pendle_lp_data as (
     select 
-        'pendlelp_hwhlp_20260925_1' as protocol_id
+        'pendlelp_hwhlp_20260925_1' as protocol_id,
         sub_protocol_id,
         max(timestamp) as last_update_timestamp,
         argMax(supply, (block_number, log_index)) as last_updated_total_supply,
@@ -276,10 +276,15 @@ pendle_lp_data as (
         toJSONString([map(
             'apr', 
             toString(
-                argMax(
-                    JSONExtractFloat(apr, 'apr'), 
-                    (block_number, log_index)
-                )
+                case when sub_protocol_id = 'LP'
+                then
+                    ''
+                else
+                    argMax(
+                        JSONExtractFloat(apr, 'apr'), 
+                        (block_number, log_index)
+                    )
+                end
             )
         )]) as last_updated_apr,
         argMax(apr, (block_number, log_index)) as apr_total,
@@ -289,7 +294,7 @@ pendle_lp_data as (
 ),
 curve_data as (
     select 
-        'curve_usde_usdt0_hwhlp_999' as protocol_id
+        'curve_usde_usdt0_hwhlp_999' as protocol_id,
         sub_protocol_id,
         max(timestamp) as last_update_timestamp,
         argMax(supply, (block_number, log_index)) as last_updated_total_supply,
@@ -313,7 +318,7 @@ curve_data as (
 
     union all
     select 
-        'curve_hwhlp_usdhl_999' as protocol_id
+        'curve_hwhlp_usdhl_999' as protocol_id,
         sub_protocol_id,
         max(timestamp) as last_update_timestamp,
         argMax(supply, (block_number, log_index)) as last_updated_total_supply,
@@ -337,7 +342,7 @@ curve_data as (
 
     union all
     select 
-        'curve_usdxl_usdhl_hwhlp_999' as protocol_id
+        'curve_usdxl_usdhl_hwhlp_999' as protocol_id,
         sub_protocol_id,
         max(timestamp) as last_update_timestamp,
         argMax(supply, (block_number, log_index)) as last_updated_total_supply,
@@ -361,7 +366,7 @@ curve_data as (
 
     union all
     select 
-        'bal_usdt0_hwhlp_999' as protocol_id
+        'bal_usdt0_hwhlp_999' as protocol_id,
         sub_protocol_id,
         max(timestamp) as last_update_timestamp,
         argMax(supply, (block_number, log_index)) as last_updated_total_supply,
@@ -385,7 +390,7 @@ curve_data as (
 ),
 kitten_data as (
     select 
-        'kittenswap_hwhlp_usdt0_999' as protocol_id
+        'kittenswap_hwhlp_usdt0_999' as protocol_id,
         '' as sub_protocol_id,
         max(timestamp) as last_update_timestamp,
         argMax(liquidity, (block_number, log_index)) as last_updated_total_supply,
