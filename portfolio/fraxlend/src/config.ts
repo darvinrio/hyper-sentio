@@ -21,17 +21,17 @@ export const configs: Record<Id, FraxlendConfig> = {
     supply: {
       token: HYPER_EVM_TOKENS.USDT0,
       points: [
-        // 2x
+        // 3x
         HWHLP_CAMPAIGN(),
-        HWHLP_CAMPAIGN({ campaignId: "lp_campaign" }),
+        HWHLP_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 2 }),
       ],
     },
     borrowable: {
       token: HYPER_EVM_TOKENS.USDT0,
       points: [
-        // 2x
+        // 3x
         HWHLP_CAMPAIGN(),
-        HWHLP_CAMPAIGN({ campaignId: "lp_campaign" }),
+        HWHLP_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 2 }),
       ],
     },
     startBlock: 7252417,
@@ -49,11 +49,19 @@ export const configs: Record<Id, FraxlendConfig> = {
     },
     supply: {
       token: HYPER_EVM_TOKENS.USDHL,
-      points: [HWHLP_CAMPAIGN(), HWHLP_CAMPAIGN({ campaignId: "lp_campaign" })],
+      points: [
+        // 3x
+        HWHLP_CAMPAIGN(),
+        HWHLP_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 2 }),
+      ],
     },
     borrowable: {
       token: HYPER_EVM_TOKENS.USDHL,
-      points: [HWHLP_CAMPAIGN(), HWHLP_CAMPAIGN({ campaignId: "lp_campaign" })],
+      points: [
+        // 3x
+        HWHLP_CAMPAIGN(),
+        HWHLP_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 2 }),
+      ],
     },
     startBlock: 7356360,
   },
