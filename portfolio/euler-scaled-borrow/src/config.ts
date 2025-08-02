@@ -1,8 +1,6 @@
 import { EthChainId } from "@sentio/sdk/eth";
 import { Id, EulerBorrowConfig } from "./types.js";
-import {
-  MAINNET_TOKENS,
-} from "@swell-network/swentio-utils/dist/shared/tokens.js";
+import { MAINNET_TOKENS } from "@swell-network/swentio-utils/dist/shared/tokens.js";
 import {
   HWHLP_CAMPAIGN,
   HWHLP_INVARIANT,
