@@ -184,7 +184,7 @@ async function processStateUpdate(
     config.underlyingAddress,
   );
 
-  const supplyUSD = newState.totalSupply
+  const supplyUsd = newState.totalSupply
     .scaleDown(config.decimals)
     .times(newState.exchangeRate.scaleDown(config.decimals))
     .times(underlyingPrice);
@@ -203,7 +203,7 @@ async function processStateUpdate(
     newTotalSupply: newState.totalSupply.scaleDown(config.decimals),
     rateUpdatedAt: newState.rateUpdatedAt,
     prevRateUpdatedAt: prevState.rateUpdatedAt,
-    supplyUSD: supplyUSD,
+    supplyUsd: supplyUsd,
     apr: newState.apr,
     totalApr: JSON.stringify(totalApr),
   });
