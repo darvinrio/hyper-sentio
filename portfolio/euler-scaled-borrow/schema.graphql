@@ -18,3 +18,9 @@ type AccountSupply @entity {
   updatedAt: BigInt!
   balance: BigInt!
 }
+
+type BorrowState @entity {
+  id: ID!
+  updatedAt: BigInt!
+  scaledBorrow: BigDecimal!
+}

@@ -1,7 +1,11 @@
-import { EthContext, isNullAddress } from "@sentio/sdk/eth";
+import { EthContext } from "@sentio/sdk/eth";
 import { AccountBorrow, PositionType } from "./schema/schema.js";
 import { getProtocolState } from "./state.js";
-import { findSubAccountId, getEulerScaledBorrowBalance, getOwner } from "./eulerUtils.js";
+import {
+  findSubAccountId,
+  getEulerScaledBorrowBalance,
+  getOwner,
+} from "./eulerUtils.js";
 import { BigDecimal } from "@sentio/sdk";
 import { ERC20State } from "./types.js";
 import { PointOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
@@ -11,7 +15,10 @@ import { groupAndSumPoints } from "@swell-network/swentio-utils/dist/shared/util
 
 const config = configs[deploymentID];
 
-export async function updateAllAccountsBorrow(ctx: EthContext, triggerEvent: string) {
+export async function updateAllAccountsBorrow(
+  ctx: EthContext,
+  triggerEvent: string,
+) {
   const accounts = await ctx.store.list(AccountBorrow);
   let newAccounts: AccountBorrow[] = [];
   let accountUpdatePromises: Promise<void>[] = [];
@@ -38,10 +45,6 @@ export async function updateOneBorrow(
   address: string,
   triggerEvent: string,
 ) {
-  if (isNullAddress(address)) {
-    return;
-  }
-  const protocolState = await getProtocolState(ctx, triggerEvent);
   let account = await ctx.store.get(AccountBorrow, address);
   if (!account) {
     const owner = await getOwner(ctx, address);
@@ -69,8 +72,14 @@ export async function updateOneBorrow(
   } else {
     await ctx.store.upsert(newAccount);
   }
-
+  const protocolState = await getProtocolState(
+    ctx,
+    triggerEvent,
+    account.scaledBalance,
+    scaledBalance,
+  );
   await processAccount(ctx, protocolState, account, newAccount, "Transfer");
+  return protocolState;
 }
 
 async function processAccount(

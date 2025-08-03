@@ -11,11 +11,14 @@ import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
 
 const config = configs[deploymentID];
 
-export async function updateAllAccountsSupply(ctx: EthContext, triggerEvent: string) {
+export async function updateAllAccountsSupply(
+  ctx: EthContext,
+  protocolState: ERC20State,
+  triggerEvent: string,
+) {
   const accounts = await ctx.store.list(AccountSupply);
   let newAccounts: AccountSupply[] = [];
   let accountUpdatePromises: Promise<void>[] = [];
-  const protocolState = await getProtocolState(ctx, triggerEvent);
   accounts.map(async (account) => {
     const newAccount = new AccountSupply({
       id: account.id,
@@ -76,10 +79,14 @@ async function processAccount(
   triggerEvent: string,
 ) {
   const prevUpdatedAt = oldAccount.updatedAt;
-  const prevBalance = oldAccount.balance.scaleDown(config.debtUnderlying.decimals);
+  const prevBalance = oldAccount.balance.scaleDown(
+    config.debtUnderlying.decimals,
+  );
 
   const newUpdatedAt = newAccount.updatedAt;
-  const newBalance = newAccount.balance.scaleDown(config.debtUnderlying.decimals);
+  const newBalance = newAccount.balance.scaleDown(
+    config.debtUnderlying.decimals,
+  );
 
   const deltaSeconds = (newUpdatedAt - prevUpdatedAt) / 1000n;
   const hoursElapsed = deltaSeconds.asBigDecimal().div(3600);

@@ -11,15 +11,36 @@ import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/pri
 import { sumAprOutputArray } from "@swell-network/swentio-utils/dist/apr/sum.js";
 import { getEulerLensContractOnContext } from "./types/eth/eulerlens.js";
 import { getAPR } from "@swell-network/swentio-utils/dist/apr/apr.js";
-import { PositionType } from "./schema/schema.js";
+import { BorrowState, PositionType } from "./schema/schema.js";
 
 const config = configs[deploymentID];
 
 export async function getProtocolState(
   ctx: EthContext,
-  triggerEvent: string = "Transfer",
+  triggerEvent: string,
+  prevScaledBalance: BigDecimal = BigDecimal(0),
+  newScaledBalance: BigDecimal = BigDecimal(0),
 ): Promise<ERC20State> {
   const currentTimestamp = ctx.timestamp.getTime();
+
+  // Borrow update
+  let prevBorrow = await ctx.store.get(BorrowState, "latest");
+  if (!prevBorrow) {
+    prevBorrow = new BorrowState({
+      id: "latest",
+      updatedAt: BigInt(ctx.timestamp.getTime()),
+      scaledBorrow: BigDecimal(0),
+    });
+  }
+  const pointEarningBorrows = prevBorrow.scaledBorrow
+    .plus(newScaledBalance)
+    .minus(prevScaledBalance);
+  const newBorrow = new BorrowState({
+    id: "latest",
+    updatedAt: BigInt(ctx.timestamp.getTime()),
+    scaledBorrow: pointEarningBorrows,
+  });
+  await ctx.store.upsert(newBorrow);
 
   let lens = config.vaultLens;
   const eulerLens = getEulerLensContractOnContext(ctx, lens);
@@ -27,6 +48,14 @@ export async function getProtocolState(
   const vaultBorrows = vaultInfo.totalBorrowed.scaleDown(
     config.debtUnderlying.decimals,
   );
+  const vaultSupply = vaultInfo.totalShares.scaleDown(
+    config.debtUnderlying.decimals,
+  );
+  const vaultCash = vaultInfo.totalCash.scaleDown(
+    config.debtUnderlying.decimals,
+  );
+  const pointEarningSupply = pointEarningBorrows.plus(vaultCash);
+  const supplyRatio = pointEarningSupply.div(vaultSupply);
 
   let supplyAPR = BigDecimal(0);
   let borrowAPR = BigDecimal(0);
@@ -40,16 +69,24 @@ export async function getProtocolState(
   const underlyingApr = await getAPR(ctx, config.debtUnderlying);
   const underlyingPrice = await getUsdExchangeRate(ctx, config.debtUnderlying);
 
+  const borrowBreakdown: BalanceOutput[] = [
+    {
+      token: config.debtUnderlying.address,
+      symbol: config.debtUnderlying.symbol ?? "",
+      native: pointEarningBorrows,
+      usd: pointEarningBorrows.times(underlyingPrice),
+    },
+  ];
   const supplyBreakdown: BalanceOutput[] = [
     {
       token: config.debtUnderlying.address,
       symbol: config.debtUnderlying.symbol ?? "",
-      native: vaultBorrows,
-      usd: vaultBorrows.times(underlyingPrice),
+      native: pointEarningSupply,
+      usd: pointEarningSupply.times(underlyingPrice),
     },
   ];
 
-  const aprs: SingleAprOutput[] = [
+  const borrowAprs: SingleAprOutput[] = [
     {
       apr: bigD2Num(borrowAPR.negated()),
       aprMetadata: AprMetaDataId.euler_borrow,
@@ -61,24 +98,59 @@ export async function getProtocolState(
       aprType: "SINGLE" as const,
     },
   ].filter((item) => item.apr !== 0);
-  const totalApr = sumAprOutputArray(aprs);
+  const totalBorrowApr = sumAprOutputArray(borrowAprs);
+
+  const supplyAprs: SingleAprOutput[] = [
+    {
+      apr: bigD2Num(supplyAPR),
+      aprMetadata: AprMetaDataId.euler_borrow,
+      aprType: "SINGLE" as const,
+    },
+    {
+      apr: bigD2Num(underlyingApr),
+      aprMetadata: config.debtUnderlying.symbol ?? "",
+      aprType: "SINGLE" as const,
+    },
+  ].filter((item) => item.apr !== 0);
+  const totalSupplyApr = sumAprOutputArray(supplyAprs);
 
   ctx.eventLogger.emit("protocol_state", {
     triggerEvent,
     // protocol status
     sub_protocol_id: PositionType.Borrow,
-    supply: vaultBorrows,
-    supplyBreakdown: JSON.stringify(supplyBreakdown),
+    supply: pointEarningBorrows,
+    supplyBreakdown: JSON.stringify(borrowBreakdown),
     exchangeRate: BigDecimal(1),
     rateLastUpdatedAt: BigInt(currentTimestamp),
-    aprTotal: JSON.stringify(totalApr),
-    aprBreakdown: JSON.stringify(aprs),
+    aprTotal: JSON.stringify(totalBorrowApr),
+    aprBreakdown: JSON.stringify(borrowAprs),
     // earnAPI
-    supplyUsd: vaultBorrows.times(underlyingPrice),
+    supplyUsd: pointEarningBorrows.times(underlyingPrice),
+    // debug
+    totalSupply: vaultBorrows,
+    totalSupplyUsd: vaultBorrows.times(underlyingPrice),
+  });
+
+  ctx.eventLogger.emit("protocol_state", {
+    triggerEvent,
+    // protocol status
+    sub_protocol_id: PositionType.Supply,
+    supply: pointEarningSupply,
+    supplyBreakdown: JSON.stringify(supplyBreakdown),
+    exchangeRate: supplyRatio,
+    rateLastUpdatedAt: BigInt(currentTimestamp),
+    aprTotal: JSON.stringify(totalSupplyApr),
+    aprBreakdown: JSON.stringify(supplyAprs),
+    // earnAPI
+    supplyUsd: pointEarningSupply.times(underlyingPrice),
+    // debug
+    totalSupply: vaultSupply,
+    totalSupplyUsd: vaultSupply.times(underlyingPrice),
   });
 
   const protocolState = {
-    supply: vaultBorrows,
+    supply: vaultSupply,
+    exchangeRate: supplyRatio,
     usdPrice: BigDecimal(underlyingPrice),
     // ethPrice: ethPrice,
   };

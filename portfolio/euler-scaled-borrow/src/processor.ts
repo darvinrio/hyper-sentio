@@ -5,6 +5,7 @@ import { updateAllAccountsBorrow, updateOneBorrow } from "./borrow.js";
 import { ERC20Processor } from "@sentio/sdk/eth/builtin";
 import { getProtocolState } from "./state.js";
 import { updateAllAccountsSupply, updateOneSupply } from "./supply.js";
+import { isNullAddress } from "@sentio/sdk/eth";
 
 const config = configs[deploymentID];
 
@@ -17,7 +18,11 @@ EVCProcessor.bind({
   .onEventAccountStatusCheck(
     async (event, ctx) => {
       const { account, controller } = event.args;
-      await updateOneBorrow(ctx, account, event.name);
+      if (isNullAddress(account)) {
+        return;
+      }
+      const protocolState = await updateOneBorrow(ctx, account, event.name);
+      await updateAllAccountsSupply(ctx, protocolState, "AccountStatusCheck");
     },
     EVCProcessor.filters.AccountStatusCheck(null, config.debtVaultAddress),
   )
@@ -49,7 +54,8 @@ ERC20Processor.bind({
   })
   .onTimeInterval(
     async (_, ctx) => {
-      await updateAllAccountsSupply(ctx, "TimeInterval");
+      const protocolState = await getProtocolState(ctx, "TimeInterval");
+      await updateAllAccountsSupply(ctx, protocolState, "TimeInterval");
     },
     4 * 60,
     4 * 60,
