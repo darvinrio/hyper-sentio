@@ -22,12 +22,10 @@ export async function getProtocolState(
 
   let lens = config.vaultLens;
   const eulerLens = getEulerLensContractOnContext(ctx, lens);
-  const vaultInfo = await eulerLens.getVaultInfoFull(config.vaultAddress);
-  const vaultSupply = vaultInfo.totalShares.scaleDown(config.vaultDecimals);
-  const vaultBalance = vaultInfo.totalAssets.scaleDown(config.vaultDecimals);
-  const ratio = vaultSupply.eq(0)
-    ? BigDecimal(0)
-    : vaultBalance.div(vaultSupply);
+  const vaultInfo = await eulerLens.getVaultInfoFull(config.debtVaultAddress);
+  const vaultBorrows = vaultInfo.totalBorrowed.scaleDown(
+    config.debtUnderlying.decimals,
+  );
 
   let supplyAPR = BigDecimal(0);
   let borrowAPR = BigDecimal(0);
@@ -38,27 +36,27 @@ export async function getProtocolState(
     supplyAPR = vaultInfo.irmInfo.interestRateInfo[0].supplyAPY.scaleDown(25);
     borrowAPR = vaultInfo.irmInfo.interestRateInfo[0].borrowAPY.scaleDown(25);
   }
-  const underlyingApr = await getAPR(ctx, config.underlying);
-  const underlyingPrice = await getUsdExchangeRate(ctx, config.underlying);
+  const underlyingApr = await getAPR(ctx, config.debtUnderlying);
+  const underlyingPrice = await getUsdExchangeRate(ctx, config.debtUnderlying);
 
   const supplyBreakdown: BalanceOutput[] = [
     {
-      token: config.underlying.address,
-      symbol: config.symbol,
-      native: vaultSupply,
-      usd: vaultSupply.times(underlyingPrice),
+      token: config.debtUnderlying.address,
+      symbol: config.debtUnderlying.symbol ?? "",
+      native: vaultBorrows,
+      usd: vaultBorrows.times(underlyingPrice),
     },
   ];
 
   const aprs: SingleAprOutput[] = [
     {
-      apr: bigD2Num(supplyAPR),
-      aprMetadata: AprMetaDataId.euler_supply,
+      apr: bigD2Num(borrowAPR.negated()),
+      aprMetadata: AprMetaDataId.euler_borrow,
       aprType: "SINGLE" as const,
     },
     {
-      apr: bigD2Num(underlyingApr),
-      aprMetadata: config.symbol,
+      apr: bigD2Num(underlyingApr.negated()),
+      aprMetadata: config.debtUnderlying.symbol ?? "",
       aprType: "SINGLE" as const,
     },
   ].filter((item) => item.apr !== 0);
@@ -67,19 +65,18 @@ export async function getProtocolState(
   ctx.eventLogger.emit("protocol_state", {
     triggerEvent,
     // protocol status
-    supply: vaultSupply,
+    supply: vaultBorrows,
     supplyBreakdown: JSON.stringify(supplyBreakdown),
-    exchangeRate: ratio,
+    exchangeRate: BigDecimal(1),
     rateLastUpdatedAt: BigInt(currentTimestamp),
     aprTotal: JSON.stringify(totalApr),
     aprBreakdown: JSON.stringify(aprs),
     // earnAPI
-    supplyUsd: vaultSupply.times(underlyingPrice),
+    supplyUsd: vaultBorrows.times(underlyingPrice),
   });
 
   const protocolState = {
-    supply: vaultSupply,
-    exchangeRate: ratio,
+    supply: vaultBorrows,
     usdPrice: BigDecimal(underlyingPrice),
     // ethPrice: ethPrice,
   };

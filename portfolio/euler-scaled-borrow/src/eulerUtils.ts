@@ -1,7 +1,10 @@
 import { EthContext, isNullAddress } from "@sentio/sdk/eth";
 import { getAddress, toBigInt } from "ethers";
 import { getEVCContractOnContext } from "./types/eth/evc.js";
-import { constants } from "@swell-network/swentio-utils";
+import { getEulerAccountLensContractOnContext } from "./types/eth/euleraccountlens.js";
+import { EulerBorrowConfig } from "./types.js";
+import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
+import { BigDecimal } from "@sentio/sdk";
 
 /**
  * @notice Finds the sub-account ID given an owner address and a sub-account address.
@@ -41,4 +44,33 @@ export async function getOwner(
     return address;
   }
   return owner;
+}
+
+export async function getEulerScaledBorrowBalance(
+  ctx: EthContext,
+  address: string,
+  config: EulerBorrowConfig,
+): Promise<[BigInt, BigDecimal, BigDecimal]> {
+  const accountLens = getEulerAccountLensContractOnContext(
+    ctx,
+    config.accountLens,
+  );
+  const debtToken = getERC20ContractOnContext(ctx, config.debtToken);
+  const [debtBalance, accountPosition] = await Promise.all([
+    debtToken.balanceOf(address),
+    accountLens.getAccountInfo(address, config.debtVaultAddress),
+  ]);
+  const liquidityInfo = accountPosition.vaultAccountInfo.liquidityInfo;
+  const totalBorrowingCollateral = liquidityInfo.collateralValueBorrowing;
+  const totalPointEnabledBorrowingCollateral =
+    liquidityInfo.collateralLiquidityBorrowingInfo
+      .filter((v) => config.pointEarningCollaterals.includes(v.collateral))
+      .reduce((sum, v) => sum + v.collateralValue, 0n);
+  const scalingFactor = totalPointEnabledBorrowingCollateral
+    .scaleDown(18)
+    .div(totalBorrowingCollateral.scaleDown(18));
+  const scaledDebt = debtBalance
+    .scaleDown(config.debtUnderlying.decimals)
+    .times(scalingFactor);
+  return [debtBalance, scaledDebt, scalingFactor];
 }

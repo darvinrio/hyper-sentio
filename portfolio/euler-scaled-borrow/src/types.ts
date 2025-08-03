@@ -9,16 +9,18 @@ export interface EulerBorrowConfig {
   network: EthChainId;
   debtVaultAddress: string;
   debtUnderlying: Token;
-  whitelistedCollaterals: string[];
+  debtToken: string;
+  pointEarningCollaterals: string[];
   startBlock: number;
   points: PointInfo[];
   vaultLens: string;
+  accountLens: string;
+  evc: string;
 }
 
 // ERC20 State
 export interface ERC20State {
   supply: BigDecimal;
-  exchangeRate: BigDecimal;
   usdPrice: BigDecimal;
   // ethPrice: BigDecimal;
 }

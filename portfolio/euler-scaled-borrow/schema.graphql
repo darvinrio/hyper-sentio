@@ -2,5 +2,7 @@ type Account @entity {
   id: ID!
   owner: String!
   updatedAt: BigInt!
-  balance: BigInt!
+  debtBalance: BigInt!
+  scaledBalance: BigDecimal!
+  scalingFactor: BigDecimal!
 }

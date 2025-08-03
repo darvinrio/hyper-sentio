@@ -1,4 +1,3 @@
-import { ERC20Processor } from "@sentio/sdk/eth/builtin";
 import { EthContext, isNullAddress } from "@sentio/sdk/eth";
 
 import { configs } from "./config.js";
@@ -6,30 +5,30 @@ import { deploymentID } from "./deployment.js";
 import { ERC20State } from "./types.js";
 import { Account } from "./schema/schema.js";
 import { getProtocolState } from "./state.js";
-import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
 import { PointOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
 import { groupAndSumPoints } from "@swell-network/swentio-utils/dist/shared/utils.js";
-import { findSubAccountId, getOwner } from "./eulerUtils.js";
+import {
+  findSubAccountId,
+  getEulerScaledBorrowBalance,
+  getOwner,
+} from "./eulerUtils.js";
+import { EVCProcessor } from "./types/eth/evc.js";
+import { BigDecimal } from "@sentio/sdk";
 
 const config = configs[deploymentID];
 
-ERC20Processor.bind({
-  address: config.vaultAddress,
+EVCProcessor.bind({
+  address: config.debtToken,
   network: config.network,
   startBlock: config.startBlock,
 })
-  .onEventTransfer(async (event, ctx) => {
-    const protocolState = await getProtocolState(ctx, "Transfer");
-    const { from, to, value } = event.args;
-    if (from === to) {
-      await processTransfer(ctx, protocolState, from);
-      return;
-    }
-    await Promise.all([
-      processTransfer(ctx, protocolState, from),
-      processTransfer(ctx, protocolState, to),
-    ]);
-  })
+  .onEventAccountStatusCheck(
+    async (event, ctx) => {
+      const { account, controller } = event.args;
+      await updateOne(ctx, account, event.name);
+    },
+    EVCProcessor.filters.AccountStatusCheck(undefined, config.debtVaultAddress),
+  )
   .onTimeInterval(
     async (_, ctx) => {
       await updateAllAccounts(ctx, "TimeInterval");
@@ -48,7 +47,9 @@ async function updateAllAccounts(ctx: EthContext, triggerEvent: string) {
       id: account.id,
       owner: account.owner,
       updatedAt: BigInt(ctx.timestamp.getTime()),
-      balance: account.balance,
+      debtBalance: account.debtBalance,
+      scaledBalance: account.scaledBalance,
+      scalingFactor: account.scalingFactor,
     });
     newAccounts.push(newAccount);
     accountUpdatePromises.push(
@@ -58,14 +59,15 @@ async function updateAllAccounts(ctx: EthContext, triggerEvent: string) {
   await Promise.all([...accountUpdatePromises, ctx.store.upsert(newAccounts)]);
 }
 
-async function processTransfer(
+async function updateOne(
   ctx: EthContext,
-  protocolState: ERC20State,
   address: string,
+  triggerEvent: string,
 ) {
   if (isNullAddress(address)) {
     return;
   }
+  const protocolState = await getProtocolState(ctx, triggerEvent);
   let account = await ctx.store.get(Account, address);
   if (!account) {
     const owner = await getOwner(ctx, address);
@@ -73,20 +75,22 @@ async function processTransfer(
       id: address,
       owner: owner,
       updatedAt: BigInt(ctx.timestamp.getTime()),
-      balance: 0n,
+      debtBalance: 0n,
+      scaledBalance: BigDecimal(0),
+      scalingFactor: BigDecimal(1),
     });
   }
-  const newBalance = await getERC20ContractOnContext(
-    ctx,
-    config.vaultAddress,
-  ).balanceOf(address);
+  const [debtBalance, scaledBalance, scalingFactor] =
+    await getEulerScaledBorrowBalance(ctx, address, config);
   const newAccount = new Account({
     id: account.id,
     owner: account.owner,
     updatedAt: BigInt(ctx.timestamp.getTime()),
-    balance: newBalance,
+    debtBalance: debtBalance.valueOf(),
+    scaledBalance: scaledBalance,
+    scalingFactor: scalingFactor,
   });
-  if (newAccount.balance === 0n) {
+  if (newAccount.scaledBalance.eq(0)) {
     await ctx.store.delete(Account, account.id as string);
   } else {
     await ctx.store.upsert(newAccount);
@@ -103,10 +107,10 @@ async function processAccount(
   triggerEvent: string,
 ) {
   const prevUpdatedAt = oldAccount.updatedAt;
-  const prevBalance = oldAccount.balance.scaleDown(config.vaultDecimals);
+  const prevBalance = oldAccount.scaledBalance;
 
   const newUpdatedAt = newAccount.updatedAt;
-  const newBalance = newAccount.balance.scaleDown(config.vaultDecimals);
+  const newBalance = newAccount.scaledBalance;
 
   const deltaSeconds = (newUpdatedAt - prevUpdatedAt) / 1000n;
   const hoursElapsed = deltaSeconds.asBigDecimal().div(3600);
@@ -171,5 +175,16 @@ async function processAccount(
     newUpdatedAt,
     balanceHours,
     newBalanceUSD,
+    // debug
+    prevDebtBalance: oldAccount.debtBalance.scaleDown(
+      config.debtUnderlying.decimals,
+    ),
+    newDebtBalance: newAccount.debtBalance.scaleDown(
+      config.debtUnderlying.decimals,
+    ),
+    prevScaledBalance: oldAccount.scaledBalance,
+    newScaledBalance: newAccount.scaledBalance,
+    prevScalingFactor: oldAccount.scalingFactor,
+    newScalingFactor: newAccount.scalingFactor,
   });
 }
