@@ -3,7 +3,6 @@ import { Id, EulerBorrowConfig } from "./types.js";
 import { MAINNET_TOKENS } from "@swell-network/swentio-utils/dist/shared/tokens.js";
 import {
   HWHLP_CAMPAIGN,
-  HWHLP_INVARIANT,
 } from "@swell-network/swentio-utils/dist/shared/points.js";
 
 export const configs: Record<Id, EulerBorrowConfig> = {
@@ -22,7 +21,6 @@ export const configs: Record<Id, EulerBorrowConfig> = {
     evc: "0x0C9a3dd6b8F28529d72d7f9cE918D493519EE383",
     // points: [],
     points: [
-      HWHLP_INVARIANT,
       HWHLP_CAMPAIGN(),
       HWHLP_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 2 }),
     ],
