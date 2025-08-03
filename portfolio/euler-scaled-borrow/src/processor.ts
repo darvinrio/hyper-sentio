@@ -18,7 +18,7 @@ import { BigDecimal } from "@sentio/sdk";
 const config = configs[deploymentID];
 
 EVCProcessor.bind({
-  address: config.debtToken,
+  address: config.evc,
   network: config.network,
   startBlock: config.startBlock,
 })
@@ -27,7 +27,7 @@ EVCProcessor.bind({
       const { account, controller } = event.args;
       await updateOne(ctx, account, event.name);
     },
-    EVCProcessor.filters.AccountStatusCheck(undefined, config.debtVaultAddress),
+    EVCProcessor.filters.AccountStatusCheck(null, config.debtVaultAddress),
   )
   .onTimeInterval(
     async (_, ctx) => {
