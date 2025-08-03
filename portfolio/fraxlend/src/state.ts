@@ -10,10 +10,7 @@ import {
   TokenConfig,
 } from "@swell-network/swentio-utils/dist/shared/types.js";
 import { getAPR } from "@swell-network/swentio-utils/dist/apr/apr.js";
-import {
-  AprOutput,
-  TotalAprOutput,
-} from "@swell-network/swentio-utils/dist/apr/types.js";
+import { AprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
 import {
   AprMetaDataId,
   getMetadataId,
