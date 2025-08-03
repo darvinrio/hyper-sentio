@@ -11,6 +11,7 @@ import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/pri
 import { sumAprOutputArray } from "@swell-network/swentio-utils/dist/apr/sum.js";
 import { getEulerLensContractOnContext } from "./types/eth/eulerlens.js";
 import { getAPR } from "@swell-network/swentio-utils/dist/apr/apr.js";
+import { PositionType } from "./schema/schema.js";
 
 const config = configs[deploymentID];
 
@@ -65,6 +66,7 @@ export async function getProtocolState(
   ctx.eventLogger.emit("protocol_state", {
     triggerEvent,
     // protocol status
+    sub_protocol_id: PositionType.Borrow,
     supply: vaultBorrows,
     supplyBreakdown: JSON.stringify(supplyBreakdown),
     exchangeRate: BigDecimal(1),

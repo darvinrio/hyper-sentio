@@ -3,7 +3,7 @@ import { EthContext, isNullAddress } from "@sentio/sdk/eth";
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import { ERC20State } from "./types.js";
-import { Account } from "./schema/schema.js";
+import { AccountBorrow, PositionType } from "./schema/schema.js";
 import { getProtocolState } from "./state.js";
 import { PointOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
 import { groupAndSumPoints } from "@swell-network/swentio-utils/dist/shared/utils.js";
@@ -17,6 +17,7 @@ import { BigDecimal } from "@sentio/sdk";
 
 const config = configs[deploymentID];
 
+// tracking debt updates via EVC
 EVCProcessor.bind({
   address: config.evc,
   network: config.network,
@@ -25,25 +26,25 @@ EVCProcessor.bind({
   .onEventAccountStatusCheck(
     async (event, ctx) => {
       const { account, controller } = event.args;
-      await updateOne(ctx, account, event.name);
+      await updateOneBorrow(ctx, account, event.name);
     },
     EVCProcessor.filters.AccountStatusCheck(null, config.debtVaultAddress),
   )
   .onTimeInterval(
     async (_, ctx) => {
-      await updateAllAccounts(ctx, "TimeInterval");
+      await updateAllAccountsBorrow(ctx, "TimeInterval");
     },
     4 * 60,
     4 * 60,
   );
 
-async function updateAllAccounts(ctx: EthContext, triggerEvent: string) {
-  const accounts = await ctx.store.list(Account);
-  let newAccounts: Account[] = [];
+async function updateAllAccountsBorrow(ctx: EthContext, triggerEvent: string) {
+  const accounts = await ctx.store.list(AccountBorrow);
+  let newAccounts: AccountBorrow[] = [];
   let accountUpdatePromises: Promise<void>[] = [];
   const protocolState = await getProtocolState(ctx, triggerEvent);
   accounts.map(async (account) => {
-    const newAccount = new Account({
+    const newAccount = new AccountBorrow({
       id: account.id,
       owner: account.owner,
       updatedAt: BigInt(ctx.timestamp.getTime()),
@@ -59,7 +60,7 @@ async function updateAllAccounts(ctx: EthContext, triggerEvent: string) {
   await Promise.all([...accountUpdatePromises, ctx.store.upsert(newAccounts)]);
 }
 
-async function updateOne(
+async function updateOneBorrow(
   ctx: EthContext,
   address: string,
   triggerEvent: string,
@@ -68,10 +69,10 @@ async function updateOne(
     return;
   }
   const protocolState = await getProtocolState(ctx, triggerEvent);
-  let account = await ctx.store.get(Account, address);
+  let account = await ctx.store.get(AccountBorrow, address);
   if (!account) {
     const owner = await getOwner(ctx, address);
-    account = new Account({
+    account = new AccountBorrow({
       id: address,
       owner: owner,
       updatedAt: BigInt(ctx.timestamp.getTime()),
@@ -82,7 +83,7 @@ async function updateOne(
   }
   const [debtBalance, scaledBalance, scalingFactor] =
     await getEulerScaledBorrowBalance(ctx, address, config);
-  const newAccount = new Account({
+  const newAccount = new AccountBorrow({
     id: account.id,
     owner: account.owner,
     updatedAt: BigInt(ctx.timestamp.getTime()),
@@ -91,7 +92,7 @@ async function updateOne(
     scalingFactor: scalingFactor,
   });
   if (newAccount.scaledBalance.eq(0)) {
-    await ctx.store.delete(Account, account.id as string);
+    await ctx.store.delete(AccountBorrow, account.id as string);
   } else {
     await ctx.store.upsert(newAccount);
   }
@@ -102,8 +103,8 @@ async function updateOne(
 async function processAccount(
   ctx: EthContext,
   protocolState: ERC20State,
-  oldAccount: Account,
-  newAccount: Account,
+  oldAccount: AccountBorrow,
+  newAccount: AccountBorrow,
   triggerEvent: string,
 ) {
   const prevUpdatedAt = oldAccount.updatedAt;
@@ -160,7 +161,8 @@ async function processAccount(
   const newBalanceUSD = newBalance.times(protocolState.usdPrice);
 
   ctx.eventLogger.emit("account_snapshot", {
-    sub_protocol_id: findSubAccountId(
+    sub_protocol_id: PositionType.Borrow,
+    subAccountId: findSubAccountId(
       oldAccount.owner as string,
       oldAccount.id as string,
     ).toString(),
