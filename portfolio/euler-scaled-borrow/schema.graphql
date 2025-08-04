@@ -1,0 +1,26 @@
+enum PositionType {
+  Supply
+  Borrow
+}
+
+type AccountBorrow @entity {
+  id: ID!
+  owner: String!
+  updatedAt: BigInt!
+  debtBalance: BigInt!
+  scaledBalance: BigDecimal!
+  scalingFactor: BigDecimal!
+}
+
+type AccountSupply @entity {
+  id: ID!
+  owner: String!
+  updatedAt: BigInt!
+  balance: BigInt!
+}
+
+type BorrowState @entity {
+  id: ID!
+  updatedAt: BigInt!
+  scaledBorrow: BigDecimal!
+}
