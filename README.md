@@ -1,5 +1,7 @@
 # Swell Hyper Sentio
 
+[All README in this repo as mostly AI generated]
+
 This repository contains Sentio Processors for tracking yields, prices, and analytics across the Swell Network ecosystem, including HyperEVM vaults, Hyperwave positions, and multi-chain DeFi integrations.
 
 The repository uses **[@swell-network/swentio-utils](./swentio-utils/README.md)**: a comprehensive utility package providing price oracles, APR calculations, cross-chain helpers, and constants as the single source of truth for ecosystem partners.
