@@ -1,6 +1,5 @@
 import { EthContext, isNullAddress } from "@sentio/sdk/eth";
 import { AccountSupply, PositionType } from "./schema/schema.js";
-import { getProtocolState } from "./state.js";
 import { findSubAccountId, getOwner } from "./eulerUtils.js";
 import { ERC20State } from "./types.js";
 import { PointOutput } from "@swell-network/swentio-utils/dist/shared/types.js";

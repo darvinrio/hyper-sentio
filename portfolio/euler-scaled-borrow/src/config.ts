@@ -1,9 +1,7 @@
 import { EthChainId } from "@sentio/sdk/eth";
 import { Id, EulerBorrowConfig } from "./types.js";
 import { MAINNET_TOKENS } from "@swell-network/swentio-utils/dist/shared/tokens.js";
-import {
-  HWHLP_CAMPAIGN,
-} from "@swell-network/swentio-utils/dist/shared/points.js";
+import { HWHLP_CAMPAIGN } from "@swell-network/swentio-utils/dist/shared/points.js";
 
 export const configs: Record<Id, EulerBorrowConfig> = {
   euler_borrow_frontier_usdc_1: {
