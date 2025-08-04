@@ -1,100 +1,238 @@
-# Swell Hyper Liquid Sentio
+# Swell Hyper Sentio
 
-This repository contains Sentio Processors tracking yields of various HyperEVM vaults and Hyperwave positions
-It uses `@swell-network/swentio-utils`: a shared utility package providing Sentio functions, constants, and oracle helpers as the single source of truth for Ecosystem partners.
+This repository contains Sentio Processors for tracking yields, prices, and analytics across the Swell Network ecosystem, including HyperEVM vaults, Hyperwave positions, and multi-chain DeFi integrations.
 
-## 🔧 Repo Structure
+The repository uses **[@swell-network/swentio-utils](./swentio-utils/README.md)**: a comprehensive utility package providing price oracles, APR calculations, cross-chain helpers, and constants as the single source of truth for ecosystem partners.
+
+## 📖 Documentation
+
+### Core Utilities
+- **[Swentio Utils](./swentio-utils/README.md)** - Main utility package with comprehensive function reference
+- **[Prices Module](./swentio-utils/src/prices/README.md)** - Price oracle system documentation
+- **[APR Module](./swentio-utils/src/apr/README.md)** - APR calculation strategies documentation
+
+## 🏗️ Repository Structure
 
 ```sh
-repo-root/
+hyper-sentio/
 │
-├── dashboards/          \# Standalone processors
-│   └── glueX/...
-├── portfolio/           \# Hyperwave portfolio processors
-│   └── balancer/...
-├── yield/               \# Dimensional yield processors
-│   └── upshift/...
-├── swentio-utils/       \# Reusable helpers, constants, types
+├── swentio-utils/           # 🛠️  Core utilities package
+│   ├── src/prices/          #    → Price oracles & strategies
+│   ├── src/apr/             #    → APR calculation system  
+│   ├── src/pendle/          #    → Pendle protocol utilities
+│   ├── src/shared/          #    → Constants, types, utils
+│   └── README.md            #    → Main package documentation
 │
-├── upload.sh            \# Script to build/upload indexers
-├── package.json, yarn.lock, README.md, Makefile, etc.
-
+├── dashboards/              # 📊 Analytics & monitoring processors
+│   ├── dimensional/         #    → Dimensional analytics
+│   ├── glueX/               #    → GlueX protocol tracking
+│   └── hyperwave/           #    → Hyperwave analytics
+│
+├── portfolio/               # 💼 DeFi portfolio tracking processors
+│   ├── balancer/            #    → Balancer pools & yields
+│   ├── curve/               #    → Curve stable swap pools
+│   ├── erc20/               #    → Standard ERC20 token tracking
+│   ├── pendle-*/            #    → Pendle PT/YT/LP/SY tracking
+│   ├── morpho*/             #    → Morpho lending protocols
+│   ├── euler-*/             #    → Euler lending protocols
+│   ├── fraxlend/            #    → FraxLend lending pairs
+│   ├── hlp/                 #    → Hyperwave Liquidity Provider
+│   ├── timeswap/            #    → Timeswap protocol
+│   ├── velo_cl/             #    → Velodrome Concentrated Liquidity
+│   └── bunni_v4/            #    → Bunni V4 protocol
+│
+├── yield/                   # 🌾 Yield farming & staking processors
+│   ├── midas/               #    → Midas yield strategies
+│   ├── sthype/              #    → Swell HYPE staking
+│   ├── upshift/             #    → Upshift protocol yields
+│   └── veda/                #    → Veda protocol tracking
+│
+├── mv/                      # 🗃️  Database migration scripts
+│   ├── protocol_latest.sql  #    → Latest protocol schema
+│   └── test.sql             #    → Test database queries
+│
+├── upload.sh                # 🚀 Deployment script
+├── Makefile                 # 🔧 Build automation
+└── package.json             # 📦 Project configuration
 ```
 
-## 🚀 Instructions
+## 📁 Folder Purposes
 
-### 🧑💻 Initial Setup
+### 🛠️ `swentio-utils/`
+**Core utility package** - Shared functions, constants, and strategies used across all processors.
 
-1. `yarn install` — install all dependencies.
-2. `yarn format` — auto-format codebase.
-3. `make swentio-utils` — build the shared utilities package.
-4. Run the upload script for any processor:
+- **Price Oracles**: Multi-strategy price fetching (Chainlink, Redstone, Uniswap, etc.)
+- **APR Calculations**: Token yield calculations using various strategies
+- **Cross-Chain Utils**: Block timestamp helpers, chain interactions
+- **Constants**: Token addresses, oracle configurations, protocol helpers
+- **Types**: TypeScript definitions for consistent data structures
 
-   ```sh
-   ./upload.sh <project> <deployment_id1> [deployment_id2] ...
-   ```
+### 📊 `dashboards/` 
+**Analytics and monitoring processors** - High-level dashboards and data aggregation.
 
-   - `<project>`: The processor’s folder name (e.g., `balancer` or `dim-upshift`; auto-detects in `portfolio` and `yield`).
-   - `<deployment_id>`: The deployment key, defined in that processor’s `src/config.ts`.
+- `dimensional/` - Dimensional analytics and metrics
+- `glueX/` - GlueX protocol monitoring and tracking
+- `hyperwave/` - Hyperwave platform analytics and performance metrics
 
-### 🏗️ Creating a New Processor
+### 💼 `portfolio/`
+**DeFi portfolio tracking processors** - Individual protocol integrations for portfolio management.
 
-1. **Create processor using Sentio CLI:**
+- **Lending Protocols**: `morpho/`, `morpho-vault/`, `euler-collateral/`, `euler-scaled-borrow/`, `fraxlend/`
+- **DEX Protocols**: `balancer/`, `curve/`, `velo_cl/`, `bunni_v4/`
+- **Pendle Ecosystem**: `pendle-lp/`, `pendle-pt/`, `pendle-sy/`, `pendle-yt/`
+- **Specialized**: `erc20/`, `hlp/`, `timeswap/`
 
-```sh
-yarn sentio create <project> -p -d portfolio
-```
+### 🌾 `yield/`
+**Yield farming and staking processors** - Focused on yield generation and staking rewards.
 
-- or use `yield` as directory as appropriate.
+- `midas/` - Midas yield optimization strategies
+- `sthype/` - Swell HYPE token staking and rewards
+- `upshift/` - Upshift protocol yield tracking
+- `veda/` - Veda protocol yield analytics
 
-1. **Add sentio-utils as a dependency:**
+### 🗃️ `mv/`
+**Database utilities** - SQL scripts for database operations and migrations.
 
-- In `portfolio/<project>/package.json` or `yield/<project>/package.json`, add:
+- Database schema definitions and migration scripts
+- Test queries and data validation scripts
 
-  ```json
-  "dependencies": {
-     "@swell-network/swentio-utils": "*"
-  }
-  ```
+## 🚀 Quick Start
 
-1. **Install new dependencies:**
+### Initial Setup
 
-```sh
+```bash
+# Install dependencies
 yarn install
+
+# Format codebase
+yarn format
+
+# Build utilities package
+make swentio-utils
 ```
 
-1. **Add your ABIs and schemas, then generate Sentio types:**
+### Deploy a Processor
 
-```sh
+```bash
+# Deploy single processor
+./upload.sh <project> <deployment_id>
+
+# Deploy multiple deployments
+./upload.sh <project> <deployment_id1> <deployment_id2>
+
+# Examples
+./upload.sh balancer mainnet-balancer
+./upload.sh pendle-pt ethereum-pt optimism-pt
+```
+
+### Using Swentio Utils
+
+```typescript
+import { 
+  price, 
+  apr, 
+  constants, 
+  utils 
+} from "@swell-network/swentio-utils";
+
+// Get token prices
+const usdPrice = await price.getUsdExchangeRate(ctx, constants.MAINNET_TOKEN_ADDRESSES.RSWETH);
+const ethPrice = await price.getEthExchangeRate(ctx, tokenAddress);
+
+// Calculate APR
+const aprValue = await apr.getAPR(ctx, constants.MAINNET_TOKEN_ADDRESSES.EZETH, 18);
+
+// Cross-chain operations
+const block = await utils.getChainBlockAtTimestamp(ctx, EthChainId.ETHEREUM, timestamp);
+```
+
+## 🏗️ Creating a New Processor
+
+### 1. Create Processor
+
+```bash
+# For portfolio tracking
+yarn sentio create <project> -p -d portfolio
+
+# For yield farming
+yarn sentio create <project> -p -d yield
+
+# For analytics dashboard
+yarn sentio create <project> -p -d dashboards
+```
+
+### 2. Add Dependencies
+
+In your `package.json`:
+
+```json
+{
+  "dependencies": {
+    "@swell-network/swentio-utils": "*"
+  }
+}
+```
+
+### 3. Install and Generate
+
+```bash
+yarn install
 yarn sentio gen
 ```
 
-1. **Register with Swell’s Sentio registry:**
+### 4. Register with Swell
 
-- Add the processor path under `swell-network/` in your `sentio.yml`.
+Add processor path under `swell-network/` in your `sentio.yml`.
 
-### ⚡️ Using swentio-utils
+## 🔧 Development Workflow
 
-Package contains: [needs updating]
+### Building Changes
 
-| Directory    | Purpose                                                  |
-| ------------ | -------------------------------------------------------- |
-| `utils/`     | General-purpose helpers for calculations                 |
-| `oracle/`    | Price-fetching functions (by context, scenario)          |
-| `constants/` | Token addresses, block numbers, contracts, oracle config |
-| `types/`     | Standard types for configs, balances, deployments        |
-| `apr/`       | APR formulas and types for tokens                        |
+```bash
+# Rebuild utilities after changes
+make swentio-utils
 
-- **To rebuild after changes:**  
-  Run `make swentio-utils` to propagate updates for all processors.
+# Test specific processor
+cd portfolio/balancer && yarn test
+
+# Build all processors
+make all
+```
+
+### Import Patterns
+
+```typescript
+// Correct - use absolute imports
+import { getEthUsdPrice } from "@swell-network/swentio-utils/prices/helpers";
+import { MAINNET_TOKEN_ADDRESSES } from "@swell-network/swentio-utils/constants";
+
+// Avoid relative imports
+// import { getEthUsdPrice } from "../../swentio-utils/...";
+```
+
+## 📊 Key Features
+
+- **🔄 Multi-Chain Support**: Ethereum, Swellchain, HyperEVM, Optimism
+- **💰 Comprehensive Pricing**: 13 different price oracle strategies
+- **📈 APR Calculations**: 8 specialized APR calculation strategies  
+- **🛡️ Error Handling**: Robust fallback mechanisms and error recovery
+- **⚡ Performance**: Optimized for blockchain interactions and data processing
+- **🔧 Type Safety**: Full TypeScript support with comprehensive type definitions
+- **📦 Modular Design**: Easily extensible strategy patterns
+
+## 🤝 Contributing
+
+1. **Utility Changes**: Update `swentio-utils/` and rebuild with `make swentio-utils`
+2. **New Processors**: Follow the creation guide above
+3. **Documentation**: Update relevant README files
+4. **Testing**: Ensure all processors build and deploy successfully
+
+## 🔗 Related Resources
+
+- [Sentio Documentation](https://docs.sentio.xyz/)
+- [Swell Network](https://swellnetwork.io/)
+- [HyperEVM Documentation](https://docs.swellnetwork.io/)
 
 ---
 
-**Note:**
-
-- All subproject builds and the upload script now work for both `portfolio/` and `yield/` processors.
-- Use absolute imports for utilities, e.g.:
-
-```js
-import { getEthUsdPrice } from "@swell-network/swentio-utils/oracle/helpers";
-```
+**Architecture**: This repository implements a comprehensive data pipeline for DeFi analytics, combining real-time blockchain monitoring with sophisticated yield calculations and cross-chain price discovery across the Swell Network ecosystem.
