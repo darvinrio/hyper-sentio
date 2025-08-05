@@ -34,10 +34,18 @@ import { getEthExchangeRate } from "@swentio/utils/prices";
 import { Token } from "@uniswap/sdk-core";
 
 // Using token address
-const ethRate1 = await getEthExchangeRate(ctx, "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48");
+const ethRate1 = await getEthExchangeRate(
+  ctx,
+  "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+);
 
 // Using Uniswap Token
-const usdcToken = new Token(1, "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", 6, "USDC");
+const usdcToken = new Token(
+  1,
+  "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+  6,
+  "USDC",
+);
 const ethRate2 = await getEthExchangeRate(ctx, usdcToken);
 
 // Using TokenConfig
@@ -60,7 +68,10 @@ Retrieves the USD exchange rate for a given token.
 ```typescript
 import { getUsdExchangeRate } from "@swentio/utils/prices";
 
-const usdRate = await getUsdExchangeRate(ctx, "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48");
+const usdRate = await getUsdExchangeRate(
+  ctx,
+  "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+);
 console.log(`USDC price: $${usdRate.toString()}`);
 ```
 
@@ -112,9 +123,15 @@ import { getEthExchangeRate, getUsdExchangeRate } from "@swentio/utils/prices";
 
 async function fetchPrices(ctx: EthContext) {
   // Get USDC price in ETH and USD
-  const usdcEthRate = await getEthExchangeRate(ctx, MAINNET_TOKEN_ADDRESSES.USDC);
-  const usdcUsdRate = await getUsdExchangeRate(ctx, MAINNET_TOKEN_ADDRESSES.USDC);
-  
+  const usdcEthRate = await getEthExchangeRate(
+    ctx,
+    MAINNET_TOKEN_ADDRESSES.USDC,
+  );
+  const usdcUsdRate = await getUsdExchangeRate(
+    ctx,
+    MAINNET_TOKEN_ADDRESSES.USDC,
+  );
+
   console.log(`USDC/ETH: ${usdcEthRate.toString()}`);
   console.log(`USDC/USD: ${usdcUsdRate.toString()}`);
 }
@@ -130,7 +147,7 @@ const historicalPrice = await getChainlinkPrice(
   ctx,
   "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419", // ETH/USD oracle
   EthChainId.ETHEREUM,
-  new Date("2024-01-01T00:00:00Z")
+  new Date("2024-01-01T00:00:00Z"),
 );
 ```
 
@@ -138,7 +155,10 @@ const historicalPrice = await getChainlinkPrice(
 
 ```typescript
 // Get price from different chain
-const veloPrice = await getUsdExchangeRate(ctx, SWELLCHAIN_TOKEN_ADDRESSES.XVELO);
+const veloPrice = await getUsdExchangeRate(
+  ctx,
+  SWELLCHAIN_TOKEN_ADDRESSES.XVELO,
+);
 // This automatically uses Optimism Chainlink oracle for VELO
 ```
 
@@ -230,12 +250,18 @@ export class YourOracleStrategy implements TokenOracleStrategy {
     return this.supportedTokens.has(token);
   }
 
-  async getEthExchangeRate(ctx: EthContext, token: string): Promise<BigDecimal> {
+  async getEthExchangeRate(
+    ctx: EthContext,
+    token: string,
+  ): Promise<BigDecimal> {
     // Your ETH pricing logic
     return BigDecimal(0);
   }
 
-  async getUsdExchangeRate(ctx: EthContext, token: string): Promise<BigDecimal> {
+  async getUsdExchangeRate(
+    ctx: EthContext,
+    token: string,
+  ): Promise<BigDecimal> {
     // Your USD pricing logic
     return BigDecimal(0);
   }
@@ -307,7 +333,7 @@ import {
   getEthUsdPrice,
   getBtcUsdPrice,
   getBtcEthPrice,
-  getHypeUsdPrice
+  getHypeUsdPrice,
 } from "@swentio/utils/prices/helpers";
 
 // Get current ETH price in USD
@@ -334,7 +360,7 @@ import {
   getSlot0Price,
   getCurveOraclePrice,
   getRate,
-  getBalancerRateApr
+  getBalancerRateApr,
 } from "@swentio/utils/prices/utils";
 
 // Chainlink price with custom timestamp
@@ -342,7 +368,7 @@ const chainlinkPrice = await getChainlinkPrice(
   ctx,
   "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419", // ETH/USD oracle
   EthChainId.ETHEREUM,
-  new Date("2024-01-01")
+  new Date("2024-01-01"),
 );
 
 // Uniswap V3 spot price
@@ -350,7 +376,7 @@ const spotPrice = await getSlot0Price(
   "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640", // ETH/USDC pool
   wethToken,
   usdcToken,
-  ctx
+  ctx,
 );
 
 // Generic rate provider
@@ -432,7 +458,7 @@ const historicalPrice = await getChainlinkPrice(
   ctx,
   oracleAddress,
   chainId,
-  new Date("2024-01-01")
+  new Date("2024-01-01"),
 );
 ```
 
