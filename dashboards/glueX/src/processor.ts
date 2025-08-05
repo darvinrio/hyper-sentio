@@ -11,9 +11,9 @@ import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
 const hwHLPGlueXFilter =
   GlueXRouterProcessor.filters.Routed(GLUEX_HYPEREVM_PID);
 
-const inputVol = Counter.register("input_vol");
-const hwHLPVol = Counter.register("hwhlp_vol");
-const hwhlpFee = Counter.register("hwhlp_fee");
+const InputVol = Counter.register("input_vol");
+const Vol = Counter.register("vol");
+const Fee = Counter.register("fee");
 
 GlueXRouterProcessor.bind({
   address: GLUEX_HYPEREVM,
@@ -52,21 +52,31 @@ async function handleRouted(event: RoutedEvent, ctx: EthContext) {
   });
 
   const inputERC20 = getERC20ContractOnContext(ctx, inputToken);
-  const [inputDecimals, inputSymbol] = await Promise.all([
-    inputERC20.decimals(),
-    inputERC20.symbol(),
-  ]);
+  const outputERC20 = getERC20ContractOnContext(ctx, outputToken);
+  const [inputDecimals, inputSymbol, outputDecimals, outputSymbol] =
+    await Promise.all([
+      inputERC20.decimals(),
+      inputERC20.symbol(),
+      outputERC20.decimals(),
+      outputERC20.symbol(),
+    ]);
 
-  hwHLPVol.add(ctx, finalOutputAmount.scaleDown(6).toNumber(), {
-    token: inputToken,
-    symbol: inputSymbol,
+  Vol.add(ctx, finalOutputAmount.scaleDown(outputDecimals).toNumber(), {
+    inputToken: inputToken,
+    inputSymbol: inputSymbol,
+    outputToken: outputToken,
+    outputSymbol: outputSymbol,
   });
-  hwhlpFee.add(ctx, partnerShare.scaleDown(6).toNumber(), {
-    token: inputToken,
-    symbol: inputSymbol,
+  Fee.add(ctx, partnerShare.scaleDown(outputDecimals).toNumber(), {
+    inputToken: inputToken,
+    inputSymbol: inputSymbol,
+    outputToken: outputToken,
+    outputSymbol: outputSymbol,
   });
-  inputVol.add(ctx, partnerShare.scaleDown(inputDecimals).toNumber(), {
-    token: inputToken,
-    symbol: inputSymbol,
+  InputVol.add(ctx, partnerShare.scaleDown(inputDecimals).toNumber(), {
+    inputToken: inputToken,
+    inputSymbol: inputSymbol,
+    outputToken: outputToken,
+    outputSymbol: outputSymbol,
   });
 }
