@@ -7,6 +7,7 @@ import {
 import { GlueXRouterProcessor, RoutedEvent } from "./types/eth/gluexrouter.js";
 import { Counter } from "@sentio/sdk";
 import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
+import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
 
 const hwHLPGlueXFilter =
   GlueXRouterProcessor.filters.Routed(GLUEX_HYPEREVM_PID);
@@ -14,6 +15,8 @@ const hwHLPGlueXFilter =
 const InputVol = Counter.register("input_vol");
 const Vol = Counter.register("vol");
 const Fee = Counter.register("fee");
+const UsdVol = Counter.register("usd_vol");
+const UsdFee = Counter.register("usd_fee");
 
 GlueXRouterProcessor.bind({
   address: GLUEX_HYPEREVM,
@@ -53,30 +56,65 @@ async function handleRouted(event: RoutedEvent, ctx: EthContext) {
 
   const inputERC20 = getERC20ContractOnContext(ctx, inputToken);
   const outputERC20 = getERC20ContractOnContext(ctx, outputToken);
-  const [inputDecimals, inputSymbol, outputDecimals, outputSymbol] =
-    await Promise.all([
-      inputERC20.decimals(),
-      inputERC20.symbol(),
-      outputERC20.decimals(),
-      outputERC20.symbol(),
-    ]);
+  const [
+    inputDecimals,
+    inputSymbol,
+    outputDecimals,
+    outputSymbol,
+    outputPrice,
+  ] = await Promise.all([
+    inputERC20.decimals().catch(() => 18),
+    inputERC20
+      .symbol()
+      .catch(() =>
+        inputToken === "0x2222222222222222222222222222222222222222"
+          ? "HYPE"
+          : "unknown",
+      ),
+    outputERC20.decimals().catch(() => 18),
+    outputERC20.symbol().catch(() => "unknown"),
+    getUsdExchangeRate(ctx, outputToken),
+  ]);
 
-  Vol.add(ctx, finalOutputAmount.scaleDown(outputDecimals).toNumber(), {
+  const idJson = {
     inputToken: inputToken,
     inputSymbol: inputSymbol,
     outputToken: outputToken,
     outputSymbol: outputSymbol,
+  };
+
+  const vol = finalOutputAmount.scaleDown(outputDecimals);
+  const fee = partnerShare.scaleDown(outputDecimals);
+  const inputVol = inputAmount.scaleDown(inputDecimals);
+  const usdVol = vol.times(outputPrice);
+  const usdFee = fee.times(outputPrice);
+
+  Vol.add(ctx, vol, {
+    ...idJson,
   });
-  Fee.add(ctx, partnerShare.scaleDown(outputDecimals).toNumber(), {
-    inputToken: inputToken,
-    inputSymbol: inputSymbol,
-    outputToken: outputToken,
-    outputSymbol: outputSymbol,
+  Fee.add(ctx, fee, {
+    ...idJson,
   });
-  InputVol.add(ctx, partnerShare.scaleDown(inputDecimals).toNumber(), {
-    inputToken: inputToken,
-    inputSymbol: inputSymbol,
-    outputToken: outputToken,
-    outputSymbol: outputSymbol,
+  InputVol.add(ctx, inputVol, {
+    ...idJson,
+  });
+  UsdVol.add(ctx, usdVol, {
+    ...idJson,
+  });
+  UsdFee.add(ctx, usdFee, {
+    ...idJson,
+  });
+
+  ctx.eventLogger.emit("gluex_routed", {
+    vol,
+    fee,
+    inputVol,
+    usdVol,
+    usdFee,
+    inputToken,
+    inputSymbol,
+    outputToken,
+    outputSymbol,
+    outputPrice,
   });
 }
