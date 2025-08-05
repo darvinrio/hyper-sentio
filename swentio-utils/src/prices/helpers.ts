@@ -19,5 +19,5 @@ export async function getBtcEthPrice(ctx: EthContext): Promise<BigDecimal> {
 }
 
 export async function getHypeUsdPrice(ctx: EthContext): Promise<BigDecimal> {
-  return getEthExchangeRate(ctx, HYPEREVM_TOKEN_ADDRESSES.WHYPE);
+  return getUsdExchangeRate(ctx, HYPEREVM_TOKEN_ADDRESSES.WHYPE);
 }

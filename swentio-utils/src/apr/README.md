@@ -96,7 +96,11 @@ All APR strategies implement this interface:
 ```typescript
 interface TokenAPRStrategy {
   canHandle(token: string): boolean;
-  calculateAPR(ctx: EthContext, token: string, decimals: number): Promise<BigDecimal>;
+  calculateAPR(
+    ctx: EthContext,
+    token: string,
+    decimals: number,
+  ): Promise<BigDecimal>;
 }
 ```
 
@@ -124,7 +128,7 @@ async function calculateTokenAPR(ctx: EthContext) {
   // Traditional method - backward compatible
   const rswethApr = await getAPR(ctx, MAINNET_TOKEN_ADDRESSES.RSWETH, 18);
   console.log(`rswETH APR: ${rswethApr.toString()}%`);
-  
+
   // Using Token object
   const ezethToken = new Token(1, MAINNET_TOKEN_ADDRESSES.EZETH, 18, "ezETH");
   const ezethApr = await getAPR(ctx, ezethToken);
@@ -199,7 +203,7 @@ export class BalancerTokenStrategy implements TokenAPRStrategy {
         rateProvider: VAULT_RATE_PROVIDERS.NEW_TOKEN,
       },
     ],
-    
+
     // With historical comparison
     [
       MAINNET_TOKEN_ADDRESSES.COMPLEX_TOKEN,
@@ -222,7 +226,7 @@ export class ZEROAprStrategy implements TokenAPRStrategy {
     // Existing tokens
     SWELLCHAIN_TOKEN_ADDRESSES.ETH,
     MAINNET_TOKEN_ADDRESSES.ETH,
-    
+
     // Add your non-yielding token
     MAINNET_TOKEN_ADDRESSES.NEW_STABLECOIN,
     SWELLCHAIN_TOKEN_ADDRESSES.NEW_STABLECOIN,
@@ -259,10 +263,10 @@ export class YourTokenStrategy implements TokenAPRStrategy {
     const currentRate = await getCurrentRate(ctx, token);
     const historicalRate = await getHistoricalRate(ctx, token);
     const timeDiff = await getTimeDifference(ctx);
-    
+
     const rateDiff = currentRate.div(historicalRate).minus(1);
     const annualizedAPR = rateDiff.times(365).times(100).div(timeDiff);
-    
+
     return annualizedAPR;
   }
 }
@@ -369,7 +373,7 @@ const aprNumber = bigD2Num(aprBigDecimal, 2); // 2 decimal places
 // Sum multiple APR outputs
 const totalApr = sumAprOutputArray([
   { apr: 5, aprType: "SINGLE", aprMetadata: "rsweth" },
-  { apr: [2, 8], aprType: "RANGE", aprMetadata: "points" }
+  { apr: [2, 8], aprType: "RANGE", aprMetadata: "points" },
 ]);
 // Returns: { apr: [7, 13], aprType: "RANGE" }
 ```
@@ -462,9 +466,9 @@ The module maintains backward compatibility with the original function signature
 
 ```typescript
 // All of these work
-const apr1 = await getAPR(ctx, tokenAddress, decimals);  // Original
-const apr2 = await getAPR(ctx, tokenObject);             // New
-const apr3 = await getAPR(ctx, tokenConfig);             // New
+const apr1 = await getAPR(ctx, tokenAddress, decimals); // Original
+const apr2 = await getAPR(ctx, tokenObject); // New
+const apr3 = await getAPR(ctx, tokenConfig); // New
 ```
 
 This APR module provides a flexible and extensible foundation for yield calculations across the Swell ecosystem. When in doubt, follow the existing patterns and ensure comprehensive error handling.

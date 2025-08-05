@@ -9,6 +9,7 @@ The repository uses **[@swell-network/swentio-utils](./swentio-utils/README.md)*
 ## 📖 Documentation
 
 ### Core Utilities
+
 - **[Swentio Utils](./swentio-utils/README.md)** - Main utility package with comprehensive function reference
 - **[Prices Module](./swentio-utils/src/prices/README.md)** - Price oracle system documentation
 - **[APR Module](./swentio-utils/src/apr/README.md)** - APR calculation strategies documentation
@@ -20,7 +21,7 @@ hyper-sentio/
 │
 ├── swentio-utils/           # 🛠️  Core utilities package
 │   ├── src/prices/          #    → Price oracles & strategies
-│   ├── src/apr/             #    → APR calculation system  
+│   ├── src/apr/             #    → APR calculation system
 │   ├── src/pendle/          #    → Pendle protocol utilities
 │   ├── src/shared/          #    → Constants, types, utils
 │   └── README.md            #    → Main package documentation
@@ -61,6 +62,7 @@ hyper-sentio/
 ## 📁 Folder Purposes
 
 ### 🛠️ `swentio-utils/`
+
 **Core utility package** - Shared functions, constants, and strategies used across all processors.
 
 - **Price Oracles**: Multi-strategy price fetching (Chainlink, Redstone, Uniswap, etc.)
@@ -69,7 +71,8 @@ hyper-sentio/
 - **Constants**: Token addresses, oracle configurations, protocol helpers
 - **Types**: TypeScript definitions for consistent data structures
 
-### 📊 `dashboards/` 
+### 📊 `dashboards/`
+
 **Analytics and monitoring processors** - High-level dashboards and data aggregation.
 
 - `dimensional/` - Dimensional analytics and metrics
@@ -77,6 +80,7 @@ hyper-sentio/
 - `hyperwave/` - Hyperwave platform analytics and performance metrics
 
 ### 💼 `portfolio/`
+
 **DeFi portfolio tracking processors** - Individual protocol integrations for portfolio management.
 
 - **Lending Protocols**: `morpho/`, `morpho-vault/`, `euler-collateral/`, `euler-scaled-borrow/`, `fraxlend/`
@@ -85,6 +89,7 @@ hyper-sentio/
 - **Specialized**: `erc20/`, `hlp/`, `timeswap/`
 
 ### 🌾 `yield/`
+
 **Yield farming and staking processors** - Focused on yield generation and staking rewards.
 
 - `midas/` - Midas yield optimization strategies
@@ -93,6 +98,7 @@ hyper-sentio/
 - `veda/` - Veda protocol yield analytics
 
 ### 🗃️ `mv/`
+
 **Database utilities** - SQL scripts for database operations and migrations.
 
 - Database schema definitions and migration scripts
@@ -130,22 +136,28 @@ make swentio-utils
 ### Using Swentio Utils
 
 ```typescript
-import { 
-  price, 
-  apr, 
-  constants, 
-  utils 
-} from "@swell-network/swentio-utils";
+import { price, apr, constants, utils } from "@swell-network/swentio-utils";
 
 // Get token prices
-const usdPrice = await price.getUsdExchangeRate(ctx, constants.MAINNET_TOKEN_ADDRESSES.RSWETH);
+const usdPrice = await price.getUsdExchangeRate(
+  ctx,
+  constants.MAINNET_TOKEN_ADDRESSES.RSWETH,
+);
 const ethPrice = await price.getEthExchangeRate(ctx, tokenAddress);
 
 // Calculate APR
-const aprValue = await apr.getAPR(ctx, constants.MAINNET_TOKEN_ADDRESSES.EZETH, 18);
+const aprValue = await apr.getAPR(
+  ctx,
+  constants.MAINNET_TOKEN_ADDRESSES.EZETH,
+  18,
+);
 
 // Cross-chain operations
-const block = await utils.getChainBlockAtTimestamp(ctx, EthChainId.ETHEREUM, timestamp);
+const block = await utils.getChainBlockAtTimestamp(
+  ctx,
+  EthChainId.ETHEREUM,
+  timestamp,
+);
 ```
 
 ## 🏗️ Creating a New Processor
@@ -216,7 +228,7 @@ import { MAINNET_TOKEN_ADDRESSES } from "@swell-network/swentio-utils/constants"
 
 - **🔄 Multi-Chain Support**: Ethereum, Swellchain, HyperEVM, Optimism
 - **💰 Comprehensive Pricing**: 13 different price oracle strategies
-- **📈 APR Calculations**: 8 specialized APR calculation strategies  
+- **📈 APR Calculations**: 8 specialized APR calculation strategies
 - **🛡️ Error Handling**: Robust fallback mechanisms and error recovery
 - **⚡ Performance**: Optimized for blockchain interactions and data processing
 - **🔧 Type Safety**: Full TypeScript support with comprehensive type definitions
