@@ -1,143 +1,47 @@
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
-import { EthChainId, EthContext, getProvider } from "@sentio/sdk/eth";
-import { BigDecimal } from "@sentio/sdk";
-import { estimateBlockNumberAtDate } from "@sentio/sdk/utils";
+import { EthContext } from "@sentio/sdk/eth";
 import {
-  getVedaAccountantWithRateProvidersContract,
-  VedaAccountantWithRateProvidersProcessor,
-} from "./types/eth/vedaaccountantwithrateproviders.js";
-import { getNucleusAccountantWithRateProvidersContract } from "./types/eth/nucleusaccountantwithrateproviders.js";
+  AaveLendingPoolProcessor,
+  ReserveDataUpdatedEvent,
+} from "./types/eth/aavelendingpool.js";
+import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
 import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
 
 const config = configs[deploymentID];
-const vaultType = config.vaultType;
+const vaultType = "Aave";
 
-VedaAccountantWithRateProvidersProcessor.bind({
-  address: config.accountantAddress,
+AaveLendingPoolProcessor.bind({
+  address: config.lendingPool,
   network: config.network,
   startBlock: config.startBlock,
-})
-  .onEventExchangeRateUpdated(async (event, ctx) => {
-    await logRates(ctx, event.name);
-  })
-  .onTimeInterval(
-    async (_, ctx) => {
-      await logRates(ctx, "TimeInterval");
-    },
-    4 * 60,
-    4 * 60,
-  );
+}).onEventReserveDataUpdated(
+  logRates,
+  AaveLendingPoolProcessor.filters.ReserveDataUpdated(config.underlying),
+);
 
-async function logRates(ctx: EthContext, eventName: string) {
-  const { lastUpdateTimestamp, currentIndex, annualizedApr } =
-    await getAccountantRates(ctx, config.accountantAddress, config.decimals);
-  const { supply, usdSupply } = await getSupply(ctx, eventName);
+async function logRates(event: ReserveDataUpdatedEvent, ctx: EthContext) {
+  const reserveData = event.args;
+  const eventName = event.name;
+  const now = BigInt(ctx.timestamp.getTime() / 1000);
+  const [supply, usdPrice] = await Promise.all([
+    getERC20ContractOnContext(ctx, config.aToken).totalSupply(),
+    getUsdExchangeRate(ctx, config.underlying),
+  ]);
+  const currentRate = reserveData.liquidityIndex.scaleDown(27);
+  const supplyApr = reserveData.liquidityRate.scaleDown(27).times(100);
+  const usdSupply = supply.scaleDown(config.decimals).times(usdPrice);
 
   ctx.eventLogger.emit("yieldAPR", {
     vaultType: vaultType,
     vaultName: config.vaultName,
-    vaultAddress: config.vaultAddress,
-    oracleAddress: config.accountantAddress,
+    vaultAddress: config.aToken,
+    oracleAddress: config.lendingPool,
     eventName: eventName,
-    lastUpdatedAt: Number(lastUpdateTimestamp),
-    lastApr: annualizedApr,
-    lastRate: currentIndex.scaleDown(config.decimals),
+    lastUpdatedAt: Number(now),
+    lastApr: supplyApr,
+    lastRate: currentRate,
     supply: supply,
     usdSupply: usdSupply,
   });
-}
-
-async function getAccountantRates(
-  ctx: EthContext,
-  accountantAddress: string,
-  decimals: number,
-) {
-  const accountantContract =
-    vaultType == "Veda"
-      ? getVedaAccountantWithRateProvidersContract(
-          ctx.chainId,
-          accountantAddress,
-        )
-      : getNucleusAccountantWithRateProvidersContract(
-          ctx.chainId,
-          accountantAddress,
-        );
-  const currentStatus = await accountantContract.accountantState({
-    blockTag: ctx.blockNumber,
-  });
-
-  const lastUpdateTimestamp = currentStatus.lastUpdateTimestamp;
-  const currentIndex = currentStatus.exchangeRate;
-
-  const ethProvider = getProvider(EthChainId.ETHEREUM);
-  const lastUpdateBlock = await estimateBlockNumberAtDate(
-    ethProvider,
-    new Date(Number(lastUpdateTimestamp) * 1000),
-    21089577,
-  );
-  if (!lastUpdateBlock) {
-    throw new Error("undefined lastUpdateBlock in getAccountantRates");
-  }
-
-  let prevUpdateTimestamp = BigInt(ctx.timestamp.getTime()) / 1000n;
-  let prevIndex = 10n ** BigInt(decimals);
-  let prevStatus = undefined;
-  try {
-    // trying to catch errors where the accountant is not deployed
-    prevStatus = await accountantContract.accountantState({
-      blockTag: lastUpdateBlock - 10,
-    });
-    prevUpdateTimestamp = prevStatus.lastUpdateTimestamp;
-    prevIndex = prevStatus.exchangeRate;
-  } catch (error) {
-    ctx.eventLogger.emit("vedaPrevStatusError", {
-      lastUpdateBlock,
-      lastUpdateTimestamp,
-    });
-  }
-
-  const apr = currentIndex
-    .scaleDown(decimals)
-    .div(prevIndex.scaleDown(decimals))
-    .minus(1);
-  const timeDuration = lastUpdateTimestamp - prevUpdateTimestamp;
-
-  const annualizedApr =
-    timeDuration == 0n
-      ? BigDecimal(0)
-      : apr
-          .div(timeDuration.asBigDecimal())
-          .times(365 * 24 * 60 * 60)
-          .times(100);
-
-  ctx.eventLogger.emit("vedaAprDebug", {
-    currentStatus: JSON.stringify(currentStatus),
-    currentIndex,
-    lastUpdateTimestamp,
-    lastUpdateBlock,
-    prevStatus: JSON.stringify(prevStatus ?? {}),
-    prevUpdateTimestamp,
-    prevIndex,
-    apr,
-    timeDuration,
-    annualizedApr,
-  });
-
-  return {
-    lastUpdateTimestamp,
-    currentIndex,
-    annualizedApr,
-  };
-}
-
-async function getSupply(ctx: EthContext, eventName: string) {
-  const vault = getERC20ContractOnContext(ctx, config.vaultAddress);
-  const supply = (await vault.totalSupply()).scaleDown(config.decimals);
-  const price = BigDecimal(1);
-
-  return {
-    supply: supply,
-    usdSupply: supply.times(price),
-  };
 }
