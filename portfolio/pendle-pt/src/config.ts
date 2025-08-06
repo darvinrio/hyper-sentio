@@ -1,55 +1,14 @@
-import { EthChainId } from "@sentio/sdk/eth";
-import { PendleConfig, Id } from "./types.js";
-import { constants } from "@swell-network/swentio-utils";
+import { PendlePTConfig, Id } from "./types.js";
+import { pendleConfigs } from "@swell-network/swentio-utils/dist/pendle/constants.js";
 
-export const configs: Record<Id, PendleConfig> = {
-  pendlept_rsweth_20260626_1: {
-    network: EthChainId.ETHEREUM,
-    SY: "0x7786729eEe8b9d30fE7d91fDFf23A0f1D0C615D9",
-    PT: "0xce789B855ff263D86Cee15D8Bf5ebA9BA6e2D066",
-    LP: "0xC5ECdAfBEDe3c8436C9C09E60bFFaC3731A9B28E",
-    YT: "0xFf5F837C63469Cf7B76cEDa54DBf99F5eCcE1433",
-    UNDERLYING: constants.MAINNET_TOKEN_ADDRESSES.RSWETH,
-    startBlock: 22681063,
-    expiry: 1782345600000,
-    symbol: "rswETH 26 Jun 2026",
-    decimals: 18,
-    penpie: {
-      proxy: "0x6E799758CEE75DAe3d84e09D40dc416eCf713652",
-      receiptToken: "0xd01FaAc3860BFa003Cd42bcABC080B531547DA7a",
-      startBlock: 22786534,
-    },
-    equilibria: {
-      proxy: "0x64627901dAdb46eD7f275fD4FC87d086cfF1e6E3",
-      rewardPool: "0x12D36e32BC3693985994388A18317c993648f1F2",
-      startBlock: 22782055,
-    },
-    minApiTimestamp: 1749808800n,
+export const configs: Record<Id, PendlePTConfig> = {
+  pendlept_hwhlp_20260925_1: {
+    config: pendleConfigs.pendle_hwhlp_20260925_1,
     // points are only defined for SY component
     points: [],
   },
-  pendlept_hwhlp_20260925_1: {
-    network: EthChainId.ETHEREUM,
-    SY: "0x86F6817C22a14393550B135710eA58F311E457Ed",
-    PT: "0x904673592a3FEbB74a30a73161e8C05A200C8961",
-    LP: "0x71d4a6bAc0FE7210309b6A3807cf2BaD13d7C1E1",
-    YT: "0x2974797BdD13d94F5B68D44b2b1267cb79795188",
-    UNDERLYING: "0x9FD7466f987Fd4C45a5BBDe22ED8aba5BC8D72d1",
-    startBlock: 22979965,
-    expiry: 1758758400000,
-    symbol: "hwHLP 25 Sep 2026",
-    decimals: 6,
-    penpie: {
-      proxy: "0x6E799758CEE75DAe3d84e09D40dc416eCf713652",
-      receiptToken: "0xd01FaAc3860BFa003Cd42bcABC080B531547DA7a",
-      startBlock: 22979965,
-    },
-    equilibria: {
-      proxy: "0x64627901dAdb46eD7f275fD4FC87d086cfF1e6E3",
-      rewardPool: "0x12D36e32BC3693985994388A18317c993648f1F2",
-      startBlock: 22979965,
-    },
-    minApiTimestamp: 1753254000n,
+  pendlept_hwhlp_20261218_999: {
+    config: pendleConfigs.pendle_hwhlp_20261218_999,
     // points are only defined for SY component
     points: [],
   },

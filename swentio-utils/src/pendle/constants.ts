@@ -29,7 +29,7 @@ export const pendleConfigs: Record<Id, PendleConfig> = {
     minApiTimestamp: 1753254000n,
   },
   pendle_hwhlp_20261218_999: {
-    network: EthChainId.ETHEREUM,
+    network: EthChainId.HYPER_EVM,
     SY: "0xc3bc221de037908Fd24c79602b731df848b12157",
     PT: "0xfdF1704a7D60Ab07D9889f33951633e7a80E34a3",
     LP: "0x905A911E627EcCc7A0Ee3A30bb4f7e98501A1fB1",
@@ -50,6 +50,6 @@ export const pendleConfigs: Record<Id, PendleConfig> = {
     //   rewardPool: "0x12D36e32BC3693985994388A18317c993648f1F2",
     //   startBlock: 22979965,
     // },
-    minApiTimestamp: 1753254000n,
+    minApiTimestamp: 1754400000n,
   },
 };

@@ -10,7 +10,8 @@ import { configs } from "./config.js";
 import { groupAndSumPoints } from "@swell-network/swentio-utils/dist/shared/utils.js";
 import { PointOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
 
-const config = configs[deploymentID];
+const config = configs[deploymentID].config;
+const pointsConfig = configs[deploymentID].points;
 
 ERC20Processor.bind({
   address: config.PT,
@@ -106,7 +107,7 @@ async function processAccount(
   const hoursElapsed = deltaSeconds.asBigDecimal().div(3600);
   const balanceHours = prevBalance.times(hoursElapsed);
 
-  const points: PointOutput[] = config.points.map((point) => {
+  const points: PointOutput[] = pointsConfig.map((point) => {
     const {
       campaignId,
       pointId,
