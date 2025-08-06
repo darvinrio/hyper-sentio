@@ -6,11 +6,10 @@ export interface VaultConfig {
   protocol: string;
   startBlock: number;
   whitelistedTokens: {
-  underlying: Token;
-  startBlock: number;
-}[];
+    underlying: Token;
+    startBlock: number;
+  }[];
   whitelistedAddresses?: string[];
 }
 
-export type Id = "hwhype_999";
-
+export type Id = "whype_999";

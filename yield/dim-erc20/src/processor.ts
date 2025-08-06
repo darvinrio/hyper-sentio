@@ -2,10 +2,12 @@ import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import { EthContext } from "@sentio/sdk/eth";
 import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
-import { ERC20Processor, getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
+import {
+  ERC20Processor,
+  getERC20ContractOnContext,
+} from "@sentio/sdk/eth/builtin/erc20";
 import { getAPR } from "@swell-network/swentio-utils/dist/apr/apr.js";
 import { bigD2Num } from "@swell-network/swentio-utils/dist/apr/utils.js";
-import { AprMetaDataId } from "@swell-network/swentio-utils/dist/apr/metadata.js";
 import { sumAprOutputArray } from "@swell-network/swentio-utils/dist/apr/sum.js";
 import { AprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
 import { HYPEREVM_TOKEN_ADDRESSES } from "@swell-network/swentio-utils/dist/shared/constants.js";
@@ -25,7 +27,9 @@ ERC20Processor.bind({
     const activeTokens = config.whitelistedTokens.filter(
       (token) => ctx.blockNumber >= token.startBlock,
     );
-    const logPromises = activeTokens.map((token) => logRates(ctx, token.underlying));
+    const logPromises = activeTokens.map((token) =>
+      logRates(ctx, token.underlying),
+    );
     await Promise.all(logPromises);
   },
   4 * 60,
@@ -49,9 +53,7 @@ async function logRates(ctx: EthContext, token: Token) {
     : [];
   const balances = await Promise.all(balancePromises);
 
-  const usdSupply = supply
-    .scaleDown(token.decimals)
-    .times(usdPrice);
+  const usdSupply = supply.scaleDown(token.decimals).times(usdPrice);
 
   const aprBreakdown: AprOutput[] = [
     {
@@ -62,12 +64,11 @@ async function logRates(ctx: EthContext, token: Token) {
   ].filter((item) => item.apr !== 0);
   const aprTotal = sumAprOutputArray(aprBreakdown);
 
-  const vaultName =
-    config.protocol + " " + token.symbol;
+  const vaultName = config.protocol + " " + token.symbol;
   const protocolId =
     config.protocol.toLowerCase() +
     "_" +
-    (token.symbol??'').toLowerCase() +
+    (token.symbol ?? "").toLowerCase() +
     "_" +
     ctx.chainId;
 
