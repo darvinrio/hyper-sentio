@@ -18,13 +18,13 @@ export const pendleConfigs: Record<Id, PendleConfig> = {
     underlyingSymbol: "hwHLP",
     penpie: {
       proxy: "0x6E799758CEE75DAe3d84e09D40dc416eCf713652",
-      receiptToken: "0xd01FaAc3860BFa003Cd42bcABC080B531547DA7a",
-      startBlock: 22979965,
+      receiptToken: "0x47b0Dc8Cf6d9E6076Adf56c23BC07526Dca50e23",
+      startBlock: 22981908,
     },
     equilibria: {
       proxy: "0x64627901dAdb46eD7f275fD4FC87d086cfF1e6E3",
-      rewardPool: "0x12D36e32BC3693985994388A18317c993648f1F2",
-      startBlock: 22979965,
+      rewardPool: "0xE7B6845f266810b2D6AeD0d0091aC80dd053DB65",
+      startBlock: 22981722,
     },
     minApiTimestamp: 1753254000n,
   },
