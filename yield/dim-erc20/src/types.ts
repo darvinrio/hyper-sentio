@@ -1,0 +1,16 @@
+import { EthChainId } from "@sentio/sdk/eth";
+import { Token } from "@uniswap/sdk-core";
+
+export interface VaultConfig {
+  network: EthChainId;
+  protocol: string;
+  startBlock: number;
+  whitelistedTokens: {
+  underlying: Token;
+  startBlock: number;
+}[];
+  whitelistedAddresses?: string[];
+}
+
+export type Id = "hwhype_999";
+

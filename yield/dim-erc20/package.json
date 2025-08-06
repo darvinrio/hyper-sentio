@@ -1,6 +1,6 @@
 {
   "private": true,
-  "name": "aave",
+  "name": "dim-erc20",
   "version": "1.0.0",
   "type": "module",
   "scripts": {

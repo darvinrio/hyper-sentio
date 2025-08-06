@@ -1,94 +1,86 @@
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import { EthContext } from "@sentio/sdk/eth";
-import {
-  AaveLendingPoolProcessor,
-  getAaveLendingPoolContractOnContext,
-} from "./types/eth/aavelendingpool.js";
 import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
-import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
-import { AToken } from "./types.js";
+import { ERC20Processor, getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
 import { getAPR } from "@swell-network/swentio-utils/dist/apr/apr.js";
 import { bigD2Num } from "@swell-network/swentio-utils/dist/apr/utils.js";
 import { AprMetaDataId } from "@swell-network/swentio-utils/dist/apr/metadata.js";
 import { sumAprOutputArray } from "@swell-network/swentio-utils/dist/apr/sum.js";
 import { AprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
+import { HYPEREVM_TOKEN_ADDRESSES } from "@swell-network/swentio-utils/dist/shared/constants.js";
+import { Token } from "@uniswap/sdk-core";
+import { BigDecimal } from "@sentio/sdk";
 
 const config = configs[deploymentID];
 const vaultType = "Aave";
 
-AaveLendingPoolProcessor.bind({
-  address: config.lendingPool,
+ERC20Processor.bind({
+  // going with wHYP cause its the oldest
+  address: HYPEREVM_TOKEN_ADDRESSES.WHYPE,
   network: config.network,
   startBlock: config.startBlock,
 }).onTimeInterval(
   async (_, ctx) => {
-    const activeTokens = config.whitelistedAtokens.filter(
-      (aToken) => ctx.blockNumber >= aToken.startBlock,
+    const activeTokens = config.whitelistedTokens.filter(
+      (token) => ctx.blockNumber >= token.startBlock,
     );
-    const logPromises = activeTokens.map((aToken) => logRates(ctx, aToken));
+    const logPromises = activeTokens.map((token) => logRates(ctx, token.underlying));
     await Promise.all(logPromises);
   },
   4 * 60,
   4 * 60,
 );
 
-async function logRates(ctx: EthContext, aToken: AToken) {
+async function logRates(ctx: EthContext, token: Token) {
   const eventName = "TimeInterval";
   const now = BigInt(ctx.timestamp.getTime() / 1000);
-  const aTokenContract = getERC20ContractOnContext(ctx, aToken.aToken);
-  const lendingPoolContract = getAaveLendingPoolContractOnContext(
-    ctx,
-    config.lendingPool,
-  );
-  const [supply, usdPrice, reserveData, underlyingApr] = await Promise.all([
-    aTokenContract.totalSupply(),
-    getUsdExchangeRate(ctx, aToken.underlying),
-    lendingPoolContract.getReserveData(aToken.underlying.address),
-    getAPR(ctx, aToken.underlying),
+  const tokenContract = getERC20ContractOnContext(ctx, token.address);
+  const [supply, usdPrice, underlyingApr] = await Promise.all([
+    tokenContract.totalSupply(),
+    getUsdExchangeRate(ctx, token),
+    getAPR(ctx, token),
   ]);
 
   const balancePromises = config.whitelistedAddresses
     ? config.whitelistedAddresses.map((address) => {
-        return aTokenContract.balanceOf(address);
+        return tokenContract.balanceOf(address);
       })
     : [];
   const balances = await Promise.all(balancePromises);
 
-  const currentRate = reserveData.liquidityIndex.scaleDown(27);
-  const supplyApr = reserveData.currentLiquidityRate.scaleDown(27).times(100);
   const usdSupply = supply
-    .scaleDown(aToken.underlying.decimals)
+    .scaleDown(token.decimals)
     .times(usdPrice);
 
   const aprBreakdown: AprOutput[] = [
     {
       aprType: "SINGLE" as const,
-      apr: bigD2Num(supplyApr),
-      aprMetadata: AprMetaDataId.hypurrfi_aave,
-    },
-    {
-      aprType: "SINGLE" as const,
       apr: bigD2Num(underlyingApr),
-      aprMetadata: aToken.underlying.symbol ?? "",
+      aprMetadata: token.symbol ?? "",
     },
   ].filter((item) => item.apr !== 0);
   const aprTotal = sumAprOutputArray(aprBreakdown);
 
-  const vaultName = config.prefix + aToken.underlying.symbol;
+  const vaultName =
+    config.protocol + " " + token.symbol;
   const protocolId =
-    config.protocol.toLowerCase() + "_" + vaultName + "_" + ctx.chainId;
+    config.protocol.toLowerCase() +
+    "_" +
+    (token.symbol??'').toLowerCase() +
+    "_" +
+    ctx.chainId;
 
   ctx.eventLogger.emit("yieldAPR", {
     protocol_id: protocolId,
     vaultType: vaultType,
     vaultName: vaultName,
-    vaultAddress: aToken.aToken,
-    oracleAddress: config.lendingPool,
+    vaultAddress: token.address,
+    oracleAddress: "0x0000000000000000000000000000000000000000", // No oracle address for ERC20',
     eventName: eventName,
     lastUpdatedAt: Number(now),
-    lastApr: supplyApr,
-    lastRate: currentRate,
+    lastApr: BigDecimal(0),
+    lastRate: BigDecimal(1),
     supply: supply,
     usdSupply: usdSupply,
     aprBreakdown: JSON.stringify(aprBreakdown),
@@ -99,20 +91,20 @@ async function logRates(ctx: EthContext, aToken: AToken) {
     if (balance === 0n) {
       return;
     }
-    const balanceScaled = balance.scaleDown(aToken.underlying.decimals);
+    const balanceScaled = balance.scaleDown(token.decimals);
     const usdBalance = balanceScaled.times(usdPrice);
     ctx.eventLogger.emit("yieldBalance", {
       protocol_id: protocolId,
       vaultType: vaultType,
       vaultName: vaultName,
-      vaultAddress: aToken.aToken,
+      vaultAddress: token.address,
       eventName: eventName,
       account: config.whitelistedAddresses?.[index] || "unknown",
       balance: balanceScaled,
-      usdBalance: usdBalance,
+      balanceUsd: usdBalance,
       lastUpdatedAt: Number(now),
-      lastRate: currentRate,
-      lastApr: supplyApr,
+      lastApr: BigDecimal(0),
+      lastRate: BigDecimal(1),
       aprBreakdown: JSON.stringify(aprBreakdown),
       aprTotal: JSON.stringify(aprTotal),
     });
