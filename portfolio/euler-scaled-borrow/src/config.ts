@@ -4,7 +4,7 @@ import { MAINNET_TOKENS } from "@swell-network/swentio-utils/dist/shared/tokens.
 import { HWHLP_CAMPAIGN } from "@swell-network/swentio-utils/dist/shared/points.js";
 
 export const configs: Record<Id, EulerBorrowConfig> = {
-  euler_borrow_frontier_usdc_1: {
+  euler_frontier_usdc_1: {
     network: EthChainId.ETHEREUM,
     debtVaultAddress: "0x3C75C170671acb394804DfAf63e4F9891C121625",
     debtUnderlying: MAINNET_TOKENS.USDC,
