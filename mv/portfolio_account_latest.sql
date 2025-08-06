@@ -58,6 +58,18 @@ erc_data as (
     select *,
         'pendleyt_hwhlp_20260925_1' as protocol_id
     from `swell_network_pendleyt_hwhlp_20260925_1.account_snapshot`
+    union all
+    select *,
+        'pendlesy_hwhlp_999' as protocol_id
+    from `swell_network_pendlesy_hwhlp_999.account_snapshot`
+    union all
+    select *,
+        'pendlept_hwhlp_20261218_999' as protocol_id
+    from `swell_network_pendlept_hwhlp_20261218_999.account_snapshot`
+    union all
+    select *,
+        'pendleyt_hwhlp_20261218_999' as protocol_id
+    from `swell_network_pendleyt_hwhlp_20261218_999.account_snapshot`
 ),
 euler_data as (
     select *,
@@ -77,6 +89,10 @@ pendle_lp as (
     select *,
         'pendlelp_hwhlp_20260925_1' as protocol_id
     from `swell_network_pendlelp_hwhlp_20260925_1.account_snapshot`
+    union all
+    select *,
+        'pendlelp_hwhlp_20261218_999' as protocol_id
+    from `swell_network_pendlelp_hwhlp_20261218_999.account_snapshot`
 ),
 raw_data as (
     select 
