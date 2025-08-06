@@ -1,0 +1,69 @@
+import { EthChainId, EthContext } from "@sentio/sdk/eth";
+import { HYPEREVM_TOKEN_ADDRESSES } from "../../shared/constants.js";
+import { getChainBlockAtTimestamp } from "../../shared/utils.js";
+import { BigDecimal, LogLevel } from "@sentio/sdk";
+import { TokenAPRStrategy } from "../types.js";
+import { getStHYPEContract } from "../../types/eth/sthype.js";
+
+export class StHypeStrategy implements TokenAPRStrategy {
+  private readonly supportedTokens = [HYPEREVM_TOKEN_ADDRESSES.KHYPE];
+
+  canHandle(token: string): boolean {
+    return this.supportedTokens.includes(token);
+  }
+
+  async calculateAPR(
+    ctx: EthContext,
+    token: string,
+    decimals: number,
+  ): Promise<BigDecimal> {
+    const kHYPE_START_BLOCK = 7635402;
+    const blockNow = await getChainBlockAtTimestamp(ctx, EthChainId.HYPER_EVM);
+    const block7dayAgo = await getChainBlockAtTimestamp(
+      ctx,
+      EthChainId.HYPER_EVM,
+      new Date(ctx.timestamp.getTime() - 7 * 24 * 60 * 60 * 1000),
+      kHYPE_START_BLOCK,
+    );
+
+    
+    const STHYPE_ADDRESS = "0xfFaa4a3D97fE9107Cef8a3F48c069F577Ff76cC1";
+    const sthype = getStHYPEContract(EthChainId.HYPER_EVM, STHYPE_ADDRESS);
+
+    const [khypeRateNow, khypeRate7DaysAgo] = await Promise.all([
+      sthype.balancePerShare( {
+        blockTag: blockNow,
+      }),
+      sthype.balancePerShare( {
+        blockTag: block7dayAgo - 1,
+      }).catch(() => 10n ** 18n),
+    ]);
+
+    const rateNow = khypeRateNow.scaleDown(18);
+    const rate7DaysAgo = khypeRate7DaysAgo.scaleDown(18);
+    const rateDiv = rateNow.div(rate7DaysAgo);
+    const rateDiff = rateDiv.minus(1);
+
+    const timeDiff = blockNow - block7dayAgo;
+    if (timeDiff === 0) {
+      ctx.eventLogger.emit("aprError", {
+        severity: LogLevel.WARNING,
+        error: "timeDiff is 0",
+        metadata: JSON.stringify({
+          rateNow,
+          rate7DaysAgo,
+          blockNow,
+          block7dayAgo,
+        }),
+      });
+      return BigDecimal(0);
+    }
+
+    const apr = rateDiff
+      .times(365)
+      .times(100)
+      .div(timeDiff / (60 * 60 * 24));
+
+    return apr;
+  }
+}
