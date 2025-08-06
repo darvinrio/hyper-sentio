@@ -18,4 +18,16 @@ export const configs: Record<Id, PendleConfig> = {
     // points are only defined for SY component
     points: [HWHLP_INVARIANT, HWHLP_CAMPAIGN()],
   },
+  pendlesy_hwhlp_999: {
+    network: EthChainId.HYPER_EVM,
+    SY: "0xc3bc221de037908Fd24c79602b731df848b12157",
+    LP: "0x905A911E627EcCc7A0Ee3A30bb4f7e98501A1fB1",
+    UNDERLYING: "0x9FD7466f987Fd4C45a5BBDe22ED8aba5BC8D72d1",
+    startBlock: 10379911,
+    symbol: "SY hwHLP",
+    decimals: 6,
+    minApiTimestamp: 1754400000n,
+    // points are only defined for SY component
+    points: [HWHLP_INVARIANT, HWHLP_CAMPAIGN()],
+  },
 };
