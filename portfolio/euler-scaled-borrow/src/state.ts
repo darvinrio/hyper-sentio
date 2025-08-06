@@ -35,6 +35,14 @@ export async function getProtocolState(
   const pointEarningBorrows = prevBorrow.scaledBorrow
     .plus(newScaledBalance)
     .minus(prevScaledBalance);
+  ctx.eventLogger.emit("borrow_debug", {
+    triggerEvent,
+    sub_protocol_id: PositionType.Borrow,
+    pointEarningBorrows: pointEarningBorrows,
+    prevEarningBorrows: prevBorrow.scaledBorrow,
+    prevScaledBalance: prevScaledBalance,
+    newScaledBalance: newScaledBalance,
+  });
   const newBorrow = new BorrowState({
     id: "latest",
     updatedAt: BigInt(ctx.timestamp.getTime()),
