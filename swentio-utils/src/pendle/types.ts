@@ -11,12 +11,13 @@ export interface PendleConfig {
   expiry: number;
   symbol: string;
   decimals: number;
-  penpie: {
+  underlyingSymbol: string;
+  penpie?: {
     proxy: string;
     receiptToken: string;
     startBlock: number;
   };
-  equilibria: {
+  equilibria?: {
     proxy: string;
     rewardPool: string;
     startBlock: number;

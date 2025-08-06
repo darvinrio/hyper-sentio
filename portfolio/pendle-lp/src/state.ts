@@ -16,7 +16,7 @@ import {
 import { sumAprOutputArray } from "@swell-network/swentio-utils/dist/apr/sum.js";
 import { bigD2Num } from "@swell-network/swentio-utils/dist/apr/utils.js";
 
-const config = configs[deploymentID];
+const config = configs[deploymentID].config;
 
 export async function getProtocolState(
   ctx: EthContext,
@@ -32,23 +32,35 @@ export async function getProtocolState(
     getERC20ContractOnContext(ctx, config.PT).balanceOf(config.LP),
     pendleMarket.totalActiveSupply(),
     // PENPIE
-    pendleMarket.balanceOf(config.penpie.proxy),
-    pendleMarket.activeBalance(config.penpie.proxy),
-    ctx.blockNumber < config.penpie.startBlock
-      ? 0n
-      : getERC20ContractOnContext(
-          ctx,
-          config.penpie.receiptToken,
-        ).totalSupply(),
+    config.penpie
+      ? pendleMarket.balanceOf(config.penpie.proxy)
+      : Promise.resolve(0n),
+    config.penpie
+      ? pendleMarket.activeBalance(config.penpie.proxy)
+      : Promise.resolve(0n),
+    config.penpie
+      ? ctx.blockNumber < config.penpie.startBlock
+        ? Promise.resolve(0n)
+        : getERC20ContractOnContext(
+            ctx,
+            config.penpie.receiptToken,
+          ).totalSupply()
+      : Promise.resolve(0n),
     // EQB
-    pendleMarket.balanceOf(config.equilibria.proxy),
-    pendleMarket.activeBalance(config.equilibria.proxy),
-    ctx.blockNumber < config.equilibria.startBlock
-      ? 0n
-      : getERC20ContractOnContext(
-          ctx,
-          config.equilibria.rewardPool,
-        ).totalSupply(),
+    config.equilibria
+      ? pendleMarket.balanceOf(config.equilibria.proxy)
+      : Promise.resolve(0n),
+    config.equilibria
+      ? pendleMarket.activeBalance(config.equilibria.proxy)
+      : Promise.resolve(0n),
+    config.equilibria
+      ? ctx.blockNumber < config.equilibria.startBlock
+        ? Promise.resolve(0n)
+        : getERC20ContractOnContext(
+            ctx,
+            config.equilibria.rewardPool,
+          ).totalSupply()
+      : Promise.resolve(0n),
   ];
 
   const promisedValues = await Promise.all(promises);
