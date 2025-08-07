@@ -1,40 +1,7 @@
-// A helper function to convert a hex string to a UTF-8 string.
-// This is for decoding the 'string' type. It requires a Buffer-like environment (e.g., Node.js).
-function hexToString(hex: string): string {
-  // Remove '0x' prefix if present
-  const cleanHex = hex.startsWith("0x") ? hex.slice(2) : hex;
-  try {
-    // For Node.js environment
-    return Buffer.from(cleanHex, "hex").toString("utf8");
-  } catch (e) {
-    // Fallback for browser environments (may not support all characters)
-    let str = "";
-    for (let i = 0; i < cleanHex.length; i += 2) {
-      str += String.fromCharCode(parseInt(cleanHex.substr(i, 2), 16));
-    }
-    return str;
-  }
-}
+import { ActionDefinition, ProcessedLog } from "./types.js";
+import { hexToString } from "./utils.js";
 
-// Interfaces to define the structure of our action map
-interface ActionField {
-  name: string;
-  solidityType:
-    | "uint32"
-    | "bool"
-    | "uint64"
-    | "uint8"
-    | "uint128"
-    | "address"
-    | "string";
-}
-
-interface ActionDefinition {
-  action: string;
-  fields: ActionField[];
-}
-
-// A map containing the decoding information for each Action ID based on the provided table.
+// A map containing the decoding information for each Action ID.
 const ACTION_MAP: Record<number, ActionDefinition> = {
   1: {
     action: "Limit order",
@@ -76,7 +43,7 @@ const ACTION_MAP: Record<number, ActionDefinition> = {
     action: "Spot send",
     fields: [
       { name: "destination", solidityType: "address" },
-      { name: "token", solidityType: "uint64" }, // Assuming uint64 for token identifier
+      { name: "token", solidityType: "uint64" },
       { name: "wei", solidityType: "uint64" },
     ],
   },
@@ -90,7 +57,7 @@ const ACTION_MAP: Record<number, ActionDefinition> = {
   8: {
     action: "Finalize EVM Contract",
     fields: [
-      { name: "token", solidityType: "uint64" }, // Assuming uint64 for token
+      { name: "token", solidityType: "uint64" },
       { name: "encodedFinalizeEvmContractVariant", solidityType: "uint8" },
       { name: "createNonce", solidityType: "uint64" },
     ],
@@ -119,15 +86,19 @@ const ACTION_MAP: Record<number, ActionDefinition> = {
 };
 
 /**
- * Decodes a hex data string into a structured JSON object based on the action ID.
+ * Decodes a hex data string into a structured JSON object.
+ * Assumes all non-string fields are encoded as 32-byte words.
  * @param data The hex string, prefixed with '0x'.
- * @returns A JSON object representing the processed log, or throws an error.
+ * @returns An object containing the action details and decoded JSON.
  */
-export function processLog(data: string): object {
+export function processLog(data: string): ProcessedLog {
   if (!data.startsWith("0x") || data.length < 10) {
-    throw new Error(
-      "Invalid data format: must be a hex string starting with '0x' and at least 10 characters long.",
-    );
+    return {
+      encodingVersion: -1,
+      actionId: -1,
+      actionName: "",
+      decodedJson: { error: "Invalid data format" },
+    };
   }
 
   const encodingVersion = parseInt(data.slice(2, 4), 16);
@@ -135,101 +106,86 @@ export function processLog(data: string): object {
 
   const actionDef = ACTION_MAP[actionId];
   if (!actionDef) {
-    throw new Error(`Unknown Action ID: ${actionId}`);
+    return { encodingVersion, actionId, actionName: "", decodedJson: {} };
   }
 
   let payload = data.slice(10);
   const decodedFields: Record<string, any> = {};
 
-  for (const field of actionDef.fields) {
-    let sizeInBytes = 0;
+  try {
+    for (const field of actionDef.fields) {
+      // --- MODIFICATION START ---
+      let sizeInBytes: number;
 
-    switch (field.solidityType) {
-      case "uint8":
-      case "bool":
-        sizeInBytes = 1;
-        break;
-      case "uint32":
-        sizeInBytes = 4;
-        break;
-      case "uint64":
-        sizeInBytes = 8;
-        break;
-      case "uint128":
-        sizeInBytes = 16;
-        break;
-      case "address":
-        sizeInBytes = 20;
-        break;
-      case "string":
-        // Assume string takes the rest of the payload
+      if (field.solidityType === "string") {
+        // Assume string is the last field and consumes the rest of the payload.
         decodedFields[field.name] = hexToString(payload);
-        payload = ""; // Consume the rest of the payload
-        continue; // Skip to next field
-      default:
-        throw new Error(`Unsupported Solidity type: ${field.solidityType}`);
-    }
+        payload = "";
+        continue; // Move to the next field in the loop
+      } else {
+        // CORRECTED: Assume all other types are padded to a 32-byte word.
+        sizeInBytes = 32;
+      }
+      // --- MODIFICATION END ---
 
-    const sizeInHexChars = sizeInBytes * 2;
-    if (payload.length < sizeInHexChars) {
-      throw new Error(
-        `Insufficient data for field '${field.name}'. Expected ${sizeInBytes} bytes.`,
-      );
-    }
+      const sizeInHexChars = sizeInBytes * 2;
+      if (payload.length < sizeInHexChars) {
+        throw new Error(
+          `Insufficient data for field '${field.name}'. Expected ${sizeInBytes} bytes.`,
+        );
+      }
 
-    const fieldHex = payload.slice(0, sizeInHexChars);
-    payload = payload.slice(sizeInHexChars);
+      const fieldHex = payload.slice(0, sizeInHexChars);
+      payload = payload.slice(sizeInHexChars);
 
-    // Decode the hex slice into the final value
-    if (field.solidityType.startsWith("uint")) {
-      decodedFields[field.name] = BigInt("0x" + fieldHex).toString();
-    } else if (field.solidityType === "bool") {
-      decodedFields[field.name] = parseInt(fieldHex, 16) !== 0;
-    } else if (field.solidityType === "address") {
-      decodedFields[field.name] = "0x" + fieldHex;
+      // --- DECODING LOGIC UPDATE ---
+      if (field.solidityType.startsWith("uint")) {
+        decodedFields[field.name] = BigInt("0x" + fieldHex).toString();
+      } else if (field.solidityType === "bool") {
+        decodedFields[field.name] = BigInt("0x" + fieldHex) !== 0n;
+      } else if (field.solidityType === "address") {
+        // An address is the last 20 bytes (40 hex chars) of a 32-byte word.
+        decodedFields[field.name] = "0x" + fieldHex.slice(-40);
+      }
+      // --- DECODING LOGIC END ---
     }
+  } catch (error) {
+    return {
+      encodingVersion,
+      actionId,
+      actionName: actionDef.action,
+      decodedJson: {
+        ...decodedFields,
+        error: error instanceof Error ? error.message : "Decoding failed",
+      },
+    };
   }
 
   return {
     encodingVersion,
     actionId,
-    action: actionDef.action,
-    fields: decodedFields,
+    actionName: actionDef.action,
+    decodedJson: decodedFields,
   };
 }
 
-// --- Example Usage ---
+// --- Example Usage with your provided data ---
 
-// Example 1: Staking Deposit (Action ID 4) of 1 ETH (10^18 wei)
-// wei (uint64): 1000000000000000000 = 0x0de0b6b3a7640000
-// const stakingData = '0x01000004' + '0de0b6b3a7640000';
-// console.log(JSON.stringify(processLog(stakingData), null, 2));
+// The "Staking deposit" log you provided.
+// const stakingDataFromImage = '0x010000040000000000000000000000000000000000000000000000000000000000124a8a780';
+
+// console.log('--- Corrected "Staking deposit" decoding ---');
+// console.log(JSON.stringify(processLog(stakingDataFromImage), null, 2));
+
 /*
-Output:
+Expected Correct Output:
+--- Corrected "Staking deposit" decoding ---
 {
   "encodingVersion": 1,
   "actionId": 4,
-  "action": "Staking deposit",
-  "fields": {
-    "wei": "1000000000000000000"
-  }
-}
-*/
-
-// Example 2: Add API Wallet (Action ID 9)
-// Address: 0xd8da6bf26964af9d7eacea0f3788563e52c579c5
-// Name: "My Wallet" -> hex: 4d792057616c6c6574
-// const addApiWalletData = '0x01000009' + 'd8da6bf26964af9d7eacea0f3788563e52c579c5' + '4d792057616c6c6574';
-// console.log(JSON.stringify(processLog(addApiWalletData), null, 2));
-/*
-Output:
-{
-  "encodingVersion": 1,
-  "actionId": 9,
-  "action": "Add API wallet",
-  "fields": {
-    "API wallet address": "0xd8da6bf26964af9d7eacea0f3788563e52c579c5",
-    "API wallet name": "My Wallet"
+  "actionName": "Staking deposit",
+  "decodedJson": {
+    "wei": "78548970880"
   }
 }
 */
