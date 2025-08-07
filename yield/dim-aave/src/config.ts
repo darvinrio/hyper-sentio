@@ -44,6 +44,18 @@ export const configs: Record<Id, VaultConfig> = {
         underlying: HYPER_EVM_TOKENS.USDHL,
         startBlock: 7073444,
       },
+      {
+        // hykHYPE
+        aToken: "0xCAe9e2A86c146b084169E170E63d340bF34d6b83",
+        underlying: HYPER_EVM_TOKENS.KHYPE,
+        startBlock: 8404474,
+      },
+      {
+        // hywstHYPE
+        aToken: "0xC8b6E0acf159E058E22c564C0C513ec21f8a1Bf5",
+        underlying: HYPER_EVM_TOKENS.WSTHYPE,
+        startBlock: 131990,
+      },
     ],
     whitelistedAddresses: WHITELIST_ADDRESSES,
   },
@@ -79,6 +91,18 @@ export const configs: Record<Id, VaultConfig> = {
         aToken: "0x0b936DE4370E4B2bE947C01fe0a6FB5f987c4709",
         underlying: HYPER_EVM_TOKENS.USDHL,
         startBlock: 6822542,
+      },
+      {
+        // hykHYPE
+        aToken: "0xa55DE93CDE5A34c5521B7584022846829CB74366",
+        underlying: HYPER_EVM_TOKENS.KHYPE,
+        startBlock: 8506771,
+      },
+      {
+        // hywstHYPE
+        aToken: "0x0Ab8AAE3335Ed4B373A33D9023b6A6585b149D33",
+        underlying: HYPER_EVM_TOKENS.WSTHYPE,
+        startBlock: 1506815,
       },
     ],
     whitelistedAddresses: WHITELIST_ADDRESSES,
