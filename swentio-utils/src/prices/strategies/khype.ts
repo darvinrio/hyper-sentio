@@ -9,7 +9,7 @@ export class KHypeRateStrategy implements TokenOracleStrategy {
   name = () => {
     return "stHype";
   };
-  supportedTokens = [HYPEREVM_TOKEN_ADDRESSES.WSTHYPE];
+  supportedTokens = [HYPEREVM_TOKEN_ADDRESSES.KHYPE];
   canHandle(token: string): boolean {
     return this.supportedTokens.includes(token);
   }
@@ -32,7 +32,7 @@ export class KHypeRateStrategy implements TokenOracleStrategy {
       ctx,
       STAKING_ACCOUNTANT,
     );
-    const khypeRate = await stakingAccountant.kHYPEToHYPE(10 ** 18);
+    const khypeRate = await stakingAccountant.kHYPEToHYPE(10n ** 18n);
     const hypeUsdPrice = await getHypeUsdPrice(ctx);
     return khypeRate.scaleDown(18).times(hypeUsdPrice);
   }

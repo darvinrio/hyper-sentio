@@ -18,11 +18,13 @@ export class KHypeStrategy implements TokenAPRStrategy {
     decimals: number,
   ): Promise<BigDecimal> {
     const kHYPE_START_BLOCK = 7635402;
+    const now = ctx.timestamp;
+    const time7DaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
     const blockNow = await getChainBlockAtTimestamp(ctx, EthChainId.HYPER_EVM);
     const block7dayAgo = await getChainBlockAtTimestamp(
       ctx,
       EthChainId.HYPER_EVM,
-      new Date(ctx.timestamp.getTime() - 7 * 24 * 60 * 60 * 1000),
+      time7DaysAgo,
       kHYPE_START_BLOCK,
     );
 
@@ -33,12 +35,14 @@ export class KHypeStrategy implements TokenAPRStrategy {
     );
 
     const [khypeRateNow, khypeRate7DaysAgo] = await Promise.all([
-      stakingAccountant.kHYPEToHYPE(10 ** 18, {
+      stakingAccountant.kHYPEToHYPE(10n ** 18n, {
         blockTag: blockNow,
       }),
-      stakingAccountant.kHYPEToHYPE(10 ** 18, {
-        blockTag: block7dayAgo - 1,
-      }).catch(() => 10n ** 18n),
+      stakingAccountant
+        .kHYPEToHYPE(10n ** 18n, {
+          blockTag: block7dayAgo - 1,
+        })
+        .catch(() => 10n ** 18n),
     ]);
 
     const rateNow = khypeRateNow.scaleDown(18);
@@ -46,7 +50,7 @@ export class KHypeStrategy implements TokenAPRStrategy {
     const rateDiv = rateNow.div(rate7DaysAgo);
     const rateDiff = rateDiv.minus(1);
 
-    const timeDiff = blockNow - block7dayAgo;
+    const timeDiff = (now.getTime() - time7DaysAgo.getTime()) / 1000;
     if (timeDiff === 0) {
       ctx.eventLogger.emit("aprError", {
         severity: LogLevel.WARNING,

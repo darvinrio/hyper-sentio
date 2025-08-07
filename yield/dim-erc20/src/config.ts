@@ -2,8 +2,16 @@ import { EthChainId } from "@sentio/sdk/eth";
 import { Id, VaultConfig } from "./types.js";
 import { HYPER_EVM_TOKENS } from "@swell-network/swentio-utils/dist/shared/tokens.js";
 
+const WHITELIST_ADDRESSES = [
+  "0x4DE03cA1F02591B717495cfA19913aD56a2f5858", // hwHYPE
+  "0x5064D3E2906317905f1d59663D5Fa257c15a704a", // hbUSDT
+  "0xd317d8bf73fcb1758baa772819163b452d6e2b01", // hbUSDT
+  "0x96C6cBB6251Ee1c257b2162ca0f39AA5Fa44B1FB", // hbHYPE
+  "0x197f1a807c3188dd6ce38759acc796721fc35292", // hbHYPE
+];
+
 export const configs: Record<Id, VaultConfig> = {
-  whype_999: {
+  erc20_999: {
     network: EthChainId.HYPER_EVM,
     protocol: "Hyperliquid",
     // startBlock: 76531,
@@ -13,9 +21,23 @@ export const configs: Record<Id, VaultConfig> = {
         underlying: HYPER_EVM_TOKENS.WHYPE,
         startBlock: 0,
       },
+      {
+        underlying: HYPER_EVM_TOKENS.KHYPE,
+        startBlock: 7635402,
+      },
+      {
+        underlying: HYPER_EVM_TOKENS.LHYPE,
+        startBlock: 8486,
+      },
+      {
+        underlying: HYPER_EVM_TOKENS.HBHYPE,
+        startBlock: 2027830,
+      },
+      {
+        underlying: HYPER_EVM_TOKENS.BEHYPE,
+        startBlock: 8725943,
+      },
     ],
-    whitelistedAddresses: [
-      "0x4DE03cA1F02591B717495cfA19913aD56a2f5858", // hwHYPE
-    ],
+    whitelistedAddresses: WHITELIST_ADDRESSES,
   },
 };

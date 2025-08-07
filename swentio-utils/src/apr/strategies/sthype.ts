@@ -6,7 +6,7 @@ import { TokenAPRStrategy } from "../types.js";
 import { getStHYPEContract } from "../../types/eth/sthype.js";
 
 export class StHypeStrategy implements TokenAPRStrategy {
-  private readonly supportedTokens = [HYPEREVM_TOKEN_ADDRESSES.KHYPE];
+  private readonly supportedTokens = [HYPEREVM_TOKEN_ADDRESSES.WSTHYPE];
 
   canHandle(token: string): boolean {
     return this.supportedTokens.includes(token);
@@ -17,26 +17,29 @@ export class StHypeStrategy implements TokenAPRStrategy {
     token: string,
     decimals: number,
   ): Promise<BigDecimal> {
-    const kHYPE_START_BLOCK = 7635402;
+    const kHYPE_START_BLOCK = 25412;
+    const now = ctx.timestamp;
+    const time7DaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
     const blockNow = await getChainBlockAtTimestamp(ctx, EthChainId.HYPER_EVM);
     const block7dayAgo = await getChainBlockAtTimestamp(
       ctx,
       EthChainId.HYPER_EVM,
-      new Date(ctx.timestamp.getTime() - 7 * 24 * 60 * 60 * 1000),
+      time7DaysAgo,
       kHYPE_START_BLOCK,
     );
 
-    
     const STHYPE_ADDRESS = "0xfFaa4a3D97fE9107Cef8a3F48c069F577Ff76cC1";
     const sthype = getStHYPEContract(EthChainId.HYPER_EVM, STHYPE_ADDRESS);
 
     const [khypeRateNow, khypeRate7DaysAgo] = await Promise.all([
-      sthype.balancePerShare( {
+      sthype.balancePerShare({
         blockTag: blockNow,
       }),
-      sthype.balancePerShare( {
-        blockTag: block7dayAgo - 1,
-      }).catch(() => 10n ** 18n),
+      sthype
+        .balancePerShare({
+          blockTag: block7dayAgo - 1,
+        })
+        .catch(() => 10n ** 18n),
     ]);
 
     const rateNow = khypeRateNow.scaleDown(18);
@@ -44,7 +47,7 @@ export class StHypeStrategy implements TokenAPRStrategy {
     const rateDiv = rateNow.div(rate7DaysAgo);
     const rateDiff = rateDiv.minus(1);
 
-    const timeDiff = blockNow - block7dayAgo;
+    const timeDiff = (now.getTime() - time7DaysAgo.getTime()) / 1000;
     if (timeDiff === 0) {
       ctx.eventLogger.emit("aprError", {
         severity: LogLevel.WARNING,
