@@ -90,6 +90,7 @@ export class BalancerRateOracleStrategy implements TokenOracleStrategy {
         rateProvider: EARN_ACCOUNTANTS.HWHLP,
         decimals: 6,
         baseAsset: "USD",
+        deployedChainId: EthChainId.HYPER_EVM,
       },
     ],
     [
@@ -98,6 +99,7 @@ export class BalancerRateOracleStrategy implements TokenOracleStrategy {
         rateProvider: EARN_ACCOUNTANTS.HWHYPE,
         decimals: 18,
         baseAsset: "HYPE",
+        deployedChainId: EthChainId.HYPER_EVM,
       },
     ],
     // ...add more tokens as required

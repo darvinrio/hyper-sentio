@@ -12,4 +12,5 @@ type ProtocolState @entity {
   rateUpdatedAt: BigInt!
   supplyUpdatedAt: BigInt!
   apr: BigDecimal!
+  underlyingPrice: BigDecimal!
 }
