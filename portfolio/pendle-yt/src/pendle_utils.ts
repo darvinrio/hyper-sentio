@@ -10,7 +10,7 @@ import {
   getStartOfHourTimestamp,
 } from "@swell-network/swentio-utils/dist/shared/utils.js";
 
-const pendleConfig = configs[deploymentID];
+const pendleConfig = configs[deploymentID].config;
 const oneHour = 60n * 60n * 1000n; // in milliseconds
 
 export async function getPTRate(

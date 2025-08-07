@@ -11,7 +11,8 @@ import { PendleMarketV3Processor } from "./types/eth/pendlemarketv3.js";
 import { groupAndSumPoints } from "@swell-network/swentio-utils/dist/shared/utils.js";
 import { PointOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
 
-const config = configs[deploymentID];
+const config = configs[deploymentID].config;
+const pointsConfig = configs[deploymentID].points;
 
 PendleMarketV3Processor.bind({
   network: config.network,
@@ -196,7 +197,7 @@ function processPosition(
 
   const oldTokenBalances = oldPosition.tokenBalances;
   const newTokenBalances = newPosition.tokenBalances;
-  const pointMap = [config.points, []];
+  const pointMap = [pointsConfig, []];
 
   const points: PointOutput[] = oldTokenBalances.flatMap(
     (prevBalance, index) => {

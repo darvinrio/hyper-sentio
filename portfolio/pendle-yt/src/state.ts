@@ -8,7 +8,7 @@ import { getYTPrice } from "./pendle_utils.js";
 import { BalanceOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
 import { TotalAprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
 
-const config = configs[deploymentID];
+const config = configs[deploymentID].config;
 
 export async function getProtocolState(
   ctx: EthContext,
