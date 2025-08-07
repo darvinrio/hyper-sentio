@@ -17,7 +17,11 @@ export class StHypeStrategy implements TokenAPRStrategy {
     token: string,
     decimals: number,
   ): Promise<BigDecimal> {
-    const kHYPE_START_BLOCK = 25412;
+    const START_BLOCK = 25412;
+    if (ctx.blockNumber <= START_BLOCK) {
+      return BigDecimal(1);
+    }
+    const CALC_START_BLOCK = 0;
     const now = ctx.timestamp;
     const time7DaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
     const blockNow = await getChainBlockAtTimestamp(ctx, EthChainId.HYPER_EVM);
@@ -25,7 +29,7 @@ export class StHypeStrategy implements TokenAPRStrategy {
       ctx,
       EthChainId.HYPER_EVM,
       time7DaysAgo,
-      kHYPE_START_BLOCK,
+      CALC_START_BLOCK,
     );
 
     const STHYPE_ADDRESS = "0xfFaa4a3D97fE9107Cef8a3F48c069F577Ff76cC1";

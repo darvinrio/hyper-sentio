@@ -18,9 +18,10 @@ export class KHypeStrategy implements TokenAPRStrategy {
     decimals: number,
   ): Promise<BigDecimal> {
     const kHYPE_START_BLOCK = 7635524;
-    if (ctx.blockNumber < kHYPE_START_BLOCK) {
+    if (ctx.blockNumber <= kHYPE_START_BLOCK) {
       return BigDecimal(1);
     }
+    const RATE_START_BLOCK = 6638451;
     const now = ctx.timestamp;
     const time7DaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
     const blockNow = await getChainBlockAtTimestamp(ctx, EthChainId.HYPER_EVM);
@@ -28,7 +29,7 @@ export class KHypeStrategy implements TokenAPRStrategy {
       ctx,
       EthChainId.HYPER_EVM,
       time7DaysAgo,
-      kHYPE_START_BLOCK,
+      RATE_START_BLOCK,
     );
 
     const STAKING_ACCOUNTANT = "0x9209648Ec9D448EF57116B73A2f081835643dc7A";

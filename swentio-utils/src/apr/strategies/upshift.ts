@@ -18,14 +18,18 @@ export class UpshiftRedeemStrategy implements TokenAPRStrategy {
     decimals: number,
   ): Promise<BigDecimal> {
     const START_BLOCK = 2027830;
+    const CALC_START_BLOCK = 1027830;
     const now = ctx.timestamp;
+    if (ctx.blockNumber <= START_BLOCK) {
+      return BigDecimal(1);
+    }
     const time7DaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
     const blockNow = await getChainBlockAtTimestamp(ctx, EthChainId.HYPER_EVM);
     const block7dayAgo = await getChainBlockAtTimestamp(
       ctx,
       EthChainId.HYPER_EVM,
       time7DaysAgo,
-      START_BLOCK,
+      CALC_START_BLOCK,
     );
 
     const tokenizedAccount = getUpshiftTokenizedAccountContract(

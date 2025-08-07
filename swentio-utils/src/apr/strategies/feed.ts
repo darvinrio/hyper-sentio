@@ -18,6 +18,10 @@ export class FeedAggregationStrategy implements TokenAPRStrategy {
     decimals: number,
   ): Promise<BigDecimal> {
     const START_BLOCK = 8725943;
+    if (ctx.blockNumber <= START_BLOCK) {
+      return BigDecimal(1);
+    }
+    const CALC_START_BLOCK = 7725943;
     const now = ctx.timestamp;
     const time7DaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
     const blockNow = await getChainBlockAtTimestamp(ctx, EthChainId.HYPER_EVM);
@@ -25,7 +29,7 @@ export class FeedAggregationStrategy implements TokenAPRStrategy {
       ctx,
       EthChainId.HYPER_EVM,
       time7DaysAgo,
-      START_BLOCK,
+      CALC_START_BLOCK,
     );
 
     const FEED = "0x1CeaB703956e24b18a0AF6b272E0bF3F499aCa0F";
