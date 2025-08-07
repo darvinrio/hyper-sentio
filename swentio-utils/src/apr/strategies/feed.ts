@@ -36,7 +36,12 @@ export class FeedAggregationStrategy implements TokenAPRStrategy {
 
     const [rateNowRaw, rate7DaysAgoRaw] = await Promise.all([
       getFeedAggregatorPrice(ctx, FEED, EthChainId.HYPER_EVM, ctx.timestamp),
-      getFeedAggregatorPrice(ctx, FEED, EthChainId.HYPER_EVM, time7DaysAgo),
+      getFeedAggregatorPrice(
+        ctx,
+        FEED,
+        EthChainId.HYPER_EVM,
+        time7DaysAgo,
+      ).catch(() => BigDecimal(1)),
     ]);
 
     const rateNow = rateNowRaw;

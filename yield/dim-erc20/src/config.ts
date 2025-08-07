@@ -14,9 +14,9 @@ export const configs: Record<Id, VaultConfig> = {
   erc20_999: {
     network: EthChainId.HYPER_EVM,
     protocol: "Hyperliquid",
-    // startBlock: 8548, // starting for LHYPE deployment
+    startBlock: 8548, // starting for LHYPE deployment
     // startBlock: 9855743, // starting from hwHYPE deployment
-    startBlock: 6030819, // starting from hwHLP deployment
+    // startBlock: 6030819, // starting from hwHLP deployment
     whitelistedTokens: [
       {
         underlying: HYPER_EVM_TOKENS.WHYPE,

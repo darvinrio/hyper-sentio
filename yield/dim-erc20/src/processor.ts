@@ -96,26 +96,26 @@ async function logRates(
     aprTotal: JSON.stringify(aprTotal),
   });
 
-  // balances.map((balance, index) => {
-  //   if (balance === 0n) {
-  //     return;
-  //   }
-  //   const balanceScaled = balance.scaleDown(token.decimals);
-  //   const usdBalance = balanceScaled.times(usdPrice);
-  //   ctx.eventLogger.emit("yieldBalance", {
-  //     protocol_id: protocolId,
-  //     vaultType: vaultType,
-  //     vaultName: vaultName,
-  //     vaultAddress: token.address,
-  //     eventName: eventName,
-  //     account: config.whitelistedAddresses?.[index] || "unknown",
-  //     balance: balanceScaled,
-  //     balanceUsd: usdBalance,
-  //     lastUpdatedAt: Number(now),
-  //     lastApr: underlyingApr,
-  //     lastRate: rate,
-  //     aprBreakdown: JSON.stringify(aprBreakdown),
-  //     aprTotal: JSON.stringify(aprTotal),
-  //   });
-  // });
+  balances.map((balance, index) => {
+    if (balance === 0n) {
+      return;
+    }
+    const balanceScaled = balance.scaleDown(token.decimals);
+    const usdBalance = balanceScaled.times(usdPrice);
+    ctx.eventLogger.emit("yieldBalance", {
+      protocol_id: protocolId,
+      vaultType: vaultType,
+      vaultName: vaultName,
+      vaultAddress: token.address,
+      eventName: eventName,
+      account: config.whitelistedAddresses?.[index] || "unknown",
+      balance: balanceScaled,
+      balanceUsd: usdBalance,
+      lastUpdatedAt: Number(now),
+      lastApr: underlyingApr,
+      lastRate: rate,
+      aprBreakdown: JSON.stringify(aprBreakdown),
+      aprTotal: JSON.stringify(aprTotal),
+    });
+  });
 }
