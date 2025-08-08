@@ -129,6 +129,10 @@ async function processStateUpdate(
   triggerEvent: string,
 ) {
   const prevState = await ctx.store.get(ProtocolState, "latest");
+  const underlyingPrice = await getUsdExchangeRate(
+    ctx,
+    config.underlyingAddress,
+  );
   if (!prevState) {
     const initialState = new ProtocolState({
       id: "latest",
@@ -138,6 +142,7 @@ async function processStateUpdate(
       rateUpdatedAt: BigInt(ctx.timestamp.getTime()),
       supplyUpdatedAt: BigInt(ctx.timestamp.getTime()),
       apr: BigDecimal(0),
+      underlyingPrice: underlyingPrice,
     });
     await ctx.store.upsert(initialState);
     return;
@@ -177,12 +182,9 @@ async function processStateUpdate(
         ? prevState.supplyUpdatedAt
         : BigInt(ctx.timestamp.getTime()),
     apr: apr,
+    underlyingPrice: underlyingPrice,
   });
 
-  const underlyingPrice = await getUsdExchangeRate(
-    ctx,
-    config.underlyingAddress,
-  );
 
   const supplyUsd = newState.totalSupply
     .scaleDown(config.decimals)
@@ -304,7 +306,10 @@ async function processAccount(
   const rate = latestState
     ? latestState.exchangeRate.scaleDown(config.decimals)
     : BigDecimal(1);
-  const newBalanceUSD = newBalance.times(rate);
+  const underlyingPrice = latestState
+    ? latestState.underlyingPrice
+    : await getUsdExchangeRate(ctx, config.underlyingAddress);
+  const newBalanceUSD = newBalance.times(rate).times(underlyingPrice);
 
   ctx.eventLogger.emit("account_snapshot", {
     account: oldAccount.id,

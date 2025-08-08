@@ -81,6 +81,10 @@ export const configs: Record<Id, VaultConfig> = {
     accountantAddress: EARN_ACCOUNTANTS.HWHYPE,
     underlyingAddress: HYPEREVM_TOKEN_ADDRESSES.WHYPE,
     startBlock: 9855743,
+    annualizeApr: {
+      startDate: "2025-08-05",
+      initialRate: BigDecimal(1),
+    },
     points: [HWHYPE_INVARIANT, HWHYPE_CAMPAIGN()],
   },
 };

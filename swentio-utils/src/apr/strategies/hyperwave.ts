@@ -39,7 +39,7 @@ export class HWHLPStrategy implements TokenAPRStrategy {
       {
         accountant: EARN_ACCOUNTANTS.HWHYPE,
         decimals: 18,
-        startDate: new Date("2025-07-31"),
+        startDate: new Date("2025-08-05"),
         startRate: BigDecimal(1),
       },
     ],
@@ -48,7 +48,7 @@ export class HWHLPStrategy implements TokenAPRStrategy {
       {
         accountant: EARN_ACCOUNTANTS.HWHYPE,
         decimals: 18,
-        startDate: new Date("2025-07-31"),
+        startDate: new Date("2025-08-05"),
         startRate: BigDecimal(1),
       },
     ],
