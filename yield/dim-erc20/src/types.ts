@@ -12,4 +12,4 @@ export interface VaultConfig {
   whitelistedAddresses?: string[];
 }
 
-export type Id = "whype_999";
+export type Id = "erc20_999";

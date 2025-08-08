@@ -10,6 +10,7 @@ import { getRedstoneOraclePriceFeedContract } from "../types/eth/redstoneoraclep
 import { getCurveStableSwapContract } from "../types/eth/curvestableswap.js";
 import { getBalancerRateProviderContract } from "../types/eth/balancerrateprovider.js";
 import { getChainBlockAtTimestamp } from "../shared/utils.js";
+import { getAggregatorFeedContract } from "../types/eth/aggregatorfeed.js";
 
 /**
  * Retrieves the price from a Chainlink oracle at a specified timestamp on a given Ethereum chain.
@@ -335,4 +336,42 @@ export async function getBalancerRateApr(
     .div(7); // Annualize over 7 days
 
   return apr;
+}
+
+/**
+ * Retrieves the price from a feed aggregator contract at a specific timestamp and chain.
+ *
+ * @param ctx - The Ethereum context containing provider and timestamp information.
+ * @param oracleAddress - The address of the feed aggregator oracle contract.
+ * @param deployedChainId - The chain ID where the oracle is deployed. Defaults to Ethereum mainnet.
+ * @param targetTimestamp - The timestamp for which to fetch the price. Defaults to the context's timestamp.
+ * @returns A promise that resolves to the price as a `BigDecimal`, scaled down according to the aggregator's decimals.
+ *
+ * @throws Will throw if unable to fetch the block or aggregator data.
+ */
+export async function getFeedAggregatorPrice(
+  ctx: EthContext,
+  oracleAddress: string,
+  deployedChainId: EthChainId = EthChainId.ETHEREUM,
+  targetTimestamp: Date = ctx.timestamp,
+): Promise<BigDecimal> {
+  const block = await getChainBlockAtTimestamp(
+    ctx,
+    deployedChainId,
+    targetTimestamp,
+  );
+  const feedAggregator = getAggregatorFeedContract(
+    deployedChainId,
+    oracleAddress,
+  );
+  const [latestRound, decimals] = await Promise.all([
+    feedAggregator.latestRoundData({
+      blockTag: block,
+    }),
+    feedAggregator.decimals({
+      blockTag: block,
+    }),
+  ]);
+  const priceRaw = latestRound.answer;
+  return priceRaw.scaleDown(decimals);
 }
