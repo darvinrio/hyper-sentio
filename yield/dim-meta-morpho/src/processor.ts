@@ -59,12 +59,9 @@ async function logRates(ctx: EthContext, metaVault: MetaVault) {
 
   const currentRate = sharesToAssets.scaleDown(shareDecimals);
   const usdSupply = supply.scaleDown(shareDecimals).times(usdPrice);
-  const supplyAprBreakdown = await getMetaVaultApr(
-    ctx,
-    metaVault,
-    usdPrice,
-    usdSupply,
-  );
+  const supplyAprBreakdown: AprOutput[] = usdSupply.eq(0)
+    ? []
+    : await getMetaVaultApr(ctx, metaVault, usdPrice, usdSupply);
 
   const aprBreakdown: AprOutput[] = [
     ...supplyAprBreakdown,
@@ -213,11 +210,15 @@ async function getMorphoMarketPosition(
   const supplySharesScaled = BigInt(totalSupplyShares).scaleDown(shareDecimals);
   const borrowSharesScaled = BigInt(totalBorrowShares).scaleDown(shareDecimals);
   const totalSupply = BigInt(totalSupplyAssets).scaleDown(assetDecimals);
-  const supplyToSharesRatio = totalSupply.div(supplySharesScaled);
+  const supplyToSharesRatio = supplySharesScaled.eq(0)
+    ? BigDecimal(0)
+    : totalSupply.div(supplySharesScaled);
 
   let borrowAPY = BigDecimal(0);
   let supplyAPY = BigDecimal(0);
-  const utilization = borrowSharesScaled.div(supplySharesScaled);
+  const utilization = supplySharesScaled.eq(0)
+    ? BigDecimal(0)
+    : borrowSharesScaled.div(supplySharesScaled);
   const feeScaled = fee.scaleDown(18);
   try {
     const borrowRate = !isNullAddress(irm)
