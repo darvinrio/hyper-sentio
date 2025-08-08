@@ -78,7 +78,7 @@ async function logRates(ctx: EthContext, metaVault: MetaVault) {
   const protocolId =
     config.protocol.toLowerCase() +
     "_" +
-    vaultName.toLowerCase() +
+    metaVault.vaultName.toLowerCase() +
     "_" +
     ctx.chainId;
 
