@@ -76,16 +76,13 @@ async function logRates(ctx: EthContext, metaVault: MetaVault) {
   ].filter((item) => item.apr !== 0);
   const aprTotal = sumAprOutputArray(aprBreakdown);
 
-  // const vaultName =
-  //   config.protocol + " " + config.prefix + metaVault.underlying.symbol;
-  // const protocolId =
-  //   config.protocol.toLowerCase() +
-  //   "_" +
-  //   (config.prefix + metaVault.underlying.symbol).toLowerCase() +
-  //   "_" +
-  //   ctx.chainId;
-  const vaultName = metaVault.vaultName;
-  const protocolId = "";
+  const vaultName = config.protocol + " " + metaVault.vaultName;
+  const protocolId =
+    config.protocol.toLowerCase() +
+    "_" +
+    vaultName.toLowerCase() +
+    "_" +
+    ctx.chainId;
 
   ctx.eventLogger.emit("yieldAPR", {
     protocol_id: protocolId,
@@ -169,13 +166,22 @@ async function getMetaVaultApr(
     }),
   );
 
-  const aprBreakdown: AprOutput[] = positions.map((position) => ({
-    aprType: "SINGLE" as const,
-    // apr: bigD2Num(position.supplyAPY),
-    // scaled apr
-    apr: bigD2Num(position.supplyAPY.times(position.usdBalance).div(usdSupply)),
-    aprMetadata: position.marketId,
-  }));
+  ctx.eventLogger.emit("morpho_positions", {
+    protocol_id: config.protocol,
+    vault: metaVault.vault,
+    positions: JSON.stringify(positions),
+  });
+
+  const aprBreakdown: AprOutput[] = positions.map((position) => {
+    const scaledApr = position.supplyAPY
+      .times(position.usdBalance)
+      .div(usdSupply);
+    return {
+      aprType: "SINGLE" as const,
+      apr: bigD2Num(scaledApr),
+      aprMetadata: position.marketId,
+    };
+  });
 
   return aprBreakdown;
 }
