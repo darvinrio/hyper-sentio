@@ -16,7 +16,8 @@ export const configs: Record<Id, MorphoVaultConfig> = {
     protocol: "Felix",
     morphoBlue: "0x68e37dE8d93d3496ae143F2E900490f6280C57cD",
     // startBlock: 76531,
-    startBlock: 6271281, // starting from feHYPE deployment
+    // startBlock: 6271281, // starting from feHYPE deployment
+    startBlock: 9855743, // starting from hwHYPE deployment
     whitelistedVaults: [
       {
         // hyHYPE

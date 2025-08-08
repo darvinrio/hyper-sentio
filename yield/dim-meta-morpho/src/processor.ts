@@ -38,7 +38,7 @@ MetaMorphoProcessor.bind({
     );
     await Promise.all(logPromises);
   },
-  4 * 60,
+  30, // 30 mins post back fill
   4 * 60,
 );
 
@@ -50,6 +50,7 @@ async function logRates(ctx: EthContext, metaVault: MetaVault) {
     metaVault.vault,
   );
   const shareDecimals = BigInt(metaVault.underlying.decimals) + 6n;
+  const assetDecimals = BigInt(metaVault.underlying.decimals);
   const [supply, usdPrice, sharesToAssets, underlyingApr] = await Promise.all([
     metaVaultContract.totalSupply(),
     getUsdExchangeRate(ctx, metaVault.underlying),
@@ -58,7 +59,7 @@ async function logRates(ctx: EthContext, metaVault: MetaVault) {
   ]);
 
   const currentRate = sharesToAssets.scaleDown(shareDecimals);
-  const usdSupply = supply.scaleDown(shareDecimals).times(usdPrice);
+  const usdSupply = supply.scaleDown(assetDecimals).times(usdPrice);
   const supplyAprBreakdown: AprOutput[] = usdSupply.eq(0)
     ? []
     : await getMetaVaultApr(ctx, metaVault, usdPrice, usdSupply);
