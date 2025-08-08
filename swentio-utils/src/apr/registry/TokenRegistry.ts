@@ -9,6 +9,11 @@ import { HWHLPStrategy } from "../strategies/hyperwave.js";
 import { M0Strategy } from "../strategies/m0.js";
 import { FraxLendStrategy } from "../strategies/fraxlend.js";
 import { PtPendleAprStrategy } from "../strategies/ptPendle.js";
+import { FixedAPRStrategy } from "../strategies/fixed.js";
+import { FeedAggregationStrategy } from "../strategies/feed.js";
+import { StHypeStrategy } from "../strategies/sthype.js";
+import { UpshiftRedeemStrategy } from "../strategies/upshift.js";
+import { KHypeStrategy } from "../strategies/khype.js";
 
 export class TokenRegistry {
   private strategies: TokenAPRStrategy[] = [
@@ -17,9 +22,14 @@ export class TokenRegistry {
     new PtPendleAprStrategy(),
     new SUSDEStrategy(),
     new ZEROAprStrategy(),
+    new FeedAggregationStrategy(),
+    new StHypeStrategy(),
     new HWHLPStrategy(),
+    new KHypeStrategy(),
     new M0Strategy(),
+    new UpshiftRedeemStrategy(),
     new FraxLendStrategy(),
+    new FixedAPRStrategy(),
   ];
 
   getStrategy(ctx: EthContext, token: string): TokenAPRStrategy {

@@ -12,6 +12,7 @@ import { sumAprOutputArray } from "@swell-network/swentio-utils/dist/apr/sum.js"
 import { AprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
 import { HYPEREVM_TOKEN_ADDRESSES } from "@swell-network/swentio-utils/dist/shared/constants.js";
 import { Token } from "@uniswap/sdk-core";
+import { getHypeUsdPrice } from "@swell-network/swentio-utils/dist/prices/helpers.js";
 import { BigDecimal } from "@sentio/sdk";
 
 const config = configs[deploymentID];
@@ -24,11 +25,12 @@ ERC20Processor.bind({
   startBlock: config.startBlock,
 }).onTimeInterval(
   async (_, ctx) => {
+    const hypeUsdPrice = await getHypeUsdPrice(ctx);
     const activeTokens = config.whitelistedTokens.filter(
       (token) => ctx.blockNumber >= token.startBlock,
     );
     const logPromises = activeTokens.map((token) =>
-      logRates(ctx, token.underlying),
+      logRates(ctx, token.underlying, hypeUsdPrice),
     );
     await Promise.all(logPromises);
   },
@@ -36,7 +38,11 @@ ERC20Processor.bind({
   4 * 60,
 );
 
-async function logRates(ctx: EthContext, token: Token) {
+async function logRates(
+  ctx: EthContext,
+  token: Token,
+  hypeUsdPrice: BigDecimal,
+) {
   const eventName = "TimeInterval";
   const now = BigInt(ctx.timestamp.getTime() / 1000);
   const tokenContract = getERC20ContractOnContext(ctx, token.address);
@@ -44,6 +50,7 @@ async function logRates(ctx: EthContext, token: Token) {
     tokenContract.totalSupply(),
     getUsdExchangeRate(ctx, token),
     getAPR(ctx, token),
+    // Promise.resolve(BigDecimal(0)), // Temporarily disabling APR calculation
   ]);
 
   const balancePromises = config.whitelistedAddresses
@@ -63,6 +70,7 @@ async function logRates(ctx: EthContext, token: Token) {
     },
   ].filter((item) => item.apr !== 0);
   const aprTotal = sumAprOutputArray(aprBreakdown);
+  const rate = usdPrice.div(hypeUsdPrice);
 
   const vaultName = config.protocol + " " + token.symbol;
   const protocolId =
@@ -80,8 +88,8 @@ async function logRates(ctx: EthContext, token: Token) {
     oracleAddress: "0x0000000000000000000000000000000000000000", // No oracle address for ERC20',
     eventName: eventName,
     lastUpdatedAt: Number(now),
-    lastApr: BigDecimal(0),
-    lastRate: BigDecimal(1),
+    lastApr: underlyingApr,
+    lastRate: rate,
     supply: supply,
     usdSupply: usdSupply,
     aprBreakdown: JSON.stringify(aprBreakdown),
@@ -104,8 +112,8 @@ async function logRates(ctx: EthContext, token: Token) {
       balance: balanceScaled,
       balanceUsd: usdBalance,
       lastUpdatedAt: Number(now),
-      lastApr: BigDecimal(0),
-      lastRate: BigDecimal(1),
+      lastApr: underlyingApr,
+      lastRate: rate,
       aprBreakdown: JSON.stringify(aprBreakdown),
       aprTotal: JSON.stringify(aprTotal),
     });
