@@ -37,6 +37,7 @@ export type HyperEvmTokens =
   | "HBHYPE"
   | "BEHYPE"
   | "WSTHYPE"
+  | "USH"
   | "HWHLP_25_SEP_2025";
 export const HYPER_EVM_TOKENS: Record<HyperEvmTokens, Token> = {
   USDE: new Token(999, HYPEREVM_TOKEN_ADDRESSES.USDE, 18, "USDe"),
@@ -51,6 +52,7 @@ export const HYPER_EVM_TOKENS: Record<HyperEvmTokens, Token> = {
   LHYPE: new Token(999, HYPEREVM_TOKEN_ADDRESSES.LHYPE, 18, "lHYPE"),
   BEHYPE: new Token(999, HYPEREVM_TOKEN_ADDRESSES.BEHYPE, 18, "beHYPE"),
   HBHYPE: new Token(999, HYPEREVM_TOKEN_ADDRESSES.HBHYPE, 18, "hbHYPE"),
+  USH: new Token(999, HYPEREVM_TOKEN_ADDRESSES.USH, 18, "USH"),
   HWHLP_25_SEP_2025: new Token(
     999,
     PENDLE_PTS.HWHLP_25_SEP_2025,
