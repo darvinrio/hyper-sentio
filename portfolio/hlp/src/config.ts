@@ -85,6 +85,9 @@ export const configs: Record<Id, VaultConfig> = {
       startDate: "2025-08-05",
       initialRate: BigDecimal(1),
     },
-    points: [HWHYPE_INVARIANT, HWHYPE_CAMPAIGN()],
+    points: [
+      HWHYPE_INVARIANT,
+      HWHYPE_CAMPAIGN({ startTimestamp: 1754895600000n }),
+    ],
   },
 };
