@@ -42,7 +42,7 @@ export const configs: Record<Id, ERCConfig> = {
     morphoBlueAddress: "0x68e37dE8d93d3496ae143F2E900490f6280C57cD",
     marketId:
       "0x4d28821656387b59b9af4fd98bcb794a894ede7ace017dc75e4ee73b8d8e8e49",
-    supplyToken: HYPER_EVM_TOKENS.USH,
+    supplyToken: HYPER_EVM_TOKENS.USDE,
     // points: [],
     points: [
       HWHLP_CAMPAIGN(),
@@ -57,7 +57,7 @@ export const configs: Record<Id, ERCConfig> = {
     morphoBlueAddress: "0x68e37dE8d93d3496ae143F2E900490f6280C57cD",
     marketId:
       "0x2ebb6012132e0d5e5999072da8ee3df47f50347605b16bd86410312f66e522e2",
-    supplyToken: HYPER_EVM_TOKENS.USDHL,
+    supplyToken: HYPER_EVM_TOKENS.USH,
     // points: [],
     points: [
       HWHLP_CAMPAIGN(),
