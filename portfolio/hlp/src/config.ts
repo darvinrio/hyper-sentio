@@ -90,4 +90,22 @@ export const configs: Record<Id, VaultConfig> = {
       HWHYPE_CAMPAIGN({ startTimestamp: 1754895600000n }),
     ],
   },
+  hwhype_999_old: {
+    network: EthChainId.HYPER_EVM,
+    vaultName: "hwHYPE",
+    vaultType: "Nucleus",
+    decimals: 18,
+    vaultAddress: HYPEREVM_TOKEN_ADDRESSES.HWHYPE,
+    accountantAddress: EARN_ACCOUNTANTS.HWHYPE,
+    underlyingAddress: HYPEREVM_TOKEN_ADDRESSES.WHYPE,
+    startBlock: 9855743,
+    annualizeApr: {
+      startDate: "2025-08-05",
+      initialRate: BigDecimal(1),
+    },
+    points: [
+      HWHYPE_INVARIANT,
+      HWHYPE_CAMPAIGN({ endTimestamp: 1754895600000n }),
+    ],
+  },
 };
