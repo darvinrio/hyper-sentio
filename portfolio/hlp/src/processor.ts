@@ -185,7 +185,6 @@ async function processStateUpdate(
     underlyingPrice: underlyingPrice,
   });
 
-
   const supplyUsd = newState.totalSupply
     .scaleDown(config.decimals)
     .times(newState.exchangeRate.scaleDown(config.decimals))

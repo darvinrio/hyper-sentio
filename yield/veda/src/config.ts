@@ -47,4 +47,22 @@ export const configs: Record<Id, VaultConfig> = {
     accountantAddress: "0x6bBf58f1A95D22f497fD2e7f640fAE94481b1A08",
     startBlock: 21089579,
   },
+  looping_lhype_999: {
+    network: EthChainId.HYPER_EVM,
+    vaultName: "Looping Collective lHYPE",
+    vaultType: "Nucleus",
+    vaultAddress: "0x5748ae796AE46A4F1348a1693de4b50560485562",
+    decimals: 18,
+    accountantAddress: "0xcE621a3CA6F72706678cFF0572ae8d15e5F001c3",
+    startBlock: 8486,
+  },
+  khype_earn_999: {
+    network: EthChainId.HYPER_EVM,
+    vaultName: "Kinetiq Earn",
+    vaultType: "Veda",
+    vaultAddress: "0x9BA2EDc44E0A4632EB4723E81d4142353e1bB160",
+    decimals: 18,
+    accountantAddress: "0x74392Fa56405081d5C7D93882856c245387Cece2",
+    startBlock: 8152399,
+  },
 };
