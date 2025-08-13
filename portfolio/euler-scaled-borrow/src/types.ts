@@ -3,7 +3,7 @@ import { EthChainId } from "@sentio/sdk/eth";
 import { PointInfo } from "@swell-network/swentio-utils/dist/shared/types.js";
 import { Token } from "@uniswap/sdk-core";
 
-export type Id = "euler_frontier_usdc_1";
+export type Id = "euler_frontier_usdc_1" | "euler_frontier_usdt_1";
 
 export interface EulerBorrowConfig {
   network: EthChainId;
