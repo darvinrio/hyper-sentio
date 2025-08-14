@@ -29,7 +29,7 @@ AaveLendingPoolProcessor.bind({
     const logPromises = activeTokens.map((aToken) => logRates(ctx, aToken));
     await Promise.all(logPromises);
   },
-  4 * 60,
+  30, // 30 mins post back fill
   4 * 60,
 );
 

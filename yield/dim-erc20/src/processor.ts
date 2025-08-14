@@ -34,7 +34,7 @@ ERC20Processor.bind({
     );
     await Promise.all(logPromises);
   },
-  4 * 60,
+  30, // 30 mins post back fill
   4 * 60,
 );
 
