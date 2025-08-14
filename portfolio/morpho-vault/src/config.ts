@@ -19,4 +19,49 @@ export const configs: Record<Id, ERCConfig> = {
       HWHLP_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 1.5 }),
     ],
   },
+  hystable_vault_usdt0_999: {
+    network: EthChainId.HYPER_EVM,
+    decimals: 18,
+    tokenAddress: "0x16a9C065d05383D7e45824849B902331408d0dF6",
+    startBlock: 9788338,
+    morphoBlueAddress: "0x68e37dE8d93d3496ae143F2E900490f6280C57cD",
+    marketId:
+      "0xea220739ff9344028a3b2796ede5d2937820ef93d46134639e7676ff82918610",
+    supplyToken: HYPER_EVM_TOKENS.USDT0,
+    // points: [],
+    points: [
+      HWHLP_CAMPAIGN(),
+      HWHLP_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 1.5 }),
+    ],
+  },
+  hystable_vault_usde_999: {
+    network: EthChainId.HYPER_EVM,
+    decimals: 18,
+    tokenAddress: "0x167d573aF30396815E9696D743E8128067C6b4ae",
+    startBlock: 9797915,
+    morphoBlueAddress: "0x68e37dE8d93d3496ae143F2E900490f6280C57cD",
+    marketId:
+      "0x4d28821656387b59b9af4fd98bcb794a894ede7ace017dc75e4ee73b8d8e8e49",
+    supplyToken: HYPER_EVM_TOKENS.USDE,
+    // points: [],
+    points: [
+      HWHLP_CAMPAIGN(),
+      HWHLP_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 1.5 }),
+    ],
+  },
+  hystable_vault_ush_999: {
+    network: EthChainId.HYPER_EVM,
+    decimals: 18,
+    tokenAddress: "0x61F25b1B4235E0fFf2329037cf514c4F72c8E9fD",
+    startBlock: 9716114,
+    morphoBlueAddress: "0x68e37dE8d93d3496ae143F2E900490f6280C57cD",
+    marketId:
+      "0x2ebb6012132e0d5e5999072da8ee3df47f50347605b16bd86410312f66e522e2",
+    supplyToken: HYPER_EVM_TOKENS.USH,
+    // points: [],
+    points: [
+      HWHLP_CAMPAIGN(),
+      HWHLP_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 1.5 }),
+    ],
+  },
 };
