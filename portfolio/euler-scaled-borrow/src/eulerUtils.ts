@@ -66,9 +66,12 @@ export async function getEulerScaledBorrowBalance(
     liquidityInfo.collateralLiquidityBorrowingInfo
       .filter((v) => config.pointEarningCollaterals.includes(v.collateral))
       .reduce((sum, v) => sum + v.collateralValue, 0n);
-  const scalingFactor = totalPointEnabledBorrowingCollateral
-    .scaleDown(18)
-    .div(totalBorrowingCollateral.scaleDown(18));
+  const scalingFactor =
+    totalBorrowingCollateral === 0n
+      ? BigDecimal(0)
+      : totalPointEnabledBorrowingCollateral
+          .scaleDown(18)
+          .div(totalBorrowingCollateral.scaleDown(18));
   const scaledDebt = debtBalance
     .scaleDown(config.debtUnderlying.decimals)
     .times(scalingFactor);
