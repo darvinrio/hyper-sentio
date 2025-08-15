@@ -45,11 +45,11 @@ export const pendleConfigs: Record<Id, PendleConfig> = {
     //   receiptToken: "0xd01FaAc3860BFa003Cd42bcABC080B531547DA7a",
     //   startBlock: 22979965,
     // },
-    // equilibria: {
-    //   proxy: "0x64627901dAdb46eD7f275fD4FC87d086cfF1e6E3",
-    //   rewardPool: "0x12D36e32BC3693985994388A18317c993648f1F2",
-    //   startBlock: 22979965,
-    // },
+    equilibria: {
+      proxy: "0x18C61629E6CBAdB85c29ba7993f251b3EbE2B356",
+      rewardPool: "0xeB82e09470809a6C5a7fa346933E9190651B8929",
+      startBlock: 10733917,
+    },
     minApiTimestamp: 1754400000n,
   },
 };
