@@ -15,7 +15,9 @@ export type Id =
   | "hyperbeat_hypeusd_1"
   | "hyperbeat_hypebtc_1"
   | "swell_earneth_1"
-  | "swell_earnbtc_1";
+  | "swell_earnbtc_1"
+  | "looping_lhype_999"
+  | "khype_earn_999";
 
 // additions here will require additons in processor.ts -> L52
 // `const accountantContract =`
