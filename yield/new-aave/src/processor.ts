@@ -13,8 +13,6 @@ import {
   IUiPoolDataProviderV3 as DefaultIUiPoolDataProviderV3,
 } from "./types/eth/aaveui.js";
 import { BigDecimal, LogLevel } from "@sentio/sdk";
-import { HYPEREVM_TOKEN_ADDRESSES } from "@swell-network/swentio-utils/dist/shared/constants.js";
-import { getHypeUsdPrice } from "@swell-network/swentio-utils/dist/prices/helpers.js";
 import {
   getAnotherAaveUIContractOnContext,
   IUiPoolDataProviderV3 as AnotherIUiPoolDataProviderV3,
@@ -77,15 +75,20 @@ async function logRates(
   const UIProvider = config.noStableData
     ? getAnotherAaveUIContractOnContext(ctx, config.dataProvider)
     : getAaveUIContractOnContext(ctx, config.dataProvider);
-  const reservesData = (
-    await UIProvider.getReservesData(config.addressProvider).catch((err) => {
+  const result = await UIProvider.getReservesData(config.addressProvider).catch(
+    (err) => {
       ctx.eventLogger.emit("ui_provider_error", {
         message: `Failed to fetch reserves data: ${err.message}`,
         severity: LogLevel.ERROR,
       });
       return [];
-    })
-  )[0].filter((reserve) => reserves.includes(reserve.underlyingAsset));
+    },
+  );
+
+  const reservesData =
+    result[0]?.filter((reserve) =>
+      reserves.includes(reserve.underlyingAsset),
+    ) || [];
 
   if (reservesData.length === 0) {
     return;
@@ -108,10 +111,18 @@ async function logRates(
     ),
   ) as Record<string, BigDecimal>;
 
-  // manual work around to add whype price for kHYPE and wstHYPE
-  if (!(HYPEREVM_TOKEN_ADDRESSES.WHYPE in usdPrices)) {
-    usdPrices[HYPEREVM_TOKEN_ADDRESSES.WHYPE] = await getHypeUsdPrice(ctx);
-  }
+  // add yieldAgainst prices for whitelistedAtokens
+  const whitelistDetails = config.whitelistedAtokens.filter((aToken) =>
+    reserves.includes(aToken.underlying.address),
+  );
+  whitelistDetails.map(async (aToken) => {
+    if (aToken.yieldAgainst && !(aToken.yieldAgainst.address in usdPrices)) {
+      usdPrices[aToken.yieldAgainst.address] = await getUsdExchangeRate(
+        ctx,
+        aToken.yieldAgainst.address,
+      );
+    }
+  });
 
   const usersReservesDataPromises = addresses.map(async (address) => {
     const [userReserveData] = await UIProvider.getUserReservesData(

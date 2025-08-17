@@ -46,6 +46,7 @@ export const configs: Record<Id, VaultConfig> = {
         // hyUSDHL
         aToken: "0xFd32712A1cb152c03a62D54557fcb1dE372ABfe9",
         underlying: HYPER_EVM_TOKENS.USDHL,
+        yieldAgainst: HYPER_EVM_TOKENS.USDT0,
         startBlock: 7073444,
       },
       {
