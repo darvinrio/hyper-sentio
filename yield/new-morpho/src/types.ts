@@ -1,0 +1,20 @@
+import { EthChainId } from "@sentio/sdk/eth";
+import { Token } from "@uniswap/sdk-core";
+
+export interface MorphoVaultConfig {
+  network: EthChainId;
+  protocol: string;
+  morphoBlue: string;
+  startBlock: number;
+  whitelistedVaults: MetaVault[];
+  whitelistedAddresses?: string[];
+}
+
+export type Id = "felix_999";
+
+export interface MetaVault {
+  vault: string;
+  underlying: Token;
+  startBlock: number;
+  vaultName: string;
+}
