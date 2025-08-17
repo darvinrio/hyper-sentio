@@ -1,0 +1,10 @@
+type MorphoState @entity {
+  id: ID!
+  loanAsset: String!
+  updatedAt: BigInt!
+  usdPrice: BigDecimal!
+  borrowApy: BigDecimal!
+  supplyApy: BigDecimal!
+  loanToSharesRatio: BigDecimal!
+  supplyToSharesRatio: BigDecimal!
+}

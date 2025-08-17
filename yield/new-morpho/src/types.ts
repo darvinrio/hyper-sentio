@@ -5,7 +5,9 @@ export interface MorphoVaultConfig {
   network: EthChainId;
   protocol: string;
   morphoBlue: string;
+  metaMorphoFactory: string;
   startBlock: number;
+  whitelistedAssets: Token[];
   whitelistedVaults: MetaVault[];
   whitelistedAddresses?: string[];
 }
