@@ -20,6 +20,7 @@ export interface AToken {
   aToken: string;
   underlying: Token;
   startBlock: number;
+  yieldAgainst?: Token;
 }
 
 export interface ReserveData {

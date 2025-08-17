@@ -18,7 +18,8 @@ export const configs: Record<Id, VaultConfig> = {
     configurator: "0x532Bb57DE005EdFd12E7d39a3e9BF8E8A8F544af",
     dataProvider: "0x7b883191011AEAe40581d3Fa1B112413808C9c00",
     addressProvider: "0xA73ff12D177D8F1Ec938c3ba0e87D33524dD5594",
-    startBlock: 76531,
+    // startBlock: 76531,
+    startBlock: 77492, // starting from dataProvider deployment
     // startBlock: 9855743, // starting from hwHYPE deployment
     prefix: "hy",
     whitelistedAtokens: [
@@ -50,12 +51,14 @@ export const configs: Record<Id, VaultConfig> = {
         // hykHYPE
         aToken: "0xCAe9e2A86c146b084169E170E63d340bF34d6b83",
         underlying: HYPER_EVM_TOKENS.KHYPE,
+        yieldAgainst: HYPER_EVM_TOKENS.WHYPE,
         startBlock: 8404474,
       },
       {
         // hywstHYPE
         aToken: "0xC8b6E0acf159E058E22c564C0C513ec21f8a1Bf5",
         underlying: HYPER_EVM_TOKENS.WSTHYPE,
+        yieldAgainst: HYPER_EVM_TOKENS.WHYPE,
         startBlock: 131990,
       },
     ],
@@ -66,9 +69,11 @@ export const configs: Record<Id, VaultConfig> = {
     protocol: "HyperLend",
     lendingPool: "0x00A89d7a5A02160f20150EbEA7a2b5E4879A1A8b",
     configurator: "0x8CB4310dD38F6fD59388C9DE225f328092bdC379",
-    dataProvider: "0x7b883191011AEAe40581d3Fa1B112413808C9c00",
-    addressProvider: "0xA73ff12D177D8F1Ec938c3ba0e87D33524dD5594",
-    startBlock: 779363,
+    dataProvider: "0x3Bb92CF81E38484183cc96a4Fb8fBd2d73535807",
+    addressProvider: "0x72c98246a98bFe64022a3190e7710E157497170C",
+    // startBlock: 779363,
+    startBlock: 823631, // whype deployment
+    // startBlock: 779332, // starting from dataProvider deployment
     // startBlock: 9855743, // starting from hwHYPE deployment
     prefix: "h",
     whitelistedAtokens: [
@@ -100,12 +105,14 @@ export const configs: Record<Id, VaultConfig> = {
         // hykHYPE
         aToken: "0xa55DE93CDE5A34c5521B7584022846829CB74366",
         underlying: HYPER_EVM_TOKENS.KHYPE,
+        yieldAgainst: HYPER_EVM_TOKENS.WHYPE,
         startBlock: 8506771,
       },
       {
         // hywstHYPE
         aToken: "0x0Ab8AAE3335Ed4B373A33D9023b6A6585b149D33",
         underlying: HYPER_EVM_TOKENS.WSTHYPE,
+        yieldAgainst: HYPER_EVM_TOKENS.WHYPE,
         startBlock: 1506815,
       },
     ],
