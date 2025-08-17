@@ -8,6 +8,7 @@ export interface VaultConfig {
   configurator: string;
   dataProvider: string;
   addressProvider: string;
+  noStableData: boolean; // Uses anotherAaveDataProvider ABI if true (bloody hyperlend)
   startBlock: number;
   prefix: string;
   whitelistedAtokens: AToken[];

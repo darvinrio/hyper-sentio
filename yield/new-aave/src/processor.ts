@@ -8,18 +8,35 @@ import { bigD2Num } from "@swell-network/swentio-utils/dist/apr/utils.js";
 import { AprMetaDataId } from "@swell-network/swentio-utils/dist/apr/metadata.js";
 import { sumAprOutputArray } from "@swell-network/swentio-utils/dist/apr/sum.js";
 import { AprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
-import { getAaveUIContractOnContext } from "./types/eth/aaveui.js";
+import {
+  getAaveUIContractOnContext,
+  IUiPoolDataProviderV3,
+} from "./types/eth/aaveui.js";
 import { BigDecimal, LogLevel } from "@sentio/sdk";
 import { HYPEREVM_TOKEN_ADDRESSES } from "@swell-network/swentio-utils/dist/shared/constants.js";
 import { getHypeUsdPrice } from "@swell-network/swentio-utils/dist/prices/helpers.js";
 
 const config = configs[deploymentID];
 const vaultType = "Aave";
+const defaultReserves = config.whitelistedAtokens.map(
+  (a) => a.underlying.address,
+);
+const defaultAddress = config.whitelistedAddresses || [];
 
-const reserveFilters = config.whitelistedAtokens.map((aToken) => {
-  return AaveLendingPoolProcessor.filters.ReserveDataUpdated(
-    aToken.underlying.address,
-  );
+const reserveFilters = defaultReserves.map((underlying) => {
+  return AaveLendingPoolProcessor.filters.ReserveDataUpdated(underlying);
+});
+const supplyFilters: any[] = [];
+const withdrawFilters: any[] = [];
+defaultReserves.forEach((underlying) => {
+  defaultAddress.forEach((address) => {
+    supplyFilters.push(
+      AaveLendingPoolProcessor.filters.Supply(underlying, null, address),
+    );
+    withdrawFilters.push(
+      AaveLendingPoolProcessor.filters.Withdraw(underlying, address),
+    );
+  });
 });
 
 AaveLendingPoolProcessor.bind({
@@ -30,6 +47,12 @@ AaveLendingPoolProcessor.bind({
   .onEventReserveDataUpdated(async (event, ctx) => {
     await logRates(ctx, event.name, [event.args.reserve]);
   }, reserveFilters)
+  .onEventSupply(async (event, ctx) => {
+    await logRates(ctx, event.name, [event.args.reserve], [event.args.user]);
+  }, supplyFilters)
+  .onEventWithdraw(async (event, ctx) => {
+    await logRates(ctx, event.name, [event.args.reserve], [event.args.user]);
+  }, withdrawFilters)
   .onTimeInterval(
     async (_, ctx) => {
       await logRates(ctx, "TimeInterval");
@@ -41,12 +64,10 @@ AaveLendingPoolProcessor.bind({
 async function logRates(
   ctx: EthContext,
   eventName: string,
-  reserves: string[] = [],
+  reserves: string[] = defaultReserves,
+  addresses: string[] = defaultAddress,
 ) {
   const now = BigInt(ctx.timestamp.getTime() / 1000);
-  if (reserves.length === 0) {
-    reserves = config.whitelistedAtokens.map((a) => a.underlying.address);
-  }
 
   // Fetching the Aave UI contract to get reserve data
   const UIProvider = getAaveUIContractOnContext(ctx, config.dataProvider);
@@ -76,11 +97,27 @@ async function logRates(
     usdPrices[HYPEREVM_TOKEN_ADDRESSES.WHYPE] = await getHypeUsdPrice(ctx);
   }
 
-  const userPositionPromises = config.whitelistedAddresses
-    ? config.whitelistedAddresses.map((address) => {
-        return UIProvider.getUserReservesData(config.addressProvider, address);
-      })
-    : [];
+  const usersReservesDataPromises = addresses.map(async (address) => {
+    const [userReserveData] = await UIProvider.getUserReservesData(
+      config.addressProvider,
+      address,
+    );
+    return userReserveData.map((reserve) => ({
+      wallet: address,
+      reserveData: reserve,
+    }));
+  });
+
+  // Only update user balances if there is a Supply, Withdraw, or TimeInterval event
+  let flatUsersReservesData: {
+    wallet: string;
+    reserveData: IUiPoolDataProviderV3.UserReserveDataStructOutput;
+  }[] = [];
+  if (["Supply", "Withdraw", "TimeInterval"].includes(eventName)) {
+    flatUsersReservesData = (
+      await Promise.all(usersReservesDataPromises)
+    ).flat();
+  }
 
   reservesData.map(async (reserveData) => {
     const decimals = reserveData.decimals;
@@ -119,6 +156,8 @@ async function logRates(
         ? usdPrice.div(usdPrices[whitelistDetail.yieldAgainst.address])
         : BigDecimal(1);
     }
+    const totalSupplySharePrice = supplySharePrice.times(underlyingSharePrice);
+    const totalBorrowSharePrice = borrowSharePrice.times(underlyingSharePrice);
 
     const usdSupply = supply.times(usdPrice);
     const supplyAprBreakdown: AprOutput[] = [
@@ -165,7 +204,7 @@ async function logRates(
       eventName: eventName,
       lastUpdatedAt: Number(lastUpdatedAt),
       lastApr: supplyApr,
-      lastRate: supplySharePrice,
+      lastRate: totalSupplySharePrice,
       supply: supply,
       usdSupply: usdSupply,
       aprBreakdown: JSON.stringify(supplyAprBreakdown),
@@ -175,39 +214,41 @@ async function logRates(
       debt: totalDebt,
       borrowSharePrice: borrowSharePrice,
       supplySharePrice: supplySharePrice,
+      underlyingSharePrice: underlyingSharePrice,
       borrowAprBreakdown: JSON.stringify(borrowAprBreakdown),
       borrowAprTotal: JSON.stringify(borrowAprTotal),
     });
+
+    const reserveUserPositions = flatUsersReservesData.filter((userReserve) =>
+      userReserve.reserveData.underlyingAsset.includes(
+        reserveData.underlyingAsset,
+      ),
+    );
+
+    // log user balances
+    reserveUserPositions.map((userReserve) => {
+      if (userReserve.reserveData.scaledATokenBalance === 0n) {
+        return;
+      }
+      const balanceScaled = userReserve.reserveData.scaledATokenBalance
+        .scaleDown(decimals)
+        .times(supplySharePrice);
+      const usdBalance = balanceScaled.times(usdPrice);
+      ctx.eventLogger.emit("yieldBalance", {
+        protocol_id: protocolId,
+        vaultType: vaultType,
+        vaultName: vaultName,
+        vaultAddress: aTokenAddress,
+        eventName: eventName,
+        account: userReserve.wallet,
+        balance: balanceScaled,
+        balanceUsd: usdBalance,
+        lastUpdatedAt: Number(now),
+        lastRate: totalSupplySharePrice,
+        lastApr: supplyApr,
+        aprBreakdown: JSON.stringify(supplyAprBreakdown),
+        aprTotal: JSON.stringify(supplyAprTotal),
+      });
+    });
   });
-
-
-  // const balancePromises = config.whitelistedAddresses
-  //   ? config.whitelistedAddresses.map((address) => {
-  //       return aTokenContract.balanceOf(address);
-  //     })
-  //   : [];
-  // const balances = await Promise.all(balancePromises);
-
-  // balances.map((balance, index) => {
-  //   if (balance === 0n) {
-  //     return;
-  //   }
-  //   const balanceScaled = balance.scaleDown(aToken.underlying.decimals);
-  //   const usdBalance = balanceScaled.times(usdPrice);
-  //   ctx.eventLogger.emit("yieldBalance", {
-  //     protocol_id: protocolId,
-  //     vaultType: vaultType,
-  //     vaultName: vaultName,
-  //     vaultAddress: aToken.aToken,
-  //     eventName: eventName,
-  //     account: config.whitelistedAddresses?.[index] || "unknown",
-  //     balance: balanceScaled,
-  //     balanceUsd: usdBalance,
-  //     lastUpdatedAt: Number(now),
-  //     lastRate: currentRate,
-  //     lastApr: supplyApr,
-  //     aprBreakdown: JSON.stringify(aprBreakdown),
-  //     aprTotal: JSON.stringify(aprTotal),
-  //   });
-  // });
 }
