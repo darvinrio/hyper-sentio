@@ -10,11 +10,15 @@ import { sumAprOutputArray } from "@swell-network/swentio-utils/dist/apr/sum.js"
 import { AprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
 import {
   getAaveUIContractOnContext,
-  IUiPoolDataProviderV3,
+  IUiPoolDataProviderV3 as DefaultIUiPoolDataProviderV3,
 } from "./types/eth/aaveui.js";
 import { BigDecimal, LogLevel } from "@sentio/sdk";
 import { HYPEREVM_TOKEN_ADDRESSES } from "@swell-network/swentio-utils/dist/shared/constants.js";
 import { getHypeUsdPrice } from "@swell-network/swentio-utils/dist/prices/helpers.js";
+import {
+  getAnotherAaveUIContractOnContext,
+  IUiPoolDataProviderV3 as AnotherIUiPoolDataProviderV3,
+} from "./types/eth/anotheraaveui.js";
 
 const config = configs[deploymentID];
 const vaultType = "Aave";
@@ -70,7 +74,9 @@ async function logRates(
   const now = BigInt(ctx.timestamp.getTime() / 1000);
 
   // Fetching the Aave UI contract to get reserve data
-  const UIProvider = getAaveUIContractOnContext(ctx, config.dataProvider);
+  const UIProvider = config.noStableData
+    ? getAnotherAaveUIContractOnContext(ctx, config.dataProvider)
+    : getAaveUIContractOnContext(ctx, config.dataProvider);
   const reservesData = (
     await UIProvider.getReservesData(config.addressProvider)
   )[0].filter((reserve) => reserves.includes(reserve.underlyingAsset));
@@ -111,7 +117,9 @@ async function logRates(
   // Only update user balances if there is a Supply, Withdraw, or TimeInterval event
   let flatUsersReservesData: {
     wallet: string;
-    reserveData: IUiPoolDataProviderV3.UserReserveDataStructOutput;
+    reserveData:
+      | DefaultIUiPoolDataProviderV3.UserReserveDataStructOutput
+      | AnotherIUiPoolDataProviderV3.UserReserveDataStructOutput;
   }[] = [];
   if (["Supply", "Withdraw", "TimeInterval"].includes(eventName)) {
     flatUsersReservesData = (
