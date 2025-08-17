@@ -115,14 +115,16 @@ async function logRates(
   const whitelistDetails = config.whitelistedAtokens.filter((aToken) =>
     reserves.includes(aToken.underlying.address),
   );
-  whitelistDetails.map(async (aToken) => {
-    if (aToken.yieldAgainst && !(aToken.yieldAgainst.address in usdPrices)) {
-      usdPrices[aToken.yieldAgainst.address] = await getUsdExchangeRate(
-        ctx,
-        aToken.yieldAgainst.address,
-      );
-    }
-  });
+  await Promise.all(
+    whitelistDetails.map(async (aToken) => {
+      if (aToken.yieldAgainst && !(aToken.yieldAgainst.address in usdPrices)) {
+        usdPrices[aToken.yieldAgainst.address] = await getUsdExchangeRate(
+          ctx,
+          aToken.yieldAgainst.address,
+        );
+      }
+    }),
+  );
 
   const usersReservesDataPromises = addresses.map(async (address) => {
     const [userReserveData] = await UIProvider.getUserReservesData(
