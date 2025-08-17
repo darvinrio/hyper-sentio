@@ -78,8 +78,18 @@ async function logRates(
     ? getAnotherAaveUIContractOnContext(ctx, config.dataProvider)
     : getAaveUIContractOnContext(ctx, config.dataProvider);
   const reservesData = (
-    await UIProvider.getReservesData(config.addressProvider)
+    await UIProvider.getReservesData(config.addressProvider).catch((err) => {
+      ctx.eventLogger.emit("ui_provider_error", {
+        message: `Failed to fetch reserves data: ${err.message}`,
+        severity: LogLevel.ERROR,
+      });
+      return [];
+    })
   )[0].filter((reserve) => reserves.includes(reserve.underlyingAsset));
+
+  if (reservesData.length === 0) {
+    return;
+  }
 
   const usdPrices = Object.fromEntries(
     await Promise.all(
