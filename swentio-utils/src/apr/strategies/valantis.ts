@@ -9,7 +9,10 @@ import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
 const VALANTIS_LENS = "0x95e88072c3fe908101a13584d7A0ff87DaDd88f3";
 
 export class ValantisStrategy implements TokenAPRStrategy {
-  private readonly supportedTokens = [HYPEREVM_TOKEN_ADDRESSES.KHYPE_AMM_LP, HYPEREVM_TOKEN_ADDRESSES.WSTHYPE_AMM_LP];
+  private readonly supportedTokens = [
+    HYPEREVM_TOKEN_ADDRESSES.KHYPE_AMM_LP,
+    HYPEREVM_TOKEN_ADDRESSES.WSTHYPE_AMM_LP,
+  ];
 
   canHandle(token: string): boolean {
     return this.supportedTokens.includes(token);
@@ -30,28 +33,31 @@ export class ValantisStrategy implements TokenAPRStrategy {
       time7DaysAgo,
       RATE_START_BLOCK,
     );
-    const valantisLens = getValantisLensContractOnContext(
-      ctx,
-      VALANTIS_LENS,
-    );
+    const valantisLens = getValantisLensContractOnContext(ctx, VALANTIS_LENS);
     const valantisLp = getERC20ContractOnContext(ctx, token);
 
-    const [token1BalanceNow, token1Balance7DaysAgo, supplyNow, supply7DaysAgo] = await Promise.all([
-      valantisLens.getTotalValueToken1(token, {
-        blockTag: blockNow,
-      }),
-      valantisLens.getTotalValueToken1(token, {
-          blockTag: block7dayAgo - 1,
-        })
-        .catch(() => 0n),
-      valantisLp.totalSupply({ blockTag: blockNow }),
-      valantisLp.totalSupply({
-        blockTag: block7dayAgo - 1,
-      }).catch(() => 0n),
-    ]);
+    const [token1BalanceNow, token1Balance7DaysAgo, supplyNow, supply7DaysAgo] =
+      await Promise.all([
+        valantisLens.getTotalValueToken1(token, {
+          blockTag: blockNow,
+        }),
+        valantisLens
+          .getTotalValueToken1(token, {
+            blockTag: block7dayAgo - 1,
+          })
+          .catch(() => 0n),
+        valantisLp.totalSupply({ blockTag: blockNow }),
+        valantisLp
+          .totalSupply({
+            blockTag: block7dayAgo - 1,
+          })
+          .catch(() => 0n),
+      ]);
 
-    const rateNow = token1BalanceNow.scaleDown(18).div(supplyNow.scaleDown(18))
-    const rate7DaysAgo = token1Balance7DaysAgo.scaleDown(18).div(supply7DaysAgo.scaleDown(18));
+    const rateNow = token1BalanceNow.scaleDown(18).div(supplyNow.scaleDown(18));
+    const rate7DaysAgo = token1Balance7DaysAgo
+      .scaleDown(18)
+      .div(supply7DaysAgo.scaleDown(18));
     const rateDiv = rateNow.div(rate7DaysAgo);
     const rateDiff = rateDiv.minus(1);
 

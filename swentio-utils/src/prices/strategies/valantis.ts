@@ -2,7 +2,12 @@ import { EthChainId, EthContext } from "@sentio/sdk/eth";
 import { TokenOracleStrategy } from "../types.js";
 import { HYPEREVM_TOKEN_ADDRESSES } from "../../shared/constants.js";
 import { BigDecimal } from "@sentio/sdk";
-import { getBtcEthPrice, getBtcUsdPrice, getEthUsdPrice, getHypeUsdPrice } from "../helpers.js";
+import {
+  getBtcEthPrice,
+  getBtcUsdPrice,
+  getEthUsdPrice,
+  getHypeUsdPrice,
+} from "../helpers.js";
 import { getValantisLensContractOnContext } from "../../types/eth/valantislens.js";
 import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
 
@@ -20,27 +25,26 @@ export class ValantisOracleStrategy implements TokenOracleStrategy {
   private readonly tokenToValantis = new Map<string, ValantisMapping>([
     // HYPE denominated feed (most common)
     [
-        HYPEREVM_TOKEN_ADDRESSES.KHYPE_AMM_LP,
-        {
-            oracle: VALANTIS_LENS,
-            denom: "HYPE",
-            chainId: EthChainId.HYPER_EVM,
-        },
+      HYPEREVM_TOKEN_ADDRESSES.KHYPE_AMM_LP,
+      {
+        oracle: VALANTIS_LENS,
+        denom: "HYPE",
+        chainId: EthChainId.HYPER_EVM,
+      },
     ],
     [
-        HYPEREVM_TOKEN_ADDRESSES.WSTHYPE_AMM_LP,
-        {
-            oracle: VALANTIS_LENS,
-            denom: "HYPE",
-            chainId: EthChainId.HYPER_EVM,
-        },
+      HYPEREVM_TOKEN_ADDRESSES.WSTHYPE_AMM_LP,
+      {
+        oracle: VALANTIS_LENS,
+        denom: "HYPE",
+        chainId: EthChainId.HYPER_EVM,
+      },
     ],
   ]);
 
   canHandle(token: string): boolean {
     return this.tokenToValantis.has(token);
   }
-
 
   async getEthExchangeRate(
     ctx: EthContext,
@@ -55,10 +59,7 @@ export class ValantisOracleStrategy implements TokenOracleStrategy {
     ctx: EthContext,
     token: string,
   ): Promise<BigDecimal> {
-    const valantisLens = getValantisLensContractOnContext(
-      ctx,
-      VALANTIS_LENS,
-    );
+    const valantisLens = getValantisLensContractOnContext(ctx, VALANTIS_LENS);
     const [token1Balance, tokenSupply, hypeUsdPrice] = await Promise.all([
       valantisLens.getTotalValueToken1(token),
       getERC20ContractOnContext(ctx, token).totalSupply(),
