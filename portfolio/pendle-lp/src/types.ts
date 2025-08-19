@@ -5,7 +5,10 @@ import {
   PointInfo,
 } from "@swell-network/swentio-utils/dist/shared/types.js";
 
-export type Id = "pendlelp_hwhlp_20260925_1" | "pendlelp_hwhlp_20261218_999";
+export type Id =
+  | "pendlelp_hwhlp_20260925_1"
+  | "pendlelp_hwhlp_20261218_999"
+  | "pendlelp_hwhype_20261218_999";
 
 export interface PendleLPConfig {
   config: PendleConfig;

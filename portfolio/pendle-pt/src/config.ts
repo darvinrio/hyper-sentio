@@ -12,4 +12,9 @@ export const configs: Record<Id, PendlePTConfig> = {
     // points are only defined for SY component
     points: [],
   },
+  pendlept_hwhype_20261218_999: {
+    config: pendleConfigs.pendle_hwhype_20261218_999,
+    // points are only defined for SY component
+    points: [],
+  },
 };

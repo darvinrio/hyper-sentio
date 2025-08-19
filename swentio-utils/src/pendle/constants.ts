@@ -1,7 +1,10 @@
 import { EthChainId } from "@sentio/sdk/eth";
 import { PendleConfig } from "./types.js";
 
-export type Id = "pendle_hwhlp_20260925_1" | "pendle_hwhlp_20261218_999";
+export type Id =
+  | "pendle_hwhlp_20260925_1"
+  | "pendle_hwhlp_20261218_999"
+  | "pendle_hwhype_20261218_999";
 
 export const pendleConfigs: Record<Id, PendleConfig> = {
   pendle_hwhlp_20260925_1: {
@@ -40,16 +43,40 @@ export const pendleConfigs: Record<Id, PendleConfig> = {
     symbol: "hwHLP 18 Dec 2026",
     decimals: 6,
     underlyingSymbol: "hwHLP",
-    // penpie: {
-    //   proxy: "0x6E799758CEE75DAe3d84e09D40dc416eCf713652",
-    //   receiptToken: "0xd01FaAc3860BFa003Cd42bcABC080B531547DA7a",
-    //   startBlock: 22979965,
-    // },
+    penpie: {
+      proxy: "0xDAe38aE946F95206d9b687d7d53b2856379A21c0",
+      receiptToken: "0x6ab4dc53754f0a26681407601d045676cf888d58",
+      startBlock: 11100527,
+    },
     equilibria: {
       proxy: "0x18C61629E6CBAdB85c29ba7993f251b3EbE2B356",
       rewardPool: "0xeB82e09470809a6C5a7fa346933E9190651B8929",
       startBlock: 10733917,
     },
     minApiTimestamp: 1754400000n,
+  },
+  pendle_hwhype_20261218_999: {
+    network: EthChainId.HYPER_EVM,
+    SY: "0x66616297801127ea586A7A87ce9715d374C57f7e",
+    PT: "0x02695F8b3fD88CA71a45400efE47Bb8809Ac888A",
+    LP: "0xa4517e4B96d0923122B407A6F0B3f58D5EF87A61",
+    YT: "0x7B01D7d2c151088B038B7037Df5f5516fD4B698d",
+    UNDERLYING: "0x4DE03cA1F02591B717495cfA19913aD56a2f5858",
+    startBlock: 11469088,
+    expiry: 1766016000000,
+    symbol: "hwHYPE 18 Dec 2026",
+    decimals: 18,
+    underlyingSymbol: "hwHYPE",
+    // penpie: {
+    //   proxy: "0x6E799758CEE75DAe3d84e09D40dc416eCf713652",
+    //   receiptToken: "0xd01FaAc3860BFa003Cd42bcABC080B531547DA7a",
+    //   startBlock: 22979965,
+    // },
+    // equilibria: {
+    //   proxy: "0x18C61629E6CBAdB85c29ba7993f251b3EbE2B356",
+    //   rewardPool: "0xeB82e09470809a6C5a7fa346933E9190651B8929",
+    //   startBlock: 10733917,
+    // },
+    minApiTimestamp: 1755568800n,
   },
 };
