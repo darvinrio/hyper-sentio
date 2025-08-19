@@ -1,7 +1,10 @@
 import { EthChainId } from "@sentio/sdk/eth";
 import { PendleConfig } from "./types.js";
 
-export type Id = "pendle_hwhlp_20260925_1" | "pendle_hwhlp_20261218_999" | "pendle_hwhype_20261218_999";
+export type Id =
+  | "pendle_hwhlp_20260925_1"
+  | "pendle_hwhlp_20261218_999"
+  | "pendle_hwhype_20261218_999";
 
 export const pendleConfigs: Record<Id, PendleConfig> = {
   pendle_hwhlp_20260925_1: {
@@ -40,11 +43,11 @@ export const pendleConfigs: Record<Id, PendleConfig> = {
     symbol: "hwHLP 18 Dec 2026",
     decimals: 6,
     underlyingSymbol: "hwHLP",
-    // penpie: {
-    //   proxy: "0x6E799758CEE75DAe3d84e09D40dc416eCf713652",
-    //   receiptToken: "0xd01FaAc3860BFa003Cd42bcABC080B531547DA7a",
-    //   startBlock: 22979965,
-    // },
+    penpie: {
+      proxy: "0xDAe38aE946F95206d9b687d7d53b2856379A21c0",
+      receiptToken: "0x6ab4dc53754f0a26681407601d045676cf888d58",
+      startBlock: 11100527,
+    },
     equilibria: {
       proxy: "0x18C61629E6CBAdB85c29ba7993f251b3EbE2B356",
       rewardPool: "0xeB82e09470809a6C5a7fa346933E9190651B8929",
