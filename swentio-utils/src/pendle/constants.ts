@@ -77,6 +77,6 @@ export const pendleConfigs: Record<Id, PendleConfig> = {
     //   rewardPool: "0xeB82e09470809a6C5a7fa346933E9190651B8929",
     //   startBlock: 10733917,
     // },
-    minApiTimestamp: 1754400000n,
+    minApiTimestamp: 1755568800n,
   },
 };
