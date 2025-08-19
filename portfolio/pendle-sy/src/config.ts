@@ -40,7 +40,7 @@ export const configs: Record<Id, PendleConfig> = {
     startBlock: 11468966,
     symbol: "SY hwHYPE",
     decimals: 18,
-    minApiTimestamp: 1754400000n,
+    minApiTimestamp: 1755568800n,
     // points are only defined for SY component
     points: [HWHYPE_INVARIANT, HWHYPE_CAMPAIGN()],
   },
