@@ -15,6 +15,7 @@ import {
 } from "@swell-network/swentio-utils/dist/apr/types.js";
 import { sumAprOutputArray } from "@swell-network/swentio-utils/dist/apr/sum.js";
 import { bigD2Num } from "@swell-network/swentio-utils/dist/apr/utils.js";
+import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
 
 const config = configs[deploymentID].config;
 
@@ -22,7 +23,7 @@ export async function getProtocolState(
   ctx: EthContext,
   triggerEvent: string = "Transfer",
 ): Promise<PoolState> {
-  const underlyingUsdPrice = BigDecimal(1);
+  const underlyingUsdPrice = await getUsdExchangeRate(ctx, config.UNDERLYING);
   const pendleMarket = getPendleMarketV3ContractOnContext(ctx, config.LP);
   const promises = [
     pendleMarket.totalSupply(),

@@ -7,6 +7,7 @@ import { configs } from "./config.js";
 import { getPendleApr, getPTRate, getYTPrice } from "./pendle_utils.js";
 import { BalanceOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
 import { TotalAprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
+import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
 
 const config = configs[deploymentID].config;
 
@@ -14,7 +15,7 @@ export async function getProtocolState(
   ctx: EthContext,
   triggerEvent: string = "Transfer",
 ): Promise<ERC20State> {
-  const underlyingUsdPrice = BigDecimal(1);
+  const underlyingUsdPrice = await getUsdExchangeRate(ctx, config.UNDERLYING);
   const currentTimestamp = ctx.timestamp.getTime();
   const promises = await Promise.all([
     getERC20ContractOnContext(ctx, config.YT).totalSupply(),
