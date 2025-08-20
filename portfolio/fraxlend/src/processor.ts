@@ -1,4 +1,4 @@
-import { EthContext } from "@sentio/sdk/eth";
+import { EthContext, isNullAddress } from "@sentio/sdk/eth";
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import { FraxLendPairProcessor } from "./types/eth/fraxlendpair.js";
@@ -149,6 +149,22 @@ FraxLendPairProcessor.bind({
   // .onEventLeveragedPosition(async (event, ctx) => {
   //   // MAYBE LOGGING ??
   // })
+  .onEventTransfer(async (event, ctx) => {
+    const { from, to, value } = event.args;
+    if (isNullAddress(from) || isNullAddress(to)) {
+      return; // skip if transfer is to or from zero address
+    }
+    const poolState = await getProtocolState(ctx, event.name);
+    await updateOne(ctx, poolState, to, PositionType.Supply, value, event.name);
+    await updateOne(
+      ctx,
+      poolState,
+      from,
+      PositionType.Supply,
+      -value,
+      event.name,
+    );
+  })
   .onTimeInterval(
     async (_, ctx) => {
       await updateAll(ctx, "TimeInterval");
