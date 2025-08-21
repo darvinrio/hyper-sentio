@@ -41,4 +41,21 @@ export const configs: Record<Id, VaultConfig> = {
     ],
     whitelistedAddresses: WHITELIST_ADDRESSES,
   },
+  valantis_999: {
+    network: EthChainId.HYPER_EVM,
+    protocol: "Valantis",
+    // startBlock: 1937868, // starting for WSTHYPE_AMM_LP deployment
+    startBlock: 7773262, // starting for KHYPE_AMM_LP deployment
+    whitelistedTokens: [
+      {
+        underlying: HYPER_EVM_TOKENS.WSTHYPE_AMM_LP,
+        startBlock: 1937868,
+      },
+      {
+        underlying: HYPER_EVM_TOKENS.KHYPE_AMM_LP,
+        startBlock: 7773262,
+      },
+    ],
+    whitelistedAddresses: WHITELIST_ADDRESSES,
+  },
 };
