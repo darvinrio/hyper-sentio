@@ -65,4 +65,32 @@ export const configs: Record<Id, FraxlendConfig> = {
     },
     startBlock: 7356360,
   },
+  hypurr_pthwhlp_usdt0_999: {
+    network: EthChainId.HYPER_EVM,
+    poolAddress: "0x543DBF5C74C6fb7C14f62b1Ae010a3696e22E3A0",
+    collateral: {
+      token: HYPER_EVM_TOKENS.PT_HWHLP_25_SEP_2025,
+      points: [
+        // 0x
+        HWHLP_INVARIANT,
+      ],
+    },
+    supply: {
+      token: HYPER_EVM_TOKENS.USDT0,
+      points: [
+        // 3x
+        HWHLP_CAMPAIGN(),
+        HWHLP_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 2 }),
+      ],
+    },
+    borrowable: {
+      token: HYPER_EVM_TOKENS.USDT0,
+      points: [
+        // 3x
+        HWHLP_CAMPAIGN(),
+        HWHLP_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 2 }),
+      ],
+    },
+    startBlock: 11567054,
+  },
 };
