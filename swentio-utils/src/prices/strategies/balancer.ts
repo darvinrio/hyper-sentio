@@ -1,5 +1,5 @@
 import { EthContext, EthChainId } from "@sentio/sdk/eth";
-import { BigDecimal } from "@sentio/sdk";
+import { BigDecimal, LogLevel } from "@sentio/sdk";
 import { TokenOracleStrategy } from "../types.js";
 import {
   BALANCER_HELPERS,
@@ -169,7 +169,19 @@ export class BalancerRateOracleStrategy implements TokenOracleStrategy {
       mapping.rateProvider,
       mapping.decimals ?? 18,
       mapping.deployedChainId ?? ctx.chainId, // explicit for clarity
-    );
+    ).catch((err) => {
+      ctx.eventLogger.emit("balancer_rate_error", {
+        error: JSON.stringify(err.message),
+        token,
+        rateProvider: mapping.rateProvider,
+        decimals: mapping.decimals,
+        deployedChainId: mapping.deployedChainId,
+        chainId: ctx.chainId,
+        timestamp: BigInt(ctx.timestamp.getTime()),
+        severity: LogLevel.ERROR,
+      });
+      return BigDecimal(1);
+    });
 
     // 2) Convert as necessary
     switch (mapping.baseAsset) {
