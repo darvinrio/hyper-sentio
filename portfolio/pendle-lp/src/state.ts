@@ -7,7 +7,6 @@ import { PoolState } from "./types.js";
 import { PositionType } from "./schema/schema.js";
 import { getPendleMarketV3ContractOnContext } from "./types/eth/pendlemarketv3.js";
 import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
-import { getPendleApr, getPTRate } from "./pendle_utils.js";
 import { BalanceOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
 import {
   AprOutput,
@@ -15,6 +14,11 @@ import {
 } from "@swell-network/swentio-utils/dist/apr/types.js";
 import { sumAprOutputArray } from "@swell-network/swentio-utils/dist/apr/sum.js";
 import { bigD2Num } from "@swell-network/swentio-utils/dist/apr/utils.js";
+import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
+import {
+  getPendleApr,
+  getPTRate,
+} from "@swell-network/swentio-utils/dist/pendle/utils.js";
 
 const config = configs[deploymentID].config;
 
@@ -22,7 +26,7 @@ export async function getProtocolState(
   ctx: EthContext,
   triggerEvent: string = "Transfer",
 ): Promise<PoolState> {
-  const underlyingUsdPrice = BigDecimal(1);
+  const underlyingUsdPrice = await getUsdExchangeRate(ctx, config.UNDERLYING);
   const pendleMarket = getPendleMarketV3ContractOnContext(ctx, config.LP);
   const promises = [
     pendleMarket.totalSupply(),
@@ -81,7 +85,7 @@ export async function getProtocolState(
     eqbActiveBalance,
     eqbSupply,
   ] = promisedValues.map((value) => value.scaleDown(config.decimals));
-  const ptPrice = await getPTRate(ctx, config.PT, config.LP, config.expiry);
+  const ptPrice = await getPTRate(ctx, config.LP);
 
   const syRatio = syBalance.div(totalSupply);
   const ptRatio = ptBalance.div(totalSupply);
@@ -113,7 +117,7 @@ export async function getProtocolState(
 
   const usdTvl = ptUsd.plus(syUsd);
 
-  const poolAprs = await getPendleApr(ctx, config.LP, triggerEvent);
+  const poolAprs = await getPendleApr(ctx, config, triggerEvent);
   const { id, baseApy, impliedApy, maxApy, underlyingApy } = poolAprs;
   ctx.eventLogger.emit("api_apr_log", {
     id,

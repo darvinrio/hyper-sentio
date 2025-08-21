@@ -3,12 +3,3 @@ type Account @entity {
   updatedAt: BigInt!
   balance: BigInt!
 }
-
-type MarketDataPoint @entity {
-  id: ID! # Hour
-  maxApy: Float!
-  baseApy: Float!
-  underlyingApy: Float!
-  impliedApy: Float!
-  tvl: Float!
-}

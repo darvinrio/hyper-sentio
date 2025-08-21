@@ -1,13 +1,14 @@
 import { EthChainId } from "@sentio/sdk/eth";
-import { PendleConfig, Id } from "./types.js";
+import { Id, PendleSYConfig } from "./types.js";
 import {
   HWHLP_CAMPAIGN,
   HWHLP_INVARIANT,
   HWHYPE_CAMPAIGN,
   HWHYPE_INVARIANT,
 } from "@swell-network/swentio-utils/dist/shared/points.js";
+import { pendleConfigs } from "@swell-network/swentio-utils/dist/pendle/constants.js";
 
-export const configs: Record<Id, PendleConfig> = {
+export const configs: Record<Id, PendleSYConfig> = {
   pendlesy_hwhlp_1: {
     network: EthChainId.ETHEREUM,
     SY: "0x86F6817C22a14393550B135710eA58F311E457Ed",
@@ -19,6 +20,7 @@ export const configs: Record<Id, PendleConfig> = {
     minApiTimestamp: 1753254000n,
     // points are only defined for SY component
     points: [HWHLP_INVARIANT, HWHLP_CAMPAIGN()],
+    config: pendleConfigs.pendle_hwhlp_20260925_1,
   },
   pendlesy_hwhlp_999: {
     network: EthChainId.HYPER_EVM,
@@ -31,6 +33,7 @@ export const configs: Record<Id, PendleConfig> = {
     minApiTimestamp: 1754400000n,
     // points are only defined for SY component
     points: [HWHLP_INVARIANT, HWHLP_CAMPAIGN()],
+    config: pendleConfigs.pendle_hwhlp_20261218_999,
   },
   pendlesy_hwhype_999: {
     network: EthChainId.HYPER_EVM,
@@ -43,5 +46,6 @@ export const configs: Record<Id, PendleConfig> = {
     minApiTimestamp: 1755568800n,
     // points are only defined for SY component
     points: [HWHYPE_INVARIANT, HWHYPE_CAMPAIGN()],
+    config: pendleConfigs.pendle_hwhype_20261218_999,
   },
 };

@@ -15,6 +15,7 @@ import { StHypeRateStrategy } from "../strategies/sthype.js";
 import { SwellEthOracleStrategy } from "../strategies/swell.js";
 import { UniswapOracleStrategy } from "../strategies/uniswap.js";
 import { UpshiftRedeemStrategy } from "../strategies/upshift.js";
+import { ValantisOracleStrategy } from "../strategies/valantis.js";
 import { TokenOracleStrategy } from "../types.js";
 
 export class OracleRegistry {
@@ -27,6 +28,7 @@ export class OracleRegistry {
     new SwellEthOracleStrategy(),
     new LidoOracleStrategy(),
     new M0Strategy(),
+    new ValantisOracleStrategy(),
     new KHypeRateStrategy(),
     new StHypeRateStrategy(),
     new EtherFiOracleStrategy(),
