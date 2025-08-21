@@ -69,7 +69,7 @@ export const configs: Record<Id, FraxlendConfig> = {
     network: EthChainId.HYPER_EVM,
     poolAddress: "0x543DBF5C74C6fb7C14f62b1Ae010a3696e22E3A0",
     collateral: {
-      token: HYPER_EVM_TOKENS.PT_HWHLP_25_SEP_2025,
+      token: HYPER_EVM_TOKENS.PT_HWHLP_18_DEC_2025_999,
       points: [
         // 0x
         HWHLP_INVARIANT,
