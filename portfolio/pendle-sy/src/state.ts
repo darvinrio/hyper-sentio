@@ -4,10 +4,10 @@ import { ERC20State } from "./types.js";
 import { deploymentID } from "./deployment.js";
 import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
 import { configs } from "./config.js";
-import { getPendleApr } from "./pendle_utils.js";
 import { BalanceOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
 import { TotalAprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
 import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
+import { getPendleApr } from "@swell-network/swentio-utils/dist/pendle/utils.js";
 
 const config = configs[deploymentID];
 
@@ -30,7 +30,7 @@ export async function getProtocolState(
   const syUsdPrice = syPrice.times(underlyingUsdPrice);
   const syUsdBalance = totalSupply.times(syUsdPrice);
 
-  const poolAprs = await getPendleApr(ctx, config.LP, triggerEvent);
+  const poolAprs = await getPendleApr(ctx, config.config, triggerEvent);
   const { id, baseApy, impliedApy, maxApy, underlyingApy } = poolAprs;
   ctx.eventLogger.emit("api_apr_log", {
     id,
