@@ -4,10 +4,10 @@ import { ERC20State } from "./types.js";
 import { deploymentID } from "./deployment.js";
 import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
 import { configs } from "./config.js";
-import { getYTPrice } from "./pendle_utils.js";
 import { BalanceOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
 import { TotalAprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
 import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
+import { getYTPrice } from "@swell-network/swentio-utils/dist/pendle/utils.js";
 
 const config = configs[deploymentID].config;
 
@@ -27,7 +27,7 @@ export async function getProtocolState(
     value.scaleDown(config.decimals),
   );
 
-  const ytPrice = await getYTPrice(ctx, config.YT);
+  const ytPrice = await getYTPrice(ctx, config);
   const ytSYRatio = ytSyBalance.div(totalSupply);
   const ytUsdPrice = ytPrice.times(underlyingUsdPrice);
   const ytUsdBalance = totalSupply.times(ytUsdPrice);
