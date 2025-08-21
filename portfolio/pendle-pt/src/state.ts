@@ -1,12 +1,15 @@
 import { EthContext } from "@sentio/sdk/eth";
-import { BigDecimal } from "@sentio/sdk";
 import { ERC20State } from "./types.js";
 import { deploymentID } from "./deployment.js";
 import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
 import { configs } from "./config.js";
-import { getPendleApr, getPTRate, getYTPrice } from "./pendle_utils.js";
 import { BalanceOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
 import { TotalAprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
+import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
+import {
+  getPendleApr,
+  getPTRate,
+} from "@swell-network/swentio-utils/dist/pendle/utils.js";
 
 const config = configs[deploymentID].config;
 
@@ -14,7 +17,7 @@ export async function getProtocolState(
   ctx: EthContext,
   triggerEvent: string = "Transfer",
 ): Promise<ERC20State> {
-  const underlyingUsdPrice = BigDecimal(1);
+  const underlyingUsdPrice = await getUsdExchangeRate(ctx, config.UNDERLYING);
   const currentTimestamp = ctx.timestamp.getTime();
   const promises = await Promise.all([
     getERC20ContractOnContext(ctx, config.YT).totalSupply(),
@@ -25,7 +28,7 @@ export async function getProtocolState(
     value.scaleDown(config.decimals),
   );
 
-  const ptPrice = await getPTRate(ctx, config.PT, config.LP, config.expiry);
+  const ptPrice = await getPTRate(ctx, config.LP);
   const ptUsdPrice = ptPrice.times(underlyingUsdPrice);
   const ptUsdBalance = totalSupply.times(ptUsdPrice);
 
@@ -38,7 +41,7 @@ export async function getProtocolState(
     },
   ];
 
-  const poolAprs = await getPendleApr(ctx, config.LP, triggerEvent);
+  const poolAprs = await getPendleApr(ctx, config, triggerEvent);
   const { id, baseApy, impliedApy, maxApy, underlyingApy } = poolAprs;
   ctx.eventLogger.emit("api_apr_log", {
     id,
