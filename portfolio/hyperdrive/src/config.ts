@@ -1,0 +1,19 @@
+import { EthChainId } from "@sentio/sdk/eth";
+import { HYPER_EVM_TOKENS } from "@swell-network/swentio-utils/dist/shared/tokens.js";
+import {
+  HWHLP_CAMPAIGN,
+  HWHLP_INVARIANT,
+} from "@swell-network/swentio-utils/dist/shared/points.js";
+import { HyperDriveConfig, Id } from "./types.js";
+
+export const configs: Record<Id, HyperDriveConfig> = {
+  hydrive_col_hwhlp_1: {
+    network: EthChainId.ETHEREUM,
+    marketAddress: "0x9f7DF956f320Bb1626b15066eac946A30dfC5Fe4",
+    startBlock: 11072406,
+    collateral: HYPER_EVM_TOKENS.HWHLP,
+    marketLens: "0x7fB0d63E84D847569ca75A6cdbA283bA1401F9f6",
+    accountLens: "0x42D3aF2812E79e051cCbA7aE1C757839Edfb3113",
+    points: [HWHLP_INVARIANT, HWHLP_CAMPAIGN()],
+  },
+};
