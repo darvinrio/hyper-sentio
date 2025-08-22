@@ -179,6 +179,7 @@ export async function getProtocolState(
         sub_protocol_id: PositionType.GAUGE,
         aprMetadata: config.gauge!.rewardTokens[i].symbol ?? "",
         apr: bigD2Num(apr),
+        rewardPrice: rewardPrices[i],
         rewardRate: bigD2Num(rate),
         rewardUsd: bigD2Num(rewardUsd),
         gaugeBalanceUsd: bigD2Num(gaugeBalanceUsd),

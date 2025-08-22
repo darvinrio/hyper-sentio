@@ -10,7 +10,7 @@ import { TokenOracleStrategy } from "../types.js";
 import { EthChainId, EthContext } from "@sentio/sdk/eth";
 import { BigDecimal } from "@sentio/sdk";
 import { getSlot0Price } from "../utils.js";
-import { getEthUsdPrice } from "../helpers.js";
+import { getEthUsdPrice, getHypeUsdPrice } from "../helpers.js";
 
 interface UniswapMapping {
   poolAddress: string; // Uniswap V3 pool
@@ -144,7 +144,7 @@ export class UniswapOracleStrategy implements TokenOracleStrategy {
     }
     if (baseAsset === "HYPE") {
       // Convert HYPE to USD
-      const hypeUsd = await getEthUsdPrice(ctx);
+      const hypeUsd = await getHypeUsdPrice(ctx);
       return BigDecimal(price.toSignificant(6)).times(hypeUsd);
     }
     // ...handle BTC, etc.
