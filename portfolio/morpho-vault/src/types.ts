@@ -19,6 +19,11 @@ export interface ERCConfig {
   morphoBlueAddress: string;
   marketId: BytesLike;
   supplyToken: Token;
+  gauge?: {
+    address: string;
+    startBlock: number;
+    rewardTokens: Token[];
+  };
 }
 
 // ERC20 State

@@ -58,6 +58,11 @@ export const configs: Record<Id, ERCConfig> = {
     marketId:
       "0x2ebb6012132e0d5e5999072da8ee3df47f50347605b16bd86410312f66e522e2",
     supplyToken: HYPER_EVM_TOKENS.USH,
+    gauge: {
+      address: "0x22fC0C3B9c8305c4E82591858e170376A81e870C",
+      startBlock: 9807797,
+      rewardTokens: [HYPER_EVM_TOKENS.PEG],
+    },
     // points: [],
     points: [
       HWHLP_CAMPAIGN(),
