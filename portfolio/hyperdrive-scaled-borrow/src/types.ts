@@ -3,24 +3,24 @@ import { EthChainId } from "@sentio/sdk/eth";
 import { PointInfo } from "@swell-network/swentio-utils/dist/shared/types.js";
 import { Token } from "@uniswap/sdk-core";
 
-export type Id = "euler_frontier_usdc_1" | "euler_frontier_usdt_1";
+export type Id = "hydrive_pioneer_usdt0_999";
 
-export interface EulerBorrowConfig {
+export interface HyperDriveBorrowConfig {
   network: EthChainId;
-  debtVaultAddress: string;
-  debtUnderlying: Token;
-  debtToken: string;
+  marketAddress: string;
+  marketId: bigint;
+  underlying: Token;
   pointEarningCollaterals: string[];
   startBlock: number;
   points: PointInfo[];
-  vaultLens: string;
+  marketLens: string;
   accountLens: string;
-  evc: string;
 }
 
-// ERC20 State
-export interface ERC20State {
+export interface HyperDriveAccountPosition {
   supply: BigDecimal;
-  usdPrice: BigDecimal;
-  // ethPrice: BigDecimal;
+  borrow: BigDecimal;
+  totalCollateral: BigDecimal;
+  pointEarningCollaterals: BigDecimal;
+  borrowScalingFactor: BigDecimal;
 }
