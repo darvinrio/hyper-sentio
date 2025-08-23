@@ -5,35 +5,36 @@ import { IMarketProcessor } from "./types/eth/imarket.js";
 import { Account } from "./schema/schema.js";
 import { PointOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
 import { groupAndSumPoints } from "@swell-network/swentio-utils/dist/shared/utils.js";
-import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
+import { getProtocolState } from "./state.js";
+import { ERC20State } from "./types.js";
 
 const config = configs[deploymentID];
 
+const supplyCollateralFilter = IMarketProcessor.filters.SupplyCollateral(
+  null,
+  config.collateral.address,
+);
+const withdrawCollateralFilter = IMarketProcessor.filters.WithdrawCollateral(
+  null,
+  config.collateral.address,
+);
 IMarketProcessor.bind({
   address: config.marketAddress,
   network: config.network,
   startBlock: config.startBlock,
 })
   .onEventSupplyCollateral(async (event, ctx) => {
-    const { account, amount, caller, marketId, supplier, timestamp, token} = event.args;
-    const protocolState = await getProtocolState(ctx,event.name);
-    await processTransfer(
-      ctx,
-      account,
-      amount,
-      event.name,
-    );
-  })
+    const { account, amount, caller, marketId, supplier, timestamp, token } =
+      event.args;
+    const protocolState = await getProtocolState(ctx, event.name);
+    await processTransfer(ctx, account, amount, event.name, protocolState);
+  }, supplyCollateralFilter)
   .onEventWithdrawCollateral(async (event, ctx) => {
-    const { account, amount, caller, marketId, receiver, timestamp, token } = event.args;
-    const protocolState = await getProtocolState(ctx,event.name);
-    await processTransfer(
-      ctx,
-      account,
-      amount,
-      event.name,
-    );
-  })
+    const { account, amount, caller, marketId, receiver, timestamp, token } =
+      event.args;
+    const protocolState = await getProtocolState(ctx, event.name);
+    await processTransfer(ctx, account, amount, event.name, protocolState);
+  }, withdrawCollateralFilter)
   .onTimeInterval(
     async (_, ctx) => {
       await updateAllAccounts(ctx, "TimeInterval");
@@ -42,11 +43,8 @@ IMarketProcessor.bind({
     4 * 60,
   );
 
-
-async function updateAllAccounts(
-  ctx: EthContext,
-  triggerEvent: string,
-) {
+async function updateAllAccounts(ctx: EthContext, triggerEvent: string) {
+  const protocolState = await getProtocolState(ctx, triggerEvent);
   const accounts = await ctx.store.list(Account);
   if (accounts.length === 0) {
     return;
@@ -61,7 +59,7 @@ async function updateAllAccounts(
     });
     newAccounts.push(newAccount);
     accountUpdatePromises.push(
-      processAccount(ctx, account, newAccount, triggerEvent),
+      processAccount(ctx, account, newAccount, triggerEvent, protocolState),
     );
   });
   await Promise.all([...accountUpdatePromises, ctx.store.upsert(newAccounts)]);
@@ -72,6 +70,7 @@ async function processTransfer(
   address: string,
   amountDelta: bigint,
   triggerEvent: string,
+  protocolState: ERC20State,
 ) {
   if (isNullAddress(address)) {
     return;
@@ -97,7 +96,7 @@ async function processTransfer(
     await ctx.store.upsert(newAccount);
   }
 
-  await processAccount(ctx, account, newAccount, triggerEvent);
+  await processAccount(ctx, account, newAccount, triggerEvent, protocolState);
 }
 
 async function processAccount(
@@ -105,6 +104,7 @@ async function processAccount(
   oldAccount: Account,
   newAccount: Account,
   triggerEvent: string,
+  protocolState: ERC20State,
 ) {
   const prevUpdatedAt = oldAccount.updatedAt;
   const prevBalance = oldAccount.balance.scaleDown(config.collateral.decimals);
@@ -157,14 +157,9 @@ async function processAccount(
     };
   });
 
-  const latestState = await ctx.store.get(ProtocolState, "latest");
-  const rate = latestState
-    ? latestState.exchangeRate.scaleDown(config.decimals)
-    : BigDecimal(1);
-  const underlyingPrice = latestState
-    ? latestState.underlyingPrice
-    : await getUsdExchangeRate(ctx, config.collateral);
-  const newBalanceUSD = newBalance.times(rate).times(underlyingPrice);
+  const rate = protocolState.exchangeRate;
+  const underlyingPrice = protocolState.usdPrice;
+  const newBalanceUSD = newBalance.times(underlyingPrice);
 
   ctx.eventLogger.emit("account_snapshot", {
     account: oldAccount.id,

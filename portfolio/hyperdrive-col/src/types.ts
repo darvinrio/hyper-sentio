@@ -8,6 +8,7 @@ export type Id = "hydrive_col_hwhlp_1";
 export interface HyperDriveConfig {
   network: EthChainId;
   marketAddress: string;
+  marketId: bigint;
   startBlock: number;
   collateral: Token;
   marketLens: string;
