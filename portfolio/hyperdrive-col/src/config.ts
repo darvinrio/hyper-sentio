@@ -8,7 +8,7 @@ import { HyperDriveConfig, Id } from "./types.js";
 
 export const configs: Record<Id, HyperDriveConfig> = {
   hydrive_col_hwhlp_1: {
-    network: EthChainId.ETHEREUM,
+    network: EthChainId.HYPER_EVM,
     marketAddress: "0x9f7DF956f320Bb1626b15066eac946A30dfC5Fe4",
     marketId: 6n,
     startBlock: 11072406,

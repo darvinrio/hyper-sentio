@@ -33,8 +33,17 @@ IMarketProcessor.bind({
     const { account, amount, caller, marketId, receiver, timestamp, token } =
       event.args;
     const protocolState = await getProtocolState(ctx, event.name);
-    await processTransfer(ctx, account, amount, event.name, protocolState);
+    await processTransfer(ctx, account, -amount, event.name, protocolState);
   }, withdrawCollateralFilter)
+  .onEventLiquidate(async (event, ctx) => {
+    const { account, seizedAmounts, tokens } = event.args;
+    if (tokens.includes(config.collateral.address)) {
+      const protocolState = await getProtocolState(ctx, event.name);
+      const index = tokens.indexOf(config.collateral.address);
+      const amount = seizedAmounts[index];
+      await processTransfer(ctx, account, -amount, event.name, protocolState);
+    }
+  })
   .onTimeInterval(
     async (_, ctx) => {
       await updateAllAccounts(ctx, "TimeInterval");

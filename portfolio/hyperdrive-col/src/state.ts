@@ -21,11 +21,12 @@ export async function getProtocolState(
   const market = getIMarketLensContractOnContext(ctx, config.marketLens);
 
   const [underlyingUsdPrice, underlyingApr, colInfo] = await Promise.all([
-    getAPR(ctx, config.collateral),
     getUsdExchangeRate(ctx, config.collateral),
+    getAPR(ctx, config.collateral),
     market.getCollateralAssetQuery(config.marketId, config.collateral.address),
   ]);
   const totalSupply = colInfo.totalSupply.scaleDown(colInfo.decimals);
+  // const underlyingUsdPrice = colInfo.price.scaleDown(colInfo.decimals);
   const supplyUsd = totalSupply.times(underlyingUsdPrice);
 
   const supplyBreakdown: BalanceOutput[] = [
