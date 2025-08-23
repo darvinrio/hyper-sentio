@@ -9,6 +9,7 @@ import { getAPR } from "@swell-network/swentio-utils/dist/apr/apr.js";
 import { SingleAprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
 import { bigD2Num } from "@swell-network/swentio-utils/dist/apr/utils.js";
 import { BigDecimal } from "@sentio/sdk";
+import { sumAprOutputArray } from "@swell-network/swentio-utils/dist/apr/sum.js";
 
 const config = configs[deploymentID];
 
@@ -26,7 +27,6 @@ export async function getProtocolState(
     market.getCollateralAssetQuery(config.marketId, config.collateral.address),
   ]);
   const totalSupply = colInfo.totalSupply.scaleDown(colInfo.decimals);
-  // const underlyingUsdPrice = colInfo.price.scaleDown(colInfo.decimals);
   const supplyUsd = totalSupply.times(underlyingUsdPrice);
 
   const supplyBreakdown: BalanceOutput[] = [
@@ -37,11 +37,14 @@ export async function getProtocolState(
       usd: supplyUsd,
     },
   ];
-  const apr: SingleAprOutput = {
-    aprType: "SINGLE",
-    aprMetadata: config.collateral.symbol ?? "",
-    apr: bigD2Num(underlyingApr),
-  };
+  const aprs: SingleAprOutput[] = [
+    {
+      aprType: "SINGLE",
+      aprMetadata: config.collateral.symbol ?? "",
+      apr: bigD2Num(underlyingApr),
+    },
+  ];
+  const totalApr = sumAprOutputArray(aprs);
 
   ctx.eventLogger.emit("protocol_state", {
     triggerEvent,
@@ -50,8 +53,8 @@ export async function getProtocolState(
     supplyBreakdown: JSON.stringify(supplyBreakdown),
     exchangeRate: BigDecimal(1),
     rateLastUpdatedAt: BigInt(currentTimestamp),
-    aprTotal: JSON.stringify(apr),
-    aprBreakdown: JSON.stringify([]),
+    aprTotal: JSON.stringify(totalApr),
+    aprBreakdown: JSON.stringify(aprs),
     // earnAPI
     supplyUsd: supplyUsd,
   });
@@ -59,7 +62,7 @@ export async function getProtocolState(
   const protocolState = {
     supply: totalSupply,
     exchangeRate: BigDecimal(1),
-    usdPrice: supplyUsd,
+    usdPrice: underlyingUsdPrice,
     // ethPrice: ethPrice,
   };
 
