@@ -20,14 +20,22 @@ ERC20Processor.bind({
   .onEventTransfer(async (event, ctx) => {
     const protocolState = await getProtocolState(ctx, "Transfer");
     const { from, to, value } = event.args;
+    const promises = [];
     if (from === to) {
-      await processTransfer(ctx, protocolState, from, PositionType.LP);
+      processTransfer(ctx, protocolState, from, PositionType.LP);
       return;
     }
-    await Promise.all([
-      processTransfer(ctx, protocolState, from, PositionType.LP),
-      processTransfer(ctx, protocolState, to, PositionType.LP),
-    ]);
+    if ([to, from].includes(config.gauge?.address ?? "")) {
+      const addy = to === config.gauge?.address ? from : to;
+      promises.push(processTransfer(ctx, protocolState, addy, PositionType.LP));
+      promises.push(
+        processTransfer(ctx, protocolState, addy, PositionType.GAUGE),
+      );
+    } else {
+      promises.push(processTransfer(ctx, protocolState, from, PositionType.LP));
+      promises.push(processTransfer(ctx, protocolState, to, PositionType.LP));
+    }
+    await Promise.all(promises);
   })
   .onTimeInterval(
     async (_, ctx) => {
@@ -36,24 +44,6 @@ ERC20Processor.bind({
     4 * 60,
     4 * 60,
   );
-
-if (config.gauge) {
-  ERC20Processor.bind({
-    address: config.gauge.address,
-    network: config.network,
-    startBlock: config.gauge.startBlock,
-  }).onEventTransfer(async (event, ctx) => {
-    const protocolState = await getProtocolState(ctx, "Transfer");
-    const { from, to, value } = event.args;
-    if (from === to) {
-      return;
-    }
-    await Promise.all([
-      processTransfer(ctx, protocolState, from, PositionType.GAUGE),
-      processTransfer(ctx, protocolState, to, PositionType.GAUGE),
-    ]);
-  });
-}
 
 async function updateAllAccounts(ctx: EthContext, triggerEvent: string) {
   const accounts = await ctx.store.list(Account);
@@ -96,9 +86,13 @@ async function processTransfer(
       balance: 0n,
     });
   }
+  const tokenAddress =
+    config.gauge && positionType === PositionType.GAUGE
+      ? config.gauge.address
+      : config.tokenAddress;
   const newBalance = await getERC20ContractOnContext(
     ctx,
-    config.tokenAddress,
+    tokenAddress,
   ).balanceOf(address);
   const newAccount = new Account({
     id: account.id,
