@@ -48,6 +48,20 @@ export async function getProtocolState(
   const underlyingApr = await getAPR(ctx, config.debtUnderlying);
   const underlyingPrice = await getUsdExchangeRate(ctx, config.debtUnderlying);
 
+  ctx.eventLogger.emit("debug_state", {
+    triggerEvent,
+    totalBorrow: totalBorrow,
+    totalSupply: totalSupply,
+    totalCash: totalCash,
+    pointEarningBorrows: pointEarningBorrows,
+    pointEarningSupply: pointEarningSupply,
+    supplyRatio: supplyRatio,
+    borrowAPR: borrowAPR,
+    supplyAPR: supplyAPR,
+    underlyingApr: underlyingApr,
+    underlyingPrice: underlyingPrice,
+  });
+
   const borrowBreakdown: BalanceOutput[] = [
     {
       token: config.debtUnderlying.address,

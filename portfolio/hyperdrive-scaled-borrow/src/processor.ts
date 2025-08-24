@@ -137,7 +137,7 @@ function accountToPositions(
     id: `${account.id}_${PositionType.Borrow}`,
     address: account.id as string,
     type: PositionType.Borrow,
-    balance: account.borrowBalance,
+    balance: account.borrowBalance.times(account.borrowScalingFactor),
     updatedAt: account.updatedAt,
   });
   const supplyPosition = new PositionState({
@@ -174,6 +174,7 @@ function processPosition(
   const newUpdatedAt = newPosition.updatedAt;
   const deltaSeconds = (newUpdatedAt - prevUpdatedAt) / 1000n;
   const hoursElapsed = deltaSeconds.asBigDecimal().div(3600);
+  // const balanceHours = oldPosition.balance.times(hoursElapsed);
 
   const rate =
     oldPosition.type === PositionType.Supply
@@ -245,7 +246,7 @@ function processPosition(
     prevUpdatedAt,
     newUpdatedAt,
     // balanceHours,
-    // rate,
+    rate,
     newBalanceUSD: newBalanceUSD,
     newBalanceBreakDown: JSON.stringify(balanceBreakdown),
   });

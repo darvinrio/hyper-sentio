@@ -52,7 +52,11 @@ export async function multicallAllAccountStates(
           "getMarketsQuery",
           call.returnData,
         );
-        ctx.eventLogger.emit("debug", { data: JSON.stringify(decoded) });
+        ctx.eventLogger.emit("debug_account", {
+          data: JSON.stringify(
+            decoded[0] as IAccountLens.MarketsQueryStructOutput,
+          ),
+        });
         return decoded[0];
       }
       return null;
