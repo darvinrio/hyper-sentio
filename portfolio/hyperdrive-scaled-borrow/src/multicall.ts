@@ -1,7 +1,6 @@
 import { IMarketContext } from "./types/eth/imarket.js";
 import {
   getMultiCallContractOnContext,
-  MultiCall,
   Multicall3,
 } from "./types/eth/multicall.js";
 import {
@@ -79,14 +78,16 @@ function processAccountInfo(
     (m) => m.marketId === config.marketId,
   );
   if (position) {
-    const supply = position.assets.scaleDown(config.underlying.decimals);
-    const borrow = position.liabilities.scaleDown(config.underlying.decimals);
+    const supply = position.assets.scaleDown(config.debtUnderlying.decimals);
+    const borrow = position.liabilities.scaleDown(
+      config.debtUnderlying.decimals,
+    );
     const totalCollateral = position.totalValue.scaleDown(
-      config.underlying.decimals,
+      config.debtUnderlying.decimals,
     );
     const pointEarningCollateralValue = position.collateral.reduce((sum, v) => {
       if (pointEarningCollateralAddresses.includes(v.token)) {
-        return sum.plus(v.totalValue.scaleDown(config.underlying.decimals));
+        return sum.plus(v.totalValue.scaleDown(config.debtUnderlying.decimals));
       }
       return sum;
     }, BigDecimal(0));
@@ -100,7 +101,9 @@ function processAccountInfo(
           (pc) => pc.token === c.token.address,
         );
         if (collateral) {
-          return collateral.totalValue.scaleDown(config.underlying.decimals);
+          return collateral.totalValue.scaleDown(
+            config.debtUnderlying.decimals,
+          );
         }
         return BigDecimal(0);
       },

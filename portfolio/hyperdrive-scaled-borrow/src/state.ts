@@ -1,6 +1,5 @@
 import { EthContext, isNullAddress } from "@sentio/sdk/eth";
 import { BigDecimal } from "@sentio/sdk";
-import { ERC20State } from "./types.js";
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import { BalanceOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
@@ -9,71 +8,43 @@ import { AprMetaDataId } from "@swell-network/swentio-utils/dist/apr/metadata.js
 import { bigD2Num } from "@swell-network/swentio-utils/dist/apr/utils.js";
 import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
 import { sumAprOutputArray } from "@swell-network/swentio-utils/dist/apr/sum.js";
-import { getEulerLensContractOnContext } from "./types/eth/eulerlens.js";
 import { getAPR } from "@swell-network/swentio-utils/dist/apr/apr.js";
-import { BorrowState, PositionType } from "./schema/schema.js";
+import { Account, PositionType } from "./schema/schema.js";
+import { getIMarketLensContractOnContext } from "./types/eth/imarketlens.js";
+import { ERC20State } from "./types.js";
 
 const config = configs[deploymentID];
 
 export async function getProtocolState(
   ctx: EthContext,
+  accounts: Account[],
   triggerEvent: string,
-  prevScaledBalance: BigDecimal = BigDecimal(0),
-  newScaledBalance: BigDecimal = BigDecimal(0),
 ): Promise<ERC20State> {
   const currentTimestamp = ctx.timestamp.getTime();
 
-  // Borrow update
-  let prevBorrow = await ctx.store.get(BorrowState, "latest");
-  if (!prevBorrow) {
-    prevBorrow = new BorrowState({
-      id: "latest",
-      updatedAt: BigInt(ctx.timestamp.getTime()),
-      scaledBorrow: BigDecimal(0),
-    });
-  }
-  const pointEarningBorrows = prevBorrow.scaledBorrow
-    .plus(newScaledBalance)
-    .minus(prevScaledBalance);
-  ctx.eventLogger.emit("borrow_debug", {
-    triggerEvent,
-    sub_protocol_id: PositionType.Borrow,
-    pointEarningBorrows: pointEarningBorrows,
-    prevEarningBorrows: prevBorrow.scaledBorrow,
-    prevScaledBalance: prevScaledBalance,
-    newScaledBalance: newScaledBalance,
-  });
-  const newBorrow = new BorrowState({
-    id: "latest",
-    updatedAt: BigInt(ctx.timestamp.getTime()),
-    scaledBorrow: pointEarningBorrows,
-  });
-  await ctx.store.upsert(newBorrow);
+  const marketLens = getIMarketLensContractOnContext(ctx, config.marketLens);
+  const marketInfo = await marketLens.getMarketQuery(config.marketId);
+  const totalBorrow = marketInfo.totalLiabilities.scaleDown(
+    config.debtUnderlying.decimals,
+  );
+  const totalSupply = marketInfo.totalAssets.scaleDown(
+    config.debtUnderlying.decimals,
+  );
+  const totalCash = totalSupply.minus(totalBorrow);
 
-  let lens = config.vaultLens;
-  const eulerLens = getEulerLensContractOnContext(ctx, lens);
-  const vaultInfo = await eulerLens.getVaultInfoFull(config.debtVaultAddress);
-  const vaultBorrows = vaultInfo.totalBorrowed.scaleDown(
-    config.debtUnderlying.decimals,
-  );
-  const vaultSupply = vaultInfo.totalShares.scaleDown(
-    config.debtUnderlying.decimals,
-  );
-  const vaultCash = vaultInfo.totalCash.scaleDown(
-    config.debtUnderlying.decimals,
-  );
-  const pointEarningSupply = pointEarningBorrows.plus(vaultCash);
-  const supplyRatio = pointEarningSupply.div(vaultSupply);
+  const supplyAPR = marketInfo.supplyRate.scaleDown(18).times(100);
+  const borrowAPR = marketInfo.borrowRate.scaleDown(18).times(100);
 
-  let supplyAPR = BigDecimal(0);
-  let borrowAPR = BigDecimal(0);
-  if (
-    vaultInfo.irmInfo &&
-    !isNullAddress(vaultInfo.irmInfo.interestRateModel)
-  ) {
-    supplyAPR = vaultInfo.irmInfo.interestRateInfo[0].supplyAPY.scaleDown(25);
-    borrowAPR = vaultInfo.irmInfo.interestRateInfo[0].borrowAPY.scaleDown(25);
-  }
+  const pointEarningBorrows = accounts.reduce(
+    (sum, account) =>
+      sum.plus(account.borrowBalance.times(account.borrowScalingFactor)),
+    BigDecimal(0),
+  );
+  const pointEarningSupply = pointEarningBorrows.plus(totalCash);
+  const supplyRatio = totalSupply.eq(0)
+    ? BigDecimal(0)
+    : pointEarningSupply.div(totalSupply);
+
   const underlyingApr = await getAPR(ctx, config.debtUnderlying);
   const underlyingPrice = await getUsdExchangeRate(ctx, config.debtUnderlying);
 
@@ -135,8 +106,8 @@ export async function getProtocolState(
     // earnAPI
     supplyUsd: pointEarningBorrows.times(underlyingPrice),
     // debug
-    totalSupply: vaultBorrows,
-    totalSupplyUsd: vaultBorrows.times(underlyingPrice),
+    totalSupply: pointEarningBorrows,
+    totalSupplyUsd: pointEarningBorrows.times(underlyingPrice),
   });
 
   ctx.eventLogger.emit("protocol_state", {
@@ -152,12 +123,12 @@ export async function getProtocolState(
     // earnAPI
     supplyUsd: pointEarningSupply.times(underlyingPrice),
     // debug
-    totalSupply: vaultSupply,
-    totalSupplyUsd: vaultSupply.times(underlyingPrice),
+    totalSupply: pointEarningSupply,
+    totalSupplyUsd: pointEarningSupply.times(underlyingPrice),
   });
 
   const protocolState = {
-    supply: vaultSupply,
+    supply: pointEarningSupply,
     exchangeRate: supplyRatio,
     usdPrice: BigDecimal(underlyingPrice),
     // ethPrice: ethPrice,

@@ -10,6 +10,8 @@ import {
 } from "@swell-network/swentio-utils/dist/shared/types.js";
 import { multicallAllAccountStates } from "./multicall.js";
 import { groupAndSumPoints } from "@swell-network/swentio-utils/dist/shared/utils.js";
+import { getProtocolState } from "./state.js";
+import { ERC20State } from "./types.js";
 
 const config = configs[deploymentID];
 const pointEarningCollateralAddresses = config.pointEarningCollaterals.map(
@@ -82,6 +84,7 @@ async function updateAll(
     }
   }
   const newAccounts = await multicallAllAccountStates(ctx, oldAccounts);
+  const poolState = await getProtocolState(ctx, newAccounts, triggerEvent);
   newAccounts.map(async (newAccount, i) => {
     const account = oldAccounts[i];
     if (newAccount.borrowBalance.eq(0) && newAccount.supplyBalance.eq(0)) {
@@ -93,7 +96,14 @@ async function updateAll(
     const oldAccountsAndPositions = accountToPositions(ctx, account);
     newAccountsAndPositions.map((newAP, i) => {
       const oldAP = oldAccountsAndPositions[i];
-      processPosition(ctx, oldAP.position, newAP.position, oldAP.points, triggerEvent);
+      processPosition(
+        ctx,
+        poolState,
+        oldAP.position,
+        newAP.position,
+        oldAP.points,
+        triggerEvent,
+      );
     });
   });
 }
@@ -102,23 +112,23 @@ function accountToPositions(
   ctx: IMarketContext,
   account: Account,
 ): { position: PositionState; points: PointInfo[] }[] {
-  const collateralAccountsAndPoints = config.pointEarningCollaterals.map(
-    (col, i) => {
-      const points = col.points;
-      const collateralBalance = account.collateralBalances[i];
-      const position = new PositionState({
-        id: `${account.id}_${PositionType.Collateral}_${col.token.address}`,
-        address: account.id as string,
-        type: PositionType.Collateral,
-        balance: collateralBalance,
-        updatedAt: BigInt(ctx.timestamp.getTime()),
-      });
-      return {
-        position,
-        points,
-      };
-    },
-  );
+  // const collateralAccountsAndPoints = config.pointEarningCollaterals.map(
+  //   (col, i) => {
+  //     const points = col.points;
+  //     const collateralBalance = account.collateralBalances[i];
+  //     const position = new PositionState({
+  //       id: `${account.id}_${PositionType.Collateral}_${col.token.address}`,
+  //       address: account.id as string,
+  //       type: PositionType.Collateral,
+  //       balance: collateralBalance,
+  //       updatedAt: BigInt(ctx.timestamp.getTime()),
+  //     });
+  //     return {
+  //       position,
+  //       points,
+  //     };
+  //   },
+  // );
   const borrowPosition = new PositionState({
     id: `${account.id}_${PositionType.Borrow}`,
     address: account.id as string,
@@ -134,7 +144,7 @@ function accountToPositions(
     updatedAt: BigInt(ctx.timestamp.getTime()),
   });
   const positionsAndPoints = [
-    ...collateralAccountsAndPoints,
+    // ...collateralAccountsAndPoints,
     {
       position: borrowPosition,
       points: config.points,
@@ -150,7 +160,7 @@ function accountToPositions(
 
 function processPosition(
   ctx: IMarketContext,
-  // poolState: MorphoState,
+  poolState: ERC20State,
   oldPosition: PositionState,
   newPosition: PositionState,
   pointsInfo: PointInfo[],
@@ -161,7 +171,10 @@ function processPosition(
   const deltaSeconds = (newUpdatedAt - prevUpdatedAt) / 1000n;
   const hoursElapsed = deltaSeconds.asBigDecimal().div(3600);
 
-  const rate = positionTypeToTokenRate(oldPosition.type, poolState);
+  const rate =
+    oldPosition.type === PositionType.Supply
+      ? poolState.exchangeRate
+      : BigDecimal(1);
   const oldTokenBalances = [oldPosition.balance.times(rate)];
   const newTokenBalances = [newPosition.balance.times(rate)];
   const pointMap = [pointsInfo];
@@ -211,9 +224,9 @@ function processPosition(
     },
   );
 
-  const newBalanceUSD = newPosition.balance.times(
-    positionTypeToTokenRate(oldPosition.type, poolState),
-  );
+  const newBalanceUSD = newPosition.balance
+    .times(rate)
+    .times(poolState.usdPrice);
   const balanceBreakdown: BalanceOutput[] = [];
 
   ctx.eventLogger.emit("account_snapshot", {

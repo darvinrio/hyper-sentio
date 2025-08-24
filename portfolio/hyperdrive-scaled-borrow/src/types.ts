@@ -9,7 +9,7 @@ export interface HyperDriveBorrowConfig {
   network: EthChainId;
   marketAddress: string;
   marketId: bigint;
-  underlying: Token;
+  debtUnderlying: Token;
   pointEarningCollaterals: CollateralConfig[];
   startBlock: number;
   points: PointInfo[];
@@ -22,9 +22,9 @@ export interface CollateralConfig {
   points: PointInfo[];
 }
 
-export interface HyperDriveState {
-  totalSupply: BigDecimal;
-  totalBorrow: BigDecimal;
-  totalSupplyScaled: BigDecimal;
-  rateUnderlying: BigDecimal;
+export interface ERC20State {
+  supply: BigDecimal;
+  exchangeRate: BigDecimal;
+  usdPrice: BigDecimal;
+  // ethPrice: BigDecimal;
 }

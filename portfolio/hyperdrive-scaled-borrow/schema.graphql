@@ -20,9 +20,3 @@ type Account @entity {
   borrowBalance: BigDecimal!
   borrowScalingFactor: BigDecimal!
 }
-
-type BorrowState @entity {
-  id: ID!
-  updatedAt: BigInt!
-  scaledBorrow: BigDecimal!
-}

@@ -10,7 +10,7 @@ export const configs: Record<Id, HyperDriveBorrowConfig> = {
   hydrive_pioneer_usdt0_999: {
     network: EthChainId.HYPER_EVM,
     marketAddress: "0x9f7DF956f320Bb1626b15066eac946A30dfC5Fe4",
-    underlying: HYPER_EVM_TOKENS.USDT0,
+    debtUnderlying: HYPER_EVM_TOKENS.USDT0,
     marketId: 6n,
     startBlock: 11072406,
     pointEarningCollaterals: [
