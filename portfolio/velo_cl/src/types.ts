@@ -2,7 +2,10 @@ import { EthChainId } from "@sentio/sdk/eth";
 import { TokenConfig } from "@swell-network/swentio-utils/dist/shared/types.js";
 import { FeeAmount } from "@uniswap/v3-sdk";
 
-export type Id = "kittenswap_hwhlp_usdt0_999";
+export type Id =
+  | "kittenswap_hwhlp_usdt0_999"
+  | "projectx_hwhlp_usdt0_999"
+  | "projectx_hwhlp_usdt0_500_999";
 
 export interface VeloConcentratedConfig {
   network: EthChainId;

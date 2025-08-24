@@ -32,4 +32,52 @@ export const configs: Record<Id, VeloConcentratedConfig> = {
       points: [HWHLP_CAMPAIGN(), HWHLP_CAMPAIGN({ campaignId: "lp_campaign" })],
     },
   },
+  projectx_hwhlp_usdt0_999: {
+    network: EthChainId.HYPER_EVM,
+    poolAddress: "0x5aE651f92784ED6B3FdAbE69f01cB833dc6CF77a",
+    startBlock: 11017018,
+    factory: "0xFf7B3e8C00e57ea31477c32A5B52a58Eea47b072",
+    tickSpacing: 60n,
+    kittenFee: 3000,
+    fee: FeeAmount.MEDIUM,
+    nftManager: "0xeaD19AE861c29bBb2101E834922B2FEee69B9091",
+    // hwHLP
+    token0: {
+      token: HYPER_EVM_TOKENS.HWHLP,
+      points: [
+        HWHLP_INVARIANT,
+        HWHLP_CAMPAIGN(),
+        HWHLP_CAMPAIGN({ campaignId: "lp_campaign" }),
+      ],
+    },
+    // USDT0
+    token1: {
+      token: HYPER_EVM_TOKENS.USDT0,
+      points: [HWHLP_CAMPAIGN(), HWHLP_CAMPAIGN({ campaignId: "lp_campaign" })],
+    },
+  },
+  projectx_hwhlp_usdt0_500_999: {
+    network: EthChainId.HYPER_EVM,
+    poolAddress: "0x56EDd1F6c58d1C7839D6eDc0B2FBcC54068F1331",
+    startBlock: 11889587,
+    factory: "0xFf7B3e8C00e57ea31477c32A5B52a58Eea47b072",
+    tickSpacing: 10n,
+    kittenFee: 500,
+    fee: FeeAmount.LOW,
+    nftManager: "0xeaD19AE861c29bBb2101E834922B2FEee69B9091",
+    // hwHLP
+    token0: {
+      token: HYPER_EVM_TOKENS.HWHLP,
+      points: [
+        HWHLP_INVARIANT,
+        HWHLP_CAMPAIGN(),
+        HWHLP_CAMPAIGN({ campaignId: "lp_campaign" }),
+      ],
+    },
+    // USDT0
+    token1: {
+      token: HYPER_EVM_TOKENS.USDT0,
+      points: [HWHLP_CAMPAIGN(), HWHLP_CAMPAIGN({ campaignId: "lp_campaign" })],
+    },
+  },
 };
