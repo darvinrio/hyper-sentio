@@ -10,17 +10,21 @@ export interface HyperDriveBorrowConfig {
   marketAddress: string;
   marketId: bigint;
   underlying: Token;
-  pointEarningCollaterals: string[];
+  pointEarningCollaterals: CollateralConfig[];
   startBlock: number;
   points: PointInfo[];
   marketLens: string;
   accountLens: string;
 }
 
-export interface HyperDriveAccountPosition {
-  supply: BigDecimal;
-  borrow: BigDecimal;
-  totalCollateral: BigDecimal;
-  pointEarningCollaterals: BigDecimal;
-  borrowScalingFactor: BigDecimal;
+export interface CollateralConfig {
+  token: Token;
+  points: PointInfo[];
+}
+
+export interface HyperDriveState {
+  totalSupply: BigDecimal;
+  totalBorrow: BigDecimal;
+  totalSupplyScaled: BigDecimal;
+  rateUnderlying: BigDecimal;
 }

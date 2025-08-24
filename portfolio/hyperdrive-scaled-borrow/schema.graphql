@@ -1,22 +1,24 @@
 enum PositionType {
+  Collateral
   Supply
   Borrow
 }
 
-type AccountBorrow @entity {
+type PositionState @entity {
   id: ID!
-  owner: String!
+  address: String!
+  type: PositionType!
   updatedAt: BigInt!
-  debtBalance: BigInt!
-  scaledBalance: BigDecimal!
-  scalingFactor: BigDecimal!
+  balance: BigDecimal!
 }
 
-type AccountSupply @entity {
+type Account @entity {
   id: ID!
-  owner: String!
   updatedAt: BigInt!
-  balance: BigInt!
+  collateralBalances: [BigDecimal!]!
+  supplyBalance: BigDecimal!
+  borrowBalance: BigDecimal!
+  borrowScalingFactor: BigDecimal!
 }
 
 type BorrowState @entity {
