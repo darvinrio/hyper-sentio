@@ -85,12 +85,14 @@ async function updateAll(
   }
   const newAccounts = await multicallAllAccountStates(ctx, oldAccounts);
   const poolState = await getProtocolState(ctx, newAccounts, triggerEvent);
-  newAccounts.map(async (newAccount, i) => {
+  const deleteAccountAddresses: string[] = [];
+  const upsertAccounts: Account[] = [];
+  newAccounts.map((newAccount, i) => {
     const account = oldAccounts[i];
     if (newAccount.borrowBalance.eq(0) && newAccount.supplyBalance.eq(0)) {
-      await ctx.store.delete(Account, address);
+      deleteAccountAddresses.push(newAccount.id as string);
     } else {
-      await ctx.store.upsert(newAccount);
+      upsertAccounts.push(newAccount);
     }
     const newAccountsAndPositions = accountToPositions(ctx, newAccount);
     const oldAccountsAndPositions = accountToPositions(ctx, account);
@@ -106,6 +108,8 @@ async function updateAll(
       );
     });
   });
+  await ctx.store.upsert(upsertAccounts);
+  await ctx.store.delete(Account, deleteAccountAddresses);
 }
 
 function accountToPositions(
@@ -121,7 +125,7 @@ function accountToPositions(
   //       address: account.id as string,
   //       type: PositionType.Collateral,
   //       balance: collateralBalance,
-  //       updatedAt: BigInt(ctx.timestamp.getTime()),
+  //       updatedAt: account.updatedAt,
   //     });
   //     return {
   //       position,
@@ -134,14 +138,14 @@ function accountToPositions(
     address: account.id as string,
     type: PositionType.Borrow,
     balance: account.borrowBalance,
-    updatedAt: BigInt(ctx.timestamp.getTime()),
+    updatedAt: account.updatedAt,
   });
   const supplyPosition = new PositionState({
     id: `${account.id}_${PositionType.Supply}`,
     address: account.id as string,
     type: PositionType.Supply,
     balance: account.supplyBalance,
-    updatedAt: BigInt(ctx.timestamp.getTime()),
+    updatedAt: account.updatedAt,
   });
   const positionsAndPoints = [
     // ...collateralAccountsAndPoints,
