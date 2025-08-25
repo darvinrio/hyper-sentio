@@ -1,4 +1,4 @@
-import { EthChainId } from "@sentio/sdk/eth";
+import { EthChainId, EthContext } from "@sentio/sdk/eth";
 import { TokenConfig } from "@swell-network/swentio-utils/dist/shared/types.js";
 import { FeeAmount } from "@uniswap/v3-sdk";
 
@@ -7,6 +7,8 @@ export type Id =
   | "projectx_hwhlp_usdt0_999"
   | "projectx_hwhlp_usdt0_500_999";
 
+type NftChecker = (ctx: EthContext, tokenId: bigint) => Promise<boolean>;
+
 export interface VeloConcentratedConfig {
   network: EthChainId;
   poolAddress: string;
@@ -14,6 +16,7 @@ export interface VeloConcentratedConfig {
   startBlock: number;
   factory: string;
   tickSpacing: bigint;
+  nftChecker?: NftChecker;
   // work around for Fee -> TickSpacing hardcoding in Uniswap v3-sdk
   fee: FeeAmount;
   kittenFee: number;

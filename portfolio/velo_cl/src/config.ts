@@ -6,6 +6,7 @@ import {
   HWHLP_INVARIANT,
 } from "@swell-network/swentio-utils/dist/shared/points.js";
 import { HYPER_EVM_TOKENS } from "@swell-network/swentio-utils/dist/shared/tokens.js";
+import { isPrjxNFT } from "./prjx.js";
 
 export const configs: Record<Id, VeloConcentratedConfig> = {
   kittenswap_hwhlp_usdt0_999: {
@@ -65,6 +66,7 @@ export const configs: Record<Id, VeloConcentratedConfig> = {
     kittenFee: 500,
     fee: FeeAmount.LOW,
     nftManager: "0xeaD19AE861c29bBb2101E834922B2FEee69B9091",
+    nftChecker: isPrjxNFT,
     // hwHLP
     token0: {
       token: HYPER_EVM_TOKENS.HWHLP,

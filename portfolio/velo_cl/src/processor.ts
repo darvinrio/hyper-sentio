@@ -22,6 +22,7 @@ import {
 import { groupAndSumPoints } from "@swell-network/swentio-utils/dist/shared/utils.js";
 
 const config = configs[deploymentID];
+const isPoolNFT = config.nftChecker ? config.nftChecker : defaultIsPoolNFT;
 
 CLPoolProcessor.bind({
   network: config.network,
@@ -459,7 +460,7 @@ function processAccount(
   });
 }
 
-async function isPoolNFT(ctx: EthContext, tokenId: bigint) {
+async function defaultIsPoolNFT(ctx: EthContext, tokenId: bigint) {
   const nftManager = getNFTManagerContractOnContext(ctx, config.nftManager);
   try {
     const tokenInfo = await nftManager.positions(tokenId);
@@ -473,11 +474,11 @@ async function isPoolNFT(ctx: EthContext, tokenId: bigint) {
     //   `positions(${tokenId}) call failed at txn ${ctx.transactionHash}:`,
     //   e?.message,
     // );
-    // ctx.eventLogger.emit("position_fail", {
-    //   tokenId: tokenId,
-    //   severity: 3,
-    //   error: e?.message,
-    // });
+    ctx.eventLogger.emit("position_fail", {
+      tokenId: tokenId,
+      severity: 3,
+      error: e?.message,
+    });
     return false;
   }
 }
