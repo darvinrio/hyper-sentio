@@ -20,6 +20,7 @@ import {
   PointOutput,
 } from "@swell-network/swentio-utils/dist/shared/types.js";
 import { groupAndSumPoints } from "@swell-network/swentio-utils/dist/shared/utils.js";
+import { isPrjxNFT } from "./prjx.js";
 
 const config = configs[deploymentID];
 
@@ -268,16 +269,6 @@ async function updateOne(
         });
         return;
       }
-      // checking if NFT should be processed
-      // only need this at the first appearance of NFT
-      if (
-        _positions.token0 === config.token0.token.address &&
-        _positions.token1 === config.token1.token.address &&
-        _positions.tickSpacing === config.tickSpacing
-      ) {
-      } else {
-        return;
-      }
       owner = _owner;
       tickLower = _positions.tickLower;
       tickUpper = _positions.tickUpper;
@@ -460,6 +451,9 @@ function processAccount(
 }
 
 async function isPoolNFT(ctx: EthContext, tokenId: bigint) {
+  if (config.nftChecker === "prjx") {
+    return await isPrjxNFT(ctx, tokenId);
+  }
   const nftManager = getNFTManagerContractOnContext(ctx, config.nftManager);
   try {
     const tokenInfo = await nftManager.positions(tokenId);
@@ -473,11 +467,11 @@ async function isPoolNFT(ctx: EthContext, tokenId: bigint) {
     //   `positions(${tokenId}) call failed at txn ${ctx.transactionHash}:`,
     //   e?.message,
     // );
-    // ctx.eventLogger.emit("position_fail", {
-    //   tokenId: tokenId,
-    //   severity: 3,
-    //   error: e?.message,
-    // });
+    ctx.eventLogger.emit("position_fail", {
+      tokenId: tokenId,
+      severity: 3,
+      error: e?.message,
+    });
     return false;
   }
 }
