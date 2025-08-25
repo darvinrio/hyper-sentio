@@ -12,7 +12,7 @@ export async function isPrjxNFT(ctx: EthContext, tokenId: bigint) {
     return (
       tokenInfo.token0 === config.token0.token.address &&
       tokenInfo.token1 === config.token1.token.address &&
-      tokenInfo.fee === BigInt(config.fee.valueOf())
+      tokenInfo.fee === BigInt(config.kittenFee)
     );
   } catch (e) {
     // console.error(

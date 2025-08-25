@@ -269,16 +269,6 @@ async function updateOne(
         });
         return;
       }
-      // checking if NFT should be processed
-      // only need this at the first appearance of NFT
-      if (
-        _positions.token0 === config.token0.token.address &&
-        _positions.token1 === config.token1.token.address &&
-        _positions.tickSpacing === config.tickSpacing
-      ) {
-      } else {
-        return;
-      }
       owner = _owner;
       tickLower = _positions.tickLower;
       tickUpper = _positions.tickUpper;
