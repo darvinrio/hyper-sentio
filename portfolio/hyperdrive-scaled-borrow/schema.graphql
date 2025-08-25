@@ -1,0 +1,22 @@
+enum PositionType {
+  Collateral
+  Supply
+  Borrow
+}
+
+type PositionState @entity {
+  id: ID!
+  address: String!
+  type: PositionType!
+  updatedAt: BigInt!
+  balance: BigDecimal!
+}
+
+type Account @entity {
+  id: ID!
+  updatedAt: BigInt!
+  collateralBalances: [BigDecimal!]!
+  supplyBalance: BigDecimal!
+  borrowBalance: BigDecimal!
+  borrowScalingFactor: BigDecimal!
+}
