@@ -16,6 +16,15 @@ curve_data as (
         'bal_usdt0_hwhlp_999' as protocol_id
     from `swell_network_bal_usdt0_hwhlp_999.account_snapshot`
 ),
+kitten_data as (
+    select *,
+        'kittenswap_hwhlp_usdt0_999' as protocol_id
+    from `swell_network_kittenswap_hwhlp_usdt0_999.account_snapshot`
+    union all
+    select *,
+        'projectx_hwhlp_usdt0_500_999' as protocol_id
+    from `swell_network_projectx_hwhlp_usdt0_500_999.account_snapshot`
+),
 hypurr_data as (
     select *,
         'hypurr_hwhlp_usdt0_999' as protocol_id
@@ -24,6 +33,10 @@ hypurr_data as (
     select *,
         'hypurr_hwhlp_usdhl_999' as protocol_id
     from `swell_network_hypurr_hwhlp_usdhl_999.account_snapshot`
+    union all
+    select *,
+        'hypurr_pthwhlp_usdt0_999' as protocol_id
+    from `swell_network_hypurr_pthwhlp_usdt0_999.account_snapshot`
     union all
     select *,
         'timeswap_hwhlp_usdt0_999' as protocol_id
@@ -67,10 +80,11 @@ erc_data as (
         'hystable_vault_usdt0_999' as protocol_id
     from `swell_network_hystable_vault_usdt0_999.account_snapshot`
     union all
-    select *,
-        'hystable_vault_ush_999' as protocol_id
-    from `swell_network_hystable_vault_ush_999.account_snapshot`
-    union all
+    -- NOW moved to erc_gauge
+    -- select *,
+    --     'hystable_vault_ush_999' as protocol_id
+    -- from `swell_network_hystable_vault_ush_999.account_snapshot`
+    -- union all
     select *,
         'pendlesy_hwhlp_1' as protocol_id
     from `swell_network_pendlesy_hwhlp_1.account_snapshot`
@@ -95,6 +109,21 @@ erc_data as (
         'pendleyt_hwhlp_20261218_999' as protocol_id
     from `swell_network_pendleyt_hwhlp_20261218_999.account_snapshot`
 ),
+erc_gauge_data as (
+    select *,
+        'hystable_vault_ush_999' as protocol_id
+    from `swell_network_hystable_vault_ush_999.account_snapshot`
+),
+hydrive_col as (
+    select *,
+        'hydrive_col_hwhlp_999' as protocol_id
+    from `swell_network_hydrive_col_hwhlp_999.account_snapshot`
+),
+hydrive_borrow as (
+    select *,
+        'hydrive_pioneer_usdt0_999' as protocol_id
+    from `swell_network_hydrive_pioneer_usdt0_999.account_snapshot`
+),
 euler_data as (
     select *,
         'euler_col_hwhlp_1' as protocol_id
@@ -108,6 +137,10 @@ euler_borrow_data as (
     select *,
         'euler_frontier_usdc_' || sub_protocol_id || '_1' as protocol_id
     from `swell_network_euler_frontier_usdc_1.account_snapshot`
+    union all
+    select *,
+        'euler_frontier_usdt_' || sub_protocol_id || '_1' as protocol_id
+    from `swell_network_euler_frontier_usdt_1.account_snapshot`
 ),
 pendle_lp as (
     select *,
@@ -164,6 +197,48 @@ raw_data as (
         newBalanceUSD,
         newBalance,
         toJSONString([]) as newBalanceBreakDown,
+        arrayJoin(JSONExtractArrayRaw(points)) as points_flat
+    from erc_gauge_data
+    union all
+    select 
+        protocol_id,
+        '' as sub_protocol_id,
+        timestamp,
+        block_number,
+        log_index,
+        account,
+        points,
+        newBalanceUSD,
+        newBalance,
+        toJSONString([]) as newBalanceBreakDown,
+        arrayJoin(JSONExtractArrayRaw(points)) as points_flat
+    from hydrive_col
+    union all
+    select 
+        protocol_id,
+        sub_protocol_id,
+        timestamp,
+        block_number,
+        log_index,
+        account,
+        points,
+        newBalanceUSD,
+        newBalance,
+        toJSONString([]) as newBalanceBreakDown,
+        arrayJoin(JSONExtractArrayRaw(points)) as points_flat
+    from hydrive_borrow
+    union all
+    select 
+        protocol_id,
+        sub_protocol_id,
+        timestamp,
+        block_number,
+        log_index,
+        account,
+        points,
+        newBalanceUSD,
+        newBalance,
+        toJSONString([]) as newBalanceBreakDown,
         -- handling scenario where pt gets no points
         arrayJoin(JSONExtractArrayRaw(
             case when points = '[]' 
@@ -208,7 +283,7 @@ raw_data as (
     from curve_data
     union all
     select 
-        'kittenswap_hwhlp_usdt0_999' as protocol_id,
+        protocol_id,
         id as sub_protocol_id,
         timestamp,
         block_number,
@@ -219,7 +294,7 @@ raw_data as (
         newBalance,
         newBalanceBreakDown,
         arrayJoin(JSONExtractArrayRaw(points)) as points_flat
-    from `swell_network_kittenswap_hwhlp_usdt0_999.account_snapshot`
+    from kitten_data
     union all
     select 
         protocol_id,
@@ -273,7 +348,7 @@ point_wise_aggr as (
         -- JSONExtractString(points_flat, 'pointId') as point_id,
         case when JSONExtractString(points_flat, 'pointId') = 'wave' then
             case 
-                when date >= toDateTime('2025-08-29 00:00:00') then 'wave_s1' 
+                when timestamp >= toDateTime('2025-08-29 00:15:00') then 'wave_s2' 
             else 'wave' end
         else JSONExtractString(points_flat, 'pointId') end as point_id,
         sum(JSONExtractFloat(points_flat, 'totalPointsEarned')) as points,
@@ -286,7 +361,7 @@ point_wise_aggr as (
     order by date, point_id
 )
 
-select
+select -- *
     date,
     protocol_id,
     sub_protocol_id,
@@ -294,18 +369,22 @@ select
     latest_usd_balance,
     latest_balance,
     latest_balance_breakdown,
-    last_update_timestamp,
+    -- last_update_timestamp,
     toJSONString(
         arrayMap(
             x -> map('point_id', x.1, 'points', toString(x.2)),
             groupArray((point_id, points))
         )
-    ) AS points
+    ) AS points,
+    toJSONString(
+        arrayMap(
+            x -> map('point_id', x.1, 'last_update_timestamp', toString(x.2)),
+            groupArray((point_id, last_update_timestamp))
+        )
+    ) AS last_update_timestamps
 from point_wise_aggr
 -- where account = '0xFee2D4498085581DDE097b9924E4E3544682D767'
--- and protocol_id = 'felix_hwhlp_usdhl_999'
--- and sub_protocol_id = 'Collateral'
-group by 1,2,3,4,5,6,7,8
+group by 1,2,3,4,5,6,7
 order by date desc
 -- select * from raw_data
 -- order by timestamp desc
