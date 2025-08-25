@@ -24,7 +24,7 @@ export const configs: Record<Id, HyperDriveBorrowConfig> = {
     // points: [],
     points: [
       HWHLP_CAMPAIGN(),
-      HWHLP_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 2 }),
+      HWHLP_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 1.5 }),
     ],
   },
 };
