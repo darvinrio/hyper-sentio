@@ -81,7 +81,10 @@ export const configs: Record<Id, VeloConcentratedConfig> = {
     // USDT0
     token1: {
       token: HYPER_EVM_TOKENS.USDT0,
-      points: [HWHLP_CAMPAIGN(), HWHLP_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 1.5 })],
+      points: [
+        HWHLP_CAMPAIGN(),
+        HWHLP_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 1.5 }),
+      ],
     },
   },
 };
