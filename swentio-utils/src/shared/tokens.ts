@@ -13,7 +13,8 @@ export type MainnetTokens =
   | "ENA"
   | "HWHLP"
   | "USDT"
-  | "USDC";
+  | "USDC"
+  | "PT_HWHLP_25_SEP_2025_1";
 export const MAINNET_TOKENS: Record<MainnetTokens, Token> = {
   WETH: new Token(1, MAINNET_TOKEN_ADDRESSES.WETH, 18, "WETH"),
   SWELL: new Token(1, MAINNET_TOKEN_ADDRESSES.SWELL, 18, "SWELL"),
@@ -22,6 +23,12 @@ export const MAINNET_TOKENS: Record<MainnetTokens, Token> = {
   HWHLP: new Token(1, MAINNET_TOKEN_ADDRESSES.HWHLP, 6, "hwHLP"),
   USDT: new Token(1, MAINNET_TOKEN_ADDRESSES.USDT, 6, "USDT"),
   USDC: new Token(1, MAINNET_TOKEN_ADDRESSES.USDC, 6, "USDC"),
+  PT_HWHLP_25_SEP_2025_1: new Token(
+    1,
+    PENDLE_PTS.HWHLP_25_SEP_2025_1,
+    6,
+    "PT-HWHLP",
+  ),
 };
 
 export type HyperEvmTokens =
@@ -38,8 +45,8 @@ export type HyperEvmTokens =
   | "BEHYPE"
   | "WSTHYPE"
   | "USH"
+  | "PT_HWHLP_18_DEC_2025_999"
   | "PEG"
-  | "HWHLP_25_SEP_2025"
   | "KHYPE_AMM_LP"
   | "WSTHYPE_AMM_LP";
 export const HYPER_EVM_TOKENS: Record<HyperEvmTokens, Token> = {
@@ -69,9 +76,9 @@ export const HYPER_EVM_TOKENS: Record<HyperEvmTokens, Token> = {
     18,
     "WSTHYPE_AMM_LP",
   ),
-  HWHLP_25_SEP_2025: new Token(
+  PT_HWHLP_18_DEC_2025_999: new Token(
     999,
-    PENDLE_PTS.HWHLP_25_SEP_2025,
+    PENDLE_PTS.HWHLP_18_DEC_2025_999,
     6,
     "PT-HWHLP",
   ),

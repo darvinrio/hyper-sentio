@@ -2,7 +2,10 @@ import { BigDecimal } from "@sentio/sdk";
 import { EthChainId } from "@sentio/sdk/eth";
 import { TokenConfig } from "@swell-network/swentio-utils/dist/shared/types.js";
 
-export type Id = "hypurr_hwhlp_usdt0_999" | "hypurr_hwhlp_usdhl_999";
+export type Id =
+  | "hypurr_hwhlp_usdt0_999"
+  | "hypurr_hwhlp_usdhl_999"
+  | "hypurr_pthwhlp_usdt0_999";
 
 export interface FraxlendConfig {
   network: EthChainId;
