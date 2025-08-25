@@ -4,6 +4,24 @@ hlp_data as (
         'hwhype_999' as protocol_id
     from `swell_network_hwhype_999.account_snapshot`
 ),
+pendle_lp as (
+    select *,
+        'pendlelp_hwhype_20261218_999' as protocol_id
+    from `swell_network_pendlelp_hwhype_20261218_999.account_snapshot`
+),
+erc_data as (
+    select *,
+        'pendlesy_hwhype_999' as protocol_id
+    from `swell_network_pendlesy_hwhype_999.account_snapshot`
+    union all
+    select *,
+        'pendlept_hwhype_20261218_999' as protocol_id
+    from `swell_network_pendlept_hwhype_20261218_999.account_snapshot`
+    union all
+    select *,
+        'pendleyt_hwhype_20261218_999' as protocol_id
+    from `swell_network_pendleyt_hwhype_20261218_999.account_snapshot`
+),
 raw_data as (
     select 
         protocol_id,
@@ -18,6 +36,40 @@ raw_data as (
         toJSONString([]) as newBalanceBreakDown,
         arrayJoin(JSONExtractArrayRaw(points)) as points_flat
     from hlp_data
+    union all
+    select 
+        protocol_id,
+        '' as sub_protocol_id,
+        timestamp,
+        block_number,
+        log_index,
+        account,
+        points,
+        newBalanceUSD,
+        newBalance,
+        toJSONString([]) as newBalanceBreakDown,
+        -- handling scenario where pt gets no points
+        arrayJoin(JSONExtractArrayRaw(
+            case when points = '[]' 
+                then '[{"pointId":"waves","totalPointsEarned":"0"}]'
+                else points
+            end
+        )) as points_flat
+    from erc_data
+    union all
+    select 
+        protocol_id,
+        sub_protocol_id,
+        timestamp,
+        block_number,
+        log_index,
+        account,
+        points,
+        newBalanceUSD,
+        newBalance,
+        newBalanceBreakDown,
+        arrayJoin(JSONExtractArrayRaw(points)) as points_flat
+    from pendle_lp
 ),
 point_wise_aggr as (
     select
