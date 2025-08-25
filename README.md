@@ -6,104 +6,6 @@ This repository contains Sentio Processors for tracking yields, prices, and anal
 
 The repository uses **[@swell-network/swentio-utils](./swentio-utils/README.md)**: a comprehensive utility package providing price oracles, APR calculations, cross-chain helpers, and constants as the single source of truth for ecosystem partners.
 
-## 📖 Documentation
-
-### Core Utilities
-
-- **[Swentio Utils](./swentio-utils/README.md)** - Main utility package with comprehensive function reference
-- **[Prices Module](./swentio-utils/src/prices/README.md)** - Price oracle system documentation
-- **[APR Module](./swentio-utils/src/apr/README.md)** - APR calculation strategies documentation
-
-## 🏗️ Repository Structure
-
-```sh
-hyper-sentio/
-│
-├── swentio-utils/           # 🛠️  Core utilities package
-│   ├── src/prices/          #    → Price oracles & strategies
-│   ├── src/apr/             #    → APR calculation system
-│   ├── src/pendle/          #    → Pendle protocol utilities
-│   ├── src/shared/          #    → Constants, types, utils
-│   └── README.md            #    → Main package documentation
-│
-├── dashboards/              # 📊 Analytics & monitoring processors
-│   ├── dimensional/         #    → Dimensional analytics
-│   ├── glueX/               #    → GlueX protocol tracking
-│   └── hyperwave/           #    → Hyperwave analytics
-│
-├── portfolio/               # 💼 DeFi portfolio tracking processors
-│   ├── balancer/            #    → Balancer pools & yields
-│   ├── curve/               #    → Curve stable swap pools
-│   ├── erc20/               #    → Standard ERC20 token tracking
-│   ├── pendle-*/            #    → Pendle PT/YT/LP/SY tracking
-│   ├── morpho*/             #    → Morpho lending protocols
-│   ├── euler-*/             #    → Euler lending protocols
-│   ├── fraxlend/            #    → FraxLend lending pairs
-│   ├── hlp/                 #    → Hyperwave Liquidity Provider
-│   ├── timeswap/            #    → Timeswap protocol
-│   ├── velo_cl/             #    → Velodrome Concentrated Liquidity
-│   └── bunni_v4/            #    → Bunni V4 protocol
-│
-├── yield/                   # 🌾 Yield farming & staking processors
-│   ├── midas/               #    → Midas yield strategies
-│   ├── sthype/              #    → Swell HYPE staking
-│   ├── upshift/             #    → Upshift protocol yields
-│   └── veda/                #    → Veda protocol tracking
-│
-├── mv/                      # 🗃️  Database migration scripts
-│   ├── protocol_latest.sql  #    → Latest protocol schema
-│   └── test.sql             #    → Test database queries
-│
-├── upload.sh                # 🚀 Deployment script
-├── Makefile                 # 🔧 Build automation
-└── package.json             # 📦 Project configuration
-```
-
-## 📁 Folder Purposes
-
-### 🛠️ `swentio-utils/`
-
-**Core utility package** - Shared functions, constants, and strategies used across all processors.
-
-- **Price Oracles**: Multi-strategy price fetching (Chainlink, Redstone, Uniswap, etc.)
-- **APR Calculations**: Token yield calculations using various strategies
-- **Cross-Chain Utils**: Block timestamp helpers, chain interactions
-- **Constants**: Token addresses, oracle configurations, protocol helpers
-- **Types**: TypeScript definitions for consistent data structures
-
-### 📊 `dashboards/`
-
-**Analytics and monitoring processors** - High-level dashboards and data aggregation.
-
-- `dimensional/` - Dimensional analytics and metrics
-- `glueX/` - GlueX protocol monitoring and tracking
-- `hyperwave/` - Hyperwave platform analytics and performance metrics
-
-### 💼 `portfolio/`
-
-**DeFi portfolio tracking processors** - Individual protocol integrations for portfolio management.
-
-- **Lending Protocols**: `morpho/`, `morpho-vault/`, `euler-collateral/`, `euler-scaled-borrow/`, `fraxlend/`
-- **DEX Protocols**: `balancer/`, `curve/`, `velo_cl/`, `bunni_v4/`
-- **Pendle Ecosystem**: `pendle-lp/`, `pendle-pt/`, `pendle-sy/`, `pendle-yt/`
-- **Specialized**: `erc20/`, `hlp/`, `timeswap/`
-
-### 🌾 `yield/`
-
-**Yield farming and staking processors** - Focused on yield generation and staking rewards.
-
-- `midas/` - Midas yield optimization strategies
-- `sthype/` - Swell HYPE token staking and rewards
-- `upshift/` - Upshift protocol yield tracking
-- `veda/` - Veda protocol yield analytics
-
-### 🗃️ `mv/`
-
-**Database utilities** - SQL scripts for database operations and migrations.
-
-- Database schema definitions and migration scripts
-- Test queries and data validation scripts
-
 ## 🚀 Quick Start
 
 ### Initial Setup
@@ -224,6 +126,104 @@ import { MAINNET_TOKEN_ADDRESSES } from "@swell-network/swentio-utils/constants"
 // import { getEthUsdPrice } from "../../swentio-utils/...";
 ```
 
+## 📖 Documentation
+
+### Core Utilities
+
+- **[Swentio Utils](./swentio-utils/README.md)** - Main utility package with comprehensive function reference
+- **[Prices Module](./swentio-utils/src/prices/README.md)** - Price oracle system documentation
+- **[APR Module](./swentio-utils/src/apr/README.md)** - APR calculation strategies documentation
+
+## 🏗️ Repository Structure
+
+```sh
+hyper-sentio/
+│
+├── swentio-utils/           # 🛠️  Core utilities package
+│   ├── src/prices/          #    → Price oracles & strategies
+│   ├── src/apr/             #    → APR calculation system
+│   ├── src/pendle/          #    → Pendle protocol utilities
+│   ├── src/shared/          #    → Constants, types, utils
+│   └── README.md            #    → Main package documentation
+│
+├── dashboards/              # 📊 Analytics & monitoring processors
+│   ├── dimensional/         #    → Dimensional analytics
+│   ├── glueX/               #    → GlueX protocol tracking
+│   └── hyperwave/           #    → Hyperwave analytics
+│
+├── portfolio/               # 💼 DeFi portfolio tracking processors
+│   ├── balancer/            #    → Balancer pools & yields
+│   ├── curve/               #    → Curve stable swap pools
+│   ├── erc20/               #    → Standard ERC20 token tracking
+│   ├── pendle-*/            #    → Pendle PT/YT/LP/SY tracking
+│   ├── morpho*/             #    → Morpho lending protocols
+│   ├── euler-*/             #    → Euler lending protocols
+│   ├── fraxlend/            #    → FraxLend lending pairs
+│   ├── hlp/                 #    → Hyperwave Liquidity Provider
+│   ├── timeswap/            #    → Timeswap protocol
+│   ├── velo_cl/             #    → Velodrome Concentrated Liquidity
+│   └── bunni_v4/            #    → Bunni V4 protocol
+│
+├── yield/                   # 🌾 Yield farming & staking processors
+│   ├── midas/               #    → Midas yield strategies
+│   ├── sthype/              #    → Swell HYPE staking
+│   ├── upshift/             #    → Upshift protocol yields
+│   └── veda/                #    → Veda protocol tracking
+│
+├── mv/                      # 🗃️  Database migration scripts
+│   ├── protocol_latest.sql  #    → Latest protocol schema
+│   └── test.sql             #    → Test database queries
+│
+├── upload.sh                # 🚀 Deployment script
+├── Makefile                 # 🔧 Build automation
+└── package.json             # 📦 Project configuration
+```
+
+## 📁 Folder Purposes
+
+### 🛠️ `swentio-utils/`
+
+**Core utility package** - Shared functions, constants, and strategies used across all processors.
+
+- **Price Oracles**: Multi-strategy price fetching (Chainlink, Redstone, Uniswap, etc.)
+- **APR Calculations**: Token yield calculations using various strategies
+- **Cross-Chain Utils**: Block timestamp helpers, chain interactions
+- **Constants**: Token addresses, oracle configurations, protocol helpers
+- **Types**: TypeScript definitions for consistent data structures
+
+### 📊 `dashboards/`
+
+**Analytics and monitoring processors** - High-level dashboards and data aggregation.
+
+- `dimensional/` - Dimensional analytics and metrics
+- `glueX/` - GlueX protocol monitoring and tracking
+- `hyperwave/` - Hyperwave platform analytics and performance metrics
+
+### 💼 `portfolio/`
+
+**DeFi portfolio tracking processors** - Individual protocol integrations for portfolio management.
+
+- **Lending Protocols**: `morpho/`, `morpho-vault/`, `euler-collateral/`, `euler-scaled-borrow/`, `fraxlend/`
+- **DEX Protocols**: `balancer/`, `curve/`, `velo_cl/`, `bunni_v4/`
+- **Pendle Ecosystem**: `pendle-lp/`, `pendle-pt/`, `pendle-sy/`, `pendle-yt/`
+- **Specialized**: `erc20/`, `hlp/`, `timeswap/`
+
+### 🌾 `yield/`
+
+**Yield farming and staking processors** - Focused on yield generation and staking rewards.
+
+- `midas/` - Midas yield optimization strategies
+- `sthype/` - Swell HYPE token staking and rewards
+- `upshift/` - Upshift protocol yield tracking
+- `veda/` - Veda protocol yield analytics
+
+### 🗃️ `mv/`
+
+**Database utilities** - SQL scripts for database operations and migrations.
+
+- Database schema definitions and migration scripts
+- Test queries and data validation scripts
+
 ## 📊 Key Features
 
 - **🔄 Multi-Chain Support**: Ethereum, Swellchain, HyperEVM, Optimism
@@ -250,3 +250,10 @@ import { MAINNET_TOKEN_ADDRESSES } from "@swell-network/swentio-utils/constants"
 ---
 
 **Architecture**: This repository implements a comprehensive data pipeline for DeFi analytics, combining real-time blockchain monitoring with sophisticated yield calculations and cross-chain price discovery across the Swell Network ecosystem.
+
+### Git helper code
+
+```sh
+# delete local merged branches
+git branch --merged | grep -v '\*' | xargs -n 1 git branch -d
+```
