@@ -1,4 +1,4 @@
-import { EthContext, isNullAddress } from "@sentio/sdk/eth";
+import { EthContext } from "@sentio/sdk/eth";
 import { BigDecimal } from "@sentio/sdk";
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
