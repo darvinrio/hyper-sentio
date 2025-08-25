@@ -49,13 +49,14 @@ export const configs: Record<Id, VeloConcentratedConfig> = {
       points: [
         HWHLP_INVARIANT,
         HWHLP_CAMPAIGN(),
-        HWHLP_CAMPAIGN({ campaignId: "lp_campaign" }),
+        // HWHLP_CAMPAIGN({ campaignId: "lp_campaign" }),
       ],
     },
     // USDT0
     token1: {
       token: HYPER_EVM_TOKENS.USDT0,
-      points: [HWHLP_CAMPAIGN(), HWHLP_CAMPAIGN({ campaignId: "lp_campaign" })],
+      points: [],
+      // points: [HWHLP_CAMPAIGN(), HWHLP_CAMPAIGN({ campaignId: "lp_campaign" })],
     },
   },
   projectx_hwhlp_usdt0_500_999: {
@@ -74,13 +75,13 @@ export const configs: Record<Id, VeloConcentratedConfig> = {
       points: [
         HWHLP_INVARIANT,
         HWHLP_CAMPAIGN(),
-        HWHLP_CAMPAIGN({ campaignId: "lp_campaign" }),
+        HWHLP_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 1.5 }),
       ],
     },
     // USDT0
     token1: {
       token: HYPER_EVM_TOKENS.USDT0,
-      points: [HWHLP_CAMPAIGN(), HWHLP_CAMPAIGN({ campaignId: "lp_campaign" })],
+      points: [HWHLP_CAMPAIGN(), HWHLP_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 1.5 })],
     },
   },
 };
