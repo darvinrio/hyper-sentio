@@ -67,16 +67,16 @@ export const pendleConfigs: Record<Id, PendleConfig> = {
     symbol: "hwHYPE 18 Dec 2026",
     decimals: 18,
     underlyingSymbol: "hwHYPE",
-    // penpie: {
-    //   proxy: "0x6E799758CEE75DAe3d84e09D40dc416eCf713652",
-    //   receiptToken: "0xd01FaAc3860BFa003Cd42bcABC080B531547DA7a",
-    //   startBlock: 22979965,
-    // },
-    // equilibria: {
-    //   proxy: "0x18C61629E6CBAdB85c29ba7993f251b3EbE2B356",
-    //   rewardPool: "0xeB82e09470809a6C5a7fa346933E9190651B8929",
-    //   startBlock: 10733917,
-    // },
+    penpie: {
+      proxy: "0xDAe38aE946F95206d9b687d7d53b2856379A21c0",
+      receiptToken: "0x0ca438E1eAaeDbdaE86E52f61001EdC203cd9afE",
+      startBlock: 11783970,
+    },
+    equilibria: {
+      proxy: "0x18C61629E6CBAdB85c29ba7993f251b3EbE2B356",
+      rewardPool: "0x862FF6E1C03906CF26aC83e9Ec6D5112Dd9d40e7",
+      startBlock: 11724373,
+    },
     minApiTimestamp: 1755568800n,
   },
 };
