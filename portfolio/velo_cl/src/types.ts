@@ -16,7 +16,7 @@ export interface VeloConcentratedConfig {
   startBlock: number;
   factory: string;
   tickSpacing: bigint;
-  nftChecker?: NftChecker;
+  nftChecker?: "prjx";
   // work around for Fee -> TickSpacing hardcoding in Uniswap v3-sdk
   fee: FeeAmount;
   kittenFee: number;

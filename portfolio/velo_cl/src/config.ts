@@ -42,6 +42,7 @@ export const configs: Record<Id, VeloConcentratedConfig> = {
     kittenFee: 3000,
     fee: FeeAmount.MEDIUM,
     nftManager: "0xeaD19AE861c29bBb2101E834922B2FEee69B9091",
+    nftChecker: "prjx",
     // hwHLP
     token0: {
       token: HYPER_EVM_TOKENS.HWHLP,
@@ -66,7 +67,7 @@ export const configs: Record<Id, VeloConcentratedConfig> = {
     kittenFee: 500,
     fee: FeeAmount.LOW,
     nftManager: "0xeaD19AE861c29bBb2101E834922B2FEee69B9091",
-    nftChecker: isPrjxNFT,
+    nftChecker: "prjx",
     // hwHLP
     token0: {
       token: HYPER_EVM_TOKENS.HWHLP,

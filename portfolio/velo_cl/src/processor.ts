@@ -20,9 +20,9 @@ import {
   PointOutput,
 } from "@swell-network/swentio-utils/dist/shared/types.js";
 import { groupAndSumPoints } from "@swell-network/swentio-utils/dist/shared/utils.js";
+import { isPrjxNFT } from "./prjx.js";
 
 const config = configs[deploymentID];
-const isPoolNFT = config.nftChecker ? config.nftChecker : defaultIsPoolNFT;
 
 CLPoolProcessor.bind({
   network: config.network,
@@ -460,7 +460,10 @@ function processAccount(
   });
 }
 
-async function defaultIsPoolNFT(ctx: EthContext, tokenId: bigint) {
+async function isPoolNFT(ctx: EthContext, tokenId: bigint) {
+  if (config.nftChecker === "prjx") {
+    return await isPrjxNFT(ctx, tokenId);
+  }
   const nftManager = getNFTManagerContractOnContext(ctx, config.nftManager);
   try {
     const tokenInfo = await nftManager.positions(tokenId);
