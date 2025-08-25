@@ -12,6 +12,7 @@ import { TokenConfig } from "@swell-network/swentio-utils/dist/shared/types.js";
 
 export type Id =
   | "felix_hwhlp_usdhl_999"
+  | "felix_hwhlp_usdt0_999"
   | "hystable_hwhlp_usdt0_999"
   | "hystable_hwhlp_usde_999"
   | "hystable_hwhlp_ush_999";
