@@ -47,6 +47,10 @@ hypurr_data as (
     from `swell_network_felix_hwhlp_usdhl_999.account_snapshot`
     union all
     select *,
+        'felix_hwhlp_usdt0_999' as protocol_id
+    from `swell_network_felix_hwhlp_usdt0_999.account_snapshot`
+    union all
+    select *,
         'hystable_hwhlp_usde_999' as protocol_id
     from `swell_network_hystable_hwhlp_usde_999.account_snapshot`
     union all
@@ -71,6 +75,10 @@ erc_data as (
     select *,
         'felix_vault_usdhl_999' as protocol_id
     from `swell_network_felix_vault_usdhl_999.account_snapshot`
+    union all
+    select *,
+        'felix_vault_usdt0_999' as protocol_id
+    from `swell_network_felix_vault_usdt0_999.account_snapshot`
     union all
     select *,
         'hystable_vault_usde_999' as protocol_id
