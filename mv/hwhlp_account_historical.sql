@@ -374,9 +374,9 @@ select -- *
     protocol_id,
     sub_protocol_id,
     account,
-    latest_usd_balance,
-    latest_balance,
-    latest_balance_breakdown,
+    argMax(latest_usd_balance, last_update_timestamp) as latest_usd_balance,
+    argMax(latest_balance, last_update_timestamp) as latest_balance,
+    argMax(latest_balance_breakdown, last_update_timestamp) as latest_balance_breakdown,
     -- last_update_timestamp,
     toJSONString(
         arrayMap(
@@ -392,7 +392,7 @@ select -- *
     ) AS last_update_timestamps
 from point_wise_aggr
 -- where account = '0xFee2D4498085581DDE097b9924E4E3544682D767'
-group by 1,2,3,4,5,6,7
+group by 1,2,3,4--,5,6,7
 order by date desc
 -- select * from raw_data
 -- order by timestamp desc
