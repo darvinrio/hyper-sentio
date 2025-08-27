@@ -9,6 +9,7 @@ import {
 } from "./types/eth/vedaaccountantwithrateproviders.js";
 import { getNucleusAccountantWithRateProvidersContract } from "./types/eth/nucleusaccountantwithrateproviders.js";
 import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
+import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
 
 const config = configs[deploymentID];
 const vaultType = config.vaultType;
@@ -134,7 +135,7 @@ async function getAccountantRates(
 async function getSupply(ctx: EthContext, eventName: string) {
   const vault = getERC20ContractOnContext(ctx, config.vaultAddress);
   const supply = (await vault.totalSupply()).scaleDown(config.decimals);
-  const price = BigDecimal(1);
+  const price = await getUsdExchangeRate(ctx, config.underlyingAddress);
 
   return {
     supply: supply,

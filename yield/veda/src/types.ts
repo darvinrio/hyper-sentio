@@ -7,6 +7,7 @@ export interface VaultConfig {
   decimals: number;
   vaultAddress: string;
   accountantAddress: string;
+  underlyingAddress: string;
   startBlock: number;
 }
 
