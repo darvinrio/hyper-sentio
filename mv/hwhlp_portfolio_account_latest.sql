@@ -47,6 +47,10 @@ hypurr_data as (
     from `swell_network_felix_hwhlp_usdhl_999.account_snapshot`
     union all
     select *,
+        'felix_hwhlp_usdt0_999' as protocol_id
+    from `swell_network_felix_hwhlp_usdt0_999.account_snapshot`
+    union all
+    select *,
         'hystable_hwhlp_usde_999' as protocol_id
     from `swell_network_hystable_hwhlp_usde_999.account_snapshot`
     union all
@@ -71,6 +75,10 @@ erc_data as (
     select *,
         'felix_vault_usdhl_999' as protocol_id
     from `swell_network_felix_vault_usdhl_999.account_snapshot`
+    union all
+    select *,
+        'felix_vault_usdt0_999' as protocol_id
+    from `swell_network_felix_vault_usdt0_999.account_snapshot`
     union all
     select *,
         'hystable_vault_usde_999' as protocol_id
@@ -364,9 +372,9 @@ select -- *
     protocol_id,
     sub_protocol_id,
     account,
-    latest_usd_balance,
-    latest_balance,
-    latest_balance_breakdown,
+    argMax(latest_usd_balance, last_update_timestamp) as latest_usd_balance,
+    argMax(latest_balance, last_update_timestamp) as latest_balance,
+    argMax(latest_balance_breakdown, last_update_timestamp) as latest_balance_breakdown,
     -- last_update_timestamp,
     toJSONString(
         arrayMap(
@@ -382,7 +390,7 @@ select -- *
     ) AS last_update_timestamps
 from point_wise_aggr
 -- where account = '0xFee2D4498085581DDE097b9924E4E3544682D767'
-group by 1,2,3,4,5,6
+group by 1,2,3--,4,5,6
 
 -- select * from raw_data
 -- order by timestamp desc

@@ -121,6 +121,30 @@ hypurr_data as (
 
     union all
     select 
+        'felix_hwhlp_usdt0_999' as protocol_id,
+        sub_protocol_id,
+        max(timestamp) as last_update_timestamp,
+        argMax(supply, (block_number, log_index)) as last_updated_total_supply,
+        argMax(exchangeRate, (block_number, log_index)) as last_updated_exchange_rate,
+        argMax(supplyUsd, (block_number, log_index)) as last_updated_supply_usd,
+        argMax(supplyBreakdown, (block_number, log_index)) as supply_breakdown,
+        argMax(fromUnixTimestamp(toUInt128(rateLastUpdatedAt/1000)), (block_number, log_index)) as last_rate_update_timestamp,
+        toJSONString([map(
+            'apr', 
+            toString(
+                argMax(
+                    JSONExtractFloat(aprTotal, 'apr'), 
+                    (block_number, log_index)
+                )
+            )
+        )]) as last_updated_apr,
+        argMax(aprTotal, (block_number, log_index)) as apr_total,
+        argMax(aprBreakdown, (block_number, log_index)) as apr_breakdown
+    from `swell_network_felix_hwhlp_usdt0_999.protocol_state`
+    group by 1,2
+
+    union all
+    select 
         'hystable_hwhlp_usde_999' as protocol_id,
         sub_protocol_id,
         max(timestamp) as last_update_timestamp,
@@ -285,6 +309,30 @@ erc_data as (
         argMax(aprTotal, (block_number, log_index)) as apr_total,
         argMax(aprBreakdown, (block_number, log_index)) as apr_breakdown
     from `swell_network_felix_vault_usdhl_999.protocol_state`
+    group by 1,2
+
+    union all
+    select 
+        'felix_vault_usdt0_999' as protocol_id,
+        '' as sub_protocol_id,
+        max(timestamp) as last_update_timestamp,
+        argMax(supply, (block_number, log_index)) as last_updated_total_supply,
+        argMax(exchangeRate, (block_number, log_index)) as last_updated_exchange_rate,
+        argMax(supplyUsd, (block_number, log_index)) as last_updated_supply_usd,
+        argMax(supplyBreakdown, (block_number, log_index)) as supply_breakdown,
+        argMax(fromUnixTimestamp(toUInt128(rateLastUpdatedAt/1000)), (block_number, log_index)) as last_rate_update_timestamp,
+        toJSONString([map(
+            'apr', 
+            toString(
+                argMax(
+                    JSONExtractFloat(aprTotal, 'apr'), 
+                    (block_number, log_index)
+                )
+            )
+        )]) as last_updated_apr,
+        argMax(aprTotal, (block_number, log_index)) as apr_total,
+        argMax(aprBreakdown, (block_number, log_index)) as apr_breakdown
+    from `swell_network_felix_vault_usdt0_999.protocol_state`
     group by 1,2
 
     union all
