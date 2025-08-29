@@ -28,80 +28,86 @@ PendleMarketV3Processor.bind({
   network: EthChainId.HYPER_EVM,
   address: config.LP,
   startBlock: START_BLOCK,
-}).onEventUpdateImpliedRate(async (event, ctx) => {
-  const { timestamp, lnLastImpliedRate } = event.args;
-  // pt_to_asset = 1/e^((implied_rate * time_to_maturity) / (365.0*86400))
-  const timeToMaturity = (
-    (BigInt(config.expiry)/1000n) - timestamp
-  ).asBigDecimal();
-  const impliedRate = lnLastImpliedRate.scaleDown(18);
+})
+  .onEventUpdateImpliedRate(async (event, ctx) => {
+    const { timestamp, lnLastImpliedRate } = event.args;
+    // pt_to_asset = 1/e^((implied_rate * time_to_maturity) / (365.0*86400))
+    const timeToMaturity = (
+      BigInt(config.expiry) / 1000n -
+      timestamp
+    ).asBigDecimal();
+    const impliedRate = lnLastImpliedRate.scaleDown(18);
 
-  const exp_component = impliedRate
-    .times(timeToMaturity) // to seconds
-    .div(365 * 86400);
+    const exp_component = impliedRate
+      .times(timeToMaturity) // to seconds
+      .div(365 * 86400);
 
-  const [twapRates, underlyingRate, lastSwapRate] = await Promise.all([
-    getTwapRates(ctx),
-    getHypeExchangeRate(ctx, config.UNDERLYING),
-    ctx.store.get(PoolState, "latest").then(s => s?.last_swap_rate ?? BigDecimal(0))
-  ])
+    const [twapRates, underlyingRate, lastSwapRate] = await Promise.all([
+      getTwapRates(ctx),
+      getHypeExchangeRate(ctx, config.UNDERLYING),
+      ctx.store
+        .get(PoolState, "latest")
+        .then((s) => s?.last_swap_rate ?? BigDecimal(0)),
+    ]);
 
-  ctx.eventLogger.emit("oracle", {
-    last_swap_rate: lastSwapRate,
-    exp_component: exp_component,
-    underlying_rate: underlyingRate,
-    // last_swap_rate: undefined,
-    ...twapRates,
+    ctx.eventLogger.emit("oracle", {
+      last_swap_rate: lastSwapRate,
+      exp_component: exp_component,
+      underlying_rate: underlyingRate,
+      // last_swap_rate: undefined,
+      ...twapRates,
+    });
+    ctx.eventLogger.emit("pt_debug", {
+      exp_component: exp_component,
+      time_to_maturity: timeToMaturity,
+      implied_rate: impliedRate,
+    });
+  })
+  .onEventSwap(async (event, ctx) => {
+    const { caller, receiver, netPtOut, netSyOut, netSyFee, netSyToReserve } =
+      event.args;
+    const ptOut = netPtOut.scaleDown(18).abs();
+    const syOut = netSyOut.scaleDown(18).abs();
+    const swapPtRate = ptOut.isZero() ? BigDecimal(0) : syOut.div(ptOut);
+    const newState = new PoolState({
+      id: "latest",
+      last_swap_rate: swapPtRate,
+    });
+
+    const [twapRates, underlyingRate, slot0, nope] = await Promise.all([
+      getTwapRates(ctx),
+      getHypeExchangeRate(ctx, config.UNDERLYING),
+      ctx.contract._storage(),
+      ctx.store.upsert(newState),
+    ]);
+
+    // pt_to_asset = 1/e^((implied_rate * time_to_maturity) / (365.0*86400))
+    const timeToMaturity = (
+      BigInt(config.expiry) / 1000n -
+      BigInt(ctx.timestamp.getTime()) / 1000n
+    ).asBigDecimal();
+    const impliedRate = slot0.lastLnImpliedRate.scaleDown(18);
+    const exp_component = impliedRate
+      .times(timeToMaturity) // to seconds
+      .div(365 * 86400);
+
+    ctx.eventLogger.emit("oracle", {
+      last_swap_rate: swapPtRate,
+      exp_component: exp_component,
+      underlying_rate: underlyingRate,
+      // last_swap_rate: undefined,
+      ...twapRates,
+    });
+    ctx.eventLogger.emit("swap_debug", {
+      caller: caller,
+      receiver: receiver,
+      pt_out: ptOut,
+      sy_out: syOut,
+      sy_fee: netSyFee.scaleDown(18),
+      sy_to_reserve: netSyToReserve.scaleDown(18),
+      swap_pt_rate: swapPtRate,
+    });
   });
-  ctx.eventLogger.emit("pt_debug", {
-    exp_component: exp_component,
-    time_to_maturity: timeToMaturity,
-    implied_rate: impliedRate,
-  })
-}).onEventSwap(async (event, ctx) => {
-  const { caller, receiver, netPtOut, netSyOut, netSyFee, netSyToReserve } = event.args;
-  const ptOut = netPtOut.scaleDown(18).abs();
-  const syOut = netSyOut.scaleDown(18).abs();
-  const swapPtRate = ptOut.isZero() ? BigDecimal(0) : syOut.div(ptOut);
-  const newState = new PoolState({
-    id: "latest",
-    last_swap_rate: swapPtRate
-  })
-
-  const [twapRates, underlyingRate, slot0, nope] = await Promise.all([
-    getTwapRates(ctx),
-    getHypeExchangeRate(ctx, config.UNDERLYING),
-    ctx.contract._storage(),
-    ctx.store.upsert(newState)
-  ])
-
-  // pt_to_asset = 1/e^((implied_rate * time_to_maturity) / (365.0*86400))
-  const timeToMaturity = (
-    (BigInt(config.expiry)/1000n) - (BigInt(ctx.timestamp.getTime())/1000n)
-  ).asBigDecimal();
-  const impliedRate = slot0.lastLnImpliedRate.scaleDown(18);
-  const exp_component = impliedRate
-    .times(timeToMaturity) // to seconds
-    .div(365 * 86400);
-
-  ctx.eventLogger.emit("oracle", {
-    last_swap_rate: swapPtRate,
-    exp_component: exp_component,
-    underlying_rate: underlyingRate,
-    // last_swap_rate: undefined,
-    ...twapRates,
-  });
-  ctx.eventLogger.emit("swap_debug", {
-    caller: caller,
-    receiver: receiver,
-    pt_out: ptOut,
-    sy_out: syOut,
-    sy_fee: netSyFee.scaleDown(18),
-    sy_to_reserve: netSyToReserve.scaleDown(18),
-    swap_pt_rate: swapPtRate,
-  })
-
-});
 
 async function getTwapRates(ctx: EthContext) {
   const multiCall = getMultiCallContractOnContext(ctx, MULTICALL);
