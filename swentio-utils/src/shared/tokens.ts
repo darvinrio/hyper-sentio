@@ -46,6 +46,7 @@ export type HyperEvmTokens =
   | "WSTHYPE"
   | "USH"
   | "PT_HWHLP_18_DEC_2025_999"
+  | "PT_HWHYPE_18_DEC_2025_999"
   | "PEG"
   | "KHYPE_AMM_LP"
   | "WSTHYPE_AMM_LP";
@@ -81,6 +82,12 @@ export const HYPER_EVM_TOKENS: Record<HyperEvmTokens, Token> = {
     PENDLE_PTS.HWHLP_18_DEC_2025_999,
     6,
     "PT-HWHLP",
+  ),
+  PT_HWHYPE_18_DEC_2025_999: new Token(
+    999,
+    PENDLE_PTS.HWHYPE_18_DEC_2025_999,
+    18,
+    "PT-HWHYPE",
   ),
 };
 
