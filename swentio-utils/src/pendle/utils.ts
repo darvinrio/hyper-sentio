@@ -91,7 +91,7 @@ export async function getPendleApr(
   );
   await ctx.store.upsert(historicalData);
   const contextData = historicalData.find(
-    (point) => point.id === contextHour.toString(),
+    (point) => point.hour === contextHour,
   );
   if (!contextData) {
     throw new Error(
