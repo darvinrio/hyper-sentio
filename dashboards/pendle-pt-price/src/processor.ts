@@ -12,6 +12,8 @@ import {
   Multicall3,
 } from "./types/eth/multicall.js";
 import { BigDecimal } from "@sentio/sdk";
+import { getHypeExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
+import { PoolState } from "./schema/schema.js";
 
 const durations = [
   { name: "90s", duration: 90 },
@@ -38,14 +40,67 @@ PendleMarketV3Processor.bind({
     .times(timeToMaturity) // to seconds
     .div(365 * 86400);
 
-  const twapRate = await getTwapRates(ctx);
+  const [twapRates, underlyingRate, lastSwapRate] = await Promise.all([
+    getTwapRates(ctx),
+    getHypeExchangeRate(ctx, config.UNDERLYING),
+    ctx.store.get(PoolState, "latest").then(s => s?.last_swap_rate ?? BigDecimal(0))
+  ])
 
   ctx.eventLogger.emit("oracle", {
+    last_swap_rate: lastSwapRate,
+    exp_component: exp_component,
+    underlying_rate: underlyingRate,
+    // last_swap_rate: undefined,
+    ...twapRates,
+  });
+  ctx.eventLogger.emit("pt_debug", {
     exp_component: exp_component,
     time_to_maturity: timeToMaturity,
     implied_rate: impliedRate,
-    ...twapRate,
+  })
+}).onEventSwap(async (event, ctx) => {
+  const { caller, receiver, netPtOut, netSyOut, netSyFee, netSyToReserve } = event.args;
+  const ptOut = netPtOut.scaleDown(18).abs();
+  const syOut = netSyOut.scaleDown(18).abs();
+  const swapPtRate = ptOut.isZero() ? BigDecimal(0) : syOut.div(ptOut);
+  const newState = new PoolState({
+    id: "latest",
+    last_swap_rate: swapPtRate
+  })
+
+  const [twapRates, underlyingRate, slot0, nope] = await Promise.all([
+    getTwapRates(ctx),
+    getHypeExchangeRate(ctx, config.UNDERLYING),
+    ctx.contract._storage(),
+    ctx.store.upsert(newState)
+  ])
+
+  // pt_to_asset = 1/e^((implied_rate * time_to_maturity) / (365.0*86400))
+  const timeToMaturity = (
+    (BigInt(config.expiry)/1000n) - (BigInt(ctx.timestamp.getTime())/1000n)
+  ).asBigDecimal();
+  const impliedRate = slot0.lastLnImpliedRate.scaleDown(18);
+  const exp_component = impliedRate
+    .times(timeToMaturity) // to seconds
+    .div(365 * 86400);
+
+  ctx.eventLogger.emit("oracle", {
+    last_swap_rate: swapPtRate,
+    exp_component: exp_component,
+    underlying_rate: underlyingRate,
+    // last_swap_rate: undefined,
+    ...twapRates,
   });
+  ctx.eventLogger.emit("swap_debug", {
+    caller: caller,
+    receiver: receiver,
+    pt_out: ptOut,
+    sy_out: syOut,
+    sy_fee: netSyFee.scaleDown(18),
+    sy_to_reserve: netSyToReserve.scaleDown(18),
+    swap_pt_rate: swapPtRate,
+  })
+
 });
 
 async function getTwapRates(ctx: EthContext) {
