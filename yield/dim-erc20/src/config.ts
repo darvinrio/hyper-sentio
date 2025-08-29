@@ -63,11 +63,15 @@ export const configs: Record<Id, VaultConfig> = {
     network: EthChainId.HYPER_EVM,
     protocol: "PendlePT",
     // startBlock: 1937868, // starting for WSTHYPE_AMM_LP deployment
-    startBlock: 11469088, // starting for PT-hwHYPE deployment
+    startBlock: 9691348, // starting for PT-hwHYPE deployment
     whitelistedTokens: [
       {
         underlying: HYPER_EVM_TOKENS.PT_HWHYPE_18_DEC_2025_999,
         startBlock: 11469088,
+      },
+      {
+        underlying: HYPER_EVM_TOKENS.PT_KHYPE_13_NOV_2025_999,
+        startBlock: 9691348,
       },
     ],
     whitelistedAddresses: WHITELIST_ADDRESSES,

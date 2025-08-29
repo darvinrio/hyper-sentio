@@ -60,12 +60,15 @@ export async function getPendleApr(
   const currentTimestamp = BigInt(ctx.timestamp.getTime());
   const market = pendleConfig.LP;
   const contextHour = currentTimestamp / oneHour;
+  const id = `${market}_${contextHour.toString()}`;
   if (
     pendleConfig.minApiTimestamp &&
     currentTimestamp / 1000n < pendleConfig.minApiTimestamp
   ) {
     return new MarketDataPoint({
-      id: contextHour.toString(),
+      id: id,
+      market: market,
+      hour: contextHour,
       maxApy: 0.0,
       baseApy: 0.0,
       underlyingApy: 0.0,
@@ -74,7 +77,7 @@ export async function getPendleApr(
     });
   }
 
-  const lastData = await ctx.store.get(MarketDataPoint, contextHour.toString());
+  const lastData = await ctx.store.get(MarketDataPoint, id);
   if (lastData) {
     return lastData;
   }
@@ -166,7 +169,9 @@ async function getHistoricalMarketData(
     (ts, index) => {
       const hour = (BigInt(ts) * 1000n) / oneHour;
       return new MarketDataPoint({
-        id: hour.toString(),
+        id: `${address}_${hour.toString()}`,
+        market: address,
+        hour: hour,
         maxApy: parseFloat(historicalData.maxApy[index]),
         baseApy: parseFloat(historicalData.baseApy[index]),
         underlyingApy: parseFloat(historicalData.underlyingApy[index]),
