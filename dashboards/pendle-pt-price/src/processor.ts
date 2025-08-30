@@ -19,9 +19,12 @@ const durations = [
   { name: "90s", duration: 90 },
   { name: "5m", duration: 300 },
   { name: "15m", duration: 900 },
+  { name: "30m", duration: 1800 },
   { name: "1h", duration: 3600 },
   { name: "4h", duration: 14400 },
   { name: "1d", duration: 86400 },
+  // { name: "3d", duration: 259200 },
+  // { name: "7d", duration: 604800 },
 ];
 
 PendleMarketV3Processor.bind({
@@ -124,7 +127,24 @@ async function getTwapRates(ctx: EthContext) {
     };
   });
   allCalls.push(multiCall.callStatic.tryAggregate(true, calls));
-  const callOutputs = (await Promise.all(allCalls)).flat();
+
+  let callOutputs: Multicall3.ResultStructOutput[] = [];
+  try {
+    callOutputs = (await Promise.all(allCalls)).flat();
+  } catch (e) {
+    ctx.eventLogger.emit("error", {
+      message: "multicall failed",
+      error: e,
+      block: ctx.blockNumber,
+    });
+    return durations.reduce(
+      (acc, cur) => {
+        acc[cur.name] = BigDecimal(0);
+        return acc;
+      },
+      {} as { [key: string]: BigDecimal },
+    );
+  }
   // const rates: {[key: string]: BigDecimal} = {}
 
   const rateArray = callOutputs.map((call, idx) => {
