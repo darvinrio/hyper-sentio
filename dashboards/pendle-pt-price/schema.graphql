@@ -1,0 +1,4 @@
+type PoolState @entity {
+  id: ID!
+  last_swap_rate: BigDecimal!
+}

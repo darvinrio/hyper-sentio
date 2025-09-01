@@ -27,13 +27,20 @@ export class KHypeRateStrategy implements TokenOracleStrategy {
     ctx: EthContext,
     token: string,
   ): Promise<BigDecimal> {
+    const [khypeRate, hypeUsdPrice] = await Promise.all([
+      this.getHypeExchangeRate(ctx, token),
+      getHypeUsdPrice(ctx)
+    ]);
+    return khypeRate.times(hypeUsdPrice);
+  }
+
+  async getHypeExchangeRate(ctx: EthContext, token: string): Promise<BigDecimal> {
     const STAKING_ACCOUNTANT = "0x9209648Ec9D448EF57116B73A2f081835643dc7A";
     const stakingAccountant = getKHypeStakingAccountantContractOnContext(
       ctx,
       STAKING_ACCOUNTANT,
     );
     const khypeRate = await stakingAccountant.kHYPEToHYPE(10n ** 18n);
-    const hypeUsdPrice = await getHypeUsdPrice(ctx);
-    return khypeRate.scaleDown(18).times(hypeUsdPrice);
+    return khypeRate.scaleDown(18);
   }
 }
