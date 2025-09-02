@@ -46,6 +46,6 @@ export const configs: Record<Id, PendleSYConfig> = {
     minApiTimestamp: 1755568800n,
     // points are only defined for SY component
     points: [HWHYPE_INVARIANT, HWHYPE_CAMPAIGN()],
-    config: pendleConfigs.pendle_hwhype_20261218_999,
+    config: pendleConfigs.pendle_hwhype_20251218_999,
   },
 };
