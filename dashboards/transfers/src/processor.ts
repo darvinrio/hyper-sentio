@@ -3,9 +3,15 @@ import { START_BLOCK, TOKENS } from "./config.js";
 import { EthChainId } from "@sentio/sdk/eth";
 
 const filters = [
-  ERC20Processor.filters.Transfer("0x0000000000000000000000000000000000000000", null),
-  ERC20Processor.filters.Transfer(null, "0x0000000000000000000000000000000000000000"),
-]
+  ERC20Processor.filters.Transfer(
+    "0x0000000000000000000000000000000000000000",
+    null,
+  ),
+  ERC20Processor.filters.Transfer(
+    null,
+    "0x0000000000000000000000000000000000000000",
+  ),
+];
 
 TOKENS.forEach((tokenAddress) => {
   ERC20Processor.bind({
