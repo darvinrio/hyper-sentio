@@ -38,7 +38,7 @@ async function logPoints(ctx: EthContext) {
     if (point.points === 0) {
       return;
     }
-    ctx.eventLogger.emit("hyperfolio_points", {
+    ctx.eventLogger.emit("integration_points", {
       name: point.name.toLowerCase(),
       // symbol: point.symbol,
       balance: point.points,
