@@ -1,4 +1,4 @@
-import { configs } from "./config.js";
+import { configs, MULTICALL } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import {
   StakingVaultContext,
@@ -11,8 +11,15 @@ import { AprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
 import { sumAprOutputArray } from "@swell-network/swentio-utils/dist/apr/sum.js";
 import { BigDecimal } from "@sentio/sdk";
 import { Rate } from "./schema/schema.js";
+import { HyDriveLstState } from "./types.js";
+import {
+  getMultiCallContractOnContext,
+  Multicall3,
+} from "./types/eth/multicall.js";
 
 const config = configs[deploymentID];
+const vaultType = "ERC4626";
+
 StakingVaultProcessor.bind({
   address: config.vault,
   startBlock: config.startBlock,
@@ -94,27 +101,119 @@ async function logRate(
   ].filter((item) => item.apr !== 0);
   const aprTotal = sumAprOutputArray(aprBreakdown);
 
-  await ctx.store.upsert(
-    new Rate({
-      id: "latest",
-      timestamp: rateLastUpdatedAt.valueOf(),
-      rate: rate,
-    }),
-  );
-
   ctx.eventLogger.emit("yieldAPR", {
     protocol_id: protocolId,
-    vaultType: "ERC4626",
+    vaultType: vaultType,
     vaultName: config.vaultName,
     vaultAddress: config.vault,
     oracleAddress: config.vault, // No oracle address for ERC20',
     eventName: triggerEvent,
-    lastUpdatedAt: now,
+    lastUpdatedAt: rateLastUpdatedAt,
     lastApr: aprSinceInception,
     lastRate: rate,
     supply: supply,
     usdSupply: usdSupply,
     aprBreakdown: JSON.stringify(aprBreakdown),
     aprTotal: JSON.stringify(aprTotal),
+  });
+
+  const promises = [
+    ctx.store.upsert(
+      new Rate({
+        id: "latest",
+        timestamp: rateLastUpdatedAt.valueOf(),
+        rate: rate,
+      }),
+    ),
+  ];
+  if (config.whitelistedAddresses && config.whitelistedAddresses.length > 0) {
+    promises.push(
+      logBalances(
+        ctx,
+        {
+          usdPrice: underlyingPrice,
+          lastRate: rate,
+          rateLastUpdatedAt: rateLastUpdatedAt,
+          aprSinceInception: aprSinceInception,
+          aprBreakdown: aprBreakdown,
+          aprTotal: aprTotal,
+        },
+        triggerEvent,
+      ),
+    );
+  }
+  await Promise.all(promises);
+}
+
+async function logBalances(
+  ctx: StakingVaultContext,
+  state: HyDriveLstState,
+  triggerEvent: string,
+): Promise<void> {
+  const multiCall = getMultiCallContractOnContext(ctx, MULTICALL);
+  const allCalls: Promise<Multicall3.ResultStructOutput[]>[] = [];
+
+  const calls = config.whitelistedAddresses!.map((address) => {
+    return {
+      target: config.vault,
+      callData: ctx.contract.rawContract.interface.encodeFunctionData(
+        "balanceOf",
+        [address],
+      ),
+    };
+  });
+  allCalls.push(multiCall.callStatic.tryAggregate(true, calls));
+
+  let callOutputs: Multicall3.ResultStructOutput[] = [];
+  try {
+    callOutputs = (await Promise.all(allCalls)).flat();
+  } catch (e) {
+    ctx.eventLogger.emit("error", {
+      message: "multicall failed",
+      error: e,
+      block: ctx.blockNumber,
+    });
+    return;
+  }
+  const balances: {
+    address: string;
+    balance: BigDecimal;
+  }[] = callOutputs.map((call, idx) => {
+    if (call.success) {
+      const decoded = ctx.contract.rawContract.interface.decodeFunctionResult(
+        "balanceOf",
+        call.returnData,
+      );
+      return {
+        address: config.whitelistedAddresses![idx],
+        balance: decoded[0].scaleDown(config.underlying.decimals),
+      };
+    }
+    return {
+      address: config.whitelistedAddresses![idx],
+      balance: BigDecimal(0),
+    };
+  });
+
+  balances.map((balance, index) => {
+    if (balance.balance.eq(0)) {
+      return;
+    }
+    const usdBalance = balance.balance.times(state.usdPrice);
+    ctx.eventLogger.emit("yieldBalance", {
+      protocol_id: deploymentID,
+      vaultType: vaultType,
+      vaultName: config.vaultName,
+      vaultAddress: config.vault,
+      eventName: triggerEvent,
+      account: config.whitelistedAddresses?.[index] || "unknown",
+      balance: balance.balance,
+      balanceUsd: usdBalance,
+      lastUpdatedAt: Number(state.rateLastUpdatedAt),
+      lastApr: state.aprSinceInception,
+      lastRate: state.lastRate,
+      aprBreakdown: JSON.stringify(state.aprBreakdown),
+      aprTotal: JSON.stringify(state.aprTotal),
+    });
   });
 }
