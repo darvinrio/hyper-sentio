@@ -41,7 +41,7 @@ async function logPoints(ctx: EthContext) {
     ctx.eventLogger.emit("integration_points", {
       name: point.name.toLowerCase(),
       // symbol: point.symbol,
-      balance: point.points,
+      points: point.points,
     });
   });
 }
