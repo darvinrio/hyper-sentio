@@ -22,17 +22,17 @@ async function recurrringHandler(block: RichBlock, ctx: EthContext) {
 }
 
 async function logPoints(ctx: EthContext) {
-  const hyperFolioPoints = await fetchHyperfolioPoints(ctx, HWHYPE_VAULT);
-  const points = hyperFolioPoints.points.map((p) => ({
-    name: p.name,
-    // symbol: p.symbol,
-    points: Number(p.balance),
-  }));
+  // const hyperFolioPoints = await fetchHyperfolioPoints(ctx, HWHYPE_VAULT);
+  // const points = hyperFolioPoints.points.map((p) => ({
+  //   name: p.name,
+  //   // symbol: p.symbol,
+  //   points: Number(p.balance),
+  // }));
 
-  // const points = await Promise.all([
-  //   fetchFelixPoints(ctx, HWHYPE_VAULT),
-  //   fetchHyperlendPoints(ctx, HWHYPE_VAULT),
-  // ]);
+  const points = await Promise.all([
+    fetchFelixPoints(ctx, HWHYPE_VAULT),
+    fetchHyperlendPoints(ctx, HWHYPE_VAULT),
+  ]);
 
   points.forEach((point) => {
     if (point.points === 0) {

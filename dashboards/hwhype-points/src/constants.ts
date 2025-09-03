@@ -1,0 +1,1 @@
+export const HYPERLEND_APIKEY = "hw_S3g5e98AWB2Rr7F32B";

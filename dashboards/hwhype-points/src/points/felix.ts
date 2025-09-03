@@ -1,6 +1,7 @@
 import axios from "axios";
 import { PartnerPointsInfo } from "../types.js";
 import { EthContext } from "@sentio/sdk/eth";
+import { fetchHyperfolioPoints } from "../helpers/hyperfolio.js";
 
 interface PointsData {
   address: string;
@@ -8,6 +9,25 @@ interface PointsData {
   pointsEarned: number;
   epochStartTimestamp: number;
   epochEndTimestamp: number;
+}
+
+async function fetchFelixPointsFromHyperfolio(
+  ctx: EthContext,
+  address: string,
+): Promise<PartnerPointsInfo> {
+  const hyperfolioPoints = await fetchHyperfolioPoints(ctx, address);
+  const hyperfolioFelixPoints = hyperfolioPoints.points.find(
+    (point) => point.name === "Felix",
+  );
+
+  const felixPoints = hyperfolioFelixPoints
+    ? parseFloat(hyperfolioFelixPoints.balance)
+    : 0;
+
+  return {
+    name: "felix",
+    points: felixPoints,
+  };
 }
 
 export async function fetchFelixPoints(
@@ -51,14 +71,26 @@ export async function fetchFelixPoints(
     };
   } catch (error) {
     ctx.eventLogger.emit("fetch_error", {
-      src: "felix",
+      src: "felix_primary",
       targetAddress: address,
       error: JSON.stringify((error as Error).message),
     });
-    // Return zero points instead of throwing to prevent processor crash
-    return {
-      name: "felix",
-      points: 0,
-    };
+
+    // Fallback to Hyperfolio API
+    try {
+      return await fetchFelixPointsFromHyperfolio(ctx, address);
+    } catch (fallbackError) {
+      ctx.eventLogger.emit("fetch_error", {
+        src: "felix_fallback",
+        targetAddress: address,
+        error: JSON.stringify((fallbackError as Error).message),
+      });
+
+      // Return zero points instead of throwing to prevent processor crash
+      return {
+        name: "felix",
+        points: 0,
+      };
+    }
   }
 }
