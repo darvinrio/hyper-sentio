@@ -7,7 +7,7 @@ export async function fetchHyperlendPoints(
   address: string,
 ): Promise<PartnerPointsInfo> {
   try {
-    const hyperfolioPoints = fetchHyperfolioPoints(address);
+    const hyperfolioPoints = fetchHyperfolioPoints(ctx, address);
     const hyperfolioHyperlendPoints = (await hyperfolioPoints).points.find(
       (point) => point.name === "Hyperlend",
     );
@@ -20,8 +20,8 @@ export async function fetchHyperlendPoints(
       points: hyperlendPoints,
     };
   } catch (error) {
-    // console.warn(`Failed to fetch Hyperlend points for ${address}:`, error.message);
-    ctx.eventLogger.emit("hyperlend_fetch_error", {
+    ctx.eventLogger.emit("fetch_error", {
+      src: "hyperlend",
       address: address,
       error: JSON.stringify((error as Error).message),
     });
