@@ -22,8 +22,8 @@ async function recurrringHandler(block: RichBlock, ctx: EthContext) {
 
 async function logPoints(ctx: EthContext) {
   const points = await Promise.all([
-    fetchFelixPoints(HWHYPE_VAULT),
-    fetchHyperlendPoints(HWHYPE_VAULT),
+    fetchFelixPoints(ctx, HWHYPE_VAULT),
+    fetchHyperlendPoints(ctx, HWHYPE_VAULT),
   ]);
 
   points.forEach((point) => {
