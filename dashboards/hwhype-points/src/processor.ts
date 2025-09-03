@@ -1,33 +1,39 @@
 import { EthContext, RichBlock } from "@sentio/sdk/eth";
 import { ATokenProcessor, InitializedEvent } from "./types/eth/atoken.js";
 import { HYPEREVM_TOKEN_ADDRESSES } from "@swell-network/swentio-utils/dist/shared/constants.js";
-import { fetchHyperfolioPoints } from "./points/hyperfolio.js";
+import { fetchFelixPoints } from "./points/felix.js";
+import { fetchHyperlendPoints } from "./points/hyperlend.js";
 
-const HWHYPE_VAULT = HYPEREVM_TOKEN_ADDRESSES.HWHYPE
+const HWHYPE_VAULT = HYPEREVM_TOKEN_ADDRESSES.HWHYPE;
 
 ATokenProcessor.bind({
   address: "0x98C23E9d8f34FEFb1B7BD6a91B7FF122F4e16F5c", // aUSDC
 })
   .onEventInitialized(oneTimeHandler)
-  .onTimeInterval(recurrringHandler, 24 * 60, 999999);
+  .onTimeInterval(recurrringHandler, 4 * 60, 999999);
 
 async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
-  ctx.eventLogger.emit("update_log", {
-    message: "initial",
-  });
+  await logPoints(ctx);
 }
 
 async function recurrringHandler(block: RichBlock, ctx: EthContext) {
-  const pointsBreakdown = await fetchHyperfolioPoints(HWHYPE_VAULT);
+  await logPoints(ctx);
+}
 
-  pointsBreakdown.points.forEach((point) => {
-    if (point.balance === "0") {
+async function logPoints(ctx: EthContext) {
+  const points = await Promise.all([
+    fetchFelixPoints(HWHYPE_VAULT),
+    fetchHyperlendPoints(HWHYPE_VAULT),
+  ]);
+
+  points.forEach((point) => {
+    if (point.points === 0) {
       return;
     }
     ctx.eventLogger.emit("hyperfolio_points", {
       name: point.name.toLowerCase(),
       // symbol: point.symbol,
-      balance: point.balance,
+      balance: point.points,
     });
-  })
+  });
 }
