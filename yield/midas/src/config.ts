@@ -29,4 +29,13 @@ export const configs: Record<Id, VaultConfig> = {
     oracleDecimals: 8,
     startBlock: 12423459,
   },
+  hyperbeat_wvlp_999: {
+    network: EthChainId.HYPER_EVM,
+    vaultName: "HyperBeat wVLP",
+    vaultAddress: "0xD66d69c288d9a6FD735d7bE8b2e389970fC4fD42",
+    vaultDecimals: 18,
+    oracleAddress: "0xA9fFe62E785324cb39cB5E2B3Ef713674391d31F",
+    oracleDecimals: 8,
+    startBlock: 10921614,
+  },
 };

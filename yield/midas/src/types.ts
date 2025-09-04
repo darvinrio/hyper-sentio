@@ -13,4 +13,5 @@ export interface VaultConfig {
 export type Id =
   | "hyperbeat_dnhype_999"
   | "hyperbeat_usdt_999"
-  | "hyperbeat_dnpump_999";
+  | "hyperbeat_dnpump_999"
+  | "hyperbeat_wvlp_999";
