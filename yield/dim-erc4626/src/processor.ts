@@ -32,16 +32,16 @@ StakingVaultProcessor.bind({
       .div(shares.scaleDown(config.underlying.decimals));
     await logRate(ctx, "Deposit", rate);
   })
-  .onEventWithdraw_address_address_address_uint256_uint256(
-    async (event, ctx) => {
-      const { assets, shares } = event.args;
-      // swapped assets and shares in withdraw event (bad logging)
-      const rate = shares
-        .scaleDown(config.underlying.decimals)
-        .div(assets.scaleDown(config.underlying.decimals));
-      await logRate(ctx, "Withdraw", rate);
-    },
-  )
+  // .onEventWithdraw_address_address_address_uint256_uint256(
+  //   async (event, ctx) => {
+  //     const { assets, shares } = event.args;
+  //     // swapped assets and shares in withdraw event (bad logging)
+  //     const rate = shares
+  //       .scaleDown(config.underlying.decimals)
+  //       .div(assets.scaleDown(config.underlying.decimals));
+  //     await logRate(ctx, "Withdraw", rate);
+  //   },
+  // )
   .onTimeInterval(
     async (_, ctx) => {
       await logRate(ctx, "TimeInterval");
