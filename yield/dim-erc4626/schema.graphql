@@ -1,0 +1,5 @@
+type Rate @entity {
+  id: ID!
+  timestamp: BigInt!
+  rate: BigDecimal!
+}
