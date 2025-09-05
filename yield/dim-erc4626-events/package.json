@@ -1,6 +1,6 @@
 {
   "private": true,
-  "name": "dim-erc4626",
+  "name": "dim-erc4626-events",
   "version": "1.0.0",
   "type": "module",
   "scripts": {
