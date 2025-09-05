@@ -3,6 +3,7 @@ import { PendleConfig } from "./types.js";
 
 export type Id =
   | "pendle_hwhlp_20260925_1"
+  | "pendle_hwhlp_20251218_1"
   | "pendle_hwhlp_20261218_999"
   | "pendle_hwhype_20251218_999"
   | "pendle_khype_20251113_999";
@@ -31,6 +32,30 @@ export const pendleConfigs: Record<Id, PendleConfig> = {
       startBlock: 22981722,
     },
     minApiTimestamp: 1753254000n,
+  },
+  pendle_hwhlp_20251218_1:{
+    network: EthChainId.ETHEREUM,
+    SY: "0x86F6817C22a14393550B135710eA58F311E457Ed",
+    PT: "0x8d8b981E034B188c754EB5B4b592cedCe7Ad8ab5",
+    LP: "0xE5C04b27476a71803fed99A0914a2fc5C37e4cf6",
+    YT: "0x07f455484aaE91A490E8a37da281e10ce9f46bbC",
+    UNDERLYING: "0x9FD7466f987Fd4C45a5BBDe22ED8aba5BC8D72d1",
+    startBlock: 23291050,
+    expiry: 1766016000 * 1000,
+    symbol: "hwHLP 18 Dec 2025",
+    decimals: 6,
+    underlyingSymbol: "hwHLP",
+    // penpie: {
+    //   proxy: "0x6E799758CEE75DAe3d84e09D40dc416eCf713652",
+    //   receiptToken: "0x47b0Dc8Cf6d9E6076Adf56c23BC07526Dca50e23",
+    //   startBlock: 22981908,
+    // },
+    // equilibria: {
+    //   proxy: "0x64627901dAdb46eD7f275fD4FC87d086cfF1e6E3",
+    //   rewardPool: "0xE7B6845f266810b2D6AeD0d0091aC80dd053DB65",
+    //   startBlock: 22981722,
+    // },
+    minApiTimestamp: 1754400000n,
   },
   pendle_hwhlp_20261218_999: {
     network: EthChainId.HYPER_EVM,
