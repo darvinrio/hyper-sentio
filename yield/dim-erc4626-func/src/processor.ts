@@ -1,47 +1,43 @@
 import { configs, MULTICALL } from "./config.js";
 import { deploymentID } from "./deployment.js";
-import {
-  StakingVaultContext,
-  StakingVaultProcessor,
-} from "./types/eth/stakingvault.js";
 import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
 import { getAPR } from "@swell-network/swentio-utils/dist/apr/apr.js";
 import { bigD2Num } from "@swell-network/swentio-utils/dist/apr/utils.js";
 import { AprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
 import { sumAprOutputArray } from "@swell-network/swentio-utils/dist/apr/sum.js";
 import { BigDecimal } from "@sentio/sdk";
-import { Rate } from "./schema/schema.js";
-import { HyDriveLstState } from "./types.js";
 import {
   getMultiCallContractOnContext,
   Multicall3,
 } from "./types/eth/multicall.js";
+import { ERC4626Context, ERC4626Processor } from "./types/eth/erc4626.js";
+import { ERC4626State } from "./types.js";
 
 const config = configs[deploymentID];
 const vaultType = "ERC4626";
 
-StakingVaultProcessor.bind({
+ERC4626Processor.bind({
   address: config.vault,
   startBlock: config.startBlock,
   network: config.network,
 })
-  .onEventDeposit_address_address_uint256_uint256(async (event, ctx) => {
+  .onEventDeposit(async (event, ctx) => {
     const { assets, shares } = event.args;
     const rate = assets
       .scaleDown(config.underlying.decimals)
       .div(shares.scaleDown(config.underlying.decimals));
     await logRate(ctx, "Deposit", rate);
   })
-  // .onEventWithdraw_address_address_address_uint256_uint256(
-  //   async (event, ctx) => {
-  //     const { assets, shares } = event.args;
-  //     // swapped assets and shares in withdraw event (bad logging)
-  //     const rate = shares
-  //       .scaleDown(config.underlying.decimals)
-  //       .div(assets.scaleDown(config.underlying.decimals));
-  //     await logRate(ctx, "Withdraw", rate);
-  //   },
-  // )
+  .onEventWithdraw(
+    async (event, ctx) => {
+      const { assets, shares } = event.args;
+      // swapped assets and shares in withdraw event (bad logging)
+      const rate = assets
+        .scaleDown(config.underlying.decimals)
+        .div(shares.scaleDown(config.underlying.decimals));
+      await logRate(ctx, "Withdraw", rate);
+    },
+  )
   .onTimeInterval(
     async (_, ctx) => {
       await logRate(ctx, "TimeInterval");
@@ -51,7 +47,7 @@ StakingVaultProcessor.bind({
   );
 
 async function logRate(
-  ctx: StakingVaultContext,
+  ctx: ERC4626Context,
   triggerEvent: string,
   rateOverride?: BigDecimal,
 ) {
@@ -67,12 +63,12 @@ async function logRate(
 
   let rate: BigDecimal;
   let rateLastUpdatedAt: BigInt = now;
+  // use override rate if provided (from event), else fetch from chain
   if (rateOverride) {
     rate = rateOverride;
   } else {
-    const storedRate = await ctx.store.get(Rate, "latest");
-    rate = storedRate?.rate ?? BigDecimal(1);
-    rateLastUpdatedAt = storedRate?.timestamp ?? now;
+    const rateRaw = await ctx.contract.convertToAssets(10n ** BigInt(decimals));
+    rate = rateRaw.scaleDown(decimals);
   }
   const supply = supplyRaw.scaleDown(decimals);
   const usdSupply = supply.times(underlyingPrice);
@@ -117,15 +113,7 @@ async function logRate(
     aprTotal: JSON.stringify(aprTotal),
   });
 
-  const promises = [
-    ctx.store.upsert(
-      new Rate({
-        id: "latest",
-        timestamp: rateLastUpdatedAt.valueOf(),
-        rate: rate,
-      }),
-    ),
-  ];
+  const promises = [];
   if (config.whitelistedAddresses && config.whitelistedAddresses.length > 0) {
     promises.push(
       logBalances(
@@ -146,8 +134,8 @@ async function logRate(
 }
 
 async function logBalances(
-  ctx: StakingVaultContext,
-  state: HyDriveLstState,
+  ctx: ERC4626Context,
+  state: ERC4626State,
   triggerEvent: string,
 ): Promise<void> {
   const multiCall = getMultiCallContractOnContext(ctx, MULTICALL);

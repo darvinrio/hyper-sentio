@@ -17,5 +17,13 @@ export interface ERC4626Config {
   whitelistedAddresses?: string[];
 }
 
+export interface ERC4626State {
+  usdPrice: BigDecimal;
+  lastRate: BigDecimal;
+  rateLastUpdatedAt: BigInt;
+  aprSinceInception: BigDecimal;
+  aprBreakdown: AprOutput[];
+  aprTotal: TotalAprOutput;
+}
 
 export type Id = "harmonix_hahype_999";
