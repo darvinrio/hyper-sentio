@@ -28,16 +28,14 @@ ERC4626Processor.bind({
       .div(shares.scaleDown(config.underlying.decimals));
     await logRate(ctx, "Deposit", rate);
   })
-  .onEventWithdraw(
-    async (event, ctx) => {
-      const { assets, shares } = event.args;
-      // swapped assets and shares in withdraw event (bad logging)
-      const rate = assets
-        .scaleDown(config.underlying.decimals)
-        .div(shares.scaleDown(config.underlying.decimals));
-      await logRate(ctx, "Withdraw", rate);
-    },
-  )
+  .onEventWithdraw(async (event, ctx) => {
+    const { assets, shares } = event.args;
+    // swapped assets and shares in withdraw event (bad logging)
+    const rate = assets
+      .scaleDown(config.underlying.decimals)
+      .div(shares.scaleDown(config.underlying.decimals));
+    await logRate(ctx, "Withdraw", rate);
+  })
   .onTimeInterval(
     async (_, ctx) => {
       await logRate(ctx, "TimeInterval");

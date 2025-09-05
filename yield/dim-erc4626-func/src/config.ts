@@ -4,7 +4,7 @@ import { HYPER_EVM_TOKENS } from "@swell-network/swentio-utils/dist/shared/token
 
 export const MULTICALL = "0xcA11bde05977b3631167028862bE2a173976CA11";
 export const BATCH_SIZE = 256;
-const WHITELIST_ADDRESSES:string[] = [
+const WHITELIST_ADDRESSES: string[] = [
   "0x4DE03cA1F02591B717495cfA19913aD56a2f5858", // hwHYPE
   "0x5064D3E2906317905f1d59663D5Fa257c15a704a", // hbUSDT
   "0xd317d8bf73fcb1758baa772819163b452d6e2b01", // hbUSDT
