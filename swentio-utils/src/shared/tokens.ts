@@ -13,7 +13,8 @@ export type MainnetTokens =
   | "ENA"
   | "HWHLP"
   | "USDT"
-  | "USDC";
+  | "USDC"
+  | "PT_HWHLP_25_SEP_2025_1";
 export const MAINNET_TOKENS: Record<MainnetTokens, Token> = {
   WETH: new Token(1, MAINNET_TOKEN_ADDRESSES.WETH, 18, "WETH"),
   SWELL: new Token(1, MAINNET_TOKEN_ADDRESSES.SWELL, 18, "SWELL"),
@@ -22,6 +23,12 @@ export const MAINNET_TOKENS: Record<MainnetTokens, Token> = {
   HWHLP: new Token(1, MAINNET_TOKEN_ADDRESSES.HWHLP, 6, "hwHLP"),
   USDT: new Token(1, MAINNET_TOKEN_ADDRESSES.USDT, 6, "USDT"),
   USDC: new Token(1, MAINNET_TOKEN_ADDRESSES.USDC, 6, "USDC"),
+  PT_HWHLP_25_SEP_2025_1: new Token(
+    1,
+    PENDLE_PTS.HWHLP_25_SEP_2025_1,
+    6,
+    "PT-HWHLP",
+  ),
 };
 
 export type HyperEvmTokens =
@@ -38,7 +45,12 @@ export type HyperEvmTokens =
   | "BEHYPE"
   | "WSTHYPE"
   | "USH"
-  | "HWHLP_25_SEP_2025";
+  | "PT_HWHLP_18_DEC_2025_999"
+  | "PT_HWHYPE_18_DEC_2025_999"
+  | "PEG"
+  | "KHYPE_AMM_LP"
+  | "WSTHYPE_AMM_LP"
+  | "PT_KHYPE_13_NOV_2025_999";
 export const HYPER_EVM_TOKENS: Record<HyperEvmTokens, Token> = {
   USDE: new Token(999, HYPEREVM_TOKEN_ADDRESSES.USDE, 18, "USDe"),
   USDT0: new Token(999, HYPEREVM_TOKEN_ADDRESSES.USDT0, 6, "USDT0"),
@@ -53,11 +65,36 @@ export const HYPER_EVM_TOKENS: Record<HyperEvmTokens, Token> = {
   BEHYPE: new Token(999, HYPEREVM_TOKEN_ADDRESSES.BEHYPE, 18, "beHYPE"),
   HBHYPE: new Token(999, HYPEREVM_TOKEN_ADDRESSES.HBHYPE, 18, "hbHYPE"),
   USH: new Token(999, HYPEREVM_TOKEN_ADDRESSES.USH, 18, "USH"),
-  HWHLP_25_SEP_2025: new Token(
+  PEG: new Token(999, HYPEREVM_TOKEN_ADDRESSES.PEG, 18, "PEG"),
+  KHYPE_AMM_LP: new Token(
     999,
-    PENDLE_PTS.HWHLP_25_SEP_2025,
+    HYPEREVM_TOKEN_ADDRESSES.KHYPE_AMM_LP,
+    18,
+    "KHYPE_AMM_LP",
+  ),
+  WSTHYPE_AMM_LP: new Token(
+    999,
+    HYPEREVM_TOKEN_ADDRESSES.WSTHYPE_AMM_LP,
+    18,
+    "WSTHYPE_AMM_LP",
+  ),
+  PT_HWHLP_18_DEC_2025_999: new Token(
+    999,
+    PENDLE_PTS.HWHLP_18_DEC_2025_999,
     6,
     "PT-HWHLP",
+  ),
+  PT_HWHYPE_18_DEC_2025_999: new Token(
+    999,
+    PENDLE_PTS.HWHYPE_18_DEC_2025_999,
+    18,
+    "PT-hwHYPE",
+  ),
+  PT_KHYPE_13_NOV_2025_999: new Token(
+    999,
+    PENDLE_PTS.KHYPE_13_NOV_2025_999,
+    18,
+    "PT-kHYPE",
   ),
 };
 

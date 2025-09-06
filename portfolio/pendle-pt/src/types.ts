@@ -2,7 +2,10 @@ import { BigDecimal } from "@sentio/sdk";
 import { PendleConfig } from "@swell-network/swentio-utils/dist/pendle/types.js";
 import { PointInfo } from "@swell-network/swentio-utils/dist/shared/types.js";
 
-export type Id = "pendlept_hwhlp_20261218_999" | "pendlept_hwhlp_20260925_1";
+export type Id =
+  | "pendlept_hwhlp_20261218_999"
+  | "pendlept_hwhlp_20260925_1"
+  | "pendlept_hwhype_20261218_999";
 
 export interface PendlePTConfig {
   config: PendleConfig;

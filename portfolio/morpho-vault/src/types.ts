@@ -6,6 +6,7 @@ import { BytesLike } from "ethers";
 
 export type Id =
   | "felix_vault_usdhl_999"
+  | "felix_vault_usdt0_999"
   | "hystable_vault_usdt0_999"
   | "hystable_vault_usde_999"
   | "hystable_vault_ush_999";
@@ -19,6 +20,11 @@ export interface ERCConfig {
   morphoBlueAddress: string;
   marketId: BytesLike;
   supplyToken: Token;
+  gauge?: {
+    address: string;
+    startBlock: number;
+    rewardTokens: Token[];
+  };
 }
 
 // ERC20 State

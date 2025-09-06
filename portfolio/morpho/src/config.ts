@@ -30,6 +30,29 @@ export const configs: Record<Id, MorphoConfig> = {
       ],
     },
   },
+  felix_hwhlp_usdt0_999: {
+    // https://purrsec.com/tx/0x3e670edf054ed72e30b1df8e488d3298763300800b1de6b0a8c481d5537096b7
+    network: EthChainId.HYPER_EVM,
+    vault: "0x68e37dE8d93d3496ae143F2E900490f6280C57cD",
+    startBlock: 8553619,
+    marketId:
+      "0x86d7bc359391486de8cd1204da45c53d6ada60ab9764450dc691e1775b2e8d69",
+    collateral: {
+      token: HYPER_EVM_TOKENS.HWHLP,
+      points: [HWHLP_INVARIANT, HWHLP_CAMPAIGN()],
+    },
+    supply: {
+      token: HYPER_EVM_TOKENS.USDT0,
+      points: [],
+    },
+    loan: {
+      token: HYPER_EVM_TOKENS.USDT0,
+      points: [
+        HWHLP_CAMPAIGN(),
+        HWHLP_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 1.5 }),
+      ],
+    },
+  },
   hystable_hwhlp_usdt0_999: {
     // creation tx: https://purrsec.com/tx/0xea5db23f66bfc2769a649ee079cca55b42852e08c820117755922e9643e44ad4
     network: EthChainId.HYPER_EVM,

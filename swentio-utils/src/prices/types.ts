@@ -7,4 +7,5 @@ export interface TokenOracleStrategy {
   canHandle(token: string): boolean;
   getEthExchangeRate(ctx: EthContext, token: string): Promise<BigDecimal>;
   getUsdExchangeRate(ctx: EthContext, token: string): Promise<BigDecimal>;
+  getHypeExchangeRate?(ctx: EthContext, token: string): Promise<BigDecimal>;
 }

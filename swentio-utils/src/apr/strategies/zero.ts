@@ -48,6 +48,7 @@ export class ZEROAprStrategy implements TokenAPRStrategy {
     // Governance tokens
     SWELLCHAIN_TOKEN_ADDRESSES.SWELL,
     MAINNET_TOKEN_ADDRESSES.SWELL,
+    HYPEREVM_TOKEN_ADDRESSES.PEG,
   ];
 
   canHandle(token: string): boolean {

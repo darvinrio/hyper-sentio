@@ -13,6 +13,9 @@ import { AprMetaDataId } from "@swell-network/swentio-utils/dist/apr/metadata.js
 import { bigD2Num } from "@swell-network/swentio-utils/dist/apr/utils.js";
 import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
 import { sumAprOutputArray } from "@swell-network/swentio-utils/dist/apr/sum.js";
+import { PositionType } from "./schema/schema.js";
+import { getAPR } from "@swell-network/swentio-utils/dist/apr/apr.js";
+import { getGaugeV2ContractOnContext } from "./types/eth/gaugev2.js";
 
 const config = configs[deploymentID];
 
@@ -25,9 +28,10 @@ export async function getProtocolState(
   const loanDecimals = config.supplyToken.decimals;
 
   const morphoBlue = getMorphoContractOnContext(ctx, morphoBlueAddress);
-  const [marketParams, marketState] = await Promise.all([
+  const [marketParams, marketState, underlyingPrice] = await Promise.all([
     morphoBlue.idToMarketParams(marketId),
     morphoBlue.market(marketId),
+    getUsdExchangeRate(ctx, config.supplyToken),
   ]);
   const [
     { loanToken, collateralToken, oracle, irm, lltv },
@@ -87,12 +91,13 @@ export async function getProtocolState(
   ).scaleDown(config.decimals);
   const newRatio = supplyBalance.div(vaultSupply);
 
+  const supplyBalanceUsd = supplyBalance.times(underlyingPrice);
   const supplyBreakdown: BalanceOutput[] = [
     {
       token: config.supplyToken.address,
       symbol: config.supplyToken.symbol ?? "",
       native: supplyBalance,
-      usd: supplyBalance,
+      usd: supplyBalanceUsd,
     },
   ];
 
@@ -106,7 +111,7 @@ export async function getProtocolState(
   const tokenApr: SingleAprOutput = {
     aprType: "SINGLE",
     aprMetadata: config.supplyToken.symbol!,
-    apr: bigD2Num(await getUsdExchangeRate(ctx, config.supplyToken)),
+    apr: bigD2Num(await getAPR(ctx, config.supplyToken)),
   };
   const aprs = [supplyAprOutput, tokenApr].filter((item) => item.apr !== 0);
   const totalApr = sumAprOutputArray(aprs);
@@ -114,6 +119,7 @@ export async function getProtocolState(
   ctx.eventLogger.emit("protocol_state", {
     triggerEvent,
     // protocol status
+    sub_protocol_id: PositionType.LP,
     supply: supplyBalance,
     supplyBreakdown: JSON.stringify(supplyBreakdown),
     exchangeRate: newRatio,
@@ -121,8 +127,88 @@ export async function getProtocolState(
     aprTotal: JSON.stringify(totalApr),
     aprBreakdown: JSON.stringify(aprs),
     // earnAPI
-    supplyUsd: supplyBalance,
+    supplyUsd: supplyBalanceUsd,
   });
+
+  // Gauge
+  if (config.gauge && ctx.blockNumber >= config.gauge.startBlock) {
+    const gaugeBalanceRaw = await getERC20ContractOnContext(
+      ctx,
+      config.tokenAddress,
+    ).balanceOf(config.gauge.address);
+    const gaugeBalance = gaugeBalanceRaw.scaleDown(config.decimals);
+    const gaugeBalanceUsd = gaugeBalance.times(underlyingPrice);
+    const gaugeSupplyBreakdown: BalanceOutput[] = [
+      {
+        token: config.supplyToken.address,
+        symbol: config.supplyToken.symbol ?? "",
+        native: gaugeBalance,
+        usd: gaugeBalanceUsd,
+      },
+    ];
+
+    const aprPromises = config.gauge.rewardTokens.map(
+      async (reward) =>
+        await getGaugeV2ContractOnContext(ctx, config.gauge!.address)
+          .rewardRate(reward.address)
+          .then((rewardRateRaw) => {
+            return rewardRateRaw.scaleDown(18);
+          }),
+    );
+    const pricePromises = config.gauge.rewardTokens.map(
+      async (reward) => await getUsdExchangeRate(ctx, reward),
+    );
+    const [rewardRates, rewardPrices] = await Promise.all([
+      Promise.all(aprPromises),
+      Promise.all(pricePromises),
+    ]);
+    const rewardAprs = rewardRates.map((rate, i) => {
+      if (gaugeBalance.eq(0)) {
+        return {
+          aprType: "SINGLE" as const,
+          aprMetadata: config.gauge!.rewardTokens[i].symbol ?? "",
+          apr: 0,
+        };
+      }
+      const yearlyRewards = rate.times(60 * 60 * 24 * 365);
+      const rewardUsd = yearlyRewards.times(rewardPrices[i]);
+      const apr = rewardUsd.div(gaugeBalanceUsd).times(100);
+
+      ctx.eventLogger.emit("apr_debug_log", {
+        triggerEvent,
+        sub_protocol_id: PositionType.GAUGE,
+        aprMetadata: config.gauge!.rewardTokens[i].symbol ?? "",
+        apr: bigD2Num(apr),
+        rewardPrice: rewardPrices[i],
+        rewardRate: bigD2Num(rate),
+        rewardUsd: bigD2Num(rewardUsd),
+        gaugeBalanceUsd: bigD2Num(gaugeBalanceUsd),
+      });
+
+      return {
+        aprType: "SINGLE" as const,
+        aprMetadata: config.gauge!.rewardTokens[i].symbol ?? "",
+        apr: bigD2Num(apr),
+      };
+    });
+
+    const gaugeAprs = [...aprs, ...rewardAprs].filter((item) => item.apr !== 0);
+    const gaugeTotalApr = sumAprOutputArray(gaugeAprs);
+
+    ctx.eventLogger.emit("protocol_state", {
+      triggerEvent,
+      // protocol status
+      sub_protocol_id: PositionType.GAUGE,
+      supply: gaugeBalance,
+      supplyBreakdown: JSON.stringify(gaugeSupplyBreakdown),
+      exchangeRate: newRatio,
+      rateLastUpdatedAt: BigInt(currentTimestamp),
+      aprTotal: JSON.stringify(gaugeTotalApr),
+      aprBreakdown: JSON.stringify(gaugeAprs),
+      // earnAPI
+      supplyUsd: gaugeBalanceUsd,
+    });
+  }
 
   const protocolState = {
     supply: vaultSupply,

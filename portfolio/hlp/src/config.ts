@@ -85,6 +85,10 @@ export const configs: Record<Id, VaultConfig> = {
       startDate: "2025-08-05",
       initialRate: BigDecimal(1),
     },
+    atomicWithdrawal: {
+      queue: "0x61654297822Ef2cFe76a39ae7f42c68755006055",
+      solver: "0xd1B4535Fe895Cc7398f21b75950f8a17dfc253af",
+    },
     points: [
       HWHYPE_INVARIANT,
       HWHYPE_CAMPAIGN({ startTimestamp: 1754895600000n }),

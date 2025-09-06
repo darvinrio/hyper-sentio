@@ -1,5 +1,7 @@
 type MarketDataPoint @entity {
   id: ID! # Hour
+  market: String!
+  hour: BigInt!
   maxApy: Float!
   baseApy: Float!
   underlyingApy: Float!

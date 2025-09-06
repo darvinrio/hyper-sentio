@@ -19,6 +19,21 @@ export const configs: Record<Id, ERCConfig> = {
       HWHLP_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 1.5 }),
     ],
   },
+  felix_vault_usdt0_999: {
+    network: EthChainId.HYPER_EVM,
+    decimals: 18,
+    tokenAddress: "0x9896a8605763106e57A51aa0a97Fe8099E806bb3",
+    startBlock: 8554473,
+    morphoBlueAddress: "0x68e37dE8d93d3496ae143F2E900490f6280C57cD",
+    marketId:
+      "0x86d7bc359391486de8cd1204da45c53d6ada60ab9764450dc691e1775b2e8d69",
+    supplyToken: HYPER_EVM_TOKENS.USDT0,
+    // points: [],
+    points: [
+      HWHLP_CAMPAIGN(),
+      HWHLP_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 1.5 }),
+    ],
+  },
   hystable_vault_usdt0_999: {
     network: EthChainId.HYPER_EVM,
     decimals: 18,
@@ -58,6 +73,11 @@ export const configs: Record<Id, ERCConfig> = {
     marketId:
       "0x2ebb6012132e0d5e5999072da8ee3df47f50347605b16bd86410312f66e522e2",
     supplyToken: HYPER_EVM_TOKENS.USH,
+    gauge: {
+      address: "0x22fC0C3B9c8305c4E82591858e170376A81e870C",
+      startBlock: 9807797,
+      rewardTokens: [HYPER_EVM_TOKENS.PEG],
+    },
     // points: [],
     points: [
       HWHLP_CAMPAIGN(),

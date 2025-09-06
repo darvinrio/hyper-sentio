@@ -4,7 +4,7 @@ import { EthContext, isNullAddress } from "@sentio/sdk/eth";
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import { ERC20State } from "./types.js";
-import { Account } from "./schema/schema.js";
+import { Account, PositionType } from "./schema/schema.js";
 import { getProtocolState } from "./state.js";
 import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
 import { PointOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
@@ -20,14 +20,22 @@ ERC20Processor.bind({
   .onEventTransfer(async (event, ctx) => {
     const protocolState = await getProtocolState(ctx, "Transfer");
     const { from, to, value } = event.args;
+    const promises = [];
     if (from === to) {
-      await processTransfer(ctx, protocolState, from);
+      processTransfer(ctx, protocolState, from, PositionType.LP);
       return;
     }
-    await Promise.all([
-      processTransfer(ctx, protocolState, from),
-      processTransfer(ctx, protocolState, to),
-    ]);
+    if ([to, from].includes(config.gauge?.address ?? "")) {
+      const addy = to === config.gauge?.address ? from : to;
+      promises.push(processTransfer(ctx, protocolState, addy, PositionType.LP));
+      promises.push(
+        processTransfer(ctx, protocolState, addy, PositionType.GAUGE),
+      );
+    } else {
+      promises.push(processTransfer(ctx, protocolState, from, PositionType.LP));
+      promises.push(processTransfer(ctx, protocolState, to, PositionType.LP));
+    }
+    await Promise.all(promises);
   })
   .onTimeInterval(
     async (_, ctx) => {
@@ -45,6 +53,8 @@ async function updateAllAccounts(ctx: EthContext, triggerEvent: string) {
   accounts.map(async (account) => {
     const newAccount = new Account({
       id: account.id,
+      address: account.address,
+      type: account.type,
       updatedAt: BigInt(ctx.timestamp.getTime()),
       balance: account.balance,
     });
@@ -60,24 +70,34 @@ async function processTransfer(
   ctx: EthContext,
   protocolState: ERC20State,
   address: string,
+  positionType: PositionType,
 ) {
-  if (isNullAddress(address)) {
+  if (isProtocolAddress(address)) {
     return;
   }
-  let account = await ctx.store.get(Account, address);
+  const id = address + "_" + positionType;
+  let account = await ctx.store.get(Account, id);
   if (!account) {
     account = new Account({
-      id: address,
+      id: id,
+      address: address,
+      type: positionType,
       updatedAt: BigInt(ctx.timestamp.getTime()),
       balance: 0n,
     });
   }
+  const tokenAddress =
+    config.gauge && positionType === PositionType.GAUGE
+      ? config.gauge.address
+      : config.tokenAddress;
   const newBalance = await getERC20ContractOnContext(
     ctx,
-    config.tokenAddress,
+    tokenAddress,
   ).balanceOf(address);
   const newAccount = new Account({
     id: account.id,
+    address: account.address,
+    type: account.type,
     updatedAt: BigInt(ctx.timestamp.getTime()),
     balance: newBalance,
   });
@@ -151,7 +171,9 @@ async function processAccount(
   const newBalanceUSD = newBalance.times(protocolState.usdPrice);
 
   ctx.eventLogger.emit("account_snapshot", {
-    account: oldAccount.id,
+    id: oldAccount.id as string,
+    account: oldAccount.address,
+    sub_protocol_id: oldAccount.type,
     triggerEvent,
     points: JSON.stringify(groupAndSumPoints(points)),
     pointsBreakDown: JSON.stringify(points),
@@ -162,4 +184,8 @@ async function processAccount(
     balanceHours,
     newBalanceUSD,
   });
+}
+
+function isProtocolAddress(address: string): boolean {
+  return isNullAddress(address) || address === config.gauge?.address;
 }
