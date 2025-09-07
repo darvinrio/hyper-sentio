@@ -16,7 +16,6 @@ import {
   MorphoProcessor,
 } from "./types/eth/morpho.js";
 import { BigDecimal, LogLevel } from "@sentio/sdk";
-import { MarketParamsStructOutput } from "./types/eth/adaptivecurveirm.js";
 import { wTaylorCompounded } from "./morphoUtils.js";
 import { MetaMorphoFactoryProcessor } from "./types/eth/metamorphofactory.js";
 import { MorphoState } from "./schema/schema.js";
@@ -27,6 +26,7 @@ import {
 
 const config = configs[deploymentID];
 const assets = config.whitelistedAssets.map((asset) => asset.address);
+const vaults: Record<string, MetaVault> = {};
 
 MorphoProcessor.bind({
   address: config.morphoBlue,
@@ -38,39 +38,39 @@ MorphoProcessor.bind({
   await logMarketRates(ctx, event.name, marketId, borrowRate);
 });
 
-// const metaMorphoTemplate =
-//   new MetaMorphoProcessorTemplate().onEventAccrueInterest(
-//     async (event, ctx) => {
-//       const metaVault = vaults[event.address];
-//       await logVaultRates(ctx, event.name, metaVault);
-//     },
-//   );
+const metaMorphoTemplate =
+  new MetaMorphoProcessorTemplate().onEventAccrueInterest(
+    async (event, ctx) => {
+      const metaVault = vaults[event.address];
+      await logVaultRates(ctx, event.name, metaVault);
+    },
+  );
 
-// MetaMorphoFactoryProcessor.bind({
-//   address: config.metaMorphoFactory,
-//   network: config.network,
-//   startBlock: config.startBlock,
-// }).onEventCreateMetaMorpho(async (event, ctx) => {
-//   const { metaMorpho, asset, name, symbol } = event.args;
-//   if (assets.includes(asset)) {
-//     vaults[metaMorpho] = {
-//       vault: metaMorpho,
-//       underlying: config.whitelistedAssets.find(
-//         (token) => token.address === asset,
-//       )!,
-//       startBlock: ctx.blockNumber,
-//       vaultName: name || symbol || "MetaMorpho Vault",
-//     };
+MetaMorphoFactoryProcessor.bind({
+  address: config.metaMorphoFactory,
+  network: config.network,
+  startBlock: config.startBlock,
+}).onEventCreateMetaMorpho(async (event, ctx) => {
+  const { metaMorpho, asset, name, symbol } = event.args;
+  if (assets.includes(asset)) {
+    vaults[metaMorpho] = {
+      vault: metaMorpho,
+      underlying: config.whitelistedAssets.find(
+        (token) => token.address === asset,
+      )!,
+      startBlock: ctx.blockNumber,
+      vaultName: name || symbol || "MetaMorpho Vault",
+    };
 
-//     metaMorphoTemplate.bind(
-//       {
-//         address: metaMorpho,
-//         startBlock: ctx.blockNumber,
-//       },
-//       ctx,
-//     );
-//   }
-// });
+    metaMorphoTemplate.bind(
+      {
+        address: metaMorpho,
+        startBlock: ctx.blockNumber,
+      },
+      ctx,
+    );
+  }
+});
 
 async function logMarketRates(
   ctx: EthContext,

@@ -26,15 +26,6 @@ export const configs: Record<Id, MorphoVaultConfig> = {
       HYPER_EVM_TOKENS.USDT0,
       HYPER_EVM_TOKENS.USDHL,
     ],
-    whitelistedVaults: [
-      {
-        // hyHYPE
-        vault: "0x2900ABd73631b2f60747e687095537B673c06A76",
-        vaultName: "feHYPE",
-        underlying: HYPER_EVM_TOKENS.WHYPE,
-        startBlock: 6271281,
-      },
-    ],
     whitelistedAddresses: WHITELIST_ADDRESSES,
   },
 };

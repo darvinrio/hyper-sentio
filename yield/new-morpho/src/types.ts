@@ -8,7 +8,7 @@ export interface MorphoVaultConfig {
   metaMorphoFactory: string;
   startBlock: number;
   whitelistedAssets: Token[];
-  whitelistedVaults: MetaVault[];
+  // whitelistedVaults: MetaVault[];
   whitelistedAddresses?: string[];
 }
 
