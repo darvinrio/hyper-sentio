@@ -28,63 +28,49 @@ import {
 const config = configs[deploymentID];
 const assets = config.whitelistedAssets.map((asset) => asset.address);
 
-const markets: Record<string, MarketParamsStructOutput> = {};
-const vaults: Record<string, MetaVault> = {};
-
 MorphoProcessor.bind({
   address: config.morphoBlue,
   network: config.network,
   startBlock: config.startBlock,
-})
-  .onEventCreateMarket(async (event, ctx) => {
-    const marketId = event.args.id;
-    const marketParams = event.args.marketParams;
-    if (assets.includes(marketParams.loanToken)) {
-      markets[marketId] = marketParams;
-    }
-  })
-  .onEventAccrueInterest(async (event, ctx) => {
-    const marketId = event.args.id;
-    const borrowRate = event.args.prevBorrowRate;
-    if (!markets.hasOwnProperty(marketId)) {
-      return;
-    }
-    await logMarketRates(ctx, event.name, marketId, borrowRate);
-  });
-
-const metaMorphoTemplate =
-  new MetaMorphoProcessorTemplate().onEventAccrueInterest(
-    async (event, ctx) => {
-      const metaVault = vaults[event.address];
-      await logVaultRates(ctx, event.name, metaVault);
-    },
-  );
-
-MetaMorphoFactoryProcessor.bind({
-  address: config.metaMorphoFactory,
-  network: config.network,
-  startBlock: config.startBlock,
-}).onEventCreateMetaMorpho(async (event, ctx) => {
-  const { metaMorpho, asset, name, symbol } = event.args;
-  if (assets.includes(asset)) {
-    vaults[metaMorpho] = {
-      vault: metaMorpho,
-      underlying: config.whitelistedAssets.find(
-        (token) => token.address === asset,
-      )!,
-      startBlock: ctx.blockNumber,
-      vaultName: name || symbol || "MetaMorpho Vault",
-    };
-
-    metaMorphoTemplate.bind(
-      {
-        address: metaMorpho,
-        startBlock: ctx.blockNumber,
-      },
-      ctx,
-    );
-  }
+}).onEventAccrueInterest(async (event, ctx) => {
+  const marketId = event.args.id;
+  const borrowRate = event.args.prevBorrowRate;
+  await logMarketRates(ctx, event.name, marketId, borrowRate);
 });
+
+// const metaMorphoTemplate =
+//   new MetaMorphoProcessorTemplate().onEventAccrueInterest(
+//     async (event, ctx) => {
+//       const metaVault = vaults[event.address];
+//       await logVaultRates(ctx, event.name, metaVault);
+//     },
+//   );
+
+// MetaMorphoFactoryProcessor.bind({
+//   address: config.metaMorphoFactory,
+//   network: config.network,
+//   startBlock: config.startBlock,
+// }).onEventCreateMetaMorpho(async (event, ctx) => {
+//   const { metaMorpho, asset, name, symbol } = event.args;
+//   if (assets.includes(asset)) {
+//     vaults[metaMorpho] = {
+//       vault: metaMorpho,
+//       underlying: config.whitelistedAssets.find(
+//         (token) => token.address === asset,
+//       )!,
+//       startBlock: ctx.blockNumber,
+//       vaultName: name || symbol || "MetaMorpho Vault",
+//     };
+
+//     metaMorphoTemplate.bind(
+//       {
+//         address: metaMorpho,
+//         startBlock: ctx.blockNumber,
+//       },
+//       ctx,
+//     );
+//   }
+// });
 
 async function logMarketRates(
   ctx: EthContext,
@@ -95,7 +81,10 @@ async function logMarketRates(
   const now = BigInt(ctx.timestamp.getTime() / 1000);
 
   const morphoBlueContract = getMorphoContractOnContext(ctx, config.morphoBlue);
-  const marketState = await morphoBlueContract.market(marketId);
+  const [marketState, marketParams] = await Promise.all([
+    morphoBlueContract.market(marketId),
+    morphoBlueContract.idToMarketParams(marketId),
+  ]);
   const {
     totalSupplyAssets,
     totalSupplyShares,
@@ -105,8 +94,9 @@ async function logMarketRates(
     fee,
   } = marketState;
 
+  const loanAssetAddress = marketParams.loanToken;
   const loanAsset = config.whitelistedAssets.find(
-    (asset) => asset.address === markets[marketId].loanToken,
+    (token) => token.address === loanAssetAddress,
   );
   if (!loanAsset) {
     return;
