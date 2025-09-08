@@ -99,21 +99,21 @@ export const configs: Record<Id, VeloConcentratedConfig> = {
     fee: FeeAmount.LOW,
     nftManager: "0xC8352A2EbA29F4d9BD4221c07D3461BaCc779088",
     nftChecker: "prjx",
-    // hwHYPE
+    // hwHYPE - 3x
     token0: {
       token: HYPER_EVM_TOKENS.HWHYPE,
       points: [
         HWHYPE_INVARIANT,
         HWHYPE_CAMPAIGN(),
-        HWHYPE_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 1.5 }),
+        HWHYPE_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 2 }),
       ],
     },
-    // kHYPE
+    // kHYPE - 3x
     token1: {
       token: HYPER_EVM_TOKENS.KHYPE,
       points: [
         HWHYPE_CAMPAIGN(),
-        HWHYPE_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 1.5 }),
+        HWHYPE_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 2 }),
       ],
     },
   },
