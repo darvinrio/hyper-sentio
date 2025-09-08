@@ -15,4 +15,4 @@ export interface VaultConfig {
   whitelistedAddresses?: string[];
 }
 
-export type Id = "pendlept_999";
+export type Id = "pendlept_v2_999";

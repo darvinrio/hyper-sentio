@@ -8,13 +8,25 @@ import {
 } from "./types/eth/pendlemarketv3.js";
 import { CommonDeployProcessor } from "./types/eth/commondeploy.js";
 import { getSYContract, getSYContractOnContext } from "./types/eth/sy.js";
+import { PendleMarketInfo } from "./schema/schema.js";
 
 const config = configs[deploymentID];
+const assets = config.whitelistedAssets.map((asset) => asset.address);
 
-function getMarketTemplate(expiry: bigint, underlying: string) {
-  return new PendleMarketV3ProcessorTemplate().onEventUpdateImpliedRate(
+const marketTemplate =
+  new PendleMarketV3ProcessorTemplate().onEventUpdateImpliedRate(
     async (event, ctx) => {
       const { timestamp, lnLastImpliedRate } = event.args;
+      const marketInfo = await ctx.store.get(PendleMarketInfo, ctx.address);
+      if (!marketInfo) {
+        console.warn(
+          `Market info not found for address ${ctx.address}, skipping event processing.`,
+        );
+        return;
+      }
+      const expiry = marketInfo.expiry;
+      const underlying = marketInfo.underlying;
+      // time to maturity in seconds
       const timeToMaturity = (
         BigInt(expiry) / 1000n -
         timestamp
@@ -34,7 +46,6 @@ function getMarketTemplate(expiry: bigint, underlying: string) {
       });
     },
   );
-}
 
 CommonDeployProcessor.bind({
   network: config.network,
@@ -47,8 +58,19 @@ CommonDeployProcessor.bind({
   const syContract = getSYContractOnContext(ctx, SY);
   const underlyingInfo = await syContract.assetInfo();
   const underlying = underlyingInfo.assetAddress;
-  const [expiry] = await Promise.all([marketContract.expiry()]);
-  getMarketTemplate(expiry, underlying).bind(
+  if (!assets.includes(underlying)) {
+    return;
+  }
+  const expiry = await marketContract.expiry();
+
+  const marketInfo = new PendleMarketInfo({
+    id: market,
+    expiry: expiry,
+    underlying: underlying,
+  });
+  await ctx.store.upsert(marketInfo);
+
+  marketTemplate.bind(
     {
       address: market,
       startBlock: ctx.blockNumber,

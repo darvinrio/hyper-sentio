@@ -12,7 +12,7 @@ const WHITELIST_ADDRESSES = [
 ];
 
 export const configs: Record<Id, VaultConfig> = {
-  pendlept_999: {
+  pendlept_v2_999: {
     network: EthChainId.HYPER_EVM,
     protocol: "PendlePT",
     factory: "0x44A2DdF5339FfdE8c23AF4099a64Def59b11b128",
