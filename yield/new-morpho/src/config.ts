@@ -11,7 +11,7 @@ const WHITELIST_ADDRESSES = [
 ];
 
 export const configs: Record<Id, MorphoVaultConfig> = {
-  felix_999: {
+  morpho_999: {
     network: EthChainId.HYPER_EVM,
     protocol: "Morpho",
     morphoBlue: "0x68e37dE8d93d3496ae143F2E900490f6280C57cD",
