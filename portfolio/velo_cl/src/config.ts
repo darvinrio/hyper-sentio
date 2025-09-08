@@ -4,6 +4,8 @@ import { FeeAmount } from "@uniswap/v3-sdk";
 import {
   HWHLP_CAMPAIGN,
   HWHLP_INVARIANT,
+  HWHYPE_CAMPAIGN,
+  HWHYPE_INVARIANT,
 } from "@swell-network/swentio-utils/dist/shared/points.js";
 import { HYPER_EVM_TOKENS } from "@swell-network/swentio-utils/dist/shared/tokens.js";
 import { isPrjxNFT } from "./prjx.js";
@@ -84,6 +86,34 @@ export const configs: Record<Id, VeloConcentratedConfig> = {
       points: [
         HWHLP_CAMPAIGN(),
         HWHLP_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 1.5 }),
+      ],
+    },
+  },
+  upheaval_hwhype_khype_500_999: {
+    network: EthChainId.HYPER_EVM,
+    poolAddress: "0xE3E99a283668812026C243FF42e624ef172E21a9",
+    startBlock: 13216798,
+    factory: "0x2566163ea012C9E67c1C7080e0a073f20B548030",
+    tickSpacing: 10n,
+    kittenFee: 500,
+    fee: FeeAmount.LOW,
+    nftManager: "0xC8352A2EbA29F4d9BD4221c07D3461BaCc779088",
+    nftChecker: "prjx",
+    // hwHYPE
+    token0: {
+      token: HYPER_EVM_TOKENS.HWHYPE,
+      points: [
+        HWHYPE_INVARIANT,
+        HWHYPE_CAMPAIGN(),
+        HWHYPE_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 1.5 }),
+      ],
+    },
+    // kHYPE
+    token1: {
+      token: HYPER_EVM_TOKENS.KHYPE,
+      points: [
+        HWHYPE_CAMPAIGN(),
+        HWHYPE_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 1.5 }),
       ],
     },
   },
