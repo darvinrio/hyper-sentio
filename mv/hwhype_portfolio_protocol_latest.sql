@@ -120,7 +120,7 @@ erc_data as (
         argMax(aprBreakdown, (block_number, log_index)) as apr_breakdown
     from `swell_network_pendleyt_hwhype_20261218_999.protocol_state`
     group by 1,2
-)
+),
 kitten_data as (
     select 
         'upheaval_hwhype_khype_500_999' as protocol_id,
