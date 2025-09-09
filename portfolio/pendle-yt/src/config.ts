@@ -17,7 +17,7 @@ export const configs: Record<Id, PendleYTConfig> = {
       HWHLP_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 3 }),
     ],
   },
-  pendleyt_hwhlp_20251218_1 : {
+  pendleyt_hwhlp_20251218_1: {
     config: pendleConfigs.pendle_hwhlp_20251218_1,
     // points are only defined for SY component
     points: [
