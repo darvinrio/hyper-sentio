@@ -8,3 +8,10 @@ type MorphoState @entity {
   loanToSharesRatio: BigDecimal!
   supplyToSharesRatio: BigDecimal!
 }
+
+type MetaVault @entity {
+  id: ID!
+  vault: String!
+  underlying: String!
+  vaultName: String!
+}
