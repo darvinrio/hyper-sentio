@@ -96,7 +96,7 @@ CommonDeployProcessor.bind({
   .onTimeInterval(async (_, ctx) => {
     const marketInfos = await ctx.store.list(PendleMarketInfo);
     const now = BigInt(ctx.timestamp.getTime()) / 1000n;
-    marketInfos.map(async (marketInfo) => {
+    const infoPromises = marketInfos.map(async (marketInfo) => {
       const expiry = marketInfo.expiry;
       const impliedRate = marketInfo.impliedRate;
       const underlying = marketInfo.underlying;
@@ -114,4 +114,5 @@ CommonDeployProcessor.bind({
         // last_swap_rate: undefined,
       });
     });
+    await Promise.all(infoPromises);
   });
