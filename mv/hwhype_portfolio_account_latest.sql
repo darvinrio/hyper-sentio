@@ -22,6 +22,11 @@ erc_data as (
         'pendleyt_hwhype_20261218_999' as protocol_id
     from `swell_network_pendleyt_hwhype_20261218_999.account_snapshot`
 ),
+kitten_data as (
+    select *,
+        'upheaval_hwhype_khype_500_999' as protocol_id
+    from `swell_network_upheaval_hwhype_khype_500_999.account_snapshot`
+),
 raw_data as (
     select 
         protocol_id,
