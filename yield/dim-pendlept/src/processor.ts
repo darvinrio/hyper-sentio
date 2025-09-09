@@ -9,6 +9,7 @@ import {
 import { CommonDeployProcessor } from "./types/eth/commondeploy.js";
 import { getSYContract, getSYContractOnContext } from "./types/eth/sy.js";
 import { PendleMarketInfo } from "./schema/schema.js";
+import { checksumAddress } from "viem";
 
 const config = configs[deploymentID];
 const assets = config.whitelistedAssets.map((asset) => asset.address);
@@ -17,7 +18,10 @@ const marketTemplate =
   new PendleMarketV3ProcessorTemplate().onEventUpdateImpliedRate(
     async (event, ctx) => {
       const { timestamp, lnLastImpliedRate } = event.args;
-      const marketInfo = await ctx.store.get(PendleMarketInfo, ctx.address);
+      const marketInfo = await ctx.store.get(
+        PendleMarketInfo,
+        checksumAddress(ctx.address as `0x${string}`),
+      );
       if (!marketInfo) {
         console.warn(
           `Market info not found for address ${ctx.address}, skipping event processing.`,
