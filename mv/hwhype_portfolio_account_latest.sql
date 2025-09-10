@@ -75,6 +75,20 @@ raw_data as (
         newBalanceBreakDown,
         arrayJoin(JSONExtractArrayRaw(points)) as points_flat
     from pendle_lp
+    union all
+    select 
+        protocol_id,
+        id as sub_protocol_id,
+        timestamp,
+        block_number,
+        log_index,
+        account,
+        points,
+        newBalanceUSD,
+        newBalance,
+        newBalanceBreakDown,
+        arrayJoin(JSONExtractArrayRaw(points)) as points_flat
+    from kitten_data
 ),
 point_wise_aggr as (
     select
