@@ -29,6 +29,15 @@ export const configs: Record<Id, VaultConfig> = {
     oracleDecimals: 8,
     startBlock: 11445176,
   },
+  hyperbeat_lsthype_999: {
+    network: EthChainId.HYPER_EVM,
+    vaultName: "HyperBeat lstHYPE",
+    vaultAddress: "0x81e064d0eB539de7c3170EDF38C1A42CBd752A76",
+    vaultDecimals: 18,
+    oracleAddress: "0x2b959a9Deb8e62FaaEA1b226F3bbcbcC0Af31560",
+    oracleDecimals: 8,
+    startBlock: 8115617,
+  },
   hyperbeat_dnpump_999: {
     network: EthChainId.HYPER_EVM,
     vaultName: "HyperBeat dnPUMP",
