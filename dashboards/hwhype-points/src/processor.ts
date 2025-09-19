@@ -4,6 +4,7 @@ import { HYPEREVM_TOKEN_ADDRESSES } from "@swell-network/swentio-utils/dist/shar
 import { fetchFelixPoints } from "./points/felix.js";
 import { fetchHyperlendPoints } from "./points/hyperlend.js";
 import { fetchHyperfolioPoints } from "./helpers/hyperfolio.js";
+import { fetchHypurrfiPoints } from "./points/hypurrfi.js";
 
 const HWHYPE_VAULT = HYPEREVM_TOKEN_ADDRESSES.HWHYPE;
 
@@ -32,6 +33,7 @@ async function logPoints(ctx: EthContext) {
   const points = await Promise.all([
     fetchFelixPoints(ctx, HWHYPE_VAULT),
     fetchHyperlendPoints(ctx, HWHYPE_VAULT),
+    fetchHypurrfiPoints(ctx, HWHYPE_VAULT),
   ]);
 
   points.forEach((point) => {
