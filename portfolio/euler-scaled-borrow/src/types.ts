@@ -16,6 +16,7 @@ export interface EulerBorrowConfig {
   vaultLens: string;
   accountLens: string;
   evc: string;
+  earnFactory: string;
 }
 
 // ERC20 State

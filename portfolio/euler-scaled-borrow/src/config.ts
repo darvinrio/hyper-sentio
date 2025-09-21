@@ -17,6 +17,7 @@ export const configs: Record<Id, EulerBorrowConfig> = {
     vaultLens: "0x079FA5cdE9c9647D26E79F3520Fbdf9dbCC0E45e",
     accountLens: "0x94B9D29721f0477402162C93d95B3b4e52425844",
     evc: "0x0C9a3dd6b8F28529d72d7f9cE918D493519EE383",
+    earnFactory: "0x59709B029B140C853FE28d277f83C3a65e308aF4",
     // points: [],
     points: [
       HWHLP_CAMPAIGN(),
@@ -36,6 +37,7 @@ export const configs: Record<Id, EulerBorrowConfig> = {
     vaultLens: "0x079FA5cdE9c9647D26E79F3520Fbdf9dbCC0E45e",
     accountLens: "0x94B9D29721f0477402162C93d95B3b4e52425844",
     evc: "0x0C9a3dd6b8F28529d72d7f9cE918D493519EE383",
+    earnFactory: "0x59709B029B140C853FE28d277f83C3a65e308aF4",
     // points: [],
     points: [
       HWHLP_CAMPAIGN(),
