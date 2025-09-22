@@ -19,6 +19,15 @@ type AccountSupply @entity {
   balance: BigInt!
 }
 
+type AccountEarnSupply @entity {
+  id: ID!
+  owner: String!
+  earnVault: String!
+  updatedAt: BigInt!
+  balance: BigInt!
+  ratio: BigDecimal!
+}
+
 type BorrowState @entity {
   id: ID!
   updatedAt: BigInt!

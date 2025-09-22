@@ -1,12 +1,13 @@
 import { EthContext, isNullAddress } from "@sentio/sdk/eth";
 import { ERC20State } from "./types.js";
 import { getOwner } from "./eulerUtils.js";
-import { AccountSupply } from "./schema/schema.js";
+import { AccountEarnSupply, AccountSupply } from "./schema/schema.js";
 import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import { processSupplyAccount } from "./supply.js";
 import { BigDecimal } from "@sentio/sdk";
+import { checksumAddress } from "viem";
 
 const config = configs[deploymentID];
 
@@ -18,49 +19,87 @@ export async function updateOneEarnSupply(
   if (isNullAddress(address)) {
     return;
   }
-  const earnVaultAddress = ctx.address;
+  const earnVaultAddress = checksumAddress(ctx.address as `0x${string}`);
   const id = `${address}_${earnVaultAddress}`;
-  let account = await ctx.store.get(AccountSupply, id);
+  let account = await ctx.store.get(AccountEarnSupply, id);
   if (!account) {
     const owner = await getOwner(ctx, address).catch(() => address);
-    account = new AccountSupply({
+    account = new AccountEarnSupply({
       id: id,
       owner: owner,
+      earnVault: earnVaultAddress,
       updatedAt: BigInt(ctx.timestamp.getTime()),
       balance: 0n,
+      ratio: BigDecimal(0),
     });
   }
   const newBalance = await getERC20ContractOnContext(
     ctx,
-    ctx.address,
+    earnVaultAddress,
   ).balanceOf(address);
   const shareRatio = await getEarnShareRatio(ctx);
-  const newBalanceScaled = BigInt(
-    newBalance
-      .scaleDown(config.debtUnderlying.decimals)
-      .times(shareRatio)
-      .times(10 ** config.debtUnderlying.decimals)
-      .toString(),
-  );
-  const newAccount = new AccountSupply({
+  const newAccount = new AccountEarnSupply({
     id: account.id,
     owner: account.owner,
+    earnVault: earnVaultAddress,
     updatedAt: BigInt(ctx.timestamp.getTime()),
-    balance: newBalanceScaled,
+    balance: newBalance,
+    ratio: shareRatio,
   });
   if (newAccount.balance === 0n) {
     await ctx.store.delete(AccountSupply, account.id as string);
   } else {
     await ctx.store.upsert(newAccount);
   }
+  const [supplyAccount, newSupplyAccount] = await convertToSupplyAccount([
+    account,
+    newAccount,
+  ]);
 
   await processSupplyAccount(
     ctx,
     protocolState,
-    account,
-    newAccount,
+    supplyAccount,
+    newSupplyAccount,
     "Transfer",
   );
+}
+
+export async function updateAllEarnSupply(
+  ctx: EthContext,
+  protocolState: ERC20State,
+  triggerEvent: string,
+) {
+  const accounts = await ctx.store.list(AccountEarnSupply);
+  let newAccounts: AccountEarnSupply[] = [];
+  let accountUpdatePromises: Promise<void>[] = [];
+  const shareRatio = await getEarnShareRatio(ctx);
+  accounts.map(async (account) => {
+    const newAccount = new AccountEarnSupply({
+      id: account.id,
+      owner: account.owner,
+      earnVault: account.earnVault,
+      updatedAt: BigInt(ctx.timestamp.getTime()),
+      balance: account.balance,
+      ratio: shareRatio,
+    });
+    newAccounts.push(newAccount);
+
+    const [supplyAccount, newSupplyAccount] = await convertToSupplyAccount([
+      account,
+      newAccount,
+    ]);
+    accountUpdatePromises.push(
+      processSupplyAccount(
+        ctx,
+        protocolState,
+        supplyAccount,
+        newSupplyAccount,
+        triggerEvent,
+      ),
+    );
+  });
+  await Promise.all([...accountUpdatePromises, ctx.store.upsert(newAccounts)]);
 }
 
 async function getEarnShareRatio(ctx: EthContext): Promise<BigDecimal> {
@@ -86,4 +125,28 @@ async function getEarnShareRatio(ctx: EthContext): Promise<BigDecimal> {
     shareRatio: shareRatio,
   });
   return shareRatio;
+}
+
+async function convertToSupplyAccount(
+  accounts: AccountEarnSupply[],
+): Promise<AccountSupply[]> {
+  const accountSupplys = accounts.map((a) => {
+    const balanceScaled = BigInt(
+      a.balance
+        .scaleDown(config.debtUnderlying.decimals)
+        .times(a.ratio)
+        .times(10 ** config.debtUnderlying.decimals)
+        .decimalPlaces(0, BigDecimal.ROUND_DOWN)
+        .toString(),
+    );
+
+    return new AccountSupply({
+      id: a.id,
+      owner: a.owner,
+      updatedAt: a.updatedAt,
+      balance: balanceScaled,
+    });
+  });
+
+  return accountSupplys;
 }
