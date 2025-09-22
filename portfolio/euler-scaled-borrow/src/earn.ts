@@ -47,7 +47,7 @@ export async function updateOneEarnSupply(
     ratio: shareRatio,
   });
   if (newAccount.balance === 0n) {
-    await ctx.store.delete(AccountSupply, account.id as string);
+    await ctx.store.delete(AccountEarnSupply, account.id as string);
   } else {
     await ctx.store.upsert(newAccount);
   }
@@ -70,7 +70,10 @@ export async function updateAllEarnSupply(
   protocolState: ERC20State,
   triggerEvent: string,
 ) {
-  const accounts = await ctx.store.list(AccountEarnSupply);
+  const earnVaultAddress = checksumAddress(ctx.address as `0x${string}`);
+  const accounts = await ctx.store.list(AccountEarnSupply, [
+    { field: "earnVault", op: "=", value: earnVaultAddress },
+  ]);
   let newAccounts: AccountEarnSupply[] = [];
   let accountUpdatePromises: Promise<void>[] = [];
   const shareRatio = await getEarnShareRatio(ctx);
@@ -103,10 +106,11 @@ export async function updateAllEarnSupply(
 }
 
 async function getEarnShareRatio(ctx: EthContext): Promise<BigDecimal> {
+  const earnVaultAddress = checksumAddress(ctx.address as `0x${string}`);
   const [vaultTotalSupplyRaw, vaultLendingRaw] = await Promise.all([
-    getERC20ContractOnContext(ctx, ctx.address).totalSupply(),
+    getERC20ContractOnContext(ctx, earnVaultAddress).totalSupply(),
     getERC20ContractOnContext(ctx, config.debtVaultAddress).balanceOf(
-      ctx.address,
+      earnVaultAddress,
     ),
   ]);
 

@@ -18,7 +18,7 @@ const eulerEarnActivatedTemplate = new EulerEarnProcessorTemplate()
     const { from, to, value } = event.args;
     if ([from, to].includes("0x0000000000000000000000000000000000000000")) {
       // mint or burn
-      await updateAllEarnSupply(ctx, protocolState, "MintOrBurn");
+      // await updateAllEarnSupply(ctx, protocolState, "MintOrBurn");
     }
     if (from === to) {
       await updateOneEarnSupply(ctx, protocolState, from);
@@ -29,14 +29,22 @@ const eulerEarnActivatedTemplate = new EulerEarnProcessorTemplate()
       updateOneEarnSupply(ctx, protocolState, to),
     ]);
   })
-  .onEventReallocateSupply(async (event, ctx) => {
-    const protocolState = await getProtocolState(ctx, "ReallocateSupply");
-    await updateAllEarnSupply(ctx, protocolState, "ReallocateSupply");
-  })
-  .onEventReallocateWithdraw(async (event, ctx) => {
-    const protocolState = await getProtocolState(ctx, "ReallocateWithdraw");
-    await updateAllEarnSupply(ctx, protocolState, "ReallocateWithdraw");
-  });
+  .onTimeInterval(
+    async (_, ctx) => {
+      const protocolState = await getProtocolState(ctx, "TimeInterval");
+      await updateAllEarnSupply(ctx, protocolState, "TimeInterval");
+    },
+    4 * 60,
+    4 * 60,
+  );
+// .onEventReallocateSupply(async (event, ctx) => {
+//   const protocolState = await getProtocolState(ctx, "ReallocateSupply");
+//   await updateAllEarnSupply(ctx, protocolState, "ReallocateSupply");
+// })
+// .onEventReallocateWithdraw(async (event, ctx) => {
+//   const protocolState = await getProtocolState(ctx, "ReallocateWithdraw");
+//   await updateAllEarnSupply(ctx, protocolState, "ReallocateWithdraw");
+// });
 
 // const eulerEarnDeactivatedTemplate =
 //   new EulerEarnProcessorTemplate().onEventSetSupplyQueue(async (event, ctx) => {
@@ -99,7 +107,6 @@ ERC20Processor.bind({
     async (_, ctx) => {
       const protocolState = await getProtocolState(ctx, "TimeInterval");
       await updateAllAccountsSupply(ctx, protocolState, "TimeInterval");
-      await updateAllEarnSupply(ctx, protocolState, "TimeInterval");
     },
     4 * 60,
     4 * 60,
