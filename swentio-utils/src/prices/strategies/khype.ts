@@ -7,7 +7,7 @@ import { getKHypeStakingAccountantContractOnContext } from "../../types/eth/khyp
 
 export class KHypeRateStrategy implements TokenOracleStrategy {
   name = () => {
-    return "stHype";
+    return "kHype";
   };
   supportedTokens = [HYPEREVM_TOKEN_ADDRESSES.KHYPE];
   canHandle(token: string): boolean {
