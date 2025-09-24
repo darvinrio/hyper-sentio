@@ -7,7 +7,7 @@ import { getFeedAggregatorPrice } from "../../prices/utils.js";
 
 // MIDAS vaults
 export class FeedAggregationStrategy implements TokenAPRStrategy {
-  private readonly supportedTokens = [HYPEREVM_TOKEN_ADDRESSES.liqHYPE];
+  private readonly supportedTokens = [HYPEREVM_TOKEN_ADDRESSES.LIQHYPE];
 
   canHandle(token: string): boolean {
     return this.supportedTokens.includes(token);

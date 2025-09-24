@@ -23,7 +23,7 @@ export class FeedAggregatorStrategy implements TokenOracleStrategy {
   };
   private readonly tokenToFeed = new Map<string, FeedMapping>([
     [
-      HYPEREVM_TOKEN_ADDRESSES.liqHYPE,
+      HYPEREVM_TOKEN_ADDRESSES.LIQHYPE,
       {
         oracle: "0x1CeaB703956e24b18a0AF6b272E0bF3F499aCa0F",
         denom: "HYPE",
