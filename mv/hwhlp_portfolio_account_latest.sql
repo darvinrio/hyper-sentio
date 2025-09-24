@@ -358,7 +358,7 @@ point_wise_aggr as (
             else 'wave' end
         else JSONExtractString(points_flat, 'pointId') end as point_id,
 
-        sum(JSONExtractFloat(points_flat, 'totalPointsEarned')) as points,
+        sum(toDecimal128(JSONExtractString(points_flat, 'totalPointsEarned'),18)) as points,
         argMax(newBalanceUSD, (block_number, log_index)) as latest_usd_balance,
         argMax(newBalanceBreakDown, (block_number, log_index)) as latest_balance_breakdown,
         argMax(newBalance, (block_number, log_index)) as latest_balance,
