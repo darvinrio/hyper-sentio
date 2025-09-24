@@ -54,7 +54,8 @@ export async function fetchHypurrfiPoints(
         timeout: 10000, // 10 second timeout
         headers: {
           accept: "application/json",
-          "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36",
+          "user-agent":
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36",
         },
       },
     );
@@ -71,14 +72,14 @@ export async function fetchHypurrfiPoints(
       targetAddress: address,
       error: JSON.stringify((error as Error).message),
     });
-    
+
     // Fallback to Hyperfolio API
     try {
       ctx.eventLogger.emit("fallback_attempt", {
         src: "hypurrfi_hyperfolio_fallback",
         address: address,
       });
-      
+
       return await fetchHypurrfiPointsFromHyperfolio(ctx, address);
     } catch (fallbackError) {
       ctx.eventLogger.emit("fetch_error", {
@@ -86,7 +87,7 @@ export async function fetchHypurrfiPoints(
         address: address,
         error: JSON.stringify((fallbackError as Error).message),
       });
-      
+
       // Return zero points instead of throwing to prevent processor crash
       return {
         name: "hypurrfi",
