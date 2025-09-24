@@ -35,6 +35,22 @@ competitors as (
     select 
         toStartOfInterval(timestamp, INTERVAL 4 HOUR) as date,
         6 as entries_in_day,
+        'hyperbeat_liqhype_999' as protocol_id,
+
+        argMax(lastRate, (block_number, log_index)) as last_exchange_rate,
+        argMax(usdSupply, (block_number, log_index)) as last_hyper_supply_usd,
+        -- argMax(lastApr, (block_number, log_index)) as last_annualized_apr,
+
+        last_exchange_rate as rate_close,
+        max(lastRate) as rate_high,
+        min(lastRate) as rate_low
+    from `swell_network_hyperbeat_liqhype_999.yieldAPR`
+    group by 1, 2, 3
+
+    union all
+    select 
+        toStartOfInterval(timestamp, INTERVAL 4 HOUR) as date,
+        6 as entries_in_day,
         'hyperbeat_usdc_999' as protocol_id,
 
         argMax(lastRate, (block_number, log_index)) as last_exchange_rate,
