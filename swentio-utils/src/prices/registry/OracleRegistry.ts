@@ -1,4 +1,5 @@
 import { BalancerRateOracleStrategy } from "../strategies/balancer.js";
+import { BeHypeRateStrategy } from "../strategies/behype.js";
 import { ChainlinkOracleStrategy } from "../strategies/chainlink.js";
 import { CoingeckoStrategy } from "../strategies/coingecko.js";
 import { CurveOracleStrategy } from "../strategies/curve.js";
@@ -30,6 +31,7 @@ export class OracleRegistry {
     new M0Strategy(),
     new ValantisOracleStrategy(),
     new KHypeRateStrategy(),
+    new BeHypeRateStrategy(),
     new StHypeRateStrategy(),
     new EtherFiOracleStrategy(),
     new UniswapOracleStrategy(),

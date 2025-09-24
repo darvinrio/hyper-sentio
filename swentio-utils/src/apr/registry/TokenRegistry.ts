@@ -15,6 +15,7 @@ import { StHypeStrategy } from "../strategies/sthype.js";
 import { UpshiftRedeemStrategy } from "../strategies/upshift.js";
 import { KHypeStrategy } from "../strategies/khype.js";
 import { ValantisStrategy } from "../strategies/valantis.js";
+import { BeHypeStrategy } from "../strategies/behype.js";
 
 export class TokenRegistry {
   private strategies: TokenAPRStrategy[] = [
@@ -27,6 +28,7 @@ export class TokenRegistry {
     new StHypeStrategy(),
     new HWHLPStrategy(),
     new KHypeStrategy(),
+    new BeHypeStrategy(),
     new ValantisStrategy(),
     new M0Strategy(),
     new UpshiftRedeemStrategy(),

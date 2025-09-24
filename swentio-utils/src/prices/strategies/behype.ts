@@ -3,13 +3,13 @@ import { HYPEREVM_TOKEN_ADDRESSES } from "../../shared/constants.js";
 import { TokenOracleStrategy } from "../types.js";
 import { BigDecimal } from "@sentio/sdk";
 import { getEthUsdPrice, getHypeUsdPrice } from "../helpers.js";
-import { getKHypeStakingAccountantContractOnContext } from "../../types/eth/khypestakingaccountant.js";
+import { getBeHypeStakingCoreContractOnContext } from "../../types/eth/behypestakingcore.js";
 
-export class KHypeRateStrategy implements TokenOracleStrategy {
+export class BeHypeRateStrategy implements TokenOracleStrategy {
   name = () => {
-    return "stHype";
+    return "beHype";
   };
-  supportedTokens = [HYPEREVM_TOKEN_ADDRESSES.KHYPE];
+  supportedTokens = [HYPEREVM_TOKEN_ADDRESSES.BEHYPE];
   canHandle(token: string): boolean {
     return this.supportedTokens.includes(token);
   }
@@ -27,23 +27,23 @@ export class KHypeRateStrategy implements TokenOracleStrategy {
     ctx: EthContext,
     token: string,
   ): Promise<BigDecimal> {
-    const [khypeRate, hypeUsdPrice] = await Promise.all([
+    const [BEhypeRate, hypeUsdPrice] = await Promise.all([
       this.getHypeExchangeRate(ctx, token),
       getHypeUsdPrice(ctx),
     ]);
-    return khypeRate.times(hypeUsdPrice);
+    return BEhypeRate.times(hypeUsdPrice);
   }
 
   async getHypeExchangeRate(
     ctx: EthContext,
     token: string,
   ): Promise<BigDecimal> {
-    const STAKING_ACCOUNTANT = "0x9209648Ec9D448EF57116B73A2f081835643dc7A";
-    const stakingAccountant = getKHypeStakingAccountantContractOnContext(
+    const STAKING_CORE = "0xCeaD893b162D38e714D82d06a7fe0b0dc3c38E0b";
+    const stakingCore = getBeHypeStakingCoreContractOnContext(
       ctx,
-      STAKING_ACCOUNTANT,
+      STAKING_CORE,
     );
-    const khypeRate = await stakingAccountant.kHYPEToHYPE(10n ** 18n);
-    return khypeRate.scaleDown(18);
+    const beHypeRate = await stakingCore.BeHYPEToHYPE(10n ** 18n);
+    return beHypeRate.scaleDown(18);
   }
 }
