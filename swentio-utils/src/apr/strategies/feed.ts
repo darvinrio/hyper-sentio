@@ -6,7 +6,7 @@ import { TokenAPRStrategy } from "../types.js";
 import { getFeedAggregatorPrice } from "../../prices/utils.js";
 
 export class FeedAggregationStrategy implements TokenAPRStrategy {
-  private readonly supportedTokens = [HYPEREVM_TOKEN_ADDRESSES.BEHYPE];
+  private readonly supportedTokens = [HYPEREVM_TOKEN_ADDRESSES.liqHYPE];
 
   canHandle(token: string): boolean {
     return this.supportedTokens.includes(token);
