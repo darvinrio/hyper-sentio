@@ -1,11 +1,13 @@
 import { EthChainId } from "@sentio/sdk/eth";
 import { Id, VaultConfig } from "./types.js";
+import { HYPER_EVM_TOKENS } from "@swell-network/swentio-utils/dist/shared/tokens.js";
 
 export const configs: Record<Id, VaultConfig> = {
   hyperbeat_usdt_999: {
     network: EthChainId.HYPER_EVM,
     vaultName: "HyperBeat USDT",
     vaultAddress: "0x5e105266db42f78FA814322Bce7f388B4C2e61eb",
+    underlyingToken: HYPER_EVM_TOKENS.USDT0,
     vaultDecimals: 18,
     oracleAddress: "0xAc3d811f5ff30Aa3ab4b26760d0560faf379536A",
     oracleDecimals: 8,
@@ -15,6 +17,7 @@ export const configs: Record<Id, VaultConfig> = {
     network: EthChainId.HYPER_EVM,
     vaultName: "HyperBeat USDC",
     vaultAddress: "0x057ced81348D57Aad579A672d521d7b4396E8a61",
+    underlyingToken: HYPER_EVM_TOKENS.USDT0,
     vaultDecimals: 18,
     oracleAddress: "0xc82CAd78983436BddfcAf0F21316207D87b87462",
     oracleDecimals: 8,
@@ -24,6 +27,7 @@ export const configs: Record<Id, VaultConfig> = {
     network: EthChainId.HYPER_EVM,
     vaultName: "HyperBeat dnHYPE",
     vaultAddress: "0x949a7250Bb55Eb79BC6bCC97fCd1C473DB3e6F29",
+    underlyingToken: HYPER_EVM_TOKENS.USDT0,
     vaultDecimals: 18,
     oracleAddress: "0xEB3459316211aB3e2bfee836B989f50fe08AA469",
     oracleDecimals: 8,
@@ -33,15 +37,27 @@ export const configs: Record<Id, VaultConfig> = {
     network: EthChainId.HYPER_EVM,
     vaultName: "HyperBeat lstHYPE",
     vaultAddress: "0x81e064d0eB539de7c3170EDF38C1A42CBd752A76",
+    underlyingToken: HYPER_EVM_TOKENS.WHYPE,
     vaultDecimals: 18,
     oracleAddress: "0x2b959a9Deb8e62FaaEA1b226F3bbcbcC0Af31560",
     oracleDecimals: 8,
     startBlock: 8115617,
   },
+  hyperbeat_liqhype_999: {
+    network: EthChainId.HYPER_EVM,
+    vaultName: "HyperBeat liquidHYPE",
+    vaultAddress: "0x441794D6a8F9A3739F5D4E98a728937b33489D29",
+    underlyingToken: HYPER_EVM_TOKENS.WHYPE,
+    vaultDecimals: 18,
+    oracleAddress: "0x1CeaB703956e24b18a0AF6b272E0bF3F499aCa0F",
+    oracleDecimals: 8,
+    startBlock: 8725211,
+  },
   hyperbeat_dnpump_999: {
     network: EthChainId.HYPER_EVM,
     vaultName: "HyperBeat dnPUMP",
     vaultAddress: "0x8858A307a85982c2B3CB2AcE1720237f2f09c39B",
+    underlyingToken: HYPER_EVM_TOKENS.USDT0,
     vaultDecimals: 18,
     oracleAddress: "0x707e99655f24747ceceb298b3aaf7fa721ec77fc",
     oracleDecimals: 8,
@@ -51,6 +67,7 @@ export const configs: Record<Id, VaultConfig> = {
     network: EthChainId.HYPER_EVM,
     vaultName: "HyperBeat wVLP",
     vaultAddress: "0xD66d69c288d9a6FD735d7bE8b2e389970fC4fD42",
+    underlyingToken: HYPER_EVM_TOKENS.USDT0,
     vaultDecimals: 18,
     oracleAddress: "0xA9fFe62E785324cb39cB5E2B3Ef713674391d31F",
     oracleDecimals: 8,
