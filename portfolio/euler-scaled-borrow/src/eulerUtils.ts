@@ -12,7 +12,15 @@ import { BigDecimal } from "@sentio/sdk";
  * @param {string} subAccount - The sub-account address to find the ID for.
  * @return {number|null} The sub-account ID, or null if the addresses don't match a valid sub-account relationship.
  */
-export function findSubAccountId(owner: string, subAccount: string): bigint {
+export function findSubAccountId(
+  owner: string,
+  subAccount: string,
+): bigint | string {
+  // if address contains _ then return owner
+  if (subAccount.includes("_")) {
+    return "earn";
+  }
+
   // If the subAccount is the same as the owner, it's the main account (ID 0)
   if (getAddress(owner) === getAddress(subAccount)) {
     return 0n;
