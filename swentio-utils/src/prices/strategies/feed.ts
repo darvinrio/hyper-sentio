@@ -16,6 +16,7 @@ interface FeedMapping {
   chainId?: EthChainId; // Optional, defaults to Ethereum
 }
 
+// MIDAS vaults
 export class FeedAggregatorStrategy implements TokenOracleStrategy {
   name = () => {
     return "FeedAggregator";
