@@ -6,6 +6,7 @@ export interface VaultConfig {
   decimals: number;
   vaultAddress: string;
   stakingCore: string;
+  withdrawalManager: string;
   startBlock: number;
 }
 
