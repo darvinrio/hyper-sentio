@@ -19,6 +19,22 @@ competitors as (
     select 
         toStartOfInterval(timestamp, INTERVAL 4 HOUR) as date,
         6 as entries_in_day,
+        'hyperbeat_behype_999' as protocol_id,
+
+        argMax(lastRate, (block_number, log_index)) as last_exchange_rate,
+        argMax(usdSupply, (block_number, log_index)) as last_hyper_supply_usd,
+        -- argMax(lastApr, (block_number, log_index)) as last_annualized_apr,
+
+        last_exchange_rate as rate_close,
+        max(lastRate) as rate_high,
+        min(lastRate) as rate_low
+    from `swell_network_behype_999.yieldAPR`
+    group by 1, 2, 3
+
+    union all
+    select 
+        toStartOfInterval(timestamp, INTERVAL 4 HOUR) as date,
+        6 as entries_in_day,
         'hyperbeat_lsthype_999' as protocol_id,
 
         argMax(lastRate, (block_number, log_index)) as last_exchange_rate,
@@ -205,7 +221,10 @@ competitors as (
         max(lastRate) as rate_high,
         min(lastRate) as rate_low
     from `swell_network_erc20_999.yieldAPR`
-    where protocol_id != 'hyperliquid_lhype_999'
+    where protocol_id not in (
+        'hyperliquid_lhype_999',
+        'hyperliquid_behype_999',
+    ) 
     group by 1, 2, 3
 
     union all
