@@ -6,6 +6,7 @@ export type Id =
   | "kittenswap_hwhlp_usdt0_999"
   | "projectx_hwhlp_usdt0_999"
   | "projectx_hwhlp_usdt0_500_999"
+  | "ultrasolid_hwhlp_usdt0_100_999"
   | "upheaval_hwhype_khype_500_999";
 
 type NftChecker = (ctx: EthContext, tokenId: bigint) => Promise<boolean>;

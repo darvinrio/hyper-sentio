@@ -89,6 +89,34 @@ export const configs: Record<Id, VeloConcentratedConfig> = {
       ],
     },
   },
+  ultrasolid_hwhlp_usdt0_100_999: {
+    network: EthChainId.HYPER_EVM,
+    poolAddress: "0x4743FB9417104D6CB2D82564c3884C6a26Dc565e",
+    startBlock: 13535157,
+    factory: "0xD883a0B7889475d362CEA8fDf588266a3da554A1",
+    tickSpacing: 1n,
+    kittenFee: 100,
+    fee: FeeAmount.LOWEST,
+    nftManager: "0xE7ffA0ee20Deb1613489556062Fa8cec690C3c02",
+    nftChecker: "prjx",
+    // hwHLP
+    token0: {
+      token: HYPER_EVM_TOKENS.HWHLP,
+      points: [
+        HWHLP_INVARIANT,
+        HWHLP_CAMPAIGN(),
+        HWHLP_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 1.5 }),
+      ],
+    },
+    // USDT0
+    token1: {
+      token: HYPER_EVM_TOKENS.USDT0,
+      points: [
+        HWHLP_CAMPAIGN(),
+        HWHLP_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 1.5 }),
+      ],
+    },
+  },
   upheaval_hwhype_khype_500_999: {
     network: EthChainId.HYPER_EVM,
     poolAddress: "0xE3E99a283668812026C243FF42e624ef172E21a9",
