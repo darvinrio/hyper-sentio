@@ -1,0 +1,7 @@
+type AprState @entity {
+  id: ID!
+  supply: BigInt!
+  apr: BigInt!
+  currentShareRate: BigInt!
+  timestamp: BigInt!
+}

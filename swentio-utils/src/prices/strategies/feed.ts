@@ -16,13 +16,14 @@ interface FeedMapping {
   chainId?: EthChainId; // Optional, defaults to Ethereum
 }
 
+// MIDAS vaults
 export class FeedAggregatorStrategy implements TokenOracleStrategy {
   name = () => {
     return "FeedAggregator";
   };
   private readonly tokenToFeed = new Map<string, FeedMapping>([
     [
-      HYPEREVM_TOKEN_ADDRESSES.BEHYPE,
+      HYPEREVM_TOKEN_ADDRESSES.LIQHYPE,
       {
         oracle: "0x1CeaB703956e24b18a0AF6b272E0bF3F499aCa0F",
         denom: "HYPE",

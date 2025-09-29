@@ -5,8 +5,9 @@ import { BigDecimal, LogLevel } from "@sentio/sdk";
 import { TokenAPRStrategy } from "../types.js";
 import { getFeedAggregatorPrice } from "../../prices/utils.js";
 
+// MIDAS vaults
 export class FeedAggregationStrategy implements TokenAPRStrategy {
-  private readonly supportedTokens = [HYPEREVM_TOKEN_ADDRESSES.BEHYPE];
+  private readonly supportedTokens = [HYPEREVM_TOKEN_ADDRESSES.LIQHYPE];
 
   canHandle(token: string): boolean {
     return this.supportedTokens.includes(token);
