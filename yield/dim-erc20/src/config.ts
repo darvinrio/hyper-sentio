@@ -73,6 +73,10 @@ export const configs: Record<Id, VaultConfig> = {
         underlying: HYPER_EVM_TOKENS.PT_KHYPE_13_NOV_2025_999,
         startBlock: 9691348,
       },
+      {
+        underlying: HYPER_EVM_TOKENS.PT_VKHYPE_13_NOV_2025_999,
+        startBlock: 10846584,
+      },
     ],
     whitelistedAddresses: WHITELIST_ADDRESSES,
   },
