@@ -22,6 +22,11 @@ erc_data as (
         'pendleyt_hwhype_20261218_999' as protocol_id
     from `swell_network_pendleyt_hwhype_20261218_999.account_snapshot`
 ),
+kitten_data as (
+    select *,
+        'upheaval_hwhype_khype_500_999' as protocol_id
+    from `swell_network_upheaval_hwhype_khype_500_999.account_snapshot`
+),
 raw_data as (
     select 
         protocol_id,
@@ -70,6 +75,20 @@ raw_data as (
         newBalanceBreakDown,
         arrayJoin(JSONExtractArrayRaw(points)) as points_flat
     from pendle_lp
+    union all
+    select 
+        protocol_id,
+        id as sub_protocol_id,
+        timestamp,
+        block_number,
+        log_index,
+        account,
+        points,
+        newBalanceUSD,
+        newBalance,
+        newBalanceBreakDown,
+        arrayJoin(JSONExtractArrayRaw(points)) as points_flat
+    from kitten_data
 ),
 point_wise_aggr as (
     select
