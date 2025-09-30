@@ -24,6 +24,10 @@ kitten_data as (
     select *,
         'projectx_hwhlp_usdt0_500_999' as protocol_id
     from `swell_network_projectx_hwhlp_usdt0_500_999.account_snapshot`
+    union all
+    select *,
+        'ultrasolid_hwhlp_usdt0_100_999' as protocol_id
+    from `swell_network_ultrasolid_hwhlp_usdt0_100_999.account_snapshot`
 ),
 hypurr_data as (
     select *,
