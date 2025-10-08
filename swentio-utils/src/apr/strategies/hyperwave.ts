@@ -62,6 +62,15 @@ export class HWHLPStrategy implements TokenAPRStrategy {
       },
     ],
     [
+      HYPEREVM_TOKEN_ADDRESSES.HWUSD,
+      {
+        accountant: EARN_ACCOUNTANTS.HWUSD,
+        decimals: 6,
+        startDate: new Date("2025-09-25"),
+        startRate: BigDecimal(1),
+      },
+    ],
+    [
       HYPEREVM_TOKEN_ADDRESSES.VKHYPE,
       {
         accountant: EARN_ACCOUNTANTS.VKHYPE,
