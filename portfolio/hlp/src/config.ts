@@ -112,4 +112,19 @@ export const configs: Record<Id, VaultConfig> = {
       HWHYPE_CAMPAIGN({ endTimestamp: 1754895600000n }),
     ],
   },
+  gwave_999: {
+    network: EthChainId.HYPER_EVM,
+    vaultName: "GWAVE",
+    vaultType: "Nucleus",
+    decimals: 18,
+    vaultAddress: HYPEREVM_TOKEN_ADDRESSES.GWAVE,
+    accountantAddress: EARN_ACCOUNTANTS.GWAVE,
+    underlyingAddress: HYPEREVM_TOKEN_ADDRESSES.HWAVE,
+    startBlock: 15844252,
+    annualizeApr: {
+      startDate: "2025-10-07",
+      initialRate: BigDecimal(1),
+    },
+    points: [],
+  },
 };
