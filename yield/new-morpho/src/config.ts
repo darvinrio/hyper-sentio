@@ -1,7 +1,16 @@
 import { EthChainId } from "@sentio/sdk/eth";
 import { Id, MorphoVaultConfig } from "./types.js";
-import { HYPER_EVM_TOKENS } from "@swell-network/swentio-utils/dist/shared/tokens.js";
-import { TRACK_VAULTS } from "@swell-network/swentio-utils/dist/shared/constants.js";
+import {
+  BASE_TOKENS,
+  HYPER_EVM_TOKENS,
+  MAINNET_TOKENS,
+} from "@swell-network/swentio-utils/dist/shared/tokens.js";
+import {
+  BASE_TOKEN_ADDRESSES,
+  HYPEREVM_TOKEN_ADDRESSES,
+  MAINNET_TOKEN_ADDRESSES,
+  HYPEREVM_TRACK_VAULTS,
+} from "@swell-network/swentio-utils/dist/shared/constants.js";
 
 export const configs: Record<Id, MorphoVaultConfig> = {
   morpho_999: {
@@ -19,6 +28,30 @@ export const configs: Record<Id, MorphoVaultConfig> = {
       HYPER_EVM_TOKENS.USDT0,
       HYPER_EVM_TOKENS.USDHL,
     ],
-    whitelistedAddresses: TRACK_VAULTS,
+    whitelistedAddresses: HYPEREVM_TRACK_VAULTS,
+  },
+  morpho_1: {
+    network: EthChainId.ETHEREUM,
+    protocol: "Morpho",
+    morphoBlue: "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb",
+    metaMorphoFactory: "0xec051b19d654C48c357dC974376DeB6272f24e53",
+    // startBlock: 76531,
+    startBlock: 23433451, // starting from hwUSD deployment
+    whitelistedAssets: [
+      MAINNET_TOKENS.USDC,
+      MAINNET_TOKENS.USDT,
+      MAINNET_TOKENS.USDE,
+    ],
+    whitelistedAddresses: [MAINNET_TOKEN_ADDRESSES.HWUSD],
+  },
+  morpho_8453: {
+    network: EthChainId.BASE,
+    protocol: "Morpho",
+    morphoBlue: "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb",
+    metaMorphoFactory: "0xFf62A7c278C62eD665133147129245053Bbf5918",
+    // startBlock: 76531,
+    startBlock: 35972908, // starting from hwUSD deployment
+    whitelistedAssets: [BASE_TOKENS.USDE, BASE_TOKENS.USDC],
+    whitelistedAddresses: [BASE_TOKEN_ADDRESSES.HWUSD],
   },
 };
