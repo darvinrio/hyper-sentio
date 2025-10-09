@@ -37,58 +37,58 @@ MorphoProcessor.bind({
   await logMarketRates(ctx, event.name, marketId, borrowRate);
 });
 
-// const metaMorphoTemplate =
-//   new MetaMorphoProcessorTemplate().onEventAccrueInterest(
-//     async (event, ctx) => {
-//       await logVaultRates(
-//         ctx,
-//         event.name,
-//         checksumAddress(ctx.address as `0x${string}`),
-//       );
-//     },
-//   );
+const metaMorphoTemplate =
+  new MetaMorphoProcessorTemplate().onEventAccrueInterest(
+    async (event, ctx) => {
+      await logVaultRates(
+        ctx,
+        event.name,
+        checksumAddress(ctx.address as `0x${string}`),
+      );
+    },
+  );
 
-// MetaMorphoFactoryProcessor.bind({
-//   address: config.metaMorphoFactory,
-//   network: config.network,
-//   startBlock: config.startBlock,
-// }).onEventCreateMetaMorpho(async (event, ctx) => {
-//   const { metaMorpho, asset, name, symbol } = event.args;
-//   if (assets.includes(asset)) {
-//     const metaMorphoVault = new MetaVault({
-//       id: metaMorpho,
-//       vault: metaMorpho,
-//       underlying: asset,
-//       vaultName: name || symbol || "MetaMorpho Vault",
-//     });
-//     ctx.eventLogger.emit("new_vault", {
-//       protocol_id: config.protocol,
-//       vault: metaMorpho,
-//       underlying: asset,
-//       vaultName: name || symbol || "MetaMorpho Vault",
-//       eventName: event.name,
-//     });
-//     await ctx.store.upsert(metaMorphoVault);
+MetaMorphoFactoryProcessor.bind({
+  address: config.metaMorphoFactory,
+  network: config.network,
+  startBlock: config.startBlock,
+}).onEventCreateMetaMorpho(async (event, ctx) => {
+  const { metaMorpho, asset, name, symbol } = event.args;
+  if (assets.includes(asset)) {
+    const metaMorphoVault = new MetaVault({
+      id: metaMorpho,
+      vault: metaMorpho,
+      underlying: asset,
+      vaultName: name || symbol || "MetaMorpho Vault",
+    });
+    ctx.eventLogger.emit("new_vault", {
+      protocol_id: config.protocol,
+      vault: metaMorpho,
+      underlying: asset,
+      vaultName: name || symbol || "MetaMorpho Vault",
+      eventName: event.name,
+    });
+    await ctx.store.upsert(metaMorphoVault);
 
-//     metaMorphoTemplate.bind(
-//       {
-//         address: metaMorpho,
-//         startBlock: ctx.blockNumber,
-//       },
-//       ctx,
-//     );
-//   } else {
-//     ctx.eventLogger.emit("ignored_vault", {
-//       protocol_id: config.protocol,
-//       vault: metaMorpho,
-//       underlying: asset,
-//       vaultName: name || symbol || "MetaMorpho Vault",
-//       eventName: event.name,
-//       reason: "underlying not in whitelist",
-//       severity: LogLevel.WARNING,
-//     });
-//   }
-// });
+    metaMorphoTemplate.bind(
+      {
+        address: metaMorpho,
+        startBlock: ctx.blockNumber,
+      },
+      ctx,
+    );
+  } else {
+    ctx.eventLogger.emit("ignored_vault", {
+      protocol_id: config.protocol,
+      vault: metaMorpho,
+      underlying: asset,
+      vaultName: name || symbol || "MetaMorpho Vault",
+      eventName: event.name,
+      reason: "underlying not in whitelist",
+      severity: LogLevel.WARNING,
+    });
+  }
+});
 
 async function logMarketRates(
   ctx: EthContext,
