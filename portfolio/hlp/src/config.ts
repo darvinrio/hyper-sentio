@@ -7,6 +7,7 @@ import {
   HWHYPE_INVARIANT,
 } from "@swell-network/swentio-utils/dist/shared/points.js";
 import {
+  BASE_TOKEN_ADDRESSES,
   EARN_ACCOUNTANTS,
   HYPEREVM_TOKEN_ADDRESSES,
   MAINNET_TOKEN_ADDRESSES,
@@ -66,6 +67,44 @@ export const configs: Record<Id, VaultConfig> = {
     accountantAddress: EARN_ACCOUNTANTS.HWUSD,
     underlyingAddress: HYPEREVM_TOKEN_ADDRESSES.USDT0, // resolves to price to 1$
     startBlock: 14706325,
+    annualizeApr: {
+      startDate: "2025-09-25",
+      initialRate: BigDecimal(1),
+    },
+    // atomicWithdrawal: {
+    //   queue: "0xfaf3288976f5548EBcfb1ba9e86cCc467a075c53",
+    //   solver: "0x950F44e0E7C81306E36a203b7640034e2D0D2a82",
+    // },
+    points: [HWHLP_INVARIANT, HWHLP_CAMPAIGN()],
+  },
+  hwusd_1: {
+    network: EthChainId.ETHEREUM,
+    vaultName: "hwUSD",
+    vaultType: "Nucleus",
+    decimals: 6,
+    vaultAddress: MAINNET_TOKEN_ADDRESSES.HWUSD,
+    accountantAddress: EARN_ACCOUNTANTS.HWUSD,
+    underlyingAddress: MAINNET_TOKEN_ADDRESSES.USDC, // resolves to price to 1$
+    startBlock: 23433451,
+    annualizeApr: {
+      startDate: "2025-09-25",
+      initialRate: BigDecimal(1),
+    },
+    // atomicWithdrawal: {
+    //   queue: "0xfaf3288976f5548EBcfb1ba9e86cCc467a075c53",
+    //   solver: "0x950F44e0E7C81306E36a203b7640034e2D0D2a82",
+    // },
+    points: [HWHLP_INVARIANT, HWHLP_CAMPAIGN()],
+  },
+  hwusd_8453: {
+    network: EthChainId.BASE,
+    vaultName: "hwUSD",
+    vaultType: "Nucleus",
+    decimals: 6,
+    vaultAddress: BASE_TOKEN_ADDRESSES.HWUSD,
+    accountantAddress: EARN_ACCOUNTANTS.HWUSD,
+    underlyingAddress: BASE_TOKEN_ADDRESSES.USDC, // resolves to price to 1$
+    startBlock: 35972908,
     annualizeApr: {
       startDate: "2025-09-25",
       initialRate: BigDecimal(1),
