@@ -1,7 +1,13 @@
 import { EthChainId } from "@sentio/sdk/eth";
 import { Id, VaultConfig } from "./types.js";
-import { HYPER_EVM_TOKENS } from "@swell-network/swentio-utils/dist/shared/tokens.js";
-import { HYPEREVM_TRACK_VAULTS } from "@swell-network/swentio-utils/dist/shared/constants.js";
+import {
+  HYPER_EVM_TOKENS,
+  MAINNET_TOKENS,
+} from "@swell-network/swentio-utils/dist/shared/tokens.js";
+import {
+  HYPEREVM_TRACK_VAULTS,
+  MAINNET_TOKEN_ADDRESSES,
+} from "@swell-network/swentio-utils/dist/shared/constants.js";
 
 export const configs: Record<Id, VaultConfig> = {
   hypurrfi_999: {
@@ -99,5 +105,51 @@ export const configs: Record<Id, VaultConfig> = {
       },
     ],
     whitelistedAddresses: HYPEREVM_TRACK_VAULTS,
+  },
+  aave_1: {
+    network: EthChainId.ETHEREUM,
+    protocol: "Aave",
+    lendingPool: "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
+    configurator: "0x64b761D848206f447Fe2dd461b0c635Ec39EbB27",
+    startBlock: 23433451, // starting from hwUSD deployment
+    prefix: "a",
+    whitelistedAtokens: [
+      {
+        // aUSDC
+        aToken: "0x98C23E9d8f34FEFb1B7BD6a91B7FF122F4e16F5c",
+        underlying: MAINNET_TOKENS.USDC,
+        startBlock: 16496802,
+      },
+      {
+        // aUSDT
+        aToken: "0x23878914EFE38d27C4D67Ab83ed1b93A74D4086a",
+        underlying: MAINNET_TOKENS.USDT,
+        startBlock: 16620256,
+      },
+      {
+        // aUSDe
+        aToken: "0x4F5923Fc5FD4a93352581b38B7cD26943012DECF",
+        underlying: MAINNET_TOKENS.USDE,
+        startBlock: 20033499,
+      },
+    ],
+    whitelistedAddresses: [MAINNET_TOKEN_ADDRESSES.HWUSD],
+  },
+  aave_8453: {
+    network: EthChainId.BASE,
+    protocol: "Aave",
+    lendingPool: "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+    configurator: "0x5731a04B1E775f0fdd454Bf70f3335886e9A96be",
+    startBlock: 35972908, // starting from hwUSD deployment
+    prefix: "a",
+    whitelistedAtokens: [
+      {
+        // aUSDC
+        aToken: "0x4e65fE4DbA92790696d040ac24Aa414708F5c0AB",
+        underlying: MAINNET_TOKENS.USDC,
+        startBlock: 8192239,
+      },
+    ],
+    whitelistedAddresses: [MAINNET_TOKEN_ADDRESSES.HWUSD],
   },
 };
