@@ -49,8 +49,7 @@ async function logRates(ctx: EthContext, metaVault: MetaVault) {
     ctx,
     metaVault.vault,
   );
-  const shareDecimals = BigInt(metaVault.underlying.decimals) + 6n;
-  // const assetDecimals = BigInt(metaVault.underlying.decimals);
+  const shareDecimals = 18n + 6n;
   const vaultDecimals = 18n;
   const [supply, usdPrice, sharesToAssets, underlyingApr] = await Promise.all([
     metaVaultContract.totalSupply(),
