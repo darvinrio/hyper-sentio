@@ -10,7 +10,7 @@ export interface MorphoVaultConfig {
   whitelistedAddresses?: string[];
 }
 
-export type Id = "felix_999";
+export type Id = "felix_999" | "morpho_1" | "morpho_8453";
 
 export interface MetaVault {
   vault: string;
