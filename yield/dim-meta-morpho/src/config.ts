@@ -7,18 +7,9 @@ import {
 } from "@swell-network/swentio-utils/dist/shared/tokens.js";
 import {
   BASE_TOKEN_ADDRESSES,
-  HYPEREVM_TOKEN_ADDRESSES,
   MAINNET_TOKEN_ADDRESSES,
   HYPEREVM_TRACK_VAULTS,
 } from "@swell-network/swentio-utils/dist/shared/constants.js";
-
-const WHITELIST_ADDRESSES = [
-  "0x4DE03cA1F02591B717495cfA19913aD56a2f5858", // hwHYPE
-  "0x5064D3E2906317905f1d59663D5Fa257c15a704a", // hbUSDT
-  "0xd317d8bf73fcb1758baa772819163b452d6e2b01", // hbUSDT
-  "0x96C6cBB6251Ee1c257b2162ca0f39AA5Fa44B1FB", // hbHYPE
-  "0x197f1a807c3188dd6ce38759acc796721fc35292", // hbHYPE
-];
 
 export const configs: Record<Id, MorphoVaultConfig> = {
   felix_999: {
@@ -36,8 +27,22 @@ export const configs: Record<Id, MorphoVaultConfig> = {
         underlying: HYPER_EVM_TOKENS.WHYPE,
         startBlock: 6271281,
       },
+      {
+        // feUSDE
+        vault: "0x835FEBF893c6DdDee5CF762B0f8e31C5B06938ab",
+        vaultName: "feUSDE",
+        underlying: HYPER_EVM_TOKENS.USDE,
+        startBlock: 3450891,
+      },
+      {
+        // feUSDT0
+        vault: "0xFc5126377F0efc0041C0969Ef9BA903Ce67d151e",
+        vaultName: "feUSDT0",
+        underlying: HYPER_EVM_TOKENS.USDT0,
+        startBlock: 3587074,
+      },
     ],
-    whitelistedAddresses: WHITELIST_ADDRESSES,
+    whitelistedAddresses: HYPEREVM_TRACK_VAULTS,
   },
   morpho_1: {
     network: EthChainId.ETHEREUM,
