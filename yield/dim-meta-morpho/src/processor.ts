@@ -2,15 +2,10 @@ import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import { EthContext, isNullAddress } from "@sentio/sdk/eth";
 import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
-import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
 import { getAPR } from "@swell-network/swentio-utils/dist/apr/apr.js";
 import { bigD2Num } from "@swell-network/swentio-utils/dist/apr/utils.js";
-import { AprMetaDataId } from "@swell-network/swentio-utils/dist/apr/metadata.js";
 import { sumAprOutputArray } from "@swell-network/swentio-utils/dist/apr/sum.js";
-import {
-  AprOutput,
-  SingleTotalAprOutput,
-} from "@swell-network/swentio-utils/dist/apr/types.js";
+import { AprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
 import {
   getMetaMorphoContractOnContext,
   MetaMorphoProcessor,
@@ -54,11 +49,11 @@ async function logRates(ctx: EthContext, metaVault: MetaVault) {
   const [supply, usdPrice, sharesToAssets, underlyingApr] = await Promise.all([
     metaVaultContract.totalSupply(),
     getUsdExchangeRate(ctx, metaVault.underlying),
-    metaVaultContract.convertToShares(10n ** vaultDecimals),
+    metaVaultContract.convertToAssets(10n ** vaultDecimals),
     getAPR(ctx, metaVault.underlying),
   ]);
 
-  const currentRate = sharesToAssets.scaleDown(vaultDecimals);
+  const currentRate = sharesToAssets.scaleDown(metaVault.underlying.decimals);
   const usdSupply = supply.scaleDown(vaultDecimals).times(usdPrice);
   const supplyAprBreakdown: AprOutput[] = usdSupply.eq(0)
     ? []
