@@ -1,14 +1,7 @@
 import { EthChainId } from "@sentio/sdk/eth";
 import { Id, VaultConfig } from "./types.js";
 import { HYPER_EVM_TOKENS } from "@swell-network/swentio-utils/dist/shared/tokens.js";
-
-const WHITELIST_ADDRESSES = [
-  "0x4DE03cA1F02591B717495cfA19913aD56a2f5858", // hwHYPE
-  "0x5064D3E2906317905f1d59663D5Fa257c15a704a", // hbUSDT
-  "0xd317d8bf73fcb1758baa772819163b452d6e2b01", // hbUSDT
-  "0x96C6cBB6251Ee1c257b2162ca0f39AA5Fa44B1FB", // hbHYPE
-  "0x197f1a807c3188dd6ce38759acc796721fc35292", // hbHYPE
-];
+import { HYPEREVM_TRACK_VAULTS } from "@swell-network/swentio-utils/dist/shared/constants.js";
 
 export const configs: Record<Id, VaultConfig> = {
   hypurrfi_999: {
@@ -16,8 +9,8 @@ export const configs: Record<Id, VaultConfig> = {
     protocol: "HypurrFi",
     lendingPool: "0xceCcE0EB9DD2Ef7996e01e25DD70e461F918A14b",
     configurator: "0x532Bb57DE005EdFd12E7d39a3e9BF8E8A8F544af",
-    startBlock: 76531,
-    // startBlock: 9855743, // starting from hwHYPE deployment
+    // startBlock: 76531,
+    startBlock: 9855743, // starting from hwHYPE deployment
     prefix: "hy",
     whitelistedAtokens: [
       {
@@ -57,15 +50,15 @@ export const configs: Record<Id, VaultConfig> = {
         startBlock: 131990,
       },
     ],
-    whitelistedAddresses: WHITELIST_ADDRESSES,
+    whitelistedAddresses: HYPEREVM_TRACK_VAULTS,
   },
   hyperlend_999: {
     network: EthChainId.HYPER_EVM,
     protocol: "HyperLend",
     lendingPool: "0x00A89d7a5A02160f20150EbEA7a2b5E4879A1A8b",
     configurator: "0x8CB4310dD38F6fD59388C9DE225f328092bdC379",
-    startBlock: 779363,
-    // startBlock: 9855743, // starting from hwHYPE deployment
+    // startBlock: 779363,
+    startBlock: 9855743, // starting from hwHYPE deployment
     prefix: "h",
     whitelistedAtokens: [
       {
@@ -105,6 +98,6 @@ export const configs: Record<Id, VaultConfig> = {
         startBlock: 1506815,
       },
     ],
-    whitelistedAddresses: WHITELIST_ADDRESSES,
+    whitelistedAddresses: HYPEREVM_TRACK_VAULTS,
   },
 };
