@@ -54,11 +54,11 @@ async function logRates(ctx: EthContext, metaVault: MetaVault) {
   const [supply, usdPrice, sharesToAssets, underlyingApr] = await Promise.all([
     metaVaultContract.totalSupply(),
     getUsdExchangeRate(ctx, metaVault.underlying),
-    metaVaultContract.convertToShares(10n ** shareDecimals),
+    metaVaultContract.convertToShares(10n ** vaultDecimals),
     getAPR(ctx, metaVault.underlying),
   ]);
 
-  const currentRate = sharesToAssets.scaleDown(shareDecimals);
+  const currentRate = sharesToAssets.scaleDown(vaultDecimals);
   const usdSupply = supply.scaleDown(vaultDecimals).times(usdPrice);
   const supplyAprBreakdown: AprOutput[] = usdSupply.eq(0)
     ? []
@@ -109,7 +109,7 @@ async function logRates(ctx: EthContext, metaVault: MetaVault) {
     if (balance === 0n) {
       return;
     }
-    const balanceScaled = balance.scaleDown(metaVault.underlying.decimals);
+    const balanceScaled = balance.scaleDown(vaultDecimals);
     const usdBalance = balanceScaled.times(usdPrice);
     ctx.eventLogger.emit("yieldBalance", {
       protocol_id: protocolId,
