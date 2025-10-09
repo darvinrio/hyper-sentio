@@ -50,7 +50,8 @@ async function logRates(ctx: EthContext, metaVault: MetaVault) {
     metaVault.vault,
   );
   const shareDecimals = BigInt(metaVault.underlying.decimals) + 6n;
-  const assetDecimals = BigInt(metaVault.underlying.decimals);
+  // const assetDecimals = BigInt(metaVault.underlying.decimals);
+  const vaultDecimals = 18n;
   const [supply, usdPrice, sharesToAssets, underlyingApr] = await Promise.all([
     metaVaultContract.totalSupply(),
     getUsdExchangeRate(ctx, metaVault.underlying),
@@ -59,7 +60,7 @@ async function logRates(ctx: EthContext, metaVault: MetaVault) {
   ]);
 
   const currentRate = sharesToAssets.scaleDown(shareDecimals);
-  const usdSupply = supply.scaleDown(assetDecimals).times(usdPrice);
+  const usdSupply = supply.scaleDown(vaultDecimals).times(usdPrice);
   const supplyAprBreakdown: AprOutput[] = usdSupply.eq(0)
     ? []
     : await getMetaVaultApr(ctx, metaVault, usdPrice, usdSupply);
@@ -141,6 +142,7 @@ async function getMetaVaultApr(
   );
   const shareDecimals = BigInt(metaVault.underlying.decimals) + 6n;
   const assetDecimals = BigInt(metaVault.underlying.decimals);
+  const vaultDecimals = 18n;
 
   const marketsLength = await metaVaultContract.withdrawQueueLength();
   if (marketsLength === 0n) {
