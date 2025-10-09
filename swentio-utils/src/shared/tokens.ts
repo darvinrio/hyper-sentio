@@ -1,4 +1,5 @@
 import {
+  BASE_TOKEN_ADDRESSES,
   FRAXLEND_PAIRS,
   HYPEREVM_TOKEN_ADDRESSES,
   MAINNET_TOKEN_ADDRESSES,
@@ -14,6 +15,9 @@ export type MainnetTokens =
   | "HWHLP"
   | "USDT"
   | "USDC"
+  | "HWUSD"
+  | "USDE"
+  | "SUSDE"
   | "PT_HWHLP_25_SEP_2025_1";
 export const MAINNET_TOKENS: Record<MainnetTokens, Token> = {
   WETH: new Token(1, MAINNET_TOKEN_ADDRESSES.WETH, 18, "WETH"),
@@ -23,6 +27,9 @@ export const MAINNET_TOKENS: Record<MainnetTokens, Token> = {
   HWHLP: new Token(1, MAINNET_TOKEN_ADDRESSES.HWHLP, 6, "hwHLP"),
   USDT: new Token(1, MAINNET_TOKEN_ADDRESSES.USDT, 6, "USDT"),
   USDC: new Token(1, MAINNET_TOKEN_ADDRESSES.USDC, 6, "USDC"),
+  USDE: new Token(1, MAINNET_TOKEN_ADDRESSES.USDE, 18, "USDe"),
+  SUSDE: new Token(1, MAINNET_TOKEN_ADDRESSES.SUSDE, 18, "sUSDe"),
+  HWUSD: new Token(999, BASE_TOKEN_ADDRESSES.HWUSD, 6, "hwUSD"),
   PT_HWHLP_25_SEP_2025_1: new Token(
     1,
     PENDLE_PTS.HWHLP_25_SEP_2025_1,
@@ -63,7 +70,7 @@ export const HYPER_EVM_TOKENS: Record<HyperEvmTokens, Token> = {
   USDHL: new Token(999, HYPEREVM_TOKEN_ADDRESSES.USDHL, 6, "USDhl"),
   USDXL: new Token(999, HYPEREVM_TOKEN_ADDRESSES.USDXL, 18, "USDXL"),
   HWHYPE: new Token(999, HYPEREVM_TOKEN_ADDRESSES.HWHYPE, 18, "hwHYPE"),
-  HWUSD: new Token(999, HYPEREVM_TOKEN_ADDRESSES.HWUSD, 18, "hwUSD"),
+  HWUSD: new Token(999, HYPEREVM_TOKEN_ADDRESSES.HWUSD, 6, "hwUSD"),
   WHYPE: new Token(999, HYPEREVM_TOKEN_ADDRESSES.WHYPE, 18, "wHYPE"),
   KHYPE: new Token(999, HYPEREVM_TOKEN_ADDRESSES.KHYPE, 18, "kHYPE"),
   WSTHYPE: new Token(999, HYPEREVM_TOKEN_ADDRESSES.WSTHYPE, 18, "wstHYPE"),
@@ -111,6 +118,14 @@ export const HYPER_EVM_TOKENS: Record<HyperEvmTokens, Token> = {
     18,
     "PT-vkHYPE",
   ),
+};
+
+export type BaseTokens = "USDC" | "USDE" | "SUSDE" | "HWUSD";
+export const BASE_TOKENS: Record<BaseTokens, Token> = {
+  USDC: new Token(999, BASE_TOKEN_ADDRESSES.USDC, 6, "USDC"),
+  USDE: new Token(999, BASE_TOKEN_ADDRESSES.USDE, 18, "USDe"),
+  SUSDE: new Token(999, BASE_TOKEN_ADDRESSES.SUSDE, 18, "sUSDe"),
+  HWUSD: new Token(999, BASE_TOKEN_ADDRESSES.HWUSD, 6, "hwUSD"),
 };
 
 export type FraxlendPairTokens = "HYUSDT";
