@@ -106,6 +106,14 @@ erc_data as (
     from `swell_network_pendleyt_hwhlp_20260925_1.account_snapshot`
     union all
     select *,
+        'pendlept_hwhlp_20251218_1' as protocol_id
+    from `swell_network_pendlept_hwhlp_20251218_1.account_snapshot`
+    union all
+    select *,
+        'pendleyt_hwhlp_20251218_1' as protocol_id
+    from `swell_network_pendleyt_hwhlp_20251218_1.account_snapshot`
+    union all
+    select *,
         'pendlesy_hwhlp_999' as protocol_id
     from `swell_network_pendlesy_hwhlp_999.account_snapshot`
     union all
@@ -154,6 +162,10 @@ pendle_lp as (
     select *,
         'pendlelp_hwhlp_20260925_1' as protocol_id
     from `swell_network_pendlelp_hwhlp_20260925_1.account_snapshot`
+    union all
+    select *,
+        'pendlelp_hwhlp_20251218_1' as protocol_id
+    from `swell_network_pendlelp_hwhlp_20251218_1.account_snapshot`
     union all
     select *,
         'pendlelp_hwhlp_20261218_999' as protocol_id
@@ -358,7 +370,7 @@ point_wise_aggr as (
             else 'wave' end
         else JSONExtractString(points_flat, 'pointId') end as point_id,
 
-        sum(JSONExtractFloat(points_flat, 'totalPointsEarned')) as points,
+        sum(toDecimal128(JSONExtractString(points_flat, 'totalPointsEarned'),18)) as points,
         argMax(newBalanceUSD, (block_number, log_index)) as latest_usd_balance,
         argMax(newBalanceBreakDown, (block_number, log_index)) as latest_balance_breakdown,
         argMax(newBalance, (block_number, log_index)) as latest_balance,

@@ -4,6 +4,8 @@ import { FeeAmount } from "@uniswap/v3-sdk";
 import {
   HWHLP_CAMPAIGN,
   HWHLP_INVARIANT,
+  HWHYPE_CAMPAIGN,
+  HWHYPE_INVARIANT,
 } from "@swell-network/swentio-utils/dist/shared/points.js";
 import { HYPER_EVM_TOKENS } from "@swell-network/swentio-utils/dist/shared/tokens.js";
 import { isPrjxNFT } from "./prjx.js";
@@ -84,6 +86,62 @@ export const configs: Record<Id, VeloConcentratedConfig> = {
       points: [
         HWHLP_CAMPAIGN(),
         HWHLP_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 1.5 }),
+      ],
+    },
+  },
+  ultrasolid_hwhlp_usdt0_100_999: {
+    network: EthChainId.HYPER_EVM,
+    poolAddress: "0x4743FB9417104D6CB2D82564c3884C6a26Dc565e",
+    startBlock: 13535157,
+    factory: "0xD883a0B7889475d362CEA8fDf588266a3da554A1",
+    tickSpacing: 1n,
+    kittenFee: 100,
+    fee: FeeAmount.LOWEST,
+    nftManager: "0xE7ffA0ee20Deb1613489556062Fa8cec690C3c02",
+    nftChecker: "prjx",
+    // hwHLP
+    token0: {
+      token: HYPER_EVM_TOKENS.HWHLP,
+      points: [
+        HWHLP_INVARIANT,
+        HWHLP_CAMPAIGN(),
+        HWHLP_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 1.5 }),
+      ],
+    },
+    // USDT0
+    token1: {
+      token: HYPER_EVM_TOKENS.USDT0,
+      points: [
+        HWHLP_CAMPAIGN(),
+        HWHLP_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 1.5 }),
+      ],
+    },
+  },
+  upheaval_hwhype_khype_500_999: {
+    network: EthChainId.HYPER_EVM,
+    poolAddress: "0xE3E99a283668812026C243FF42e624ef172E21a9",
+    startBlock: 13216798,
+    factory: "0x2566163ea012C9E67c1C7080e0a073f20B548030",
+    tickSpacing: 10n,
+    kittenFee: 500,
+    fee: FeeAmount.LOW,
+    nftManager: "0xC8352A2EbA29F4d9BD4221c07D3461BaCc779088",
+    nftChecker: "prjx",
+    // hwHYPE - 3x
+    token0: {
+      token: HYPER_EVM_TOKENS.HWHYPE,
+      points: [
+        HWHYPE_INVARIANT,
+        HWHYPE_CAMPAIGN(),
+        HWHYPE_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 2 }),
+      ],
+    },
+    // kHYPE - 3x
+    token1: {
+      token: HYPER_EVM_TOKENS.KHYPE,
+      points: [
+        HWHYPE_CAMPAIGN(),
+        HWHYPE_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 2 }),
       ],
     },
   },

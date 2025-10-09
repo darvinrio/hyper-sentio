@@ -8,6 +8,7 @@ import { AprState } from "./schema/schema.js";
 import { deploymentID } from "./deployment.js";
 import { configs } from "./config.js";
 import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
+import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
 
 const config = configs[deploymentID];
 const vaultType = "Midas";
@@ -66,13 +67,14 @@ async function updateApr(
   await ctx.store.upsert(newState);
 
   const { data, roundId, timestamp } = newData;
+  const rate = data.scaleDown(config.oracleDecimals);
   ctx.eventLogger.emit("midasAprDebug", {
     vaultName: config.vaultName,
     vaultAddress: config.vaultAddress,
     oracleAddress: config.oracleAddress,
     eventName: eventName,
     roundId: roundId,
-    answer: data.scaleDown(config.oracleDecimals),
+    answer: rate,
     updatedAt: timestamp,
     answeredInRound: roundId,
   });
@@ -85,9 +87,9 @@ async function updateApr(
     eventName: eventName,
     lastUpdatedAt: timestamp,
     lastApr: annualizedApr,
-    lastRate: data.scaleDown(config.oracleDecimals),
+    lastRate: rate,
     supply: supply,
-    usdSupply: usdSupply,
+    usdSupply: usdSupply.times(rate),
   });
 }
 
@@ -105,6 +107,7 @@ async function logApr(ctx: EthContext, eventName: string) {
     await ctx.store.upsert(lastState);
   }
 
+  const rate = lastState.data.scaleDown(config.oracleDecimals);
   ctx.eventLogger.emit("yieldAPR", {
     vaultType: vaultType,
     vaultName: config.vaultName,
@@ -113,16 +116,16 @@ async function logApr(ctx: EthContext, eventName: string) {
     eventName: eventName,
     lastUpdatedAt: lastState.timestamp,
     lastApr: lastState.apr,
-    lastRate: lastState.data.scaleDown(config.oracleDecimals),
+    lastRate: rate,
     supply: supply,
-    usdSupply: usdSupply,
+    usdSupply: usdSupply.times(rate),
   });
 }
 
 async function getSupply(ctx: EthContext, eventName: string) {
   const vault = getERC20ContractOnContext(ctx, config.vaultAddress);
   const supply = (await vault.totalSupply()).scaleDown(config.vaultDecimals);
-  const price = BigDecimal(1);
+  const price = await getUsdExchangeRate(ctx, config.underlyingToken);
 
   return {
     supply: supply,

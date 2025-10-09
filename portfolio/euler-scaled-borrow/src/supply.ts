@@ -27,7 +27,13 @@ export async function updateAllAccountsSupply(
     });
     newAccounts.push(newAccount);
     accountUpdatePromises.push(
-      processAccount(ctx, protocolState, account, newAccount, triggerEvent),
+      processSupplyAccount(
+        ctx,
+        protocolState,
+        account,
+        newAccount,
+        triggerEvent,
+      ),
     );
   });
   await Promise.all([...accountUpdatePromises, ctx.store.upsert(newAccounts)]);
@@ -67,10 +73,16 @@ export async function updateOneSupply(
     await ctx.store.upsert(newAccount);
   }
 
-  await processAccount(ctx, protocolState, account, newAccount, "Transfer");
+  await processSupplyAccount(
+    ctx,
+    protocolState,
+    account,
+    newAccount,
+    "Transfer",
+  );
 }
 
-async function processAccount(
+export async function processSupplyAccount(
   ctx: EthContext,
   protocolState: ERC20State,
   oldAccount: AccountSupply,

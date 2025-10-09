@@ -451,6 +451,12 @@ function processAccount(
 }
 
 async function isPoolNFT(ctx: EthContext, tokenId: bigint) {
+  // if already exists, no need to check
+  const position = await ctx.store.get(PositionState, tokenId);
+  if (position) {
+    return true;
+  }
+  // nft check
   if (config.nftChecker === "prjx") {
     return await isPrjxNFT(ctx, tokenId);
   }

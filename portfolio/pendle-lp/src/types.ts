@@ -7,6 +7,7 @@ import {
 
 export type Id =
   | "pendlelp_hwhlp_20260925_1"
+  | "pendlelp_hwhlp_20251218_1"
   | "pendlelp_hwhlp_20261218_999"
   | "pendlelp_hwhype_20261218_999";
 
