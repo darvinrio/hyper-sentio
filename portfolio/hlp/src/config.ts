@@ -5,6 +5,8 @@ import {
   HWHLP_INVARIANT,
   HWHYPE_CAMPAIGN,
   HWHYPE_INVARIANT,
+  HWUSD_CAMPAIGN,
+  HWUSD_INVARIANT,
 } from "@swell-network/swentio-utils/dist/shared/points.js";
 import {
   BASE_TOKEN_ADDRESSES,
@@ -75,7 +77,7 @@ export const configs: Record<Id, VaultConfig> = {
     //   queue: "0xfaf3288976f5548EBcfb1ba9e86cCc467a075c53",
     //   solver: "0x950F44e0E7C81306E36a203b7640034e2D0D2a82",
     // },
-    points: [HWHLP_INVARIANT, HWHLP_CAMPAIGN()],
+    points: [HWUSD_INVARIANT, HWUSD_CAMPAIGN()],
   },
   hwusd_1: {
     network: EthChainId.ETHEREUM,
@@ -94,7 +96,7 @@ export const configs: Record<Id, VaultConfig> = {
     //   queue: "0xfaf3288976f5548EBcfb1ba9e86cCc467a075c53",
     //   solver: "0x950F44e0E7C81306E36a203b7640034e2D0D2a82",
     // },
-    points: [HWHLP_INVARIANT, HWHLP_CAMPAIGN()],
+    points: [HWUSD_INVARIANT, HWUSD_CAMPAIGN()],
   },
   hwusd_8453: {
     network: EthChainId.BASE,
@@ -113,7 +115,7 @@ export const configs: Record<Id, VaultConfig> = {
     //   queue: "0xfaf3288976f5548EBcfb1ba9e86cCc467a075c53",
     //   solver: "0x950F44e0E7C81306E36a203b7640034e2D0D2a82",
     // },
-    points: [HWHLP_INVARIANT, HWHLP_CAMPAIGN()],
+    points: [HWUSD_INVARIANT, HWUSD_CAMPAIGN()],
   },
   hwhlp_1: {
     network: EthChainId.ETHEREUM,

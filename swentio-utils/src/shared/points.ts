@@ -275,4 +275,4 @@ export const HWUSD_CAMPAIGN = (options: CampaignOptions = {}) => {
     baseRatePerHour: baseRate,
     multiplier,
   };
-}
+};
