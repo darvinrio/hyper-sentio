@@ -54,7 +54,10 @@ async function logRates(ctx: EthContext, metaVault: MetaVault) {
   ]);
 
   const currentRate = sharesToAssets.scaleDown(metaVault.underlying.decimals);
-  const usdSupply = supply.scaleDown(vaultDecimals).times(usdPrice);
+  const usdSupply = supply
+    .scaleDown(vaultDecimals)
+    .times(currentRate)
+    .times(usdPrice);
   const supplyAprBreakdown: AprOutput[] = usdSupply.eq(0)
     ? []
     : await getMetaVaultApr(ctx, metaVault, usdPrice, usdSupply);
@@ -105,7 +108,7 @@ async function logRates(ctx: EthContext, metaVault: MetaVault) {
       return;
     }
     const balanceScaled = balance.scaleDown(vaultDecimals);
-    const usdBalance = balanceScaled.times(usdPrice);
+    const usdBalance = balanceScaled.times(currentRate).times(usdPrice);
     ctx.eventLogger.emit("yieldBalance", {
       protocol_id: protocolId,
       vaultType: vaultType,
