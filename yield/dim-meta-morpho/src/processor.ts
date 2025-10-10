@@ -9,17 +9,22 @@ import { AprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
 import {
   getMetaMorphoContractOnContext,
   MetaMorphoProcessor,
+  MetaMorphoProcessorTemplate,
 } from "./types/eth/metamorpho.js";
 import { MetaVault } from "./types.js";
-import { getMorphoContractOnContext } from "./types/eth/morpho.js";
+import {
+  getMorphoContractOnContext,
+  MorphoProcessor,
+} from "./types/eth/morpho.js";
 import { BigDecimal } from "@sentio/sdk";
 import { getAdaptiveCurveIrmContractOnContext } from "./types/eth/adaptivecurveirm.js";
 import { wTaylorCompounded } from "./morphoUtils.js";
+import { MetaMorphoFactoryProcessor } from "./types/eth/metamorphofactory.js";
 
 const config = configs[deploymentID];
 const vaultType = "MetaMorpho";
 
-MetaMorphoProcessor.bind({
+MorphoProcessor.bind({
   address: config.morphoBlue,
   network: config.network,
   startBlock: config.startBlock,
@@ -36,6 +41,47 @@ MetaMorphoProcessor.bind({
   30, // 30 mins post back fill
   4 * 60,
 );
+
+const transferFilters = config.whitelistedAddresses?.flatMap((v) => [
+  MetaMorphoProcessor.filters.Transfer(v),
+  MetaMorphoProcessor.filters.Transfer(null, v),
+]);
+const metaMorphoTemplate = new MetaMorphoProcessorTemplate().onEventTransfer(
+  async (event, ctx) => {
+    const { from, to, value } = event.args;
+    if (
+      config.whitelistedAddresses?.includes(from) ||
+      config.whitelistedAddresses?.includes(to)
+    ) {
+      const metaVault = config.whitelistedVaults.find(
+        (v) => v.vault === ctx.address,
+      );
+      if (metaVault) await logRates(ctx, metaVault);
+    }
+  },
+  transferFilters,
+);
+
+const metaMorphoFilters = config.whitelistedVaults.map((v) =>
+  MetaMorphoFactoryProcessor.filters.CreateMetaMorpho(v.vault),
+);
+MetaMorphoFactoryProcessor.bind({
+  address: config.metaMorphoFactory,
+  network: config.network,
+  // startBlock: config.startBlock,
+}).onEventCreateMetaMorpho(async (event, ctx) => {
+  const { metaMorpho, asset, name, symbol } = event.args;
+  if (!config.whitelistedVaults.find((v) => v.vault === metaMorpho)) {
+    return;
+  }
+  metaMorphoTemplate.bind(
+    {
+      address: metaMorpho,
+      startBlock: ctx.blockNumber,
+    },
+    ctx,
+  );
+}, metaMorphoFilters);
 
 async function logRates(ctx: EthContext, metaVault: MetaVault) {
   const eventName = "TimeInterval";

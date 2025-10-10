@@ -16,6 +16,7 @@ export const configs: Record<Id, MorphoVaultConfig> = {
     network: EthChainId.HYPER_EVM,
     protocol: "Felix",
     morphoBlue: "0x68e37dE8d93d3496ae143F2E900490f6280C57cD",
+    metaMorphoFactory: "0xec051b19d654C48c357dC974376DeB6272f24e53",
     // startBlock: 76531,
     // startBlock: 6271281, // starting from feHYPE deployment
     startBlock: 9855743, // starting from hwHYPE deployment
@@ -26,6 +27,13 @@ export const configs: Record<Id, MorphoVaultConfig> = {
         vaultName: "feHYPE",
         underlying: HYPER_EVM_TOKENS.WHYPE,
         startBlock: 6271281,
+      },
+      {
+        // feUSDC
+        vault: "0x8A862fD6c12f9ad34C9c2ff45AB2b6712e8CEa27",
+        vaultName: "feUSDC",
+        underlying: HYPER_EVM_TOKENS.USDC,
+        startBlock: 13660573,
       },
       {
         // feUSDE
@@ -48,6 +56,7 @@ export const configs: Record<Id, MorphoVaultConfig> = {
     network: EthChainId.ETHEREUM,
     protocol: "Morpho",
     morphoBlue: "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb",
+    metaMorphoFactory: "0xec051b19d654C48c357dC974376DeB6272f24e53",
     startBlock: 23433451, // starting from hwUSD deployment
     whitelistedVaults: [
       {
@@ -85,6 +94,7 @@ export const configs: Record<Id, MorphoVaultConfig> = {
     network: EthChainId.BASE,
     protocol: "Morpho",
     morphoBlue: "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb",
+    metaMorphoFactory: "0xFf62A7c278C62eD665133147129245053Bbf5918",
     startBlock: 35972908, // starting from hwUSD deployment
     whitelistedVaults: [
       {
