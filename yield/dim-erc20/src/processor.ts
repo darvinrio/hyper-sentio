@@ -18,6 +18,13 @@ import { BigDecimal } from "@sentio/sdk";
 const config = configs[deploymentID];
 const vaultType = "Aave";
 
+const transferFilters = config.whitelistedAddresses?.flatMap((address) => {
+  return [
+    ERC20Processor.filters.Transfer(null, address),
+    ERC20Processor.filters.Transfer(address),
+  ];
+});
+
 ERC20Processor.bind({
   // going with wHYP cause its the oldest
   address: HYPEREVM_TOKEN_ADDRESSES.WHYPE,

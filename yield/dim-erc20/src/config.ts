@@ -35,6 +35,18 @@ export const configs: Record<Id, VaultConfig> = {
         underlying: HYPER_EVM_TOKENS.LIQHYPE,
         startBlock: 8725943,
       },
+      {
+        underlying: HYPER_EVM_TOKENS.USDC,
+        startBlock: 10934119,
+      },
+      {
+        underlying: HYPER_EVM_TOKENS.USDT0,
+        startBlock: 3161820,
+      },
+      {
+        underlying: HYPER_EVM_TOKENS.USDE,
+        startBlock: 3073749,
+      },
     ],
     whitelistedAddresses: HYPEREVM_TRACK_VAULTS,
   },
