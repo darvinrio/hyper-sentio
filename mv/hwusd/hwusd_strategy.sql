@@ -113,36 +113,36 @@ meta_morpho_data as (
         argMax(lastApr, timestamp) as last_apr
     from `swell_network_felix_999.yieldBalance`
     group by 1,2,3,4,5
-    -- union all
-    -- select 
-    --     toStartOfInterval(timestamp, INTERVAL 4 HOUR) as timestamp,
-    --     protocol_id,
-    --     '' as sub_protocol_id,
-    --     vaultName as vault_name,
-    --     account,
-    --     argMax(aprBreakdown, timestamp) as apr_breakdown,
-    --     argMax(aprTotal, timestamp) as apr_total,
-    --     argMax(balance, timestamp) as balance, 
-    --     argMax(balanceUsd, timestamp) as balance_usd,
-    --     argMax(lastRate, timestamp) as last_rate,
-    --     argMax(lastApr, timestamp) as last_apr
-    -- from `swell_network_morpho_1.yieldBalance`
-    -- group by 1,2,3,4,5
-    -- union all
-    -- select 
-    --     toStartOfInterval(timestamp, INTERVAL 4 HOUR) as timestamp,
-    --     protocol_id,
-    --     '' as sub_protocol_id,
-    --     vaultName as vault_name,
-    --     account,
-    --     argMax(aprBreakdown, timestamp) as apr_breakdown,
-    --     argMax(aprTotal, timestamp) as apr_total,
-    --     argMax(balance, timestamp) as balance, 
-    --     argMax(balanceUsd, timestamp) as balance_usd,
-    --     argMax(lastRate, timestamp) as last_rate,
-    --     argMax(lastApr, timestamp) as last_apr
-    -- from `swell_network_morpho_8453.yieldBalance`
-    -- group by 1,2,3,4,5
+    union all
+    select 
+        toStartOfInterval(timestamp, INTERVAL 4 HOUR) as timestamp,
+        protocol_id,
+        '' as sub_protocol_id,
+        vaultName as vault_name,
+        account,
+        argMax(aprBreakdown, timestamp) as apr_breakdown,
+        argMax(aprTotal, timestamp) as apr_total,
+        argMax(balance, timestamp) as balance, 
+        argMax(balanceUsd, timestamp) as balance_usd,
+        argMax(lastRate, timestamp) as last_rate,
+        argMax(lastApr, timestamp) as last_apr
+    from `swell_network_morpho_1.yieldBalance`
+    group by 1,2,3,4,5
+    union all
+    select 
+        toStartOfInterval(timestamp, INTERVAL 4 HOUR) as timestamp,
+        protocol_id,
+        '' as sub_protocol_id,
+        vaultName as vault_name,
+        account,
+        argMax(aprBreakdown, timestamp) as apr_breakdown,
+        argMax(aprTotal, timestamp) as apr_total,
+        argMax(balance, timestamp) as balance, 
+        argMax(balanceUsd, timestamp) as balance_usd,
+        argMax(lastRate, timestamp) as last_rate,
+        argMax(lastApr, timestamp) as last_apr
+    from `swell_network_morpho_8453.yieldBalance`
+    group by 1,2,3,4,5
 ),
 all_data as (
     select * from aave_data
