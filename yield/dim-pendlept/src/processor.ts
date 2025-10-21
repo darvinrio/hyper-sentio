@@ -6,8 +6,8 @@ import { CommonDeployProcessor } from "./types/eth/commondeploy.js";
 import { getSYContractOnContext } from "./types/eth/sy.js";
 import { PendleMarketInfo } from "./schema/schema.js";
 import { BigDecimal } from "@sentio/sdk";
-import { ERC20Processor } from "@sentio/sdk/eth/builtin";
 import { marketTemplate } from "./templates/market.template.js";
+import { ptTemplate } from "./templates/pt.template.js";
 
 const config = configs[deploymentID];
 const assets = config.whitelistedAssets.map((asset) => asset.address);
@@ -40,6 +40,13 @@ CommonDeployProcessor.bind({
     marketTemplate.bind(
       {
         address: market,
+        startBlock: ctx.blockNumber,
+      },
+      ctx,
+    );
+    ptTemplate.bind(
+      {
+        address: PT,
         startBlock: ctx.blockNumber,
       },
       ctx,
