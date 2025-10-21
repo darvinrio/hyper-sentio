@@ -77,14 +77,14 @@ export async function fetchHypurrfiPoints(
     try {
       ctx.eventLogger.emit("fallback_attempt", {
         src: "hypurrfi_hyperfolio_fallback",
-        address: address,
+        targetAddress: address,
       });
 
       return await fetchHypurrfiPointsFromHyperfolio(ctx, address);
     } catch (fallbackError) {
       ctx.eventLogger.emit("fetch_error", {
         src: "hypurrfi_fallback",
-        address: address,
+        targetAddress: address,
         error: JSON.stringify((fallbackError as Error).message),
       });
 

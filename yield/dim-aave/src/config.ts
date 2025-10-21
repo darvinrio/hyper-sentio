@@ -1,14 +1,13 @@
 import { EthChainId } from "@sentio/sdk/eth";
 import { Id, VaultConfig } from "./types.js";
-import { HYPER_EVM_TOKENS } from "@swell-network/swentio-utils/dist/shared/tokens.js";
-
-const WHITELIST_ADDRESSES = [
-  "0x4DE03cA1F02591B717495cfA19913aD56a2f5858", // hwHYPE
-  "0x5064D3E2906317905f1d59663D5Fa257c15a704a", // hbUSDT
-  "0xd317d8bf73fcb1758baa772819163b452d6e2b01", // hbUSDT
-  "0x96C6cBB6251Ee1c257b2162ca0f39AA5Fa44B1FB", // hbHYPE
-  "0x197f1a807c3188dd6ce38759acc796721fc35292", // hbHYPE
-];
+import {
+  HYPER_EVM_TOKENS,
+  MAINNET_TOKENS,
+} from "@swell-network/swentio-utils/dist/shared/tokens.js";
+import {
+  HYPEREVM_TRACK_VAULTS,
+  MAINNET_TOKEN_ADDRESSES,
+} from "@swell-network/swentio-utils/dist/shared/constants.js";
 
 export const configs: Record<Id, VaultConfig> = {
   hypurrfi_999: {
@@ -16,8 +15,8 @@ export const configs: Record<Id, VaultConfig> = {
     protocol: "HypurrFi",
     lendingPool: "0xceCcE0EB9DD2Ef7996e01e25DD70e461F918A14b",
     configurator: "0x532Bb57DE005EdFd12E7d39a3e9BF8E8A8F544af",
-    startBlock: 76531,
-    // startBlock: 9855743, // starting from hwHYPE deployment
+    // startBlock: 76531,
+    startBlock: 9855743, // starting from hwHYPE deployment
     prefix: "hy",
     whitelistedAtokens: [
       {
@@ -57,15 +56,15 @@ export const configs: Record<Id, VaultConfig> = {
         startBlock: 131990,
       },
     ],
-    whitelistedAddresses: WHITELIST_ADDRESSES,
+    whitelistedAddresses: HYPEREVM_TRACK_VAULTS,
   },
   hyperlend_999: {
     network: EthChainId.HYPER_EVM,
     protocol: "HyperLend",
     lendingPool: "0x00A89d7a5A02160f20150EbEA7a2b5E4879A1A8b",
     configurator: "0x8CB4310dD38F6fD59388C9DE225f328092bdC379",
-    startBlock: 779363,
-    // startBlock: 9855743, // starting from hwHYPE deployment
+    // startBlock: 779363,
+    startBlock: 9855743, // starting from hwHYPE deployment
     prefix: "h",
     whitelistedAtokens: [
       {
@@ -105,6 +104,52 @@ export const configs: Record<Id, VaultConfig> = {
         startBlock: 1506815,
       },
     ],
-    whitelistedAddresses: WHITELIST_ADDRESSES,
+    whitelistedAddresses: HYPEREVM_TRACK_VAULTS,
+  },
+  aave_1: {
+    network: EthChainId.ETHEREUM,
+    protocol: "Aave",
+    lendingPool: "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
+    configurator: "0x64b761D848206f447Fe2dd461b0c635Ec39EbB27",
+    startBlock: 23433451, // starting from hwUSD deployment
+    prefix: "a",
+    whitelistedAtokens: [
+      {
+        // aUSDC
+        aToken: "0x98C23E9d8f34FEFb1B7BD6a91B7FF122F4e16F5c",
+        underlying: MAINNET_TOKENS.USDC,
+        startBlock: 16496802,
+      },
+      {
+        // aUSDT
+        aToken: "0x23878914EFE38d27C4D67Ab83ed1b93A74D4086a",
+        underlying: MAINNET_TOKENS.USDT,
+        startBlock: 16620256,
+      },
+      {
+        // aUSDe
+        aToken: "0x4F5923Fc5FD4a93352581b38B7cD26943012DECF",
+        underlying: MAINNET_TOKENS.USDE,
+        startBlock: 20033499,
+      },
+    ],
+    whitelistedAddresses: [MAINNET_TOKEN_ADDRESSES.HWUSD],
+  },
+  aave_8453: {
+    network: EthChainId.BASE,
+    protocol: "Aave",
+    lendingPool: "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+    configurator: "0x5731a04B1E775f0fdd454Bf70f3335886e9A96be",
+    startBlock: 35972908, // starting from hwUSD deployment
+    prefix: "a",
+    whitelistedAtokens: [
+      {
+        // aUSDC
+        aToken: "0x4e65fE4DbA92790696d040ac24Aa414708F5c0AB",
+        underlying: MAINNET_TOKENS.USDC,
+        startBlock: 8192239,
+      },
+    ],
+    whitelistedAddresses: [MAINNET_TOKEN_ADDRESSES.HWUSD],
   },
 };
