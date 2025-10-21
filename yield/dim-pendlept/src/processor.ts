@@ -31,6 +31,7 @@ CommonDeployProcessor.bind({
 
     const marketInfo = new PendleMarketInfo({
       id: market,
+      pt: PT,
       expiry: expiry,
       underlying: underlying,
       impliedRate: BigDecimal(0), // initial rate set to 0

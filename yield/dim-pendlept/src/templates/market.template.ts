@@ -25,16 +25,17 @@ export const marketTemplate = new PendleMarketV3ProcessorTemplate()
   .onEventTransfer(async (event, ctx) => {
     const { from, to, value } = event.args;
     const balances = await ctx.store.list(PositionState);
+    const token = checksumAddress(ctx.address as `0x${string}`);
     const newStates = [];
 
     if (whitelistedAddresses?.includes(from)) {
-      const currentBalance =
-        balances.find((b) => b.id === `${from}_${PositionType.PT}`)?.balance ||
-        0n;
+      const id = `${from}_${PositionType.PT}_${token}`;
+      const currentBalance = balances.find((b) => b.id === `id`)?.balance || 0n;
       const newBalance = currentBalance - value;
       const newFromState = new PositionState({
-        id: `${from}_${PositionType.PT}`,
+        id: id,
         address: from,
+        token: token,
         type: PositionType.PT,
         updatedAt: BigInt(ctx.timestamp.getTime()),
         balance: newBalance,
@@ -42,13 +43,13 @@ export const marketTemplate = new PendleMarketV3ProcessorTemplate()
       newStates.push(newFromState);
     }
     if (whitelistedAddresses?.includes(to)) {
-      const currentBalance =
-        balances.find((b) => b.id === `${to}_${PositionType.PT}`)?.balance ||
-        0n;
+      const id = `${to}_${PositionType.PT}_${token}`;
+      const currentBalance = balances.find((b) => b.id === id)?.balance || 0n;
       const newBalance = currentBalance + value;
       const newToState = new PositionState({
-        id: `${to}_${PositionType.PT}`,
+        id: id,
         address: to,
+        token: token,
         type: PositionType.PT,
         updatedAt: BigInt(ctx.timestamp.getTime()),
         balance: newBalance,
@@ -75,6 +76,7 @@ export const marketTemplate = new PendleMarketV3ProcessorTemplate()
     const storeMarketInfo = new PendleMarketInfo({
       id: marketAddress,
       expiry: expiry,
+      pt: marketInfo.pt,
       underlying: underlying,
       impliedRate: impliedRate, // initial rate set to 0
     });
