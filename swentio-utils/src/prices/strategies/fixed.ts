@@ -73,7 +73,7 @@ export class FixedRateOracleStrategy implements TokenOracleStrategy {
     [
       HYPEREVM_TOKEN_ADDRESSES.HWAVE,
       {
-        value: 0.01,
+        value: 0.004,
         baseAsset: "USD",
       },
     ],
