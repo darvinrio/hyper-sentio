@@ -182,7 +182,7 @@ export const configs: Record<Id, VaultConfig> = {
     underlyingAddress: HYPEREVM_TOKEN_ADDRESSES.HWAVE,
     startBlock: 15844252,
     annualizeApr: {
-      startDate: "2025-10-07",
+      startDate: "2025-10-20 13:00:00",
       initialRate: BigDecimal(1),
     },
     points: [],
