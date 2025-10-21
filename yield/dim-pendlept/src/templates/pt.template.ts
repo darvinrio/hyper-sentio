@@ -4,15 +4,9 @@ import {
 } from "@sentio/sdk/eth/builtin";
 import { deploymentID } from "../deployment.js";
 import { configs } from "../config.js";
-import {
-  PendleMarketInfo,
-  PositionState,
-  PositionType,
-} from "../schema/schema.js";
+import { PendleMarketInfo, PositionState } from "../schema/schema.js";
 import { EthContext } from "@sentio/sdk/eth";
 import { checksumAddress } from "viem";
-import { BigDecimal } from "@sentio/sdk";
-import { computeExp } from "../utils/math.utils.js";
 import { updateBalance } from "../utils/balance.util.js";
 
 const config = configs[deploymentID];
@@ -31,7 +25,7 @@ export const ptTemplate = new ERC20ProcessorTemplate().onEventTransfer(
     const balances = await ctx.store.list(PositionState);
     const token = checksumAddress(ctx.address as `0x${string}`);
     const marketInfo = await ctx.store.list(PendleMarketInfo, [
-      { field: "pt", op: "=", value: token },
+      { field: "PT", op: "=", value: token },
     ]);
     let newStates = [];
 
@@ -86,14 +80,12 @@ export function logOneAddress(
 
   const expiry = marketInfo.expiry;
   const impliedRate = marketInfo.impliedRate;
-  const underlying = marketInfo.underlying;
-  const timeToMaturity = (BigInt(expiry) - now).asBigDecimal();
-
-  const exp_component = impliedRate
-    .times(timeToMaturity) // time in seconds
-    .div(BigDecimal(365 * 86400)); // use BigDecimal for division to maintain precision
-  const denom = computeExp(exp_component);
-  const rate = BigDecimal(1).div(denom);
+  const timeToExpiry =
+    BigInt(expiry) - BigInt(Math.floor(ctx.timestamp.getTime() / 1000));
+  const timeToExpiryInYears = Number(timeToExpiry) / (365 * 86400);
+  const rt = Math.exp(impliedRate.toNumber() * timeToExpiryInYears);
+  const ptToUnderlying = 1 / rt;
+  const rate = ptToUnderlying;
 
   ctx.eventLogger.emit("yieldBalance", {
     protocol_id: protocolId,

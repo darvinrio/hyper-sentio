@@ -27,7 +27,7 @@ CommonDeployProcessor.bind({
     const ptContract = getPTContractOnContext(ctx, PT);
     const underlyingInfo = await syContract.assetInfo();
     const ptName = await ptContract.symbol();
-    const name = ptName.replace("PT", "").replace("-", "_");
+    const name = ptName.replace("PT_", "").replace("-", "_");
     const underlying = isNullAddress(underlyingInfo.assetAddress)
       ? (config.nullOverride?.address ?? underlyingInfo.assetAddress)
       : underlyingInfo.assetAddress;
@@ -42,7 +42,9 @@ CommonDeployProcessor.bind({
 
     const marketInfo = new PendleMarketInfo({
       id: market,
-      pt: PT,
+      SY: SY,
+      PT: PT,
+      LP: market,
       name: name,
       expiry: expiry,
       underlying: underlying,
@@ -68,6 +70,7 @@ CommonDeployProcessor.bind({
     ctx.eventLogger.emit("new_market", {
       market: market,
       PT: PT,
+      name: name,
       expiry: expiry,
       underlying: underlying,
     });
