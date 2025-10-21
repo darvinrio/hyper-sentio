@@ -2,29 +2,29 @@ import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import { EthContext, isNullAddress } from "@sentio/sdk/eth";
 import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
-import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
 import { getAPR } from "@swell-network/swentio-utils/dist/apr/apr.js";
 import { bigD2Num } from "@swell-network/swentio-utils/dist/apr/utils.js";
-import { AprMetaDataId } from "@swell-network/swentio-utils/dist/apr/metadata.js";
 import { sumAprOutputArray } from "@swell-network/swentio-utils/dist/apr/sum.js";
-import {
-  AprOutput,
-  SingleTotalAprOutput,
-} from "@swell-network/swentio-utils/dist/apr/types.js";
+import { AprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
 import {
   getMetaMorphoContractOnContext,
   MetaMorphoProcessor,
+  MetaMorphoProcessorTemplate,
 } from "./types/eth/metamorpho.js";
 import { MetaVault } from "./types.js";
-import { getMorphoContractOnContext } from "./types/eth/morpho.js";
+import {
+  getMorphoContractOnContext,
+  MorphoProcessor,
+} from "./types/eth/morpho.js";
 import { BigDecimal } from "@sentio/sdk";
 import { getAdaptiveCurveIrmContractOnContext } from "./types/eth/adaptivecurveirm.js";
 import { wTaylorCompounded } from "./morphoUtils.js";
+import { MetaMorphoFactoryProcessor } from "./types/eth/metamorphofactory.js";
 
 const config = configs[deploymentID];
 const vaultType = "MetaMorpho";
 
-MetaMorphoProcessor.bind({
+MorphoProcessor.bind({
   address: config.morphoBlue,
   network: config.network,
   startBlock: config.startBlock,
@@ -42,6 +42,47 @@ MetaMorphoProcessor.bind({
   4 * 60,
 );
 
+const transferFilters = config.whitelistedAddresses?.flatMap((v) => [
+  MetaMorphoProcessor.filters.Transfer(v),
+  MetaMorphoProcessor.filters.Transfer(null, v),
+]);
+const metaMorphoTemplate = new MetaMorphoProcessorTemplate().onEventTransfer(
+  async (event, ctx) => {
+    const { from, to, value } = event.args;
+    if (
+      config.whitelistedAddresses?.includes(from) ||
+      config.whitelistedAddresses?.includes(to)
+    ) {
+      const metaVault = config.whitelistedVaults.find(
+        (v) => v.vault === ctx.address,
+      );
+      if (metaVault) await logRates(ctx, metaVault);
+    }
+  },
+  transferFilters,
+);
+
+const metaMorphoFilters = config.whitelistedVaults.map((v) =>
+  MetaMorphoFactoryProcessor.filters.CreateMetaMorpho(v.vault),
+);
+MetaMorphoFactoryProcessor.bind({
+  address: config.metaMorphoFactory,
+  network: config.network,
+  // startBlock: config.startBlock,
+}).onEventCreateMetaMorpho(async (event, ctx) => {
+  const { metaMorpho, asset, name, symbol } = event.args;
+  if (!config.whitelistedVaults.find((v) => v.vault === metaMorpho)) {
+    return;
+  }
+  metaMorphoTemplate.bind(
+    {
+      address: metaMorpho,
+      startBlock: ctx.blockNumber,
+    },
+    ctx,
+  );
+}, metaMorphoFilters);
+
 async function logRates(ctx: EthContext, metaVault: MetaVault) {
   const eventName = "TimeInterval";
   const now = BigInt(ctx.timestamp.getTime() / 1000);
@@ -49,17 +90,20 @@ async function logRates(ctx: EthContext, metaVault: MetaVault) {
     ctx,
     metaVault.vault,
   );
-  const shareDecimals = BigInt(metaVault.underlying.decimals) + 6n;
-  const assetDecimals = BigInt(metaVault.underlying.decimals);
+  const shareDecimals = 18n + 6n;
+  const vaultDecimals = 18n;
   const [supply, usdPrice, sharesToAssets, underlyingApr] = await Promise.all([
     metaVaultContract.totalSupply(),
     getUsdExchangeRate(ctx, metaVault.underlying),
-    metaVaultContract.convertToShares(10n ** shareDecimals),
+    metaVaultContract.convertToAssets(10n ** vaultDecimals),
     getAPR(ctx, metaVault.underlying),
   ]);
 
-  const currentRate = sharesToAssets.scaleDown(shareDecimals);
-  const usdSupply = supply.scaleDown(assetDecimals).times(usdPrice);
+  const currentRate = sharesToAssets.scaleDown(metaVault.underlying.decimals);
+  const usdSupply = supply
+    .scaleDown(vaultDecimals)
+    .times(currentRate)
+    .times(usdPrice);
   const supplyAprBreakdown: AprOutput[] = usdSupply.eq(0)
     ? []
     : await getMetaVaultApr(ctx, metaVault, usdPrice, usdSupply);
@@ -109,8 +153,8 @@ async function logRates(ctx: EthContext, metaVault: MetaVault) {
     if (balance === 0n) {
       return;
     }
-    const balanceScaled = balance.scaleDown(metaVault.underlying.decimals);
-    const usdBalance = balanceScaled.times(usdPrice);
+    const balanceScaled = balance.scaleDown(vaultDecimals);
+    const usdBalance = balanceScaled.times(currentRate).times(usdPrice);
     ctx.eventLogger.emit("yieldBalance", {
       protocol_id: protocolId,
       vaultType: vaultType,
@@ -141,6 +185,7 @@ async function getMetaVaultApr(
   );
   const shareDecimals = BigInt(metaVault.underlying.decimals) + 6n;
   const assetDecimals = BigInt(metaVault.underlying.decimals);
+  const vaultDecimals = 18n;
 
   const marketsLength = await metaVaultContract.withdrawQueueLength();
   if (marketsLength === 0n) {
