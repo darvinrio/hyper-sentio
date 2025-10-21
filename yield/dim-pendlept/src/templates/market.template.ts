@@ -10,6 +10,7 @@ import { configs } from "../config.js";
 import { deploymentID } from "../deployment.js";
 import { ERC20Processor } from "@sentio/sdk/eth/builtin";
 import { BigDecimal } from "@sentio/sdk";
+import { updateBalance } from "../utils/balance.util.js";
 
 const config = configs[deploymentID];
 const assets = config.whitelistedAssets.map((asset) => asset.address);
@@ -26,36 +27,19 @@ export const marketTemplate = new PendleMarketV3ProcessorTemplate()
     const { from, to, value } = event.args;
     const balances = await ctx.store.list(PositionState);
     const token = checksumAddress(ctx.address as `0x${string}`);
-    const newStates = [];
+    let newStates = [];
 
     if (whitelistedAddresses?.includes(from)) {
-      const id = `${from}_${PositionType.PT}_${token}`;
-      const currentBalance = balances.find((b) => b.id === `id`)?.balance || 0n;
-      const newBalance = currentBalance - value;
-      const newFromState = new PositionState({
-        id: id,
-        address: from,
-        token: token,
-        type: PositionType.PT,
-        updatedAt: BigInt(ctx.timestamp.getTime()),
-        balance: newBalance,
-      });
+      const newFromState = updateBalance(ctx, balances, from, token, -value);
       newStates.push(newFromState);
+      // logOneAddress(ctx, newFromState, marketInfo[0], "TransferFrom");
     }
     if (whitelistedAddresses?.includes(to)) {
-      const id = `${to}_${PositionType.PT}_${token}`;
-      const currentBalance = balances.find((b) => b.id === id)?.balance || 0n;
-      const newBalance = currentBalance + value;
-      const newToState = new PositionState({
-        id: id,
-        address: to,
-        token: token,
-        type: PositionType.PT,
-        updatedAt: BigInt(ctx.timestamp.getTime()),
-        balance: newBalance,
-      });
+      const newToState = updateBalance(ctx, balances, to, token, value);
       newStates.push(newToState);
+      // logOneAddress(ctx, newToState, marketInfo[0], "TransferTo");
     }
+    await ctx.store.upsert(newStates);
   }, transferFilters)
   .onEventUpdateImpliedRate(async (event, ctx) => {
     const { timestamp, lnLastImpliedRate } = event.args;
@@ -78,6 +62,7 @@ export const marketTemplate = new PendleMarketV3ProcessorTemplate()
       id: marketAddress,
       expiry: expiry,
       pt: marketInfo.pt,
+      name: marketInfo.name,
       underlying: underlying,
       impliedRate: impliedRate, // initial rate set to 0
       underlyingUsdPrice: underlyingUsdPrice,
