@@ -1,20 +1,22 @@
 import { checksumAddress } from "viem";
-import { PendleMarketV3ProcessorTemplate } from "../types/eth/pendlemarketv3.js";
 import {
-  PendleMarketInfo,
-  PositionState,
-  PositionType,
-} from "../schema/schema.js";
+  getPendleMarketV3ContractOnContext,
+  PendleMarketV3ProcessorTemplate,
+} from "../types/eth/pendlemarketv3.js";
+import { PendleMarketInfo, PositionState } from "../schema/schema.js";
 import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
 import { configs } from "../config.js";
 import { deploymentID } from "../deployment.js";
 import { ERC20Processor } from "@sentio/sdk/eth/builtin";
 import { BigDecimal } from "@sentio/sdk";
 import { updateBalance } from "../utils/balance.util.js";
+import { EthContext } from "@sentio/sdk/eth";
+import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
 
 const config = configs[deploymentID];
 const assets = config.whitelistedAssets.map((asset) => asset.address);
 const whitelistedAddresses = config.whitelistedAddresses;
+const vaultType = "PendleLP";
 
 const transferFilters = whitelistedAddresses?.flatMap((addr) => [
   ERC20Processor.filters.Transfer(null, addr),
@@ -27,17 +29,24 @@ export const marketTemplate = new PendleMarketV3ProcessorTemplate()
     const { from, to, value } = event.args;
     const balances = await ctx.store.list(PositionState);
     const token = checksumAddress(ctx.address as `0x${string}`);
+    const marketInfo = await ctx.store.get(PendleMarketInfo, token);
+    if (!marketInfo) {
+      console.warn(
+        `Market info not found for address ${token}, skipping transfer processing.`,
+      );
+      return;
+    }
     let newStates = [];
 
     if (whitelistedAddresses?.includes(from)) {
       const newFromState = updateBalance(ctx, balances, from, token, -value);
       newStates.push(newFromState);
-      // logOneAddress(ctx, newFromState, marketInfo[0], "TransferFrom");
+      logOneAddress(ctx, newFromState, marketInfo, "TransferFrom");
     }
     if (whitelistedAddresses?.includes(to)) {
       const newToState = updateBalance(ctx, balances, to, token, value);
       newStates.push(newToState);
-      // logOneAddress(ctx, newToState, marketInfo[0], "TransferTo");
+      logOneAddress(ctx, newToState, marketInfo, "TransferTo");
     }
     await ctx.store.upsert(newStates);
   }, transferFilters)
@@ -53,31 +62,108 @@ export const marketTemplate = new PendleMarketV3ProcessorTemplate()
     }
     const expiry = marketInfo.expiry;
     const underlying = marketInfo.underlying;
-    // time to maturity in seconds
-    const timeToMaturity = (BigInt(expiry) - timestamp).asBigDecimal();
-    const impliedRate = lnLastImpliedRate.scaleDown(18);
     const underlyingUsdPrice = await getUsdExchangeRate(ctx, underlying);
+
+    const impliedRate = lnLastImpliedRate.scaleDown(18);
+
+    const timeToExpiry =
+      BigInt(expiry) - BigInt(Math.floor(ctx.timestamp.getTime() / 1000));
+    const timeToExpiryInYears = Number(timeToExpiry) / (365 * 86400);
+    const rt = Math.exp(impliedRate.toNumber() * timeToExpiryInYears);
+    const ptToUnderlyingRate = 1 / rt;
+
+    const lpToUnderlyingRate = await getPendleLpRate(
+      ctx,
+      marketInfo,
+      ptToUnderlyingRate,
+    );
 
     const storeMarketInfo = new PendleMarketInfo({
       id: marketAddress,
       expiry: expiry,
-      pt: marketInfo.pt,
+      SY: marketInfo.SY,
+      PT: marketInfo.PT,
+      LP: marketAddress,
+      decimals: marketInfo.decimals,
       name: marketInfo.name,
       underlying: underlying,
-      impliedRate: impliedRate, // initial rate set to 0
+      impliedRate: impliedRate,
+      ptToUnderlyingRate: BigDecimal(ptToUnderlyingRate),
+      lpToUnderlyingRate: lpToUnderlyingRate,
       underlyingUsdPrice: underlyingUsdPrice,
     });
     await ctx.store.upsert(storeMarketInfo);
-
-    const exp_component = impliedRate
-      .times(timeToMaturity) // to seconds
-      .div(365 * 86400);
-
-    const underlyingRate = await getUsdExchangeRate(ctx, underlying);
-
-    ctx.eventLogger.emit("oracle", {
-      exp_component: exp_component,
-      underlying_rate: underlyingRate,
-      // last_swap_rate: undefined,
-    });
   });
+
+async function getPendleLpRate(
+  ctx: EthContext,
+  marketInfo: PendleMarketInfo,
+  ptToUnderlying: number,
+): Promise<BigDecimal> {
+  const underlyingInfo = config.whitelistedAssets.find(
+    (t) => t.address === marketInfo.underlying,
+  );
+  if (!underlyingInfo) {
+    throw new Error(
+      `Underlying token info not found for address ${marketInfo.underlying}`,
+    );
+  }
+  const pendleMarket = getPendleMarketV3ContractOnContext(ctx, marketInfo.LP);
+  const promises = [
+    pendleMarket.totalSupply(),
+    getERC20ContractOnContext(ctx, marketInfo.SY).balanceOf(marketInfo.LP),
+    getERC20ContractOnContext(ctx, marketInfo.PT).balanceOf(marketInfo.LP),
+  ];
+  const promisedValues = await Promise.all(promises);
+  const [totalSupply, syBalance, ptBalance] = promisedValues.map((value) =>
+    value.scaleDown(marketInfo.decimals),
+  );
+  const ptPrice = ptToUnderlying;
+
+  const lpToUnderlying = syBalance
+    .plus(ptBalance.times(ptPrice))
+    .div(totalSupply);
+
+  return lpToUnderlying;
+}
+
+export function logOneAddress(
+  ctx: EthContext,
+  position: PositionState,
+  marketInfo: PendleMarketInfo,
+  triggerEvent: string,
+) {
+  const token = position.token;
+  const tokenInfo = config.whitelistedAssets.find(
+    (t) => t.address === marketInfo.underlying,
+  );
+  if (!tokenInfo) {
+    console.warn(`Token info not found for address ${token}, skipping log.`);
+    return;
+  }
+
+  const protocolId = `dim_pendlelp_${marketInfo.name.toLowerCase()}`;
+  const vaultName = `Pendle LP ${marketInfo.name.replace("_", " ")}`;
+
+  const now = BigInt(ctx.timestamp.getTime() / 1000);
+  const balanceScaled = position.balance.scaleDown(marketInfo.decimals);
+  const rate = marketInfo.lpToUnderlyingRate;
+  const usdPrice = marketInfo.underlyingUsdPrice;
+  const usdBalance = balanceScaled.times(usdPrice).times(rate);
+
+  ctx.eventLogger.emit("yieldBalance", {
+    protocol_id: protocolId,
+    vaultType: vaultType,
+    vaultName: vaultName,
+    vaultAddress: token,
+    eventName: triggerEvent,
+    account: position.address,
+    balance: balanceScaled,
+    balanceUsd: usdBalance,
+    lastUpdatedAt: Number(now),
+    // lastApr: underlyingApr,
+    lastRate: rate,
+    // aprBreakdown: JSON.stringify(aprBreakdown),
+    // aprTotal: JSON.stringify(aprTotal),
+  });
+}

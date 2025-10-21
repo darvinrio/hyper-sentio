@@ -25,8 +25,11 @@ CommonDeployProcessor.bind({
     const marketContract = getPendleMarketV3ContractOnContext(ctx, market);
     const syContract = getSYContractOnContext(ctx, SY);
     const ptContract = getPTContractOnContext(ctx, PT);
-    const underlyingInfo = await syContract.assetInfo();
-    const ptName = await ptContract.symbol();
+    const [underlyingInfo, decimals, ptName] = await Promise.all([
+      syContract.assetInfo(),
+      syContract.decimals(),
+      ptContract.symbol(),
+    ]);
     const name = ptName.replace("PT ", "").replace("-", "_");
     const underlying = isNullAddress(underlyingInfo.assetAddress)
       ? (config.nullOverride?.address ?? underlyingInfo.assetAddress)
@@ -37,8 +40,10 @@ CommonDeployProcessor.bind({
       );
       return;
     }
-    const underlyingUsdPrice = await getUsdExchangeRate(ctx, underlying);
-    const expiry = await marketContract.expiry();
+    const [underlyingUsdPrice, expiry] = await Promise.all([
+      getUsdExchangeRate(ctx, underlying),
+      await marketContract.expiry(),
+    ]);
 
     const marketInfo = new PendleMarketInfo({
       id: market,
@@ -48,7 +53,10 @@ CommonDeployProcessor.bind({
       name: name,
       expiry: expiry,
       underlying: underlying,
+      decimals: decimals,
       impliedRate: BigDecimal(0), // initial rate set to 0
+      ptToUnderlyingRate: BigDecimal(0), // initial rate set to 0
+      lpToUnderlyingRate: BigDecimal(0), // initial rate set to 0
       underlyingUsdPrice: underlyingUsdPrice,
     });
     await ctx.store.upsert(marketInfo);

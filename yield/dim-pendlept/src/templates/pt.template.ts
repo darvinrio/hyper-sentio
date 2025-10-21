@@ -80,18 +80,10 @@ export function logOneAddress(
   const vaultName = `Pendle PT ${marketInfo.name.replace("_", " ")}`;
 
   const now = BigInt(ctx.timestamp.getTime() / 1000);
-  const balanceScaled = position.balance.scaleDown(tokenInfo.decimals);
+  const balanceScaled = position.balance.scaleDown(marketInfo.decimals);
+  const rate = marketInfo.ptToUnderlyingRate;
   const usdPrice = marketInfo.underlyingUsdPrice;
-  const usdBalance = balanceScaled.times(usdPrice);
-
-  const expiry = marketInfo.expiry;
-  const impliedRate = marketInfo.impliedRate;
-  const timeToExpiry =
-    BigInt(expiry) - BigInt(Math.floor(ctx.timestamp.getTime() / 1000));
-  const timeToExpiryInYears = Number(timeToExpiry) / (365 * 86400);
-  const rt = Math.exp(impliedRate.toNumber() * timeToExpiryInYears);
-  const ptToUnderlying = 1 / rt;
-  const rate = ptToUnderlying;
+  const usdBalance = balanceScaled.times(usdPrice).times(rate);
 
   ctx.eventLogger.emit("yieldBalance", {
     protocol_id: protocolId,
