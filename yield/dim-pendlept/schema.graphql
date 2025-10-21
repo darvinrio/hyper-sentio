@@ -1,5 +1,6 @@
 type PendleMarketInfo @entity {
   id: ID!
+  pt: String!
   expiry: BigInt!
   underlying: String!
   impliedRate: BigDecimal!
@@ -15,6 +16,7 @@ enum PositionType {
 type PositionState @entity {
   id: ID!
   address: String!
+  token: String!
   type: PositionType!
   updatedAt: BigInt!
   balance: BigInt!
