@@ -57,14 +57,26 @@ export async function getPendleApr(
   pendleConfig: PendleConfig,
   triggerEvent: string,
 ) {
+  return getPendleAprInternal(
+    ctx,
+    pendleConfig.LP,
+    pendleConfig.minApiTimestamp,
+    triggerEvent,
+  );
+}
+
+export async function getPendleAprInternal(
+  ctx: EthContext,
+  market: string,
+  minApiTimestamp: bigint | undefined,
+  // PendleConfig,
+  triggerEvent: string,
+) {
   const currentTimestamp = BigInt(ctx.timestamp.getTime());
-  const market = pendleConfig.LP;
+  // const market = pendleConfig.LP;
   const contextHour = currentTimestamp / oneHour;
   const id = `${market}_${contextHour.toString()}`;
-  if (
-    pendleConfig.minApiTimestamp &&
-    currentTimestamp / 1000n < pendleConfig.minApiTimestamp
-  ) {
+  if (minApiTimestamp && currentTimestamp / 1000n < minApiTimestamp) {
     return new MarketDataPoint({
       id: id,
       market: market,
