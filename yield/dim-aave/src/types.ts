@@ -12,7 +12,7 @@ export interface VaultConfig {
   whitelistedAddresses?: string[];
 }
 
-export type Id = "hypurrfi_999" | "hyperlend_999";
+export type Id = "hypurrfi_999" | "hyperlend_999" | "aave_1" | "aave_8453";
 
 export interface AToken {
   aToken: string;

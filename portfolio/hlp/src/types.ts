@@ -26,6 +26,8 @@ export type Id =
   | "whlp_999"
   | "lhype_999"
   | "hwhlp_999"
+  | "hwusd_1"
+  | "hwusd_8453"
   | "hwusd_999"
   | "hwhlp_1"
   | "hwhype_999"
