@@ -6,7 +6,7 @@ import { HYPEREVM_TRACK_VAULTS } from "@swell-network/swentio-utils/dist/shared/
 export const configs: Record<Id, VaultConfig> = {
   pendlept_v2_999: {
     network: EthChainId.HYPER_EVM,
-    protocol: "PendlePT",
+    protocol: "Pendle",
     factory: "0x44A2DdF5339FfdE8c23AF4099a64Def59b11b128",
     commonDeploy: "0x2Ed473F528E5B320f850d17ADfe0e558f0298aA9",
     startBlock: 9665302, // pendle start
@@ -16,6 +16,7 @@ export const configs: Record<Id, VaultConfig> = {
       HYPER_EVM_TOKENS.USDE,
       HYPER_EVM_TOKENS.USDT0,
       HYPER_EVM_TOKENS.USDHL,
+      HYPER_EVM_TOKENS.USDC,
     ],
     whitelistedAddresses: HYPEREVM_TRACK_VAULTS,
   },
