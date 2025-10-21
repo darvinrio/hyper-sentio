@@ -11,6 +11,7 @@
     "postinstall": "sentio gen"
   },
   "dependencies": {
-    "@swell-network/swentio-utils": "^1.0.0"
+    "@swell-network/swentio-utils": "^1.0.0",
+    "decimal.js": "^10.6.0"
   }
 }

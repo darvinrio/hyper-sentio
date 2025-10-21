@@ -12,6 +12,7 @@ import {
 import { EthContext } from "@sentio/sdk/eth";
 import { checksumAddress } from "viem";
 import { BigDecimal } from "@sentio/sdk";
+import { computeExp } from "../utils/math.utils.js";
 
 const config = configs[deploymentID];
 const assets = config.whitelistedAssets.map((asset) => asset.address);
@@ -108,9 +109,9 @@ export function logOneAddress(
   const timeToMaturity = (BigInt(expiry) - now).asBigDecimal();
 
   const exp_component = impliedRate
-    .times(timeToMaturity) // to seconds
-    .div(365 * 86400);
-  const denom = BigDecimal(Math.E).exponentiatedBy(exp_component);
+    .times(timeToMaturity) // time in seconds
+    .div(BigDecimal(365 * 86400)); // use BigDecimal for division to maintain precision
+  const denom = computeExp(exp_component);
   const rate = BigDecimal(1).div(denom);
 
   ctx.eventLogger.emit("yieldBalance", {
