@@ -1,6 +1,7 @@
 import { EthChainId, EthContext } from "@sentio/sdk/eth";
 import { TokenOracleStrategy } from "../types.js";
 import {
+  BASE_TOKEN_ADDRESSES,
   HYPEREVM_TOKEN_ADDRESSES,
   MAINNET_TOKEN_ADDRESSES,
   REDSTONE_ORACLES,
@@ -65,6 +66,38 @@ export class RedstoneOracleStrategy implements TokenOracleStrategy {
       HYPEREVM_TOKEN_ADDRESSES.WHYPE,
       {
         oracle: REDSTONE_ORACLES.HYPE,
+        denom: "USD",
+        chainId: EthChainId.HYPER_EVM,
+      },
+    ],
+    [
+      MAINNET_TOKEN_ADDRESSES.USDE,
+      {
+        oracle: REDSTONE_ORACLES.MAINNET_USDE,
+        denom: "USD",
+        chainId: EthChainId.ETHEREUM,
+      },
+    ],
+    [
+      MAINNET_TOKEN_ADDRESSES.SUSDE,
+      {
+        oracle: REDSTONE_ORACLES.MAINNET_SUSDE,
+        denom: "USD",
+        chainId: EthChainId.ETHEREUM,
+      },
+    ],
+    [
+      BASE_TOKEN_ADDRESSES.USDE,
+      {
+        oracle: REDSTONE_ORACLES.HYPEREVM_USDE,
+        denom: "USD",
+        chainId: EthChainId.HYPER_EVM,
+      },
+    ],
+    [
+      BASE_TOKEN_ADDRESSES.SUSDE,
+      {
+        oracle: REDSTONE_ORACLES.SUSDE,
         denom: "USD",
         chainId: EthChainId.HYPER_EVM,
       },

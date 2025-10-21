@@ -1,5 +1,6 @@
 import { EthContext } from "@sentio/sdk/eth";
 import {
+  BASE_TOKEN_ADDRESSES,
   HYPEREVM_TOKEN_ADDRESSES,
   MAINNET_TOKEN_ADDRESSES,
 } from "../../shared/constants.js";
@@ -35,6 +36,13 @@ export class FixedRateOracleStrategy implements TokenOracleStrategy {
       },
     ],
     [
+      HYPEREVM_TOKEN_ADDRESSES.USDC,
+      {
+        value: 1,
+        baseAsset: "USD",
+      },
+    ],
+    [
       MAINNET_TOKEN_ADDRESSES.USDT,
       {
         value: 1,
@@ -57,6 +65,20 @@ export class FixedRateOracleStrategy implements TokenOracleStrategy {
     ],
     [
       HYPEREVM_TOKEN_ADDRESSES.USH,
+      {
+        value: 1,
+        baseAsset: "USD",
+      },
+    ],
+    [
+      HYPEREVM_TOKEN_ADDRESSES.HWAVE,
+      {
+        value: 0.004,
+        baseAsset: "USD",
+      },
+    ],
+    [
+      BASE_TOKEN_ADDRESSES.USDC,
       {
         value: 1,
         baseAsset: "USD",
