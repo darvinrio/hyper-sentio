@@ -16,36 +16,39 @@ const transferFilters = whitelistedAddresses?.flatMap((addr) => [
   ERC20Processor.filters.Transfer(addr, null),
 ]);
 
-export const ptTemplate = new ERC20ProcessorTemplate()
-.onEventTransfer(
+export const ptTemplate = new ERC20ProcessorTemplate().onEventTransfer(
   async (event, ctx) => {
     const { from, to, value } = event.args;
-    const balances = await ctx.store.list(PositionState)
+    const balances = await ctx.store.list(PositionState);
     const newStates = [];
 
     if (whitelistedAddresses?.includes(from)) {
-        const currentBalance = balances.find(b => b.id === `${from}_${PositionType.PT}`)?.balance || BigDecimal(0);
-        const newBalance = currentBalance.minus(value.scaleDown(18));
-        const newFromState = new PositionState({
-            id: `${from}_${PositionType.PT}`,
-            address: from,
-            type: PositionType.PT,
-            updatedAt: BigInt(ctx.timestamp.getTime()),
-            balance: newBalance,
-        });
-        newStates.push(newFromState);
+      const currentBalance =
+        balances.find((b) => b.id === `${from}_${PositionType.PT}`)?.balance ||
+        0n;
+      const newBalance = currentBalance - value;
+      const newFromState = new PositionState({
+        id: `${from}_${PositionType.PT}`,
+        address: from,
+        type: PositionType.PT,
+        updatedAt: BigInt(ctx.timestamp.getTime()),
+        balance: newBalance,
+      });
+      newStates.push(newFromState);
     }
     if (whitelistedAddresses?.includes(to)) {
-        const currentBalance = balances.find(b => b.id === `${to}_${PositionType.PT}`)?.balance || BigDecimal(0);
-        const newBalance = currentBalance.plus(value.scaleDown(18));
-        const newToState = new PositionState({
-            id: `${to}_${PositionType.PT}`,
-            address: to,
-            type: PositionType.PT,
-            updatedAt: BigInt(ctx.timestamp.getTime()),
-            balance: newBalance,
-        });
-        newStates.push(newToState);
+      const currentBalance =
+        balances.find((b) => b.id === `${to}_${PositionType.PT}`)?.balance ||
+        0n;
+      const newBalance = currentBalance + value;
+      const newToState = new PositionState({
+        id: `${to}_${PositionType.PT}`,
+        address: to,
+        type: PositionType.PT,
+        updatedAt: BigInt(ctx.timestamp.getTime()),
+        balance: newBalance,
+      });
+      newStates.push(newToState);
     }
   },
   transferFilters,
