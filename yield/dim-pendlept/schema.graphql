@@ -4,3 +4,18 @@ type PendleMarketInfo @entity {
   underlying: String!
   impliedRate: BigDecimal!
 }
+
+enum PositionType {
+  LP
+  PNP
+  EQB
+  PT
+}
+
+type PositionState @entity {
+  id: ID!
+  address: String!
+  type: PositionType!
+  updatedAt: BigInt!
+  balance: BigInt!
+}
