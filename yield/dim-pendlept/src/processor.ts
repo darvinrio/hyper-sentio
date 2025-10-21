@@ -8,6 +8,7 @@ import { PendleMarketInfo } from "./schema/schema.js";
 import { BigDecimal } from "@sentio/sdk";
 import { marketTemplate } from "./templates/market.template.js";
 import { ptTemplate } from "./templates/pt.template.js";
+import { isNullAddress } from "@sentio/sdk/eth";
 
 const config = configs[deploymentID];
 const assets = config.whitelistedAssets.map((asset) => asset.address);
@@ -23,11 +24,13 @@ CommonDeployProcessor.bind({
     const marketContract = getPendleMarketV3ContractOnContext(ctx, market);
     const syContract = getSYContractOnContext(ctx, SY);
     const underlyingInfo = await syContract.assetInfo();
-    const underlying = underlyingInfo.assetAddress;
-    const underlyingUsdPrice = await getUsdExchangeRate(ctx, underlying);
+    const underlying = isNullAddress(underlyingInfo.assetAddress)
+      ? (config.nullOverride?.address ?? underlyingInfo.assetAddress)
+      : underlyingInfo.assetAddress;
     if (!assets.includes(underlying)) {
       return;
     }
+    const underlyingUsdPrice = await getUsdExchangeRate(ctx, underlying);
     const expiry = await marketContract.expiry();
 
     const marketInfo = new PendleMarketInfo({

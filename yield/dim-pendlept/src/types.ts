@@ -6,6 +6,8 @@ export interface VaultConfig {
   protocol: string;
   factory: string;
   commonDeploy: string;
+  // replace gas token with appropriate token for price fetching
+  nullOverride?: Token;
   startBlock: number;
   // whitelistedTokens: {
   //   underlying: Token;
