@@ -26,9 +26,11 @@ export type Id =
   | "whlp_999"
   | "lhype_999"
   | "hwhlp_999"
+  | "hwusd_999"
   | "hwhlp_1"
   | "hwhype_999"
-  | "hwhype_999_old";
+  | "hwhype_999_old"
+  | "gwave_999";
 
 // additions here will require additons in processor.ts -> L52
 // `const accountantContract =`
