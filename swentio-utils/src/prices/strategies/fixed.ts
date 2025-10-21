@@ -57,6 +57,13 @@ export class FixedRateOracleStrategy implements TokenOracleStrategy {
       },
     ],
     [
+      HYPEREVM_TOKEN_ADDRESSES.USDH,
+      {
+        value: 1,
+        baseAsset: "USD",
+      },
+    ],
+    [
       HYPEREVM_TOKEN_ADDRESSES.USDXL,
       {
         value: 1,
