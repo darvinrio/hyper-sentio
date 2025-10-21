@@ -43,7 +43,7 @@ export const ptTemplate = new ERC20ProcessorTemplate().onEventTransfer(
       newStates.push(newToState);
       logOneAddress(ctx, newToState, marketInfo[0], "TransferTo");
     }
-    ctx.store.upsert(newStates);
+    await ctx.store.upsert(newStates);
   },
   transferFilters,
 );
@@ -86,7 +86,9 @@ export function logOneAddress(
   triggerEvent: string,
 ) {
   const token = position.token;
-  const tokenInfo = config.whitelistedAssets.find((t) => t.address === token);
+  const tokenInfo = config.whitelistedAssets.find(
+    (t) => t.address === marketInfo.underlying,
+  );
   if (!tokenInfo) {
     console.warn(`Token info not found for address ${token}, skipping log.`);
     return;
