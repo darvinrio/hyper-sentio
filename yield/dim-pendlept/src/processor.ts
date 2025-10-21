@@ -24,6 +24,7 @@ CommonDeployProcessor.bind({
     const syContract = getSYContractOnContext(ctx, SY);
     const underlyingInfo = await syContract.assetInfo();
     const underlying = underlyingInfo.assetAddress;
+    const underlyingUsdPrice = await getUsdExchangeRate(ctx, underlying);
     if (!assets.includes(underlying)) {
       return;
     }
@@ -35,6 +36,7 @@ CommonDeployProcessor.bind({
       expiry: expiry,
       underlying: underlying,
       impliedRate: BigDecimal(0), // initial rate set to 0
+      underlyingUsdPrice: underlyingUsdPrice,
     });
     await ctx.store.upsert(marketInfo);
 

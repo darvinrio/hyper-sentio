@@ -72,6 +72,7 @@ export const marketTemplate = new PendleMarketV3ProcessorTemplate()
     // time to maturity in seconds
     const timeToMaturity = (BigInt(expiry) - timestamp).asBigDecimal();
     const impliedRate = lnLastImpliedRate.scaleDown(18);
+    const underlyingUsdPrice = await getUsdExchangeRate(ctx, underlying);
 
     const storeMarketInfo = new PendleMarketInfo({
       id: marketAddress,
@@ -79,6 +80,7 @@ export const marketTemplate = new PendleMarketV3ProcessorTemplate()
       pt: marketInfo.pt,
       underlying: underlying,
       impliedRate: impliedRate, // initial rate set to 0
+      underlyingUsdPrice: underlyingUsdPrice,
     });
     await ctx.store.upsert(storeMarketInfo);
 

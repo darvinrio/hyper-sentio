@@ -11,7 +11,6 @@ import {
 } from "../schema/schema.js";
 import { EthContext } from "@sentio/sdk/eth";
 import { checksumAddress } from "viem";
-import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
 import { BigDecimal } from "@sentio/sdk";
 
 const config = configs[deploymentID];
@@ -35,32 +34,12 @@ export const ptTemplate = new ERC20ProcessorTemplate().onEventTransfer(
     const newStates = [];
 
     if (whitelistedAddresses?.includes(from)) {
-      const id = `${from}_${PositionType.PT}_${token}`;
-      const currentBalance = balances.find((b) => b.id === id)?.balance || 0n;
-      const newBalance = currentBalance - value;
-      const newFromState = new PositionState({
-        id: id,
-        address: from,
-        token: token,
-        type: PositionType.PT,
-        updatedAt: BigInt(ctx.timestamp.getTime()),
-        balance: newBalance,
-      });
+      const newFromState = updateBalance(ctx, balances, from, token, -value);
       newStates.push(newFromState);
       logOneAddress(ctx, newFromState, marketInfo[0], "TransferFrom");
     }
     if (whitelistedAddresses?.includes(to)) {
-      const id = `${to}_${PositionType.PT}_${token}`;
-      const currentBalance = balances.find((b) => b.id === id)?.balance || 0n;
-      const newBalance = currentBalance + value;
-      const newToState = new PositionState({
-        id: id,
-        address: to,
-        token: token,
-        type: PositionType.PT,
-        updatedAt: BigInt(ctx.timestamp.getTime()),
-        balance: newBalance,
-      });
+      const newToState = updateBalance(ctx, balances, to, token, value);
       newStates.push(newToState);
       logOneAddress(ctx, newToState, marketInfo[0], "TransferTo");
     }
@@ -69,7 +48,38 @@ export const ptTemplate = new ERC20ProcessorTemplate().onEventTransfer(
   transferFilters,
 );
 
-export async function logOneAddress(
+function updateBalance(
+  ctx: EthContext,
+  balances: PositionState[],
+  address: string,
+  token: `0x${string}`,
+  change: bigint,
+): PositionState {
+  const id = `${address}_${PositionType.PT}_${token}`;
+  const currentBalance = balances.find((b) => b.id === id)?.balance || 0n;
+  const newBalance = currentBalance + change;
+  return new PositionState({
+    id: id,
+    address: address,
+    token: token,
+    type: PositionType.PT,
+    updatedAt: BigInt(ctx.timestamp.getTime()),
+    balance: newBalance,
+  });
+}
+
+export function logMultipleAddresses(
+  ctx: EthContext,
+  positions: PositionState[],
+  marketInfo: PendleMarketInfo,
+  triggerEvent: string,
+) {
+  for (const position of positions) {
+    logOneAddress(ctx, position, marketInfo, triggerEvent);
+  }
+}
+
+export function logOneAddress(
   ctx: EthContext,
   position: PositionState,
   marketInfo: PendleMarketInfo,
@@ -77,13 +87,17 @@ export async function logOneAddress(
 ) {
   const token = position.token;
   const tokenInfo = config.whitelistedAssets.find((t) => t.address === token);
-  const now = BigInt(ctx.timestamp.getTime() / 1000);
   if (!tokenInfo) {
     console.warn(`Token info not found for address ${token}, skipping log.`);
     return;
   }
+
+  const protocolId = `dim-pendlept_${token}`;
+  const vaultName = `Pendle PT ${tokenInfo.symbol} ${marketInfo.expiry}`;
+
+  const now = BigInt(ctx.timestamp.getTime() / 1000);
   const balanceScaled = position.balance.scaleDown(tokenInfo.decimals);
-  const usdPrice = await getUsdExchangeRate(ctx, tokenInfo);
+  const usdPrice = marketInfo.underlyingUsdPrice;
   const usdBalance = balanceScaled.times(usdPrice);
 
   const expiry = marketInfo.expiry;
@@ -97,12 +111,10 @@ export async function logOneAddress(
   const denom = BigDecimal(Math.E).exponentiatedBy(exp_component);
   const rate = BigDecimal(1).div(denom);
 
-  const underlyingRate = await getUsdExchangeRate(ctx, underlying);
-
   ctx.eventLogger.emit("yieldBalance", {
-    protocol_id: "protocolId",
+    protocol_id: protocolId,
     vaultType: vaultType,
-    vaultName: "vaultName",
+    vaultName: vaultName,
     vaultAddress: token,
     eventName: triggerEvent,
     account: position.address,

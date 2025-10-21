@@ -4,6 +4,7 @@ type PendleMarketInfo @entity {
   expiry: BigInt!
   underlying: String!
   impliedRate: BigDecimal!
+  underlyingUsdPrice: BigDecimal!
 }
 
 enum PositionType {
