@@ -9,6 +9,7 @@ import { BigDecimal } from "@sentio/sdk";
 import { marketTemplate } from "./templates/market.template.js";
 import { ptTemplate } from "./templates/pt.template.js";
 import { isNullAddress } from "@sentio/sdk/eth";
+import { getPTContractOnContext } from "./types/eth/pt.js";
 
 const config = configs[deploymentID];
 const assets = config.whitelistedAssets.map((asset) => asset.address);
@@ -23,11 +24,17 @@ CommonDeployProcessor.bind({
     const { SY, PT, YT, market } = addrs;
     const marketContract = getPendleMarketV3ContractOnContext(ctx, market);
     const syContract = getSYContractOnContext(ctx, SY);
+    const ptContract = getPTContractOnContext(ctx, PT);
     const underlyingInfo = await syContract.assetInfo();
+    const ptName = await ptContract.symbol();
+    const name = ptName.replace("PT", "").replace("-", "_");
     const underlying = isNullAddress(underlyingInfo.assetAddress)
       ? (config.nullOverride?.address ?? underlyingInfo.assetAddress)
       : underlyingInfo.assetAddress;
     if (!assets.includes(underlying)) {
+      console.warn(
+        `Underlying asset ${underlying} not in whitelisted assets, skipping market ${market}`,
+      );
       return;
     }
     const underlyingUsdPrice = await getUsdExchangeRate(ctx, underlying);
@@ -36,6 +43,7 @@ CommonDeployProcessor.bind({
     const marketInfo = new PendleMarketInfo({
       id: market,
       pt: PT,
+      name: name,
       expiry: expiry,
       underlying: underlying,
       impliedRate: BigDecimal(0), // initial rate set to 0

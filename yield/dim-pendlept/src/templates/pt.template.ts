@@ -13,6 +13,7 @@ import { EthContext } from "@sentio/sdk/eth";
 import { checksumAddress } from "viem";
 import { BigDecimal } from "@sentio/sdk";
 import { computeExp } from "../utils/math.utils.js";
+import { updateBalance } from "../utils/balance.util.js";
 
 const config = configs[deploymentID];
 const assets = config.whitelistedAssets.map((asset) => asset.address);
@@ -32,7 +33,7 @@ export const ptTemplate = new ERC20ProcessorTemplate().onEventTransfer(
     const marketInfo = await ctx.store.list(PendleMarketInfo, [
       { field: "pt", op: "=", value: token },
     ]);
-    const newStates = [];
+    let newStates = [];
 
     if (whitelistedAddresses?.includes(from)) {
       const newFromState = updateBalance(ctx, balances, from, token, -value);
@@ -48,26 +49,6 @@ export const ptTemplate = new ERC20ProcessorTemplate().onEventTransfer(
   },
   transferFilters,
 );
-
-function updateBalance(
-  ctx: EthContext,
-  balances: PositionState[],
-  address: string,
-  token: `0x${string}`,
-  change: bigint,
-): PositionState {
-  const id = `${address}_${PositionType.PT}_${token}`;
-  const currentBalance = balances.find((b) => b.id === id)?.balance || 0n;
-  const newBalance = currentBalance + change;
-  return new PositionState({
-    id: id,
-    address: address,
-    token: token,
-    type: PositionType.PT,
-    updatedAt: BigInt(ctx.timestamp.getTime()),
-    balance: newBalance,
-  });
-}
 
 export function logMultipleAddresses(
   ctx: EthContext,
@@ -95,8 +76,8 @@ export function logOneAddress(
     return;
   }
 
-  const protocolId = `dim-pendlept_${token}`;
-  const vaultName = `Pendle PT ${tokenInfo.symbol} ${marketInfo.expiry}`;
+  const protocolId = `dim_pendlept_${marketInfo.name.toLowerCase()}`;
+  const vaultName = `Pendle PT ${marketInfo.name.replace("_", " ")}`;
 
   const now = BigInt(ctx.timestamp.getTime() / 1000);
   const balanceScaled = position.balance.scaleDown(tokenInfo.decimals);

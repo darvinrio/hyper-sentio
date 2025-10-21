@@ -1,6 +1,7 @@
 type PendleMarketInfo @entity {
   id: ID!
   pt: String!
+  name: String!
   expiry: BigInt!
   underlying: String!
   impliedRate: BigDecimal!
