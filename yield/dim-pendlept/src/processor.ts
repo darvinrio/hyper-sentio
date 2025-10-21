@@ -6,8 +6,14 @@ import { CommonDeployProcessor } from "./types/eth/commondeploy.js";
 import { getSYContractOnContext } from "./types/eth/sy.js";
 import { PendleMarketInfo, PositionState } from "./schema/schema.js";
 import { BigDecimal } from "@sentio/sdk";
-import { marketTemplate } from "./templates/market.template.js";
-import { ptTemplate } from "./templates/pt.template.js";
+import {
+  marketTemplate,
+  logOneAddress as logMarketPosition,
+} from "./templates/market.template.js";
+import {
+  ptTemplate,
+  logOneAddress as logPTPosition,
+} from "./templates/pt.template.js";
 import { isNullAddress } from "@sentio/sdk/eth";
 import { getPTContractOnContext } from "./types/eth/pt.js";
 
@@ -58,7 +64,7 @@ CommonDeployProcessor.bind({
       ptToUnderlyingRate: BigDecimal(0), // initial rate set to 0
       lpToUnderlyingRate: BigDecimal(0), // initial rate set to 0
       underlyingUsdPrice: underlyingUsdPrice,
-      updatedAt: BigInt(ctx.timestamp.getTime()/1000),
+      updatedAt: BigInt(ctx.timestamp.getTime() / 1000),
     });
     await ctx.store.upsert(marketInfo);
 
@@ -97,6 +103,7 @@ CommonDeployProcessor.bind({
         }),
       );
 
+      // Update market prices
       const newMarkets = markets.map((market) => {
         return new PendleMarketInfo({
           id: market.id as string,
@@ -112,11 +119,64 @@ CommonDeployProcessor.bind({
           lpToUnderlyingRate: market.lpToUnderlyingRate,
           underlyingUsdPrice:
             underlyingPricesMap.get(market.underlying) || BigDecimal(0),
-          updatedAt: BigInt(ctx.timestamp.getTime()/1000),
+          updatedAt: BigInt(ctx.timestamp.getTime() / 1000),
         });
       });
 
-      
+      await ctx.store.upsert(newMarkets);
+
+      // Batch positions by market and process them
+      const marketPositionsMap = new Map<string, PositionState[]>();
+      const ptPositionsMap = new Map<string, PositionState[]>();
+
+      // Group positions by their respective markets
+      for (const position of positions) {
+        // Find the market this position belongs to
+        const market = markets.find(
+          (m) => m.LP === position.token || m.PT === position.token,
+        );
+
+        if (!market) {
+          console.warn(
+            `No market found for position token ${position.token}, skipping.`,
+          );
+          continue;
+        }
+
+        if (position.token === market.LP) {
+          // LP position
+          if (!marketPositionsMap.has(market.id as string)) {
+            marketPositionsMap.set(market.id as string, []);
+          }
+          marketPositionsMap.get(market.id as string)!.push(position);
+        } else if (position.token === market.PT) {
+          // PT position
+          if (!ptPositionsMap.has(market.id as string)) {
+            ptPositionsMap.set(market.id as string, []);
+          }
+          ptPositionsMap.get(market.id as string)!.push(position);
+        }
+      }
+
+      // Process LP positions for each market
+      for (const [marketId, lpPositions] of marketPositionsMap) {
+        const market = newMarkets.find((m) => m.id === marketId);
+        if (!market) continue;
+
+        for (const position of lpPositions) {
+          logMarketPosition(ctx, position, market, "TimeIntervalUpdate");
+        }
+      }
+
+      // Process PT positions for each market
+      for (const [marketId, ptPositions] of ptPositionsMap) {
+        const market = newMarkets.find((m) => m.id === marketId);
+        if (!market) continue;
+
+        for (const position of ptPositions) {
+          logPTPosition(ctx, position, market, "TimeIntervalUpdate");
+        }
+      }
     },
     4 * 60,
     4 * 60,
