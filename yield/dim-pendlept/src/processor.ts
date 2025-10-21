@@ -27,7 +27,7 @@ CommonDeployProcessor.bind({
     const ptContract = getPTContractOnContext(ctx, PT);
     const underlyingInfo = await syContract.assetInfo();
     const ptName = await ptContract.symbol();
-    const name = ptName.replace("PT_", "").replace("-", "_");
+    const name = ptName.replace("PT ", "").replace("-", "_");
     const underlying = isNullAddress(underlyingInfo.assetAddress)
       ? (config.nullOverride?.address ?? underlyingInfo.assetAddress)
       : underlyingInfo.assetAddress;

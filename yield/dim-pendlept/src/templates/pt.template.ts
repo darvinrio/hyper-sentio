@@ -27,6 +27,12 @@ export const ptTemplate = new ERC20ProcessorTemplate().onEventTransfer(
     const marketInfo = await ctx.store.list(PendleMarketInfo, [
       { field: "PT", op: "=", value: token },
     ]);
+    if (marketInfo.length === 0) {
+      console.warn(
+        `Market info not found for address ${token}, skipping transfer processing.`,
+      );
+      return;
+    }
     let newStates = [];
 
     if (whitelistedAddresses?.includes(from)) {
