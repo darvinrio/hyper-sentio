@@ -986,6 +986,30 @@ kitten_data as (
         argMax(aprBreakdown, (block_number, log_index)) as apr_breakdown
     from `swell_network_projectx_hwhlp_usdt0_500_999.protocol_state`
     group by 1,2
+    union all
+
+    select 
+        'ultrasolid_hwhlp_usdt0_100_999' as protocol_id,
+        '' as sub_protocol_id,
+        max(timestamp) as last_update_timestamp,
+        argMax(liquidity, (block_number, log_index)) as last_updated_total_supply,
+        toDecimal128(1, 18) as last_updated_exchange_rate,
+        argMax(supplyUsd, (block_number, log_index)) as last_updated_supply_usd,
+        argMax(supplyBreakdown, (block_number, log_index)) as supply_breakdown,
+        max(timestamp) as last_rate_update_timestamp,
+        toJSONString([map(
+            'apr', 
+            toString(
+                argMax(
+                    JSONExtractFloat(aprTotal, 'apr'), 
+                    (block_number, log_index)
+                )
+            )
+        )]) as last_updated_apr,
+        argMax(aprTotal, (block_number, log_index)) as apr_total,
+        argMax(aprBreakdown, (block_number, log_index)) as apr_breakdown
+    from `swell_network_ultrasolid_hwhlp_usdt0_100_999.protocol_state`
+    group by 1,2
 )
 
 select * from hypurr_data
