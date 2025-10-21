@@ -91,6 +91,7 @@ export const marketTemplate = new PendleMarketV3ProcessorTemplate()
       ptToUnderlyingRate: BigDecimal(ptToUnderlyingRate),
       lpToUnderlyingRate: lpToUnderlyingRate,
       underlyingUsdPrice: underlyingUsdPrice,
+      updatedAt: BigInt(ctx.timestamp.getTime()/1000),
     });
     await ctx.store.upsert(storeMarketInfo);
   });

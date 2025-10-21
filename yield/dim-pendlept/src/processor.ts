@@ -4,7 +4,7 @@ import { deploymentID } from "./deployment.js";
 import { getPendleMarketV3ContractOnContext } from "./types/eth/pendlemarketv3.js";
 import { CommonDeployProcessor } from "./types/eth/commondeploy.js";
 import { getSYContractOnContext } from "./types/eth/sy.js";
-import { PendleMarketInfo } from "./schema/schema.js";
+import { PendleMarketInfo, PositionState } from "./schema/schema.js";
 import { BigDecimal } from "@sentio/sdk";
 import { marketTemplate } from "./templates/market.template.js";
 import { ptTemplate } from "./templates/pt.template.js";
@@ -58,6 +58,7 @@ CommonDeployProcessor.bind({
       ptToUnderlyingRate: BigDecimal(0), // initial rate set to 0
       lpToUnderlyingRate: BigDecimal(0), // initial rate set to 0
       underlyingUsdPrice: underlyingUsdPrice,
+      updatedAt: BigInt(ctx.timestamp.getTime()/1000),
     });
     await ctx.store.upsert(marketInfo);
 
@@ -83,26 +84,40 @@ CommonDeployProcessor.bind({
       underlying: underlying,
     });
   })
-  .onTimeInterval(async (_, ctx) => {
-    const marketInfos = await ctx.store.list(PendleMarketInfo);
-    const now = BigInt(ctx.timestamp.getTime()) / 1000n;
-    const infoPromises = marketInfos.map(async (marketInfo) => {
-      const expiry = marketInfo.expiry;
-      const impliedRate = marketInfo.impliedRate;
-      const underlying = marketInfo.underlying;
-      const timeToMaturity = (BigInt(expiry) - now).asBigDecimal();
+  .onTimeInterval(
+    async (_, ctx) => {
+      const markets = await ctx.store.list(PendleMarketInfo);
+      const positions = await ctx.store.list(PositionState);
+      const underlyingPricesMap = new Map<string, BigDecimal>();
 
-      const exp_component = impliedRate
-        .times(timeToMaturity) // to seconds
-        .div(365 * 86400);
+      await Promise.all(
+        config.whitelistedAssets.map(async (asset) => {
+          const price = await getUsdExchangeRate(ctx, asset.address);
+          underlyingPricesMap.set(asset.address, price);
+        }),
+      );
 
-      const underlyingRate = await getUsdExchangeRate(ctx, underlying);
-
-      ctx.eventLogger.emit("oracle", {
-        exp_component: exp_component,
-        underlying_rate: underlyingRate,
-        // last_swap_rate: undefined,
+      const newMarkets = markets.map((market) => {
+        return new PendleMarketInfo({
+          id: market.id as string,
+          SY: market.SY,
+          PT: market.PT,
+          LP: market.LP,
+          name: market.name,
+          expiry: market.expiry,
+          underlying: market.underlying,
+          decimals: market.decimals,
+          impliedRate: market.impliedRate,
+          ptToUnderlyingRate: market.ptToUnderlyingRate,
+          lpToUnderlyingRate: market.lpToUnderlyingRate,
+          underlyingUsdPrice:
+            underlyingPricesMap.get(market.underlying) || BigDecimal(0),
+          updatedAt: BigInt(ctx.timestamp.getTime()/1000),
+        });
       });
-    });
-    await Promise.all(infoPromises);
-  });
+
+      
+    },
+    4 * 60,
+    4 * 60,
+  ); // every 4 hours
