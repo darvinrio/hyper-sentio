@@ -103,9 +103,36 @@ export class BalancerRateOracleStrategy implements TokenOracleStrategy {
       },
     ],
     [
+      HYPEREVM_TOKEN_ADDRESSES.VKHYPE,
+      {
+        rateProvider: EARN_ACCOUNTANTS.VKHYPE,
+        decimals: 18,
+        baseAsset: "HYPE",
+        deployedChainId: EthChainId.HYPER_EVM,
+      },
+    ],
+    [
       HYPEREVM_TOKEN_ADDRESSES.HWHYPE,
       {
         rateProvider: EARN_ACCOUNTANTS.HWHYPE,
+        decimals: 18,
+        baseAsset: "HYPE",
+        deployedChainId: EthChainId.HYPER_EVM,
+      },
+    ],
+    [
+      HYPEREVM_TOKEN_ADDRESSES.HWUSD,
+      {
+        rateProvider: EARN_ACCOUNTANTS.HWUSD,
+        decimals: 6,
+        baseAsset: "USD",
+        deployedChainId: EthChainId.HYPER_EVM,
+      },
+    ],
+    [
+      HYPEREVM_TOKEN_ADDRESSES.GWAVE,
+      {
+        rateProvider: EARN_ACCOUNTANTS.GWAVE,
         decimals: 18,
         baseAsset: "HYPE",
         deployedChainId: EthChainId.HYPER_EVM,

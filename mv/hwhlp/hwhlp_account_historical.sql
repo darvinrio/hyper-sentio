@@ -65,7 +65,7 @@ hypurr_data as (
 hlp_data as (
     select *,
         'hwhlp_999' as protocol_id
-    from `account_snapshot`
+    from `swell_network_hwhlp_999.account_snapshot`
     union all
     select *,
         'hwhlp_1' as protocol_id
@@ -348,6 +348,8 @@ raw_data as (
 ),
 point_wise_aggr as (
     select
+        -- toStartOfInterval(timestamp, INTERVAL 4 HOUR) as date,
+        date_trunc('day', timestamp-interval '15' minute) as date,
         protocol_id,
         sub_protocol_id,
         account,
@@ -357,18 +359,18 @@ point_wise_aggr as (
                 when timestamp >= toDateTime('2025-08-29 00:15:00') then 'wave_s2' 
             else 'wave' end
         else JSONExtractString(points_flat, 'pointId') end as point_id,
-
-        sum(JSONExtractFloat(points_flat, 'totalPointsEarned')) as points,
+        sum(toDecimal128(JSONExtractString(points_flat, 'totalPointsEarned'),18)) as points,
         argMax(newBalanceUSD, (block_number, log_index)) as latest_usd_balance,
         argMax(newBalanceBreakDown, (block_number, log_index)) as latest_balance_breakdown,
         argMax(newBalance, (block_number, log_index)) as latest_balance,
         max(timestamp) as last_update_timestamp
     from raw_data
-    group by 1,2,3,4
-    order by point_id
+    group by 1,2,3,4,5
+    order by date, point_id
 )
 
 select -- *
+    date,
     protocol_id,
     sub_protocol_id,
     account,
@@ -390,7 +392,7 @@ select -- *
     ) AS last_update_timestamps
 from point_wise_aggr
 -- where account = '0xFee2D4498085581DDE097b9924E4E3544682D767'
-group by 1,2,3--,4,5,6
-
+group by 1,2,3,4--,5,6,7
+order by date desc
 -- select * from raw_data
 -- order by timestamp desc

@@ -1,5 +1,6 @@
 import { EthChainId, EthContext } from "@sentio/sdk/eth";
 import {
+  BASE_TOKEN_ADDRESSES,
   MAINNET_TOKEN_ADDRESSES,
   SWELLCHAIN_TOKEN_ADDRESSES,
 } from "../../shared/constants.js";
@@ -12,6 +13,7 @@ export class SUSDEStrategy implements TokenAPRStrategy {
   private readonly supportedTokens = [
     SWELLCHAIN_TOKEN_ADDRESSES.SUSDE,
     MAINNET_TOKEN_ADDRESSES.SUSDE,
+    BASE_TOKEN_ADDRESSES.SUSDE,
   ];
 
   canHandle(token: string): boolean {

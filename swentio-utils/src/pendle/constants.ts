@@ -3,9 +3,11 @@ import { PendleConfig } from "./types.js";
 
 export type Id =
   | "pendle_hwhlp_20260925_1"
+  | "pendle_hwhlp_20251218_1"
   | "pendle_hwhlp_20261218_999"
   | "pendle_hwhype_20251218_999"
-  | "pendle_khype_20251113_999";
+  | "pendle_khype_20251113_999"
+  | "pendle_vkhype_20251113_999";
 
 export const pendleConfigs: Record<Id, PendleConfig> = {
   pendle_hwhlp_20260925_1: {
@@ -31,6 +33,30 @@ export const pendleConfigs: Record<Id, PendleConfig> = {
       startBlock: 22981722,
     },
     minApiTimestamp: 1753254000n,
+  },
+  pendle_hwhlp_20251218_1: {
+    network: EthChainId.ETHEREUM,
+    SY: "0x86F6817C22a14393550B135710eA58F311E457Ed",
+    PT: "0x8d8b981E034B188c754EB5B4b592cedCe7Ad8ab5",
+    LP: "0xE5C04b27476a71803fed99A0914a2fc5C37e4cf6",
+    YT: "0x07f455484aaE91A490E8a37da281e10ce9f46bbC",
+    UNDERLYING: "0x9FD7466f987Fd4C45a5BBDe22ED8aba5BC8D72d1",
+    startBlock: 23291050,
+    expiry: 1766016000 * 1000,
+    symbol: "hwHLP 18 Dec 2025",
+    decimals: 6,
+    underlyingSymbol: "hwHLP",
+    // penpie: {
+    //   proxy: "0x6E799758CEE75DAe3d84e09D40dc416eCf713652",
+    //   receiptToken: "0x47b0Dc8Cf6d9E6076Adf56c23BC07526Dca50e23",
+    //   startBlock: 22981908,
+    // },
+    equilibria: {
+      proxy: "0x64627901dAdb46eD7f275fD4FC87d086cfF1e6E3",
+      rewardPool: "0x0E903A1f42B25c11b97C56fbE2099530F3011BdC",
+      startBlock: 23332294,
+    },
+    minApiTimestamp: 1757001600n,
   },
   pendle_hwhlp_20261218_999: {
     network: EthChainId.HYPER_EVM,
@@ -103,6 +129,30 @@ export const pendleConfigs: Record<Id, PendleConfig> = {
       rewardPool: "0xAe73a599d8410bCA08DcfCdEf703c606357cb3b8",
       startBlock: 10733795,
     },
-    minApiTimestamp: 1753783200n,
+    minApiTimestamp: 1756724400n,
+  },
+  pendle_vkhype_20251113_999: {
+    network: EthChainId.HYPER_EVM,
+    SY: "0x457904B54F47dD7A91253f225237A5B02ca059D6",
+    PT: "0x31CC92a2f8c02b8F9f427c48f12E21a848e69847",
+    LP: "0x61E4A41853550dc09DC296088AC83d770CD45C5a",
+    YT: "0x928294e0A7dbe6bD0779B5769E2c3E4D1b3fEcab",
+    UNDERLYING: "0x9BA2EDc44E0A4632EB4723E81d4142353e1bB160",
+    startBlock: 10846584,
+    expiry: 1762992000 * 1000,
+    symbol: "vkHYPE 13 Nov 2025",
+    decimals: 18,
+    underlyingSymbol: "vkHYPE",
+    penpie: {
+      proxy: "0xDAe38aE946F95206d9b687d7d53b2856379A21c0",
+      receiptToken: "0x739523630dcd6e62e21b4e5a0f66afeaed810256",
+      startBlock: 11129989,
+    },
+    equilibria: {
+      proxy: "0x18C61629E6CBAdB85c29ba7993f251b3EbE2B356",
+      rewardPool: "0xfc9036Ec4bEfBbA1f839Db5F6C9439751FAB97E0",
+      startBlock: 11440479,
+    },
+    minApiTimestamp: 1756724400n,
   },
 };
