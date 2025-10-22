@@ -12,6 +12,11 @@ type PendleMarketInfo @entity {
   lpToUnderlyingRate: BigDecimal!
   underlyingUsdPrice: BigDecimal!
   updatedAt: BigInt!
+  minApiTimestamp: BigInt!
+  impliedApy: Float! # PT APY
+  baseApy: Float! # LP APY
+  maxApy: Float! # Max APY
+  underlyingApy: Float! # SY APY
 }
 
 enum PositionType {

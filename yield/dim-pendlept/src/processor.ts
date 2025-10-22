@@ -16,6 +16,7 @@ import {
 } from "./templates/pt.template.js";
 import { isNullAddress } from "@sentio/sdk/eth";
 import { getPTContractOnContext } from "./types/eth/pt.js";
+import { getPendleAprInternal } from "@swell-network/swentio-utils/dist/pendle/utils.js";
 
 const config = configs[deploymentID];
 const assets = config.whitelistedAssets.map((asset) => asset.address);
@@ -51,6 +52,15 @@ CommonDeployProcessor.bind({
       await marketContract.expiry(),
     ]);
 
+    // const minApiTimestamp = BigInt(ctx.timestamp.getTime() / 1000); // + 24n * 60n * 60n;
+    const [poolAprs, minApiTimestamp] = await getPendleAprInternal(
+      ctx,
+      market,
+      undefined,
+      "Deployment",
+    );
+    const { id, baseApy, impliedApy, maxApy, underlyingApy } = poolAprs;
+
     const marketInfo = new PendleMarketInfo({
       id: market,
       SY: SY,
@@ -65,6 +75,11 @@ CommonDeployProcessor.bind({
       lpToUnderlyingRate: BigDecimal(0), // initial rate set to 0
       underlyingUsdPrice: underlyingUsdPrice,
       updatedAt: BigInt(ctx.timestamp.getTime() / 1000),
+      minApiTimestamp: minApiTimestamp,
+      impliedApy: impliedApy,
+      baseApy: baseApy,
+      maxApy: maxApy,
+      underlyingApy: underlyingApy,
     });
     await ctx.store.upsert(marketInfo);
 
@@ -104,24 +119,38 @@ CommonDeployProcessor.bind({
       );
 
       // Update market prices
-      const newMarkets = markets.map((market) => {
-        return new PendleMarketInfo({
-          id: market.id as string,
-          SY: market.SY,
-          PT: market.PT,
-          LP: market.LP,
-          name: market.name,
-          expiry: market.expiry,
-          underlying: market.underlying,
-          decimals: market.decimals,
-          impliedRate: market.impliedRate,
-          ptToUnderlyingRate: market.ptToUnderlyingRate,
-          lpToUnderlyingRate: market.lpToUnderlyingRate,
-          underlyingUsdPrice:
-            underlyingPricesMap.get(market.underlying) || BigDecimal(0),
-          updatedAt: BigInt(ctx.timestamp.getTime() / 1000),
-        });
-      });
+      const newMarkets = await Promise.all(
+        markets.map(async (market) => {
+          const [poolAprs, minApiTimestamp] = await getPendleAprInternal(
+            ctx,
+            market.LP,
+            market.minApiTimestamp,
+            "TimeInterval",
+          );
+          const { id, baseApy, impliedApy, maxApy, underlyingApy } = poolAprs;
+          return new PendleMarketInfo({
+            id: market.id as string,
+            SY: market.SY,
+            PT: market.PT,
+            LP: market.LP,
+            name: market.name,
+            expiry: market.expiry,
+            underlying: market.underlying,
+            decimals: market.decimals,
+            impliedRate: market.impliedRate,
+            ptToUnderlyingRate: market.ptToUnderlyingRate,
+            lpToUnderlyingRate: market.lpToUnderlyingRate,
+            underlyingUsdPrice:
+              underlyingPricesMap.get(market.underlying) || BigDecimal(0),
+            updatedAt: BigInt(ctx.timestamp.getTime() / 1000),
+            minApiTimestamp: market.minApiTimestamp,
+            impliedApy: impliedApy,
+            baseApy: baseApy,
+            maxApy: maxApy,
+            underlyingApy: underlyingApy,
+          });
+        }),
+      );
 
       await ctx.store.upsert(newMarkets);
 

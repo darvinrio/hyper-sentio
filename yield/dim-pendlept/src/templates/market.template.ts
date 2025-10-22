@@ -12,6 +12,8 @@ import { BigDecimal } from "@sentio/sdk";
 import { updateBalance } from "../utils/balance.util.js";
 import { EthContext } from "@sentio/sdk/eth";
 import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
+import { getPendleAprInternal } from "@swell-network/swentio-utils/dist/pendle/utils.js";
+import { TotalAprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
 
 const config = configs[deploymentID];
 const assets = config.whitelistedAssets.map((asset) => asset.address);
@@ -78,6 +80,14 @@ export const marketTemplate = new PendleMarketV3ProcessorTemplate()
       ptToUnderlyingRate,
     );
 
+    const [poolAprs, minApiTimestamp] = await getPendleAprInternal(
+      ctx,
+      marketInfo.LP,
+      marketInfo.minApiTimestamp,
+      "TimeInterval",
+    );
+    const { id, baseApy, impliedApy, maxApy, underlyingApy } = poolAprs;
+
     const storeMarketInfo = new PendleMarketInfo({
       id: marketAddress,
       expiry: expiry,
@@ -92,6 +102,11 @@ export const marketTemplate = new PendleMarketV3ProcessorTemplate()
       lpToUnderlyingRate: lpToUnderlyingRate,
       underlyingUsdPrice: underlyingUsdPrice,
       updatedAt: BigInt(ctx.timestamp.getTime() / 1000),
+      minApiTimestamp: marketInfo.minApiTimestamp,
+      impliedApy: impliedApy,
+      baseApy: baseApy,
+      maxApy: maxApy,
+      underlyingApy: underlyingApy,
     });
     await ctx.store.upsert(storeMarketInfo);
   });
@@ -152,6 +167,14 @@ export function logOneAddress(
   const usdPrice = marketInfo.underlyingUsdPrice;
   const usdBalance = balanceScaled.times(usdPrice).times(rate);
 
+  // const { id, baseApy, impliedApy, maxApy, underlyingApy } = marketInfo;
+
+  const lpApr = marketInfo.maxApy * 100;
+  const apr: TotalAprOutput = {
+    aprType: "SINGLE",
+    apr: lpApr,
+  };
+
   ctx.eventLogger.emit("yieldBalance", {
     protocol_id: protocolId,
     vaultType: vaultType,
@@ -162,9 +185,9 @@ export function logOneAddress(
     balance: balanceScaled,
     balanceUsd: usdBalance,
     lastUpdatedAt: Number(now),
-    // lastApr: underlyingApr,
+    lastApr: lpApr,
     lastRate: rate,
-    // aprBreakdown: JSON.stringify(aprBreakdown),
-    // aprTotal: JSON.stringify(aprTotal),
+    aprBreakdown: JSON.stringify([]),
+    aprTotal: JSON.stringify(apr),
   });
 }

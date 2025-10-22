@@ -8,6 +8,7 @@ import { PendleMarketInfo, PositionState } from "../schema/schema.js";
 import { EthContext } from "@sentio/sdk/eth";
 import { checksumAddress } from "viem";
 import { updateBalance } from "../utils/balance.util.js";
+import { TotalAprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
 
 const config = configs[deploymentID];
 const assets = config.whitelistedAssets.map((asset) => asset.address);
@@ -85,6 +86,12 @@ export function logOneAddress(
   const usdPrice = marketInfo.underlyingUsdPrice;
   const usdBalance = balanceScaled.times(usdPrice).times(rate);
 
+  const ptApr = marketInfo.impliedApy * 100;
+  const apr: TotalAprOutput = {
+    aprType: "SINGLE",
+    apr: ptApr,
+  };
+
   ctx.eventLogger.emit("yieldBalance", {
     protocol_id: protocolId,
     vaultType: vaultType,
@@ -95,9 +102,9 @@ export function logOneAddress(
     balance: balanceScaled,
     balanceUsd: usdBalance,
     lastUpdatedAt: Number(now),
-    // lastApr: underlyingApr,
+    lastApr: ptApr,
     lastRate: rate,
-    // aprBreakdown: JSON.stringify(aprBreakdown),
-    // aprTotal: JSON.stringify(aprTotal),
+    aprBreakdown: JSON.stringify([]),
+    aprTotal: JSON.stringify(apr),
   });
 }
