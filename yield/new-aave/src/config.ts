@@ -95,9 +95,9 @@ export const configs: Record<Id, VaultConfig> = {
     addressProvider: "0x72c98246a98bFe64022a3190e7710E157497170C",
     noStableData: true,
     // startBlock: 779363,
-    startBlock: 823631, // whype deployment
+    // startBlock: 823631, // whype deployment
     // startBlock: 779332, // starting from dataProvider deployment
-    // startBlock: 9855743, // starting from hwHYPE deployment
+    startBlock: 9855743, // starting from hwHYPE deployment
     prefix: "h",
     whitelistedAtokens: [
       {
