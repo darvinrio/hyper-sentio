@@ -159,6 +159,7 @@ async function logRates(
     const decimals = reserveData.decimals;
     const symbol = reserveData.symbol;
     const aTokenAddress = reserveData.aTokenAddress;
+    const debtTokenAddress = reserveData.variableDebtTokenAddress;
 
     const supplySharePrice = reserveData.liquidityIndex.scaleDown(27);
     const supplyApr = reserveData.liquidityRate.scaleDown(27).times(100);
@@ -224,12 +225,14 @@ async function logRates(
     const borrowAprTotal = sumAprOutputArray(borrowAprBreakdown);
 
     const vaultName = config.protocol + " " + config.prefix + symbol;
+    const debtVaultName = vaultName + " Debt";
     const protocolId =
       config.protocol.toLowerCase() +
       "_" +
       (config.prefix + symbol).toLowerCase() +
       "_" +
       ctx.chainId;
+    const debtProtocolId = protocolId + "_debt";
 
     ctx.eventLogger.emit("yieldAPR", {
       protocol_id: protocolId,
@@ -292,18 +295,18 @@ async function logRates(
         .times(borrowSharePrice);
       if (debtBalanceScaled > BigDecimal(0)) {
         const usdDebtBalance = debtBalanceScaled.times(usdPrice);
-        ctx.eventLogger.emit("yieldDebt", {
-          protocol_id: protocolId,
+        ctx.eventLogger.emit("yieldBalance", {
+          protocol_id: debtProtocolId,
           vaultType: vaultType,
-          vaultName: vaultName,
-          vaultAddress: aTokenAddress,
+          vaultName: debtVaultName,
+          vaultAddress: debtTokenAddress,
           eventName: eventName,
           account: userReserve.wallet,
-          debt: debtBalanceScaled,
-          debtUsd: usdDebtBalance,
+          debt: -debtBalanceScaled,
+          debtUsd: -usdDebtBalance,
           lastUpdatedAt: Number(now),
           lastRate: totalBorrowSharePrice,
-          lastApr: borrowApr,
+          lastApr: -borrowApr,
           aprBreakdown: JSON.stringify(borrowAprBreakdown),
           aprTotal: JSON.stringify(borrowAprTotal),
         });
