@@ -98,7 +98,7 @@ export async function logVaultRates(
       const supplyBalance = supplyShares
         .scaleDown(underlyingToken.decimals + 6)
         .times(marketState.supplyToSharesRatio);
-      const usdSupply = supplyBalance.times(marketState.usdPrice);
+      const usdSupply = supplyBalance.times(marketState.loanUsdPrice);
       totalUsdSupply = totalUsdSupply.plus(usdSupply);
       return {
         marketId,

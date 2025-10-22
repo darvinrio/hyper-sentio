@@ -15,6 +15,24 @@ import { MorphoState } from "./schema/schema.js";
 const config = configs[deploymentID];
 const assets = config.whitelistedAssets.map((asset) => asset.address);
 
+export async function logOneAddressMarket(
+  ctx: EthContext,
+  eventName: string,
+  marketId: string,
+  address: string,
+) {
+  const morphoBlueContract = getMorphoContractOnContext(ctx, config.morphoBlue);
+  const positions = await morphoBlueContract.position(marketId, address);
+  const marketInfo = await ctx.store.get(MorphoState, marketId);
+  if (!marketInfo) {
+    ctx.eventLogger.emit("missing_market_info", {
+      marketId: marketId,
+      severity: LogLevel.ERROR,
+    });
+    return;
+  }
+}
+
 export async function logMarketRates(
   ctx: EthContext,
   eventName: string,
@@ -22,11 +40,13 @@ export async function logMarketRates(
   borrowRate: bigint,
 ) {
   const now = BigInt(ctx.timestamp.getTime() / 1000);
-
   const morphoBlueContract = getMorphoContractOnContext(ctx, config.morphoBlue);
-  const [marketState, marketParams] = await Promise.all([
+  const morphoState = await ctx.store.get(MorphoState, marketId);
+  if (!morphoState) {
+    return;
+  }
+  const [marketState] = await Promise.all([
     morphoBlueContract.market(marketId),
-    morphoBlueContract.idToMarketParams(marketId),
   ]);
   const {
     totalSupplyAssets,
@@ -37,26 +57,12 @@ export async function logMarketRates(
     fee,
   } = marketState;
 
-  const loanAssetAddress = marketParams.loanToken;
-  const loanAsset = config.whitelistedAssets.find(
-    (token) => token.address === loanAssetAddress,
-  );
-  if (!loanAsset) {
-    ctx.eventLogger.emit("missing_loan_asset", {
-      marketId: marketId,
-      loanAsset: loanAssetAddress,
-      severity: LogLevel.ERROR,
-    });
-    return;
-  }
-  const totalBorrow = BigInt(totalBorrowAssets).scaleDown(loanAsset.decimals);
-  const totalSupply = BigInt(totalSupplyAssets).scaleDown(loanAsset.decimals);
-  const borrowShares = BigInt(totalBorrowShares).scaleDown(
-    loanAsset.decimals + 6,
-  );
-  const supplyShares = BigInt(totalSupplyShares).scaleDown(
-    loanAsset.decimals + 6,
-  );
+  const { loanDecimals, loanAsset, loanSymbol } = morphoState;
+
+  const totalBorrow = BigInt(totalBorrowAssets).scaleDown(loanDecimals);
+  const totalSupply = BigInt(totalSupplyAssets).scaleDown(loanDecimals);
+  const borrowShares = BigInt(totalBorrowShares).scaleDown(loanDecimals + 6n);
+  const supplyShares = BigInt(totalSupplyShares).scaleDown(loanDecimals + 6n);
 
   const loanToSharesRatio = borrowShares.eq(0)
     ? BigDecimal(0)
@@ -77,7 +83,7 @@ export async function logMarketRates(
     .times(BigDecimal(1).minus(feeScaled));
 
   const usdPrice = await getUsdExchangeRate(ctx, loanAsset);
-  const underlyingApr = await getAPR(ctx, loanAsset);
+  const underlyingApr = await getAPR(ctx, loanAsset, Number(loanDecimals));
 
   const supplyAprs: SingleAprOutput[] = [
     {
@@ -87,7 +93,7 @@ export async function logMarketRates(
     },
     {
       aprType: "SINGLE" as const,
-      aprMetadata: loanAsset.symbol ?? "",
+      aprMetadata: loanSymbol ?? "",
       apr: bigD2Num(underlyingApr),
     },
   ].filter((item) => item.apr !== 0);
@@ -99,25 +105,15 @@ export async function logMarketRates(
     },
     {
       aprType: "SINGLE" as const,
-      aprMetadata: loanAsset.symbol ?? "",
+      aprMetadata: loanSymbol ?? "",
       apr: bigD2Num(underlyingApr.negated()),
     },
   ].filter((item) => item.apr !== 0);
 
-  const vaultName =
-    "Morpho " + loanAsset.symbol + " " + marketId.substring(0, 6);
-  const protocolId =
-    "morpho_" +
-    loanAsset.symbol?.toLowerCase() +
-    "_" +
-    marketId.toLowerCase() +
-    "_" +
-    ctx.chainId;
-
   ctx.eventLogger.emit("yieldAPR", {
-    protocol_id: protocolId,
+    protocol_id: morphoState.protocolId,
     vaultType: "MorphoMarket",
-    vaultName: vaultName,
+    vaultName: morphoState.vaultName,
     vaultAddress: config.morphoBlue,
     oracleAddress: config.morphoBlue,
     eventName: eventName,
@@ -138,18 +134,26 @@ export async function logMarketRates(
     borrowAprTotal: JSON.stringify(sumAprOutputArray(borrowAprs)),
   });
 
-  const morphoState = new MorphoState({
+  const newMorphoState = new MorphoState({
     id: marketId,
     updatedAt: now,
-    usdPrice: usdPrice,
-    loanAsset: loanAsset.address,
+    vaultName: morphoState.vaultName,
+    protocolId: morphoState.protocolId,
+    collateralAsset: morphoState.collateralAsset,
+    collateralDecimals: morphoState.collateralDecimals,
+    collateralSymbol: morphoState.collateralSymbol,
+    loanAsset: morphoState.loanAsset,
+    loanDecimals: morphoState.loanDecimals,
+    loanSymbol: morphoState.loanSymbol,
+    collateralUsdPrice: usdPrice,
+    loanUsdPrice: usdPrice,
     supplyApy: supplyAPY,
     borrowApy: borrowAPY,
     loanToSharesRatio: loanToSharesRatio,
     supplyToSharesRatio: supplyToSharesRatio,
     borrowRate: borrowRate,
   });
-  await ctx.store.upsert(morphoState);
+  await ctx.store.upsert(newMorphoState);
 }
 
 export async function logAllMarketRates(ctx: EthContext, eventName: string) {

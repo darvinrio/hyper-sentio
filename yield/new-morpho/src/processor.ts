@@ -1,9 +1,9 @@
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import { MorphoProcessor } from "./types/eth/morpho.js";
-import { LogLevel } from "@sentio/sdk";
+import { BigDecimal, LogLevel } from "@sentio/sdk";
 import { MetaMorphoFactoryProcessor } from "./types/eth/metamorphofactory.js";
-import { MetaVault } from "./schema/schema.js";
+import { MetaVault, MorphoState } from "./schema/schema.js";
 import {
   MetaMorphoProcessor,
   MetaMorphoProcessorTemplate,
@@ -11,6 +11,7 @@ import {
 import { checksumAddress } from "viem";
 import { logMarketRates } from "./market.js";
 import { logVaultRates } from "./vault.js";
+import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
 
 const config = configs[deploymentID];
 const assets = config.whitelistedAssets.map((asset) => asset.address);
@@ -45,6 +46,56 @@ MorphoProcessor.bind({
   .onEventCreateMarket(async (event, ctx) => {
     const marketId = event.args.id;
     const marketParams = event.args.marketParams;
+    const loanAsset = config.whitelistedAssets.find(
+      (token) => token.address === marketParams.loanToken,
+    );
+    if (!loanAsset) {
+      ctx.eventLogger.emit("ignored_market", {
+        protocol_id: config.protocol,
+        marketId: marketId,
+        loanToken: marketParams.loanToken,
+        reason: "loan token not in whitelist",
+        eventName: event.name,
+        severity: LogLevel.WARNING,
+      });
+      return;
+    }
+    const vaultName =
+      "Morpho " + loanAsset.symbol + " " + marketId.substring(0, 6);
+    const protocolId =
+      "morpho_" +
+      loanAsset.symbol?.toLowerCase() +
+      "_" +
+      marketId.toLowerCase() +
+      "_" +
+      ctx.chainId;
+    const [collateralDecimals, loanDecimals, collateralSymbol, loanSymbol] =
+      await Promise.all([
+        getERC20ContractOnContext(ctx, marketParams.collateralToken).decimals(),
+        getERC20ContractOnContext(ctx, marketParams.loanToken).decimals(),
+        getERC20ContractOnContext(ctx, marketParams.collateralToken).symbol(),
+        getERC20ContractOnContext(ctx, marketParams.loanToken).symbol(),
+      ]);
+    const morphoState = new MorphoState({
+      id: marketId,
+      updatedAt: BigInt(ctx.timestamp.getTime() / 1000),
+      vaultName: vaultName,
+      protocolId: protocolId,
+      collateralAsset: marketParams.collateralToken,
+      collateralDecimals: collateralDecimals,
+      collateralSymbol: collateralSymbol,
+      loanAsset: marketParams.loanToken,
+      loanDecimals: loanDecimals,
+      loanSymbol: loanSymbol,
+      collateralUsdPrice: BigDecimal(0),
+      loanUsdPrice: BigDecimal(0),
+      supplyApy: BigDecimal(0),
+      borrowApy: BigDecimal(0),
+      loanToSharesRatio: BigDecimal(1),
+      supplyToSharesRatio: BigDecimal(1),
+      borrowRate: 0n,
+    });
+    await ctx.store.upsert(morphoState);
     await logMarketRates(ctx, event.name, marketId, 0n);
   })
   .onEventAccrueInterest(async (event, ctx) => {
@@ -85,7 +136,13 @@ const metaMorphoTemplate = new MetaMorphoProcessorTemplate()
       checksumAddress(ctx.address as `0x${string}`),
     );
   })
-  .onEventTransfer(async (event, ctx) => {}, transferFilters);
+  .onEventTransfer(async (event, ctx) => {
+    await logVaultRates(
+      ctx,
+      event.name,
+      checksumAddress(ctx.address as `0x${string}`),
+    );
+  }, transferFilters);
 
 MetaMorphoFactoryProcessor.bind({
   address: config.metaMorphoFactory,

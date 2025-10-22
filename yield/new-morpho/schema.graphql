@@ -1,8 +1,16 @@
 type MorphoState @entity {
   id: ID!
-  loanAsset: String!
   updatedAt: BigInt!
-  usdPrice: BigDecimal!
+  vaultName: String!
+  protocolId: String!
+  collateralAsset: String!
+  collateralDecimals: BigInt!
+  collateralSymbol: String!
+  loanAsset: String!
+  loanDecimals: BigInt!
+  loanSymbol: String!
+  collateralUsdPrice: BigDecimal!
+  loanUsdPrice: BigDecimal!
   borrowApy: BigDecimal!
   supplyApy: BigDecimal!
   loanToSharesRatio: BigDecimal!
