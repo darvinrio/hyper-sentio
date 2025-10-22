@@ -22,6 +22,7 @@ export interface AToken {
   underlying: Token;
   startBlock: number;
   yieldAgainst?: Token;
+  debt: string;
 }
 
 export interface ReserveData {
