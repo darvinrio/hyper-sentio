@@ -90,6 +90,8 @@ async function logOne(
     lastRate: BigDecimal(1),
     aprBreakdown: JSON.stringify([]),
     aprTotal: JSON.stringify([]),
+    // extra stuff
+    withdrawalId: withdrawal.id,
   });
 }
 
@@ -117,6 +119,8 @@ async function logAll(ctx: EthContext, triggerEvent: string) {
       lastRate: BigDecimal(1),
       aprBreakdown: JSON.stringify([]),
       aprTotal: JSON.stringify([]),
+      // extra stuff
+      withdrawalId: withdrawal.id,
     });
   });
 }
