@@ -9,7 +9,7 @@ import {
   MetaMorphoProcessorTemplate,
 } from "./types/eth/metamorpho.js";
 import { checksumAddress } from "viem";
-import { logMarketRates } from "./market.js";
+import { logMarketRates, logOneAddressMarket } from "./market.js";
 import { logVaultRates } from "./vault.js";
 import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
 
@@ -103,19 +103,62 @@ MorphoProcessor.bind({
     const borrowRate = event.args.prevBorrowRate;
     await logMarketRates(ctx, event.name, marketId, borrowRate);
   })
-  .onEventBorrow(async (event, ctx) => {}, morphoBorrowFilter)
-  .onEventSupply(async (event, ctx) => {}, morphoSupplyFilter)
-  .onEventWithdraw(async (event, ctx) => {}, morphoWithdrawFilter)
-  .onEventRepay(async (event, ctx) => {}, morphoRepayFilter)
-  .onEventSupplyCollateral(
-    async (event, ctx) => {},
-    morphoSupplyCollateralFilter,
-  )
-  .onEventWithdrawCollateral(
-    async (event, ctx) => {},
-    morphoWithdrawCollateralFilter,
-  )
-  .onEventLiquidate(async (event, ctx) => {}, morphoLiquidateFilter);
+  .onEventBorrow(async (event, ctx) => {
+    return await logOneAddressMarket(
+      ctx,
+      event.name,
+      event.args.id,
+      event.args.onBehalf,
+    );
+  }, morphoBorrowFilter)
+  .onEventSupply(async (event, ctx) => {
+    return await logOneAddressMarket(
+      ctx,
+      event.name,
+      event.args.id,
+      event.args.onBehalf,
+    );
+  }, morphoSupplyFilter)
+  .onEventWithdraw(async (event, ctx) => {
+    return await logOneAddressMarket(
+      ctx,
+      event.name,
+      event.args.id,
+      event.args.onBehalf,
+    );
+  }, morphoWithdrawFilter)
+  .onEventRepay(async (event, ctx) => {
+    return await logOneAddressMarket(
+      ctx,
+      event.name,
+      event.args.id,
+      event.args.onBehalf,
+    );
+  }, morphoRepayFilter)
+  .onEventSupplyCollateral(async (event, ctx) => {
+    return await logOneAddressMarket(
+      ctx,
+      event.name,
+      event.args.id,
+      event.args.onBehalf,
+    );
+  }, morphoSupplyCollateralFilter)
+  .onEventWithdrawCollateral(async (event, ctx) => {
+    return await logOneAddressMarket(
+      ctx,
+      event.name,
+      event.args.id,
+      event.args.onBehalf,
+    );
+  }, morphoWithdrawCollateralFilter)
+  .onEventLiquidate(async (event, ctx) => {
+    return await logOneAddressMarket(
+      ctx,
+      event.name,
+      event.args.id,
+      event.args.borrower,
+    );
+  }, morphoLiquidateFilter);
 // .onTimeInterval(
 //     async (_, ctx) => {
 //       // await logAllMarketRates(ctx, "TimeInterval");

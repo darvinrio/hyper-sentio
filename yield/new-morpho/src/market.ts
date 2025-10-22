@@ -33,17 +33,15 @@ export async function logOneAddressMarket(
   }
   const now = BigInt(ctx.timestamp.getTime() / 1000);
 
-  const supplyBalance = positions.supplyShares.scaleDown(
-    marketInfo.loanDecimals + 6n,
-  ).times(
-    marketInfo.supplyToSharesRatio,
-  );
-  const borrowBalance = positions.borrowShares.scaleDown(
-    marketInfo.loanDecimals + 6n,
-  ).times(marketInfo.loanToSharesRatio);
+  const supplyBalance = positions.supplyShares
+    .scaleDown(marketInfo.loanDecimals + 6n)
+    .times(marketInfo.supplyToSharesRatio);
+  const borrowBalance = positions.borrowShares
+    .scaleDown(marketInfo.loanDecimals + 6n)
+    .times(marketInfo.loanToSharesRatio);
   const collateralBalance = positions.collateral.scaleDown(
-    marketInfo.collateralDecimals
-  )
+    marketInfo.collateralDecimals,
+  );
 
   const supplyUsd = supplyBalance.times(marketInfo.loanUsdPrice);
   const borrowUsd = borrowBalance.times(marketInfo.loanUsdPrice);
@@ -57,24 +55,59 @@ export async function logOneAddressMarket(
   const borrowRate = marketInfo.loanToSharesRatio;
   const collateralRate = BigDecimal(1); // No rate change for collateral
 
-  
+  // Define position types for the loop
+  const positionTypes = [
+    {
+      type: "supply",
+      balance: supplyBalance,
+      balanceUsd: supplyUsd,
+      apr: supplyApr,
+      rate: supplyRate,
+      protocolId: `${marketInfo.protocolId}_supply`,
+      vaultName: `${marketInfo.vaultName} Supply`,
+    },
+    {
+      type: "borrow",
+      balance: borrowBalance,
+      balanceUsd: borrowUsd,
+      apr: borrowApr,
+      rate: borrowRate,
+      protocolId: `${marketInfo.protocolId}_borrow`,
+      vaultName: `${marketInfo.vaultName} Borrow`,
+    },
+    {
+      type: "collateral",
+      balance: collateralBalance,
+      balanceUsd: collateralUsd,
+      apr: collateralApr,
+      rate: collateralRate,
+      protocolId: `${marketInfo.protocolId}_collateral`,
+      vaultName: `${marketInfo.vaultName} Collateral`,
+    },
+  ];
 
-  ctx.eventLogger.emit("yieldBalance", {
-    protocol_id: marketInfo.protocolId,
-    vaultType: "MorphoMarket",
-    vaultName: marketInfo.vaultName,
-    vaultAddress: config.morphoBlue,
-    eventName: eventName,
-    account: address,
-    balance: balanceScaled,
-    balanceUsd: usdBalance,
-    lastUpdatedAt: Number(now),
-    lastApr: ptApr,
-    lastRate: rate,
-    aprBreakdown: JSON.stringify([]),
-    aprTotal: JSON.stringify([]),
-  });
-
+  // Loop through each position type and log
+  for (const position of positionTypes) {
+    // Only log positions with non-zero balances
+    if (position.balance.gt(0)) {
+      ctx.eventLogger.emit("yieldBalance", {
+        protocol_id: position.protocolId,
+        vaultType: "MorphoMarket",
+        vaultName: position.vaultName,
+        vaultAddress: config.morphoBlue,
+        eventName: eventName,
+        account: address,
+        balance: position.balance,
+        balanceUsd: position.balanceUsd,
+        lastUpdatedAt: Number(now),
+        lastApr: position.apr,
+        lastRate: position.rate,
+        aprBreakdown: JSON.stringify([]),
+        aprTotal: JSON.stringify([]),
+        positionType: position.type, // Additional field to identify position type
+      });
+    }
+  }
 }
 
 export async function logMarketRates(
@@ -205,4 +238,77 @@ export async function logAllMarketRates(ctx: EthContext, eventName: string) {
   states.map(async (state) => {
     await logMarketRates(ctx, eventName, state.id as string, state.borrowRate);
   });
+}
+
+export async function logAllAddressMarkets(
+  ctx: EthContext,
+  eventName: string,
+  addresses: string[],
+) {
+  const states = await ctx.store.list(MorphoState);
+
+  // Loop through all market states
+  for (const state of states) {
+    const marketId = state.id as string;
+
+    // Loop through all provided addresses
+    for (const address of addresses) {
+      try {
+        await logOneAddressMarket(ctx, eventName, marketId, address);
+
+        // Log summary information for this market-address combination
+        ctx.eventLogger.emit("morpho_position_summary", {
+          marketId: marketId,
+          address: address,
+          vaultName: state.vaultName,
+          protocolId: state.protocolId,
+          collateralSymbol: state.collateralSymbol,
+          loanSymbol: state.loanSymbol,
+          timestamp: Number(BigInt(ctx.timestamp.getTime() / 1000)),
+        });
+      } catch (error) {
+        ctx.eventLogger.emit("morpho_position_error", {
+          marketId: marketId,
+          address: address,
+          error: error instanceof Error ? error.message : String(error),
+          severity: LogLevel.WARNING,
+        });
+      }
+    }
+  }
+}
+
+export async function logSpecificMarketPositions(
+  ctx: EthContext,
+  eventName: string,
+  marketId: string,
+  addresses: string[],
+) {
+  const marketInfo = await ctx.store.get(MorphoState, marketId);
+  if (!marketInfo) {
+    ctx.eventLogger.emit("missing_market_info", {
+      marketId: marketId,
+      severity: LogLevel.ERROR,
+    });
+    return;
+  }
+
+  // Log market info
+  ctx.eventLogger.emit("morpho_market_info", {
+    marketId: marketId,
+    protocolId: marketInfo.protocolId,
+    vaultName: marketInfo.vaultName,
+    collateralAsset: marketInfo.collateralAsset,
+    collateralSymbol: marketInfo.collateralSymbol,
+    loanAsset: marketInfo.loanAsset,
+    loanSymbol: marketInfo.loanSymbol,
+    supplyApy: marketInfo.supplyApy,
+    borrowApy: marketInfo.borrowApy,
+    timestamp: Number(marketInfo.updatedAt),
+  });
+
+  // Loop through all addresses for this specific market
+  for (const address of addresses) {
+    await logOneAddressMarket(ctx, eventName, marketId, address);
+  }
 }
