@@ -4,7 +4,7 @@ import { HYPER_EVM_TOKENS } from "@swell-network/swentio-utils/dist/shared/token
 import { HYPEREVM_TRACK_VAULTS } from "@swell-network/swentio-utils/dist/shared/constants.js";
 
 export const configs: Record<Id, VaultConfig> = {
-  hypurrfi_999: {
+  hypurrfi_999_v2: {
     network: EthChainId.HYPER_EVM,
     protocol: "HypurrFi",
     lendingPool: "0xceCcE0EB9DD2Ef7996e01e25DD70e461F918A14b",
@@ -13,8 +13,8 @@ export const configs: Record<Id, VaultConfig> = {
     addressProvider: "0xA73ff12D177D8F1Ec938c3ba0e87D33524dD5594",
     noStableData: false,
     // startBlock: 76531,
-    startBlock: 77492, // starting from dataProvider deployment
-    // startBlock: 9855743, // starting from hwHYPE deployment
+    // startBlock: 77492, // starting from dataProvider deployment
+    startBlock: 9855743, // starting from hwHYPE deployment
     prefix: "hy",
     whitelistedAtokens: [
       {
@@ -82,11 +82,11 @@ export const configs: Record<Id, VaultConfig> = {
         underlying: HYPER_EVM_TOKENS.USDH,
         debt: "0x1BD8616684219578F6E95c31be6Eb0e34914c959",
         startBlock: 14839610,
-      }
+      },
     ],
     whitelistedAddresses: HYPEREVM_TRACK_VAULTS,
   },
-  hyperlend_999: {
+  hyperlend_999_v2: {
     network: EthChainId.HYPER_EVM,
     protocol: "HyperLend",
     lendingPool: "0x00A89d7a5A02160f20150EbEA7a2b5E4879A1A8b",
