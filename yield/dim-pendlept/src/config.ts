@@ -13,11 +13,11 @@ export const configs: Record<Id, VaultConfig> = {
     startBlock: 9665302, // pendle start
     // startBlock: 9691348, // starting for PT-hwHYPE deployment
     whitelistedAssets: [
-      // HYPER_EVM_TOKENS.WHYPE,
-      // HYPER_EVM_TOKENS.USDE,
+      HYPER_EVM_TOKENS.WHYPE,
+      HYPER_EVM_TOKENS.USDE,
       HYPER_EVM_TOKENS.USDT0,
-      // HYPER_EVM_TOKENS.USDHL,
-      // HYPER_EVM_TOKENS.USDC,
+      HYPER_EVM_TOKENS.USDHL,
+      HYPER_EVM_TOKENS.USDC,
     ],
     whitelistedAddresses: HYPEREVM_TRACK_VAULTS,
   },
