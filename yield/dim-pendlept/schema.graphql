@@ -8,6 +8,8 @@ type PendleMarketInfo @entity {
   expiry: BigInt!
   underlying: String!
   impliedRate: BigDecimal!
+  ptSupply: BigDecimal!
+  lpSupply: BigDecimal!
   ptToUnderlyingRate: BigDecimal!
   lpToUnderlyingRate: BigDecimal!
   underlyingUsdPrice: BigDecimal!
