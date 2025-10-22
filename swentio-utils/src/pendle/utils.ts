@@ -1,5 +1,5 @@
 import { EthChainId, EthContext } from "@sentio/sdk/eth";
-import { BigDecimal } from "@sentio/sdk";
+import { BigDecimal, LogLevel } from "@sentio/sdk";
 import { PendleConfig } from "./types.js";
 import { MarketDataPoint } from "../schema/schema.js";
 import { getPendleMarketV3ContractOnContext } from "../types/eth/pendlemarketv3.js";
@@ -56,49 +56,90 @@ export async function getPendleApr(
   ctx: EthContext,
   pendleConfig: PendleConfig,
   triggerEvent: string,
-) {
+): Promise<MarketDataPoint> {
+  const [marketDataPoint, _] = await getPendleAprInternal(
+    ctx,
+    pendleConfig.LP,
+    pendleConfig.minApiTimestamp,
+    triggerEvent,
+  );
+  return marketDataPoint;
+}
+
+export async function getPendleAprInternal(
+  ctx: EthContext,
+  market: string,
+  minApiTimestamp: bigint | undefined,
+  // PendleConfig,
+  triggerEvent: string,
+): Promise<[MarketDataPoint, bigint]> {
   const currentTimestamp = BigInt(ctx.timestamp.getTime());
-  const market = pendleConfig.LP;
+  // const market = pendleConfig.LP;
   const contextHour = currentTimestamp / oneHour;
   const id = `${market}_${contextHour.toString()}`;
-  if (
-    pendleConfig.minApiTimestamp &&
-    currentTimestamp / 1000n < pendleConfig.minApiTimestamp
-  ) {
-    return new MarketDataPoint({
-      id: id,
-      market: market,
-      hour: contextHour,
-      maxApy: 0.0,
-      baseApy: 0.0,
-      underlyingApy: 0.0,
-      impliedApy: 0.0,
-      tvl: 0.0,
-    });
+  if (minApiTimestamp && currentTimestamp / 1000n < minApiTimestamp) {
+    return [
+      new MarketDataPoint({
+        id: id,
+        market: market,
+        hour: contextHour,
+        maxApy: 0.0,
+        baseApy: 0.0,
+        underlyingApy: 0.0,
+        impliedApy: 0.0,
+        tvl: 0.0,
+      }),
+      minApiTimestamp,
+    ];
   }
 
   const lastData = await ctx.store.get(MarketDataPoint, id);
   if (lastData) {
-    return lastData;
+    return [lastData, minApiTimestamp!];
   }
 
   const currentHour = BigInt(Date.now()) / oneHour;
-  const historicalData = await getHistoricalMarketData(
+  const [historicalData, timestamp_start] = await getHistoricalMarketData(
+    ctx,
     ctx.chainId,
     market,
     (contextHour - 24n) * 3600n, // lets pull data from a day or two before
     (currentHour + 24n) * 3600n,
   );
+  const timestampStart = BigInt(timestamp_start);
   await ctx.store.upsert(historicalData);
   const contextData = historicalData.find(
     (point) => point.hour === contextHour,
   );
   if (!contextData) {
-    throw new Error(
-      `bruh : ${JSON.stringify(historicalData.slice(1, 5))} ---- ${contextHour}`,
-    );
+    const hours = historicalData.map((p) => p.hour);
+    const minHour =
+      hours.length > 0 ? hours.reduce((a, b) => (a < b ? a : b)) : null;
+    const maxHour =
+      hours.length > 0 ? hours.reduce((a, b) => (a > b ? a : b)) : null;
+    ctx.eventLogger.emit("pendle_apr_missing_data", {
+      market: market,
+      triggerEvent: triggerEvent,
+      contextHour: contextHour.toString(),
+      minHour: minHour,
+      maxHour: maxHour,
+      historicalDataSample: JSON.stringify(historicalData.slice(1, 5)),
+    });
+    return [
+      new MarketDataPoint({
+        id: id,
+        market: market,
+        hour: contextHour,
+        maxApy: 0.0,
+        baseApy: 0.0,
+        underlyingApy: 0.0,
+        impliedApy: 0.0,
+        tvl: 0.0,
+      }),
+      timestampStart,
+    ];
   }
-  return contextData;
+  return [contextData, timestampStart];
 }
 
 // Define an interface for the expected API response to ensure type safety.
@@ -122,12 +163,13 @@ interface HistoricalData {
  * @returns A promise that resolves to the historical data in JSON Array format.
  */
 async function getHistoricalMarketData(
+  ctx: EthContext,
   chainId: EthChainId,
   address: string,
   // time_frame: "hour" | "day" | "week",
   timestamp_start: bigint, //"2025-06-12 00:00:00",
   timestamp_end: bigint, //"2025-07-17 00:00:00",
-): Promise<MarketDataPoint[]> {
+): Promise<[MarketDataPoint[], number]> {
   console.log("fetching pendle data from api");
   // Construct the base URL for the endpoint.
   const baseUrl = `https://api-v2.pendle.finance/core/v1/${chainId}/markets/${address}/historical-data`;
@@ -159,7 +201,13 @@ async function getHistoricalMarketData(
 
   // Check if the request was successful.
   if (!response.ok) {
-    throw new Error(`HTTP error! status: ${response.status}`);
+    ctx.eventLogger.emit("pendle_apr_api_error", {
+      severity: LogLevel.ERROR,
+      market: address,
+      status: response.status,
+      statusText: response.statusText,
+    });
+    return [[], Number.MAX_SAFE_INTEGER];
   }
 
   // Parse the JSON response and cast it to our interface.
@@ -181,5 +229,5 @@ async function getHistoricalMarketData(
     },
   );
 
-  return mappedData;
+  return [mappedData, historicalData.timestamp_start];
 }
