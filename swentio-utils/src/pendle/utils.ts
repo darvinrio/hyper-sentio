@@ -1,5 +1,5 @@
 import { EthChainId, EthContext } from "@sentio/sdk/eth";
-import { BigDecimal } from "@sentio/sdk";
+import { BigDecimal, LogLevel } from "@sentio/sdk";
 import { PendleConfig } from "./types.js";
 import { MarketDataPoint } from "../schema/schema.js";
 import { getPendleMarketV3ContractOnContext } from "../types/eth/pendlemarketv3.js";
@@ -100,6 +100,7 @@ export async function getPendleAprInternal(
 
   const currentHour = BigInt(Date.now()) / oneHour;
   const [historicalData, timestamp_start] = await getHistoricalMarketData(
+    ctx,
     ctx.chainId,
     market,
     (contextHour - 24n) * 3600n, // lets pull data from a day or two before
@@ -162,6 +163,7 @@ interface HistoricalData {
  * @returns A promise that resolves to the historical data in JSON Array format.
  */
 async function getHistoricalMarketData(
+  ctx: EthContext,
   chainId: EthChainId,
   address: string,
   // time_frame: "hour" | "day" | "week",
@@ -199,7 +201,13 @@ async function getHistoricalMarketData(
 
   // Check if the request was successful.
   if (!response.ok) {
-    throw new Error(`HTTP error! status: ${response.status}`);
+    ctx.eventLogger.emit("pendle_apr_api_error", {
+      severity: LogLevel.ERROR,
+      market: address,
+      status: response.status,
+      statusText: response.statusText,
+    });
+    return [[], Number.MAX_SAFE_INTEGER];
   }
 
   // Parse the JSON response and cast it to our interface.
