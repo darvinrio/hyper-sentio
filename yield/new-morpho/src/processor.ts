@@ -4,13 +4,38 @@ import { MorphoProcessor } from "./types/eth/morpho.js";
 import { LogLevel } from "@sentio/sdk";
 import { MetaMorphoFactoryProcessor } from "./types/eth/metamorphofactory.js";
 import { MetaVault } from "./schema/schema.js";
-import { MetaMorphoProcessorTemplate } from "./types/eth/metamorpho.js";
+import {
+  MetaMorphoProcessor,
+  MetaMorphoProcessorTemplate,
+} from "./types/eth/metamorpho.js";
 import { checksumAddress } from "viem";
 import { logMarketRates } from "./market.js";
 import { logVaultRates } from "./vault.js";
 
 const config = configs[deploymentID];
 const assets = config.whitelistedAssets.map((asset) => asset.address);
+
+const morphoBorrowFilter = config.whitelistedAddresses?.map((addr) =>
+  MorphoProcessor.filters.Borrow(null, null, addr),
+);
+const morphoSupplyFilter = config.whitelistedAddresses?.map((addr) =>
+  MorphoProcessor.filters.Supply(null, null, addr),
+);
+const morphoWithdrawFilter = config.whitelistedAddresses?.map((addr) =>
+  MorphoProcessor.filters.Withdraw(null, null, addr),
+);
+const morphoRepayFilter = config.whitelistedAddresses?.map((addr) =>
+  MorphoProcessor.filters.Repay(null, null, addr),
+);
+const morphoSupplyCollateralFilter = config.whitelistedAddresses?.map((addr) =>
+  MorphoProcessor.filters.SupplyCollateral(null, null, addr),
+);
+const morphoWithdrawCollateralFilter = config.whitelistedAddresses?.map(
+  (addr) => MorphoProcessor.filters.WithdrawCollateral(null, null, addr),
+);
+const morphoLiquidateFilter = config.whitelistedAddresses?.map((addr) =>
+  MorphoProcessor.filters.Liquidate(null, null, addr),
+);
 
 MorphoProcessor.bind({
   address: config.morphoBlue,
@@ -26,7 +51,20 @@ MorphoProcessor.bind({
     const marketId = event.args.id;
     const borrowRate = event.args.prevBorrowRate;
     await logMarketRates(ctx, event.name, marketId, borrowRate);
-  });
+  })
+  .onEventBorrow(async (event, ctx) => {}, morphoBorrowFilter)
+  .onEventSupply(async (event, ctx) => {}, morphoSupplyFilter)
+  .onEventWithdraw(async (event, ctx) => {}, morphoWithdrawFilter)
+  .onEventRepay(async (event, ctx) => {}, morphoRepayFilter)
+  .onEventSupplyCollateral(
+    async (event, ctx) => {},
+    morphoSupplyCollateralFilter,
+  )
+  .onEventWithdrawCollateral(
+    async (event, ctx) => {},
+    morphoWithdrawCollateralFilter,
+  )
+  .onEventLiquidate(async (event, ctx) => {}, morphoLiquidateFilter);
 // .onTimeInterval(
 //     async (_, ctx) => {
 //       // await logAllMarketRates(ctx, "TimeInterval");
@@ -35,16 +73,19 @@ MorphoProcessor.bind({
 //     4 * 60,
 //   );
 
-const metaMorphoTemplate =
-  new MetaMorphoProcessorTemplate().onEventAccrueInterest(
-    async (event, ctx) => {
-      await logVaultRates(
-        ctx,
-        event.name,
-        checksumAddress(ctx.address as `0x${string}`),
-      );
-    },
-  );
+const transferFilters = config.whitelistedAddresses?.flatMap((addr) => [
+  MetaMorphoProcessor.filters.Transfer(addr, null),
+  MetaMorphoProcessor.filters.Transfer(null, addr),
+]);
+const metaMorphoTemplate = new MetaMorphoProcessorTemplate()
+  .onEventAccrueInterest(async (event, ctx) => {
+    await logVaultRates(
+      ctx,
+      event.name,
+      checksumAddress(ctx.address as `0x${string}`),
+    );
+  })
+  .onEventTransfer(async (event, ctx) => {}, transferFilters);
 
 MetaMorphoFactoryProcessor.bind({
   address: config.metaMorphoFactory,
