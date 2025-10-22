@@ -17,6 +17,7 @@ import {
   getAnotherAaveUIContractOnContext,
   IUiPoolDataProviderV3 as AnotherIUiPoolDataProviderV3,
 } from "./types/eth/anotheraaveui.js";
+import { ERC20Processor } from "@sentio/sdk/eth/builtin";
 
 const config = configs[deploymentID];
 const vaultType = "Aave";
@@ -24,10 +25,14 @@ const defaultReserves = config.whitelistedAtokens.map(
   (a) => a.underlying.address,
 );
 const defaultAddress = config.whitelistedAddresses || [];
+// const transferFilters = defaultAddress.flatMap((addr) => [
+//   ERC20Processor.filters.Transfer(null, addr),
+//   ERC20Processor.filters.Transfer(addr, null),
+// ]);
 
-const reserveFilters = defaultReserves.map((underlying) => {
-  return AaveLendingPoolProcessor.filters.ReserveDataUpdated(underlying);
-});
+// const reserveFilters = defaultReserves.map((underlying) => {
+//   return AaveLendingPoolProcessor.filters.ReserveDataUpdated(underlying);
+// });
 const supplyFilters: any[] = [];
 const withdrawFilters: any[] = [];
 defaultReserves.forEach((underlying) => {
@@ -46,9 +51,9 @@ AaveLendingPoolProcessor.bind({
   network: config.network,
   startBlock: config.startBlock,
 })
-  .onEventReserveDataUpdated(async (event, ctx) => {
-    await logRates(ctx, event.name, [event.args.reserve]);
-  }, reserveFilters)
+  // .onEventReserveDataUpdated(async (event, ctx) => {
+  //   await logRates(ctx, event.name, [event.args.reserve]);
+  // }, reserveFilters)
   .onEventSupply(async (event, ctx) => {
     await logRates(ctx, event.name, [event.args.reserve], [event.args.user]);
   }, supplyFilters)
@@ -280,6 +285,29 @@ async function logRates(
         aprBreakdown: JSON.stringify(supplyAprBreakdown),
         aprTotal: JSON.stringify(supplyAprTotal),
       });
+
+      // logging debt
+      const debtBalanceScaled = userReserve.reserveData.scaledVariableDebt
+        .scaleDown(decimals)
+        .times(borrowSharePrice);
+      if (debtBalanceScaled > BigDecimal(0)) {
+        const usdDebtBalance = debtBalanceScaled.times(usdPrice);
+        ctx.eventLogger.emit("yieldDebt", {
+          protocol_id: protocolId,
+          vaultType: vaultType,
+          vaultName: vaultName,
+          vaultAddress: aTokenAddress,
+          eventName: eventName,
+          account: userReserve.wallet,
+          debt: debtBalanceScaled,
+          debtUsd: usdDebtBalance,
+          lastUpdatedAt: Number(now),
+          lastRate: totalBorrowSharePrice,
+          lastApr: borrowApr,
+          aprBreakdown: JSON.stringify(borrowAprBreakdown),
+          aprTotal: JSON.stringify(borrowAprTotal),
+        });
+      }
     });
   });
 }
