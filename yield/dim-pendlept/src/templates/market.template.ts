@@ -174,6 +174,15 @@ export async function getPendleLpRate(
     .plus(ptBalance.times(ptPrice))
     .div(totalSupply);
 
+  // ctx.eventLogger.emit("debugPendleLpRate", {
+  //   market: marketInfo.LP,
+  //   syBalance: syBalance,
+  //   ptBalance: ptBalance,
+  //   ptPrice: BigDecimal(ptPrice),
+  //   lpToUnderlying: lpToUnderlying,
+  //   totalSupply: totalSupply,
+  // });
+
   return [totalSupply, lpToUnderlying];
 }
 
