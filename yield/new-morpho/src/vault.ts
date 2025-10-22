@@ -74,35 +74,31 @@ export async function logVaultRates(
     });
     return;
   }
+  const loanUsdPrice = marketsDetails[0].loanUsdPrice;
   let totalUsdSupply = BigDecimal(0);
   const positions = await Promise.all(
     Array.from({ length: Number(marketsLength) }).map(async (_, i) => {
       const marketId = await metaVaultContract.withdrawQueue(i);
       const marketState = marketsDetails.find((state) => state.id === marketId);
+      let supplyToSharesRatio: BigDecimal;
+      let supplyApy: BigDecimal;
       if (!marketState) {
-        ctx.eventLogger.emit("missing_market_state", {
-          marketId: marketId,
-          vault: metaVaultAddress,
-          vaultName: metaVaultName,
-          severity: LogLevel.ERROR,
-        });
-        return {
-          marketId,
-          supplyAPY: BigDecimal(0),
-          supplyBalance: BigDecimal(0),
-          usdBalance: BigDecimal(0),
-        };
+        supplyToSharesRatio = BigDecimal(1);
+        supplyApy = BigDecimal(0);
+      } else {
+        supplyToSharesRatio = marketState.supplyToSharesRatio;
+        supplyApy = marketState.supplyApy;
       }
       const { supplyShares, borrowShares, collateral } =
         await morphoBlueContract.position(marketId, metaVaultAddress);
       const supplyBalance = supplyShares
         .scaleDown(underlyingToken.decimals + 6)
-        .times(marketState.supplyToSharesRatio);
-      const usdSupply = supplyBalance.times(marketState.loanUsdPrice);
+        .times(supplyToSharesRatio);
+      const usdSupply = supplyBalance.times(loanUsdPrice);
       totalUsdSupply = totalUsdSupply.plus(usdSupply);
       return {
         marketId,
-        supplyAPY: marketState.supplyApy,
+        supplyAPY: supplyApy,
         supplyBalance: supplyBalance,
         usdBalance: usdSupply,
       };
