@@ -179,9 +179,10 @@ export async function getPendleLpRate(
     getERC20ContractOnContext(ctx, marketInfo.PT).balanceOf(marketInfo.LP),
   ];
   const promisedValues = await Promise.all(promises);
-  const [totalSupply, syBalance, ptBalance] = promisedValues.map((value) =>
-    value.scaleDown(marketInfo.decimals),
-  );
+  const [rawTotalSupply, rawSyBalance, rawPtBalance] = promisedValues;
+  const totalSupply = rawTotalSupply.scaleDown(marketInfo.decimals);
+  const syBalance = rawSyBalance.scaleDown(marketInfo.decimals);
+  const ptBalance = rawPtBalance.scaleDown(underlyingInfo.decimals);
   const ptPrice = ptToUnderlying;
 
   const lpToUnderlying = syBalance

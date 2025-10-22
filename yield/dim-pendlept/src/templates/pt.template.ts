@@ -37,9 +37,18 @@ export const ptTemplate = new ERC20ProcessorTemplate().onEventTransfer(
       return;
     }
     let newStates = [];
+    const tokenInfo = config.whitelistedAssets.find(
+      (t) => t.address === marketInfo[0].underlying,
+    );
+    if (!tokenInfo) {
+      console.warn(
+        `Token info not found for address ${marketInfo[0].underlying}, skipping transfer processing.`,
+      );
+      return;
+    }
     const ptSupply = (
       await getERC20ContractOnContext(ctx, marketInfo[0].PT).totalSupply()
-    ).scaleDown(marketInfo[0].decimals);
+    ).scaleDown(tokenInfo.decimals);
 
     logPTInfo(ctx, marketInfo[0], "Transfer", ptSupply);
     if (whitelistedAddresses?.includes(from)) {
@@ -123,7 +132,7 @@ export function logOneAddress(
   const vaultName = `Pendle PT ${marketInfo.name.replace("_", " ")}`;
 
   const now = BigInt(ctx.timestamp.getTime() / 1000);
-  const balanceScaled = position.balance.scaleDown(marketInfo.decimals);
+  const balanceScaled = position.balance.scaleDown(tokenInfo.decimals);
   const rate = marketInfo.ptToUnderlyingRate;
   const usdPrice = marketInfo.underlyingUsdPrice;
   const usdBalance = balanceScaled.times(usdPrice).times(rate);
