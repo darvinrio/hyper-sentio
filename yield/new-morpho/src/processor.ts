@@ -71,9 +71,13 @@ MorphoProcessor.bind({
       ctx.chainId;
     const [collateralDecimals, loanDecimals, collateralSymbol, loanSymbol] =
       await Promise.all([
-        getERC20ContractOnContext(ctx, marketParams.collateralToken).decimals(),
+        getERC20ContractOnContext(ctx, marketParams.collateralToken)
+          .decimals()
+          .catch(() => 18n),
         getERC20ContractOnContext(ctx, marketParams.loanToken).decimals(),
-        getERC20ContractOnContext(ctx, marketParams.collateralToken).symbol(),
+        getERC20ContractOnContext(ctx, marketParams.collateralToken)
+          .symbol()
+          .catch(() => "unknown"),
         getERC20ContractOnContext(ctx, marketParams.loanToken).symbol(),
       ]);
     const morphoState = new MorphoState({
