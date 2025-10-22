@@ -13,7 +13,7 @@ import {
 } from "@swell-network/swentio-utils/dist/shared/constants.js";
 
 export const configs: Record<Id, MorphoVaultConfig> = {
-  morpho_999: {
+  morpho_999_v2: {
     network: EthChainId.HYPER_EVM,
     protocol: "Morpho",
     morphoBlue: "0x68e37dE8d93d3496ae143F2E900490f6280C57cD",
@@ -30,7 +30,7 @@ export const configs: Record<Id, MorphoVaultConfig> = {
     ],
     whitelistedAddresses: HYPEREVM_TRACK_VAULTS,
   },
-  morpho_1: {
+  morpho_1_v2: {
     network: EthChainId.ETHEREUM,
     protocol: "Morpho",
     morphoBlue: "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb",
@@ -44,7 +44,7 @@ export const configs: Record<Id, MorphoVaultConfig> = {
     ],
     whitelistedAddresses: [MAINNET_TOKEN_ADDRESSES.HWUSD],
   },
-  morpho_8453: {
+  morpho_8453_v2: {
     network: EthChainId.BASE,
     protocol: "Morpho",
     morphoBlue: "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb",
