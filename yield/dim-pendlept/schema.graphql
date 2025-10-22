@@ -1,0 +1,41 @@
+type PendleMarketInfo @entity {
+  id: ID!
+  SY: String!
+  PT: String!
+  LP: String!
+  syDecimals: BigInt!
+  ptDecimals: BigInt!
+  lpDecimals: BigInt!
+  underlyingDecimals: BigInt!
+  name: String!
+  expiry: BigInt!
+  underlying: String!
+  impliedRate: BigDecimal!
+  ptSupply: BigDecimal!
+  lpSupply: BigDecimal!
+  ptToUnderlyingRate: BigDecimal!
+  lpToUnderlyingRate: BigDecimal!
+  underlyingUsdPrice: BigDecimal!
+  updatedAt: BigInt!
+  minApiTimestamp: BigInt!
+  impliedApy: Float! # PT APY
+  baseApy: Float! # LP APY
+  maxApy: Float! # Max APY
+  underlyingApy: Float! # SY APY
+}
+
+enum PositionType {
+  LP
+  PNP
+  EQB
+  PT
+}
+
+type PositionState @entity {
+  id: ID!
+  address: String!
+  token: String!
+  type: PositionType!
+  updatedAt: BigInt!
+  balance: BigInt!
+}
