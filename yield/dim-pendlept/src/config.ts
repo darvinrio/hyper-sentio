@@ -10,7 +10,8 @@ export const configs: Record<Id, VaultConfig> = {
     factory: "0x44A2DdF5339FfdE8c23AF4099a64Def59b11b128",
     commonDeploy: "0x2Ed473F528E5B320f850d17ADfe0e558f0298aA9",
     nullOverride: HYPER_EVM_TOKENS.WHYPE,
-    startBlock: 9665302, // pendle start
+    // startBlock: 9665302, // pendle start
+    startBlock: 3270801, // hbUSDT start
     // startBlock: 9691348, // starting for PT-hwHYPE deployment
     whitelistedAssets: [
       HYPER_EVM_TOKENS.WHYPE,
