@@ -17,6 +17,7 @@ import {
   getAnotherAaveUIContractOnContext,
   IUiPoolDataProviderV3 as AnotherIUiPoolDataProviderV3,
 } from "./types/eth/anotheraaveui.js";
+import { ERC20Processor } from "@sentio/sdk/eth/builtin";
 
 const config = configs[deploymentID];
 const vaultType = "Aave";
@@ -24,10 +25,14 @@ const defaultReserves = config.whitelistedAtokens.map(
   (a) => a.underlying.address,
 );
 const defaultAddress = config.whitelistedAddresses || [];
+// const transferFilters = defaultAddress.flatMap((addr) => [
+//   ERC20Processor.filters.Transfer(null, addr),
+//   ERC20Processor.filters.Transfer(addr, null),
+// ]);
 
-const reserveFilters = defaultReserves.map((underlying) => {
-  return AaveLendingPoolProcessor.filters.ReserveDataUpdated(underlying);
-});
+// const reserveFilters = defaultReserves.map((underlying) => {
+//   return AaveLendingPoolProcessor.filters.ReserveDataUpdated(underlying);
+// });
 const supplyFilters: any[] = [];
 const withdrawFilters: any[] = [];
 defaultReserves.forEach((underlying) => {
@@ -46,9 +51,9 @@ AaveLendingPoolProcessor.bind({
   network: config.network,
   startBlock: config.startBlock,
 })
-  .onEventReserveDataUpdated(async (event, ctx) => {
-    await logRates(ctx, event.name, [event.args.reserve]);
-  }, reserveFilters)
+  // .onEventReserveDataUpdated(async (event, ctx) => {
+  //   await logRates(ctx, event.name, [event.args.reserve]);
+  // }, reserveFilters)
   .onEventSupply(async (event, ctx) => {
     await logRates(ctx, event.name, [event.args.reserve], [event.args.user]);
   }, supplyFilters)
@@ -154,6 +159,7 @@ async function logRates(
     const decimals = reserveData.decimals;
     const symbol = reserveData.symbol;
     const aTokenAddress = reserveData.aTokenAddress;
+    const debtTokenAddress = reserveData.variableDebtTokenAddress;
 
     const supplySharePrice = reserveData.liquidityIndex.scaleDown(27);
     const supplyApr = reserveData.liquidityRate.scaleDown(27).times(100);
@@ -219,12 +225,14 @@ async function logRates(
     const borrowAprTotal = sumAprOutputArray(borrowAprBreakdown);
 
     const vaultName = config.protocol + " " + config.prefix + symbol;
+    const debtVaultName = vaultName + " Debt";
     const protocolId =
       config.protocol.toLowerCase() +
       "_" +
       (config.prefix + symbol).toLowerCase() +
       "_" +
       ctx.chainId;
+    const debtProtocolId = protocolId + "_debt";
 
     ctx.eventLogger.emit("yieldAPR", {
       protocol_id: protocolId,
@@ -280,6 +288,29 @@ async function logRates(
         aprBreakdown: JSON.stringify(supplyAprBreakdown),
         aprTotal: JSON.stringify(supplyAprTotal),
       });
+
+      // logging debt
+      const debtBalanceScaled = userReserve.reserveData.scaledVariableDebt
+        .scaleDown(decimals)
+        .times(borrowSharePrice);
+      if (debtBalanceScaled.gt(0)) {
+        const usdDebtBalance = debtBalanceScaled.times(usdPrice);
+        ctx.eventLogger.emit("yieldBalance", {
+          protocol_id: debtProtocolId,
+          vaultType: vaultType,
+          vaultName: debtVaultName,
+          vaultAddress: debtTokenAddress,
+          eventName: eventName,
+          account: userReserve.wallet,
+          balance: debtBalanceScaled.negated(),
+          balanceUsd: usdDebtBalance.negated(),
+          lastUpdatedAt: Number(now),
+          lastRate: totalBorrowSharePrice,
+          lastApr: borrowApr.negated(),
+          aprBreakdown: JSON.stringify(borrowAprBreakdown),
+          aprTotal: JSON.stringify(borrowAprTotal),
+        });
+      }
     });
   });
 }

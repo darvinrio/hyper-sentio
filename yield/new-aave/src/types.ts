@@ -15,13 +15,14 @@ export interface VaultConfig {
   whitelistedAddresses?: string[];
 }
 
-export type Id = "hypurrfi_999" | "hyperlend_999";
+export type Id = "hypurrfi_999_v2" | "hyperlend_999_v2";
 
 export interface AToken {
   aToken: string;
   underlying: Token;
   startBlock: number;
   yieldAgainst?: Token;
+  debt: string;
 }
 
 export interface ReserveData {
