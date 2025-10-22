@@ -3,7 +3,10 @@ type PendleMarketInfo @entity {
   SY: String!
   PT: String!
   LP: String!
-  decimals: BigInt!
+  syDecimals: BigInt!
+  ptDecimals: BigInt!
+  lpDecimals: BigInt!
+  underlyingDecimals: BigInt!
   name: String!
   expiry: BigInt!
   underlying: String!

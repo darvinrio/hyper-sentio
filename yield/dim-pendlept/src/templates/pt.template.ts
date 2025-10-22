@@ -37,18 +37,9 @@ export const ptTemplate = new ERC20ProcessorTemplate().onEventTransfer(
       return;
     }
     let newStates = [];
-    const tokenInfo = config.whitelistedAssets.find(
-      (t) => t.address === marketInfo[0].underlying,
-    );
-    if (!tokenInfo) {
-      console.warn(
-        `Token info not found for address ${marketInfo[0].underlying}, skipping transfer processing.`,
-      );
-      return;
-    }
     const ptSupply = (
       await getERC20ContractOnContext(ctx, marketInfo[0].PT).totalSupply()
-    ).scaleDown(tokenInfo.decimals);
+    ).scaleDown(marketInfo[0].ptDecimals);
 
     logPTInfo(ctx, marketInfo[0], "Transfer", ptSupply);
     if (whitelistedAddresses?.includes(from)) {
@@ -72,16 +63,6 @@ export async function logPTInfo(
   triggerEvent: string,
   ptSupplyOverride?: BigDecimal,
 ) {
-  const tokenInfo = config.whitelistedAssets.find(
-    (t) => t.address === marketInfo.underlying,
-  );
-  if (!tokenInfo) {
-    console.warn(
-      `Token info not found for address ${marketInfo.underlying}, skipping log.`,
-    );
-    return;
-  }
-
   const protocolId = `dim_pendlept_${marketInfo.name.toLowerCase()}`;
   const vaultName = `Pendle PT ${marketInfo.name.replace("_", " ")}`;
 
@@ -120,19 +101,12 @@ export function logOneAddress(
   triggerEvent: string,
 ) {
   const token = position.token;
-  const tokenInfo = config.whitelistedAssets.find(
-    (t) => t.address === marketInfo.underlying,
-  );
-  if (!tokenInfo) {
-    console.warn(`Token info not found for address ${token}, skipping log.`);
-    return;
-  }
 
   const protocolId = `dim_pendlept_${marketInfo.name.toLowerCase()}`;
   const vaultName = `Pendle PT ${marketInfo.name.replace("_", " ")}`;
 
   const now = BigInt(ctx.timestamp.getTime() / 1000);
-  const balanceScaled = position.balance.scaleDown(tokenInfo.decimals);
+  const balanceScaled = position.balance.scaleDown(marketInfo.ptDecimals);
   const rate = marketInfo.ptToUnderlyingRate;
   const usdPrice = marketInfo.underlyingUsdPrice;
   const usdBalance = balanceScaled.times(usdPrice).times(rate);

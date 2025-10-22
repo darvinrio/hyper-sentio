@@ -94,7 +94,10 @@ export const marketTemplate = new PendleMarketV3ProcessorTemplate()
       SY: marketInfo.SY,
       PT: marketInfo.PT,
       LP: marketAddress,
-      decimals: marketInfo.decimals,
+      syDecimals: marketInfo.syDecimals,
+      ptDecimals: marketInfo.ptDecimals,
+      lpDecimals: marketInfo.lpDecimals,
+      underlyingDecimals: marketInfo.underlyingDecimals,
       name: marketInfo.name,
       underlying: underlying,
       impliedRate: impliedRate,
@@ -119,16 +122,6 @@ export async function logMarketInfo(
   marketInfo: PendleMarketInfo,
   triggerEvent: string,
 ) {
-  const tokenInfo = config.whitelistedAssets.find(
-    (t) => t.address === marketInfo.underlying,
-  );
-  if (!tokenInfo) {
-    console.warn(
-      `Token info not found for address ${marketInfo.underlying}, skipping log.`,
-    );
-    return;
-  }
-
   const protocolId = `dim_pendlelp_${marketInfo.name.toLowerCase()}`;
   const vaultName = `Pendle LP ${marketInfo.name.replace("_", " ")}`;
   const supply = marketInfo.lpSupply;
@@ -164,14 +157,6 @@ export async function getPendleLpRate(
   marketInfo: PendleMarketInfo,
   ptToUnderlying: number,
 ): Promise<[BigDecimal, BigDecimal]> {
-  const underlyingInfo = config.whitelistedAssets.find(
-    (t) => t.address === marketInfo.underlying,
-  );
-  if (!underlyingInfo) {
-    throw new Error(
-      `Underlying token info not found for address ${marketInfo.underlying}`,
-    );
-  }
   const pendleMarket = getPendleMarketV3ContractOnContext(ctx, marketInfo.LP);
   const promises = [
     pendleMarket.totalSupply(),
@@ -180,9 +165,9 @@ export async function getPendleLpRate(
   ];
   const promisedValues = await Promise.all(promises);
   const [rawTotalSupply, rawSyBalance, rawPtBalance] = promisedValues;
-  const totalSupply = rawTotalSupply.scaleDown(marketInfo.decimals);
-  const syBalance = rawSyBalance.scaleDown(marketInfo.decimals);
-  const ptBalance = rawPtBalance.scaleDown(underlyingInfo.decimals);
+  const totalSupply = rawTotalSupply.scaleDown(marketInfo.lpDecimals);
+  const syBalance = rawSyBalance.scaleDown(marketInfo.syDecimals);
+  const ptBalance = rawPtBalance.scaleDown(marketInfo.ptDecimals);
   const ptPrice = ptToUnderlying;
 
   const lpToUnderlying = syBalance
@@ -199,19 +184,11 @@ export function logOneAddress(
   triggerEvent: string,
 ) {
   const token = position.token;
-  const tokenInfo = config.whitelistedAssets.find(
-    (t) => t.address === marketInfo.underlying,
-  );
-  if (!tokenInfo) {
-    console.warn(`Token info not found for address ${token}, skipping log.`);
-    return;
-  }
-
   const protocolId = `dim_pendlelp_${marketInfo.name.toLowerCase()}`;
   const vaultName = `Pendle LP ${marketInfo.name.replace("_", " ")}`;
 
   const now = BigInt(ctx.timestamp.getTime() / 1000);
-  const balanceScaled = position.balance.scaleDown(marketInfo.decimals);
+  const balanceScaled = position.balance.scaleDown(marketInfo.lpDecimals);
   const rate = marketInfo.lpToUnderlyingRate;
   const usdPrice = marketInfo.underlyingUsdPrice;
   const usdBalance = balanceScaled.times(usdPrice).times(rate);

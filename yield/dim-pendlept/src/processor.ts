@@ -36,9 +36,8 @@ CommonDeployProcessor.bind({
     const marketContract = getPendleMarketV3ContractOnContext(ctx, market);
     const syContract = getSYContractOnContext(ctx, SY);
     const ptContract = getPTContractOnContext(ctx, PT);
-    const [underlyingInfo, decimals, ptName] = await Promise.all([
+    const [underlyingInfo, ptName] = await Promise.all([
       syContract.assetInfo(),
-      syContract.decimals(),
       ptContract.symbol(),
     ]);
     const name = ptName.replace("PT ", "").replace("-", "_");
@@ -51,10 +50,15 @@ CommonDeployProcessor.bind({
       );
       return;
     }
-    const [underlyingUsdPrice, expiry] = await Promise.all([
-      getUsdExchangeRate(ctx, underlying),
-      await marketContract.expiry(),
-    ]);
+
+    const [underlyingUsdPrice, expiry, syDecimals, ptDecimals, lpDecimals] =
+      await Promise.all([
+        getUsdExchangeRate(ctx, underlying),
+        await marketContract.expiry(),
+        syContract.decimals(),
+        ptContract.decimals(),
+        marketContract.decimals(),
+      ]);
 
     // const minApiTimestamp = BigInt(ctx.timestamp.getTime() / 1000); // + 24n * 60n * 60n;
     const [poolAprs, minApiTimestamp] = await getPendleAprInternal(
@@ -73,7 +77,10 @@ CommonDeployProcessor.bind({
       name: name,
       expiry: expiry,
       underlying: underlying,
-      decimals: decimals,
+      syDecimals: syDecimals,
+      ptDecimals: ptDecimals,
+      lpDecimals: lpDecimals,
+      underlyingDecimals: underlyingInfo.assetDecimals,
       impliedRate: BigDecimal(0), // initial rate set to 0
       ptSupply: BigDecimal(0), // initial supply set to 0
       lpSupply: BigDecimal(0), // initial supply set to 0
@@ -142,7 +149,7 @@ CommonDeployProcessor.bind({
           );
           const ptSupply = (
             await getERC20ContractOnContext(ctx, market.PT).totalSupply()
-          ).scaleDown(market.decimals);
+          ).scaleDown(market.ptDecimals);
 
           const { id, baseApy, impliedApy, maxApy, underlyingApy } = poolAprs;
           const newMarketInfo = new PendleMarketInfo({
@@ -153,7 +160,10 @@ CommonDeployProcessor.bind({
             name: market.name,
             expiry: market.expiry,
             underlying: market.underlying,
-            decimals: market.decimals,
+            syDecimals: market.syDecimals,
+            ptDecimals: market.ptDecimals,
+            lpDecimals: market.lpDecimals,
+            underlyingDecimals: market.underlyingDecimals,
             impliedRate: market.impliedRate,
             lpSupply: lpSupply,
             ptSupply: ptSupply,
