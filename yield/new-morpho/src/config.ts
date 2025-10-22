@@ -7,7 +7,6 @@ import {
 } from "@swell-network/swentio-utils/dist/shared/tokens.js";
 import {
   BASE_TOKEN_ADDRESSES,
-  HYPEREVM_TOKEN_ADDRESSES,
   MAINNET_TOKEN_ADDRESSES,
   HYPEREVM_TRACK_VAULTS,
 } from "@swell-network/swentio-utils/dist/shared/constants.js";
@@ -27,6 +26,7 @@ export const configs: Record<Id, MorphoVaultConfig> = {
       HYPER_EVM_TOKENS.USDE,
       HYPER_EVM_TOKENS.USDT0,
       HYPER_EVM_TOKENS.USDHL,
+      HYPER_EVM_TOKENS.USDC,
     ],
     whitelistedAddresses: HYPEREVM_TRACK_VAULTS,
   },
