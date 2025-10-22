@@ -293,7 +293,7 @@ async function logRates(
       const debtBalanceScaled = userReserve.reserveData.scaledVariableDebt
         .scaleDown(decimals)
         .times(borrowSharePrice);
-      if (debtBalanceScaled > BigDecimal(0)) {
+      if (debtBalanceScaled.gt(0)) {
         const usdDebtBalance = debtBalanceScaled.times(usdPrice);
         ctx.eventLogger.emit("yieldBalance", {
           protocol_id: debtProtocolId,
@@ -302,11 +302,11 @@ async function logRates(
           vaultAddress: debtTokenAddress,
           eventName: eventName,
           account: userReserve.wallet,
-          debt: -debtBalanceScaled,
-          debtUsd: -usdDebtBalance,
+          debt: debtBalanceScaled.negated(),
+          debtUsd: usdDebtBalance.negated(),
           lastUpdatedAt: Number(now),
           lastRate: totalBorrowSharePrice,
-          lastApr: -borrowApr,
+          lastApr: borrowApr.negated(),
           aprBreakdown: JSON.stringify(borrowAprBreakdown),
           aprTotal: JSON.stringify(borrowAprTotal),
         });
