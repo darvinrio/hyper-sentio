@@ -31,6 +31,50 @@ export async function logOneAddressMarket(
     });
     return;
   }
+  const now = BigInt(ctx.timestamp.getTime() / 1000);
+
+  const supplyBalance = positions.supplyShares.scaleDown(
+    marketInfo.loanDecimals + 6n,
+  ).times(
+    marketInfo.supplyToSharesRatio,
+  );
+  const borrowBalance = positions.borrowShares.scaleDown(
+    marketInfo.loanDecimals + 6n,
+  ).times(marketInfo.loanToSharesRatio);
+  const collateralBalance = positions.collateral.scaleDown(
+    marketInfo.collateralDecimals
+  )
+
+  const supplyUsd = supplyBalance.times(marketInfo.loanUsdPrice);
+  const borrowUsd = borrowBalance.times(marketInfo.loanUsdPrice);
+  const collateralUsd = collateralBalance.times(marketInfo.collateralUsdPrice);
+
+  const supplyApr = marketInfo.supplyApy;
+  const borrowApr = marketInfo.borrowApy;
+  const collateralApr = BigDecimal(0); // No APR for collateral
+
+  const supplyRate = marketInfo.supplyToSharesRatio;
+  const borrowRate = marketInfo.loanToSharesRatio;
+  const collateralRate = BigDecimal(1); // No rate change for collateral
+
+  
+
+  ctx.eventLogger.emit("yieldBalance", {
+    protocol_id: marketInfo.protocolId,
+    vaultType: "MorphoMarket",
+    vaultName: marketInfo.vaultName,
+    vaultAddress: config.morphoBlue,
+    eventName: eventName,
+    account: address,
+    balance: balanceScaled,
+    balanceUsd: usdBalance,
+    lastUpdatedAt: Number(now),
+    lastApr: ptApr,
+    lastRate: rate,
+    aprBreakdown: JSON.stringify([]),
+    aprTotal: JSON.stringify([]),
+  });
+
 }
 
 export async function logMarketRates(
