@@ -74,7 +74,7 @@ export const marketTemplate = new PendleMarketV3ProcessorTemplate()
     const rt = Math.exp(impliedRate.toNumber() * timeToExpiryInYears);
     const ptToUnderlyingRate = 1 / rt;
 
-    const lpToUnderlyingRate = await getPendleLpRate(
+    const [supply, lpToUnderlyingRate] = await getPendleLpRate(
       ctx,
       marketInfo,
       ptToUnderlyingRate,
@@ -98,6 +98,8 @@ export const marketTemplate = new PendleMarketV3ProcessorTemplate()
       name: marketInfo.name,
       underlying: underlying,
       impliedRate: impliedRate,
+      ptSupply: marketInfo.ptSupply,
+      lpSupply: supply,
       ptToUnderlyingRate: BigDecimal(ptToUnderlyingRate),
       lpToUnderlyingRate: lpToUnderlyingRate,
       underlyingUsdPrice: underlyingUsdPrice,
@@ -108,14 +110,60 @@ export const marketTemplate = new PendleMarketV3ProcessorTemplate()
       maxApy: maxApy,
       underlyingApy: underlyingApy,
     });
+    logMarketInfo(ctx, storeMarketInfo, "UpdateImpliedRate");
     await ctx.store.upsert(storeMarketInfo);
   });
 
-async function getPendleLpRate(
+export async function logMarketInfo(
+  ctx: EthContext,
+  marketInfo: PendleMarketInfo,
+  triggerEvent: string,
+) {
+  const tokenInfo = config.whitelistedAssets.find(
+    (t) => t.address === marketInfo.underlying,
+  );
+  if (!tokenInfo) {
+    console.warn(
+      `Token info not found for address ${marketInfo.underlying}, skipping log.`,
+    );
+    return;
+  }
+
+  const protocolId = `dim_pendlelp_${marketInfo.name.toLowerCase()}`;
+  const vaultName = `Pendle LP ${marketInfo.name.replace("_", " ")}`;
+  const supply = marketInfo.lpSupply;
+  const usdSupply = supply
+    .times(marketInfo.underlyingUsdPrice)
+    .times(marketInfo.lpToUnderlyingRate);
+
+  const lpApr = marketInfo.maxApy * 100;
+  const apr: TotalAprOutput = {
+    aprType: "SINGLE",
+    apr: lpApr,
+  };
+
+  ctx.eventLogger.emit("yieldAPR", {
+    protocol_id: protocolId,
+    vaultType: vaultType,
+    vaultName: vaultName,
+    vaultAddress: marketInfo.LP,
+    oracleAddress: marketInfo.LP,
+    eventName: triggerEvent,
+    lastUpdatedAt: marketInfo.updatedAt,
+    lastApr: lpApr,
+    lastRate: marketInfo.lpToUnderlyingRate,
+    supply: supply,
+    usdSupply: usdSupply,
+    aprBreakdown: JSON.stringify([]),
+    aprTotal: JSON.stringify(apr),
+  });
+}
+
+export async function getPendleLpRate(
   ctx: EthContext,
   marketInfo: PendleMarketInfo,
   ptToUnderlying: number,
-): Promise<BigDecimal> {
+): Promise<[BigDecimal, BigDecimal]> {
   const underlyingInfo = config.whitelistedAssets.find(
     (t) => t.address === marketInfo.underlying,
   );
@@ -140,7 +188,7 @@ async function getPendleLpRate(
     .plus(ptBalance.times(ptPrice))
     .div(totalSupply);
 
-  return lpToUnderlying;
+  return [totalSupply, lpToUnderlying];
 }
 
 export function logOneAddress(

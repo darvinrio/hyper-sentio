@@ -9,14 +9,18 @@ import { BigDecimal } from "@sentio/sdk";
 import {
   marketTemplate,
   logOneAddress as logMarketPosition,
+  logMarketInfo,
+  getPendleLpRate,
 } from "./templates/market.template.js";
 import {
   ptTemplate,
   logOneAddress as logPTPosition,
+  logPTInfo,
 } from "./templates/pt.template.js";
 import { isNullAddress } from "@sentio/sdk/eth";
 import { getPTContractOnContext } from "./types/eth/pt.js";
 import { getPendleAprInternal } from "@swell-network/swentio-utils/dist/pendle/utils.js";
+import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
 
 const config = configs[deploymentID];
 const assets = config.whitelistedAssets.map((asset) => asset.address);
@@ -71,6 +75,8 @@ CommonDeployProcessor.bind({
       underlying: underlying,
       decimals: decimals,
       impliedRate: BigDecimal(0), // initial rate set to 0
+      ptSupply: BigDecimal(0), // initial supply set to 0
+      lpSupply: BigDecimal(0), // initial supply set to 0
       ptToUnderlyingRate: BigDecimal(0), // initial rate set to 0
       lpToUnderlyingRate: BigDecimal(0), // initial rate set to 0
       underlyingUsdPrice: underlyingUsdPrice,
@@ -81,6 +87,8 @@ CommonDeployProcessor.bind({
       maxApy: maxApy,
       underlyingApy: underlyingApy,
     });
+    logMarketInfo(ctx, marketInfo, "MarketDeployment");
+    logPTInfo(ctx, marketInfo, "MarketDeployment");
     await ctx.store.upsert(marketInfo);
 
     marketTemplate.bind(
@@ -127,8 +135,17 @@ CommonDeployProcessor.bind({
             market.minApiTimestamp,
             "TimeInterval",
           );
+          const [lpSupply, _] = await getPendleLpRate(
+            ctx,
+            market,
+            market.ptToUnderlyingRate.toNumber(),
+          );
+          const ptSupply = (
+            await getERC20ContractOnContext(ctx, market.PT).totalSupply()
+          ).scaleDown(market.decimals);
+
           const { id, baseApy, impliedApy, maxApy, underlyingApy } = poolAprs;
-          return new PendleMarketInfo({
+          const newMarketInfo = new PendleMarketInfo({
             id: market.id as string,
             SY: market.SY,
             PT: market.PT,
@@ -138,6 +155,8 @@ CommonDeployProcessor.bind({
             underlying: market.underlying,
             decimals: market.decimals,
             impliedRate: market.impliedRate,
+            lpSupply: lpSupply,
+            ptSupply: ptSupply,
             ptToUnderlyingRate: market.ptToUnderlyingRate,
             lpToUnderlyingRate: market.lpToUnderlyingRate,
             underlyingUsdPrice:
@@ -149,6 +168,9 @@ CommonDeployProcessor.bind({
             maxApy: maxApy,
             underlyingApy: underlyingApy,
           });
+          logMarketInfo(ctx, newMarketInfo, "TimeInterval");
+          logPTInfo(ctx, newMarketInfo, "TimeInterval");
+          return newMarketInfo;
         }),
       );
 

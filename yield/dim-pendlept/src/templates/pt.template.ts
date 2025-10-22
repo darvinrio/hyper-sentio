@@ -9,6 +9,8 @@ import { EthContext } from "@sentio/sdk/eth";
 import { checksumAddress } from "viem";
 import { updateBalance } from "../utils/balance.util.js";
 import { TotalAprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
+import { BigDecimal } from "@sentio/sdk";
+import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
 
 const config = configs[deploymentID];
 const assets = config.whitelistedAssets.map((asset) => asset.address);
@@ -35,7 +37,11 @@ export const ptTemplate = new ERC20ProcessorTemplate().onEventTransfer(
       return;
     }
     let newStates = [];
+    const ptSupply = (
+      await getERC20ContractOnContext(ctx, marketInfo[0].PT).totalSupply()
+    ).scaleDown(marketInfo[0].decimals);
 
+    logPTInfo(ctx, marketInfo[0], "Transfer", ptSupply);
     if (whitelistedAddresses?.includes(from)) {
       const newFromState = updateBalance(ctx, balances, from, token, -value);
       newStates.push(newFromState);
@@ -51,15 +57,51 @@ export const ptTemplate = new ERC20ProcessorTemplate().onEventTransfer(
   transferFilters,
 );
 
-export function logMultipleAddresses(
+export async function logPTInfo(
   ctx: EthContext,
-  positions: PositionState[],
   marketInfo: PendleMarketInfo,
   triggerEvent: string,
+  ptSupplyOverride?: BigDecimal,
 ) {
-  for (const position of positions) {
-    logOneAddress(ctx, position, marketInfo, triggerEvent);
+  const tokenInfo = config.whitelistedAssets.find(
+    (t) => t.address === marketInfo.underlying,
+  );
+  if (!tokenInfo) {
+    console.warn(
+      `Token info not found for address ${marketInfo.underlying}, skipping log.`,
+    );
+    return;
   }
+
+  const protocolId = `dim_pendlept_${marketInfo.name.toLowerCase()}`;
+  const vaultName = `Pendle PT ${marketInfo.name.replace("_", " ")}`;
+
+  const supply = ptSupplyOverride ? ptSupplyOverride : marketInfo.ptSupply;
+  const usdSupply = supply
+    .times(marketInfo.underlyingUsdPrice)
+    .times(marketInfo.ptToUnderlyingRate);
+
+  const ptApr = marketInfo.impliedApy * 100;
+  const apr: TotalAprOutput = {
+    aprType: "SINGLE",
+    apr: ptApr,
+  };
+
+  ctx.eventLogger.emit("yieldAPR", {
+    protocol_id: protocolId,
+    vaultType: vaultType,
+    vaultName: vaultName,
+    vaultAddress: marketInfo.PT,
+    oracleAddress: marketInfo.LP,
+    eventName: triggerEvent,
+    lastUpdatedAt: marketInfo.updatedAt,
+    lastApr: ptApr,
+    lastRate: marketInfo.lpToUnderlyingRate,
+    supply: supply,
+    usdSupply: usdSupply,
+    aprBreakdown: JSON.stringify([]),
+    aprTotal: JSON.stringify(apr),
+  });
 }
 
 export function logOneAddress(
