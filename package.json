@@ -9,6 +9,9 @@
     "swentio-utils",
     "dashboards/*"
   ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "scripts": {
     "format": "prettier --write ."
   },

@@ -5,6 +5,9 @@
   "types": "dist/index.d.ts",
   "version": "1.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "files": [
     "dist"
   ],
