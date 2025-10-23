@@ -29,27 +29,11 @@ export async function logVaultRates(
   }
   const metaVaultAddress = vaultAddress;
   const metaVaultName = metaVault.vaultName;
-  const underlyingToken = config.whitelistedAssets.find(
-    (token) => token.address === metaVault.underlying,
-  );
-  if (!underlyingToken) {
-    console.error(
-      "Underlying token not found in config for address",
-      metaVault.underlying,
-    );
-    ctx.eventLogger.emit("missing_underlying", {
-      underlying: metaVault.underlying,
-      vault: metaVaultAddress,
-      vaultName: metaVaultName,
-      severity: LogLevel.ERROR,
-    });
-    return;
-  }
   const metaVaultContract = getMetaMorphoContractOnContext(
     ctx,
     metaVaultAddress,
   );
-  const shareDecimals = BigInt(underlyingToken.decimals) + 6n;
+  const shareDecimals = BigInt(metaVault.vaultDecimals) + 6n;
   const morphoBlueContract = getMorphoContractOnContext(ctx, config.morphoBlue);
   const [supply, marketsLength, sharesToAssets] = await Promise.all([
     metaVaultContract.totalSupply(),
@@ -58,16 +42,16 @@ export async function logVaultRates(
   ]);
 
   const currentRate = sharesToAssets.scaleDown(shareDecimals);
-  const supplyScaled = supply.scaleDown(underlyingToken.decimals);
+  const supplyScaled = supply.scaleDown(metaVault.vaultDecimals);
   if (marketsLength === 0n) {
     return;
   }
   const marketsDetails = await ctx.store.list(MorphoState, [
-    { field: "loanAsset", op: "=", value: underlyingToken.address },
+    { field: "loanAsset", op: "=", value: metaVault.underlying },
   ]);
   if (marketsDetails.length === 0) {
     ctx.eventLogger.emit("missing_markets", {
-      loanAsset: underlyingToken.address,
+      loanAsset: metaVault.underlying,
       vault: metaVaultAddress,
       vaultName: metaVaultName,
       severity: LogLevel.ERROR,
@@ -92,7 +76,7 @@ export async function logVaultRates(
       const { supplyShares, borrowShares, collateral } =
         await morphoBlueContract.position(marketId, metaVaultAddress);
       const supplyBalance = supplyShares
-        .scaleDown(underlyingToken.decimals + 6)
+        .scaleDown(metaVault.vaultDecimals + 6n)
         .times(supplyToSharesRatio);
       const usdSupply = supplyBalance.times(loanUsdPrice);
       totalUsdSupply = totalUsdSupply.plus(usdSupply);
@@ -145,36 +129,187 @@ export async function logVaultRates(
     supplySharePrice: currentRate,
     underlyingSharePrice: BigDecimal(1),
   });
+}
 
-  const balancePromises = config.whitelistedAddresses
-    ? config.whitelistedAddresses.map((address) => {
-        return metaVaultContract.balanceOf(address);
-      })
-    : [];
-  const balances = await Promise.all(balancePromises);
-
-  balances.map((balance, index) => {
-    if (balance === 0n) {
-      return;
-    }
-    const balanceScaled = balance.scaleDown(underlyingToken.decimals);
-    const usdBalance = supplyScaled.eq(0)
-      ? BigDecimal(0)
-      : balanceScaled.times(totalUsdSupply).div(supplyScaled);
-    ctx.eventLogger.emit("yieldBalance", {
-      protocol_id: protocolId,
-      vaultType: "MetaMorpho",
-      vaultName: vaultName,
-      vaultAddress: metaVaultAddress,
-      eventName: eventName,
-      account: config.whitelistedAddresses?.[index] || "unknown",
-      balance: balanceScaled,
-      balanceUsd: usdBalance,
-      lastUpdatedAt: Number(now),
-      lastRate: currentRate,
-      lastApr: aprTotal.apr,
-      aprBreakdown: JSON.stringify(aprBreakdown),
-      aprTotal: JSON.stringify(aprTotal),
+export async function logOneAddressVault(
+  ctx: EthContext,
+  eventName: string,
+  vaultAddress: string,
+  address: string,
+  metaVault?: MetaVault,
+) {
+  const vault = metaVault ?? (await ctx.store.get(MetaVault, vaultAddress));
+  if (!vault) {
+    ctx.eventLogger.emit("missing_metavault", {
+      vaultAddress: vaultAddress,
+      severity: LogLevel.ERROR,
     });
+    return;
+  }
+
+  const now = BigInt(ctx.timestamp.getTime() / 1000);
+  const metaVaultContract = getMetaMorphoContractOnContext(ctx, vaultAddress);
+  const shareDecimals = BigInt(vault.vaultDecimals) + 6n;
+  const morphoBlueContract = getMorphoContractOnContext(ctx, config.morphoBlue);
+
+  const [userBalance, totalSupply, sharesToAssets, marketsLength] =
+    await Promise.all([
+      metaVaultContract.balanceOf(address),
+      metaVaultContract.totalSupply(),
+      metaVaultContract.convertToShares(10n ** shareDecimals),
+      metaVaultContract.withdrawQueueLength(),
+    ]);
+
+  if (userBalance === 0n) {
+    return;
+  }
+
+  const currentRate = sharesToAssets.scaleDown(shareDecimals);
+  const totalSupplyScaled = totalSupply.scaleDown(vault.vaultDecimals);
+  const userBalanceScaled = userBalance.scaleDown(vault.vaultDecimals);
+
+  // Get market details for APR calculation
+  const marketsDetails = await ctx.store.list(MorphoState, [
+    { field: "loanAsset", op: "=", value: vault.underlying },
+  ]);
+
+  let totalUsdSupply = BigDecimal(0);
+  let aprBreakdown: AprOutput[] = [];
+
+  if (marketsDetails.length > 0 && marketsLength > 0n) {
+    const loanUsdPrice = marketsDetails[0].loanUsdPrice;
+    const positions = await Promise.all(
+      Array.from({ length: Number(marketsLength) }).map(async (_, i) => {
+        const marketId = await metaVaultContract.withdrawQueue(i);
+        const marketState = marketsDetails.find(
+          (state) => state.id === marketId,
+        );
+        let supplyToSharesRatio: BigDecimal;
+        let supplyApy: BigDecimal;
+        if (!marketState) {
+          supplyToSharesRatio = BigDecimal(1);
+          supplyApy = BigDecimal(0);
+        } else {
+          supplyToSharesRatio = marketState.supplyToSharesRatio;
+          supplyApy = marketState.supplyApy;
+        }
+        const { supplyShares } = await morphoBlueContract.position(
+          marketId,
+          vaultAddress,
+        );
+        const supplyBalance = supplyShares
+          .scaleDown(vault.vaultDecimals + 6n)
+          .times(supplyToSharesRatio);
+        const usdSupply = supplyBalance.times(loanUsdPrice);
+        totalUsdSupply = totalUsdSupply.plus(usdSupply);
+        return {
+          marketId,
+          supplyAPY: supplyApy,
+          supplyBalance: supplyBalance,
+          usdBalance: usdSupply,
+        };
+      }),
+    );
+
+    aprBreakdown = positions.map((position) => {
+      const scaledApr = totalUsdSupply.eq(0)
+        ? BigDecimal(0)
+        : position.supplyAPY.times(position.usdBalance).div(totalUsdSupply);
+      return {
+        aprType: "SINGLE" as const,
+        apr: bigD2Num(scaledApr),
+        aprMetadata: position.marketId,
+      };
+    });
+  }
+
+  const aprTotal = sumAprOutputArray(aprBreakdown);
+  const usdBalance = totalSupplyScaled.eq(0)
+    ? BigDecimal(0)
+    : userBalanceScaled.times(totalUsdSupply).div(totalSupplyScaled);
+
+  const vaultName = vault.vaultName;
+  const protocolId = "morpho_" + vaultName.toLowerCase() + "_" + ctx.chainId;
+
+  ctx.eventLogger.emit("yieldBalance", {
+    protocol_id: protocolId,
+    vaultType: "MetaMorpho",
+    vaultName: vaultName,
+    vaultAddress: vaultAddress,
+    eventName: eventName,
+    account: address,
+    balance: userBalanceScaled,
+    balanceUsd: usdBalance,
+    lastUpdatedAt: Number(now),
+    lastRate: currentRate,
+    lastApr: aprTotal.apr,
+    aprBreakdown: JSON.stringify(aprBreakdown),
+    aprTotal: JSON.stringify(aprTotal),
   });
+}
+
+export async function logAllAddressesVault(
+  ctx: EthContext,
+  eventName: string,
+  vaultAddress: string,
+  addresses: string[],
+) {
+  const vault = await ctx.store.get(MetaVault, vaultAddress);
+  if (!vault) {
+    ctx.eventLogger.emit("missing_metavault", {
+      vaultAddress: vaultAddress,
+      severity: LogLevel.ERROR,
+    });
+    return;
+  }
+
+  // Loop through all addresses for this vault
+  for (const address of addresses) {
+    try {
+      await logOneAddressVault(ctx, eventName, vaultAddress, address, vault);
+    } catch (error) {
+      ctx.eventLogger.emit("vault_position_error", {
+        vaultAddress: vaultAddress,
+        address: address,
+        error: error instanceof Error ? error.message : String(error),
+        severity: LogLevel.WARNING,
+      });
+    }
+  }
+}
+
+export async function logAllAddressesAllVaults(
+  ctx: EthContext,
+  eventName: string,
+  addresses: string[],
+) {
+  const vaults = await ctx.store.list(MetaVault);
+
+  // Loop through all vaults
+  for (const vault of vaults) {
+    const vaultAddress = vault.id as string;
+
+    // Loop through all provided addresses
+    for (const address of addresses) {
+      try {
+        await logOneAddressVault(ctx, eventName, vaultAddress, address, vault);
+      } catch (error) {
+        ctx.eventLogger.emit("vault_position_error", {
+          vaultAddress: vaultAddress,
+          address: address,
+          error: error instanceof Error ? error.message : String(error),
+          severity: LogLevel.WARNING,
+        });
+      }
+    }
+  }
+}
+
+export async function logAllVaultRates(ctx: EthContext, eventName: string) {
+  const vaultState = await ctx.store.list(MetaVault);
+  await Promise.all(
+    vaultState.map(async (vault) => {
+      await logVaultRates(ctx, eventName, vault.id as string);
+    }),
+  );
 }

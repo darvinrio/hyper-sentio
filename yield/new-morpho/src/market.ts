@@ -14,6 +14,7 @@ import { MorphoState } from "./schema/schema.js";
 
 const config = configs[deploymentID];
 const assets = config.whitelistedAssets.map((asset) => asset.address);
+const whitelistedAddresses = config.whitelistedAddresses ?? [];
 
 export async function logOneAddressMarket(
   ctx: EthContext,
@@ -307,17 +308,13 @@ export async function logAllAddressMarkets(
 export async function logSpecificMarketPositions(
   ctx: EthContext,
   eventName: string,
-  marketId: string,
-  addresses: string[],
+  marketInfo: MorphoState,
+  addresses: string[] = whitelistedAddresses,
 ) {
-  const marketInfo = await ctx.store.get(MorphoState, marketId);
-  if (!marketInfo) {
-    ctx.eventLogger.emit("missing_market_info", {
-      marketId: marketId,
-      severity: LogLevel.ERROR,
-    });
+  if (addresses.length === 0) {
     return;
   }
+  const marketId = marketInfo.id as string;
 
   // Log market info
   ctx.eventLogger.emit("morpho_market_info", {

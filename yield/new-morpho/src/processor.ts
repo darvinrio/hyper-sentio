@@ -15,7 +15,12 @@ import {
   logMarketRates,
   logOneAddressMarket,
 } from "./market.js";
-import { logVaultRates } from "./vault.js";
+import {
+  logVaultRates,
+  logAllVaultRates,
+  logAllAddressesAllVaults,
+  logOneAddressVault,
+} from "./vault.js";
 import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
 import { getAPR } from "@swell-network/swentio-utils/dist/apr/apr.js";
 
@@ -190,6 +195,12 @@ MorphoProcessor.bind({
         "TimeInterval",
         config.whitelistedAddresses ?? [],
       );
+      await logAllVaultRates(ctx, "TimeInterval");
+      await logAllAddressesAllVaults(
+        ctx,
+        "TimeInterval",
+        config.whitelistedAddresses ?? [],
+      );
     },
     4 * 60,
     4 * 60,
@@ -213,6 +224,19 @@ const metaMorphoTemplate = new MetaMorphoProcessorTemplate()
       event.name,
       checksumAddress(ctx.address as `0x${string}`),
     );
+    const updateAddresses = [event.args.from, event.args.to].filter((addr) =>
+      config.whitelistedAddresses?.includes(addr as `0x${string}`),
+    );
+    await Promise.all(
+      updateAddresses.map(async (addr) => {
+        await logOneAddressVault(
+          ctx,
+          event.name,
+          checksumAddress(ctx.address as `0x${string}`),
+          addr,
+        );
+      }),
+    );
   }, transferFilters);
 
 MetaMorphoFactoryProcessor.bind({
@@ -222,9 +246,13 @@ MetaMorphoFactoryProcessor.bind({
 }).onEventCreateMetaMorpho(async (event, ctx) => {
   const { metaMorpho, asset, name, symbol } = event.args;
   if (assets.includes(asset)) {
+    const vaultDecimals = await getERC20ContractOnContext(ctx, asset)
+      .decimals()
+      .catch(() => 18n);
     const metaMorphoVault = new MetaVault({
       id: metaMorpho,
       vault: metaMorpho,
+      vaultDecimals: vaultDecimals,
       underlying: asset,
       vaultName: name || symbol || "MetaMorpho Vault",
     });
