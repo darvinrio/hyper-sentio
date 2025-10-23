@@ -4,6 +4,7 @@ import { Token } from "@uniswap/sdk-core";
 export interface MorphoVaultConfig {
   network: EthChainId;
   protocol: string;
+  morphoStartBlock: number;
   morphoBlue: string;
   metaMorphoFactory: string;
   startBlock: number;

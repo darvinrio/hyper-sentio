@@ -242,14 +242,14 @@ const metaMorphoTemplate = new MetaMorphoProcessorTemplate()
 MetaMorphoFactoryProcessor.bind({
   address: config.metaMorphoFactory,
   network: config.network,
-  startBlock: config.startBlock,
+  startBlock: config.morphoStartBlock,
 }).onEventCreateMetaMorpho(async (event, ctx) => {
   const { metaMorpho, asset, name, symbol } = event.args;
   if (assets.includes(asset)) {
     const vaultDecimals = await getERC20ContractOnContext(ctx, asset)
       .decimals()
       .catch(() => 18n);
-    const vaultName = name || symbol.replace(' ', '_') || "MetaMorpho Vault";
+    const vaultName = name || symbol.replace(" ", "_") || "MetaMorpho Vault";
     const metaMorphoVault = new MetaVault({
       id: metaMorpho,
       vault: metaMorpho,
@@ -266,10 +266,12 @@ MetaMorphoFactoryProcessor.bind({
     });
     await ctx.store.upsert(metaMorphoVault);
 
+    const metaStartingBlock =
+      ctx.blockNumber > config.startBlock ? ctx.blockNumber : config.startBlock;
     metaMorphoTemplate.bind(
       {
         address: metaMorpho,
-        startBlock: ctx.blockNumber,
+        startBlock: metaStartingBlock,
       },
       ctx,
     );

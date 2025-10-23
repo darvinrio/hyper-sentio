@@ -18,7 +18,7 @@ export const configs: Record<Id, MorphoVaultConfig> = {
     morphoBlue: "0x68e37dE8d93d3496ae143F2E900490f6280C57cD",
     metaMorphoFactory: "0xec051b19d654C48c357dC974376DeB6272f24e53",
     // startBlock: 76531,
-    // startBlock: 1988429, // starting from morpho deployment
+    morphoStartBlock: 1988429,
     // startBlock: 6271281, // starting from feHYPE deployment
     startBlock: 9855743, // starting from hwHYPE deployment
     whitelistedAssets: [
@@ -35,6 +35,7 @@ export const configs: Record<Id, MorphoVaultConfig> = {
     protocol: "Morpho",
     morphoBlue: "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb",
     metaMorphoFactory: "0xec051b19d654C48c357dC974376DeB6272f24e53",
+    morphoStartBlock: 18883124,
     // startBlock: 76531,
     startBlock: 23433451, // starting from hwUSD deployment
     whitelistedAssets: [
@@ -49,6 +50,7 @@ export const configs: Record<Id, MorphoVaultConfig> = {
     protocol: "Morpho",
     morphoBlue: "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb",
     metaMorphoFactory: "0xFf62A7c278C62eD665133147129245053Bbf5918",
+    morphoStartBlock: 13977148,
     // startBlock: 76531,
     startBlock: 35972908, // starting from hwUSD deployment
     whitelistedAssets: [BASE_TOKENS.USDE, BASE_TOKENS.USDC],
