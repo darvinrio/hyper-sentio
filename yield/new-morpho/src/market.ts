@@ -86,7 +86,7 @@ export async function logOneAddressMarket(
       apr: collateralApr,
       rate: collateralRate,
       protocolId: `${marketInfo.protocolId}_collateral`,
-      vaultName: `${marketInfo.vaultName} Collateral`,
+      vaultName: `${marketInfo.vaultName} ${marketInfo.collateralSymbol} Collateral`,
     },
   ];
 
