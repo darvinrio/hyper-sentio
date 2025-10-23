@@ -52,7 +52,7 @@ const morphoLiquidateFilter = config.whitelistedAddresses?.map((addr) =>
 MorphoProcessor.bind({
   address: config.morphoBlue,
   network: config.network,
-  startBlock: config.startBlock,
+  startBlock: config.morphoStartBlock,
 })
   .onEventCreateMarket(async (event, ctx) => {
     const marketId = event.args.id;
@@ -127,11 +127,13 @@ MorphoProcessor.bind({
     await logMarketRates(ctx, event.name, marketId, 0n);
   })
   .onEventAccrueInterest(async (event, ctx) => {
+    if (ctx.blockNumber < config.startBlock) return;
     const marketId = event.args.id;
     const borrowRate = event.args.prevBorrowRate;
     await logMarketRates(ctx, event.name, marketId, borrowRate);
   })
   .onEventBorrow(async (event, ctx) => {
+    if (ctx.blockNumber < config.startBlock) return;
     return await logOneAddressMarket(
       ctx,
       event.name,
@@ -140,6 +142,7 @@ MorphoProcessor.bind({
     );
   }, morphoBorrowFilter)
   .onEventSupply(async (event, ctx) => {
+    if (ctx.blockNumber < config.startBlock) return;
     return await logOneAddressMarket(
       ctx,
       event.name,
@@ -148,6 +151,7 @@ MorphoProcessor.bind({
     );
   }, morphoSupplyFilter)
   .onEventWithdraw(async (event, ctx) => {
+    if (ctx.blockNumber < config.startBlock) return;
     return await logOneAddressMarket(
       ctx,
       event.name,
@@ -156,6 +160,7 @@ MorphoProcessor.bind({
     );
   }, morphoWithdrawFilter)
   .onEventRepay(async (event, ctx) => {
+    if (ctx.blockNumber < config.startBlock) return;
     return await logOneAddressMarket(
       ctx,
       event.name,
@@ -164,6 +169,7 @@ MorphoProcessor.bind({
     );
   }, morphoRepayFilter)
   .onEventSupplyCollateral(async (event, ctx) => {
+    if (ctx.blockNumber < config.startBlock) return;
     return await logOneAddressMarket(
       ctx,
       event.name,
@@ -172,6 +178,7 @@ MorphoProcessor.bind({
     );
   }, morphoSupplyCollateralFilter)
   .onEventWithdrawCollateral(async (event, ctx) => {
+    if (ctx.blockNumber < config.startBlock) return;
     return await logOneAddressMarket(
       ctx,
       event.name,
@@ -180,6 +187,7 @@ MorphoProcessor.bind({
     );
   }, morphoWithdrawCollateralFilter)
   .onEventLiquidate(async (event, ctx) => {
+    if (ctx.blockNumber < config.startBlock) return;
     return await logOneAddressMarket(
       ctx,
       event.name,
@@ -189,6 +197,7 @@ MorphoProcessor.bind({
   }, morphoLiquidateFilter)
   .onTimeInterval(
     async (_, ctx) => {
+      if (ctx.blockNumber < config.startBlock) return;
       await logAllMarketRates(ctx, "TimeInterval");
       await logAllAddressMarkets(
         ctx,
