@@ -308,7 +308,7 @@ async function logRates(
           balanceUsd: usdDebtBalance.negated(),
           lastUpdatedAt: Number(now),
           lastRate: totalBorrowSharePrice,
-          lastApr: -totalBorrowApr,
+          lastApr: totalBorrowApr,
           aprBreakdown: JSON.stringify(borrowAprBreakdown),
           aprTotal: JSON.stringify(borrowAprTotal),
         });
