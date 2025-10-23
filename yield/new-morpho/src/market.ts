@@ -254,9 +254,9 @@ export async function logMarketRates(
 
 export async function logAllMarketRates(ctx: EthContext, eventName: string) {
   const states = await ctx.store.list(MorphoState);
-  states.map(async (state) => {
+  await Promise.all(states.map(async (state) => {
     await logMarketRates(ctx, eventName, state.id as string, state.borrowRate);
-  });
+  }));
 }
 
 export async function logAllAddressMarkets(
