@@ -168,7 +168,7 @@ export async function logMarketRates(
     ctx,
     morphoState.collateralAsset,
     Number(morphoState.collateralDecimals),
-  );
+  ).catch(() => BigDecimal(0));
 
   const supplyAprs: SingleAprOutput[] = [
     {
@@ -254,9 +254,16 @@ export async function logMarketRates(
 
 export async function logAllMarketRates(ctx: EthContext, eventName: string) {
   const states = await ctx.store.list(MorphoState);
-  await Promise.all(states.map(async (state) => {
-    await logMarketRates(ctx, eventName, state.id as string, state.borrowRate);
-  }));
+  await Promise.all(
+    states.map(async (state) => {
+      await logMarketRates(
+        ctx,
+        eventName,
+        state.id as string,
+        state.borrowRate,
+      );
+    }),
+  );
 }
 
 export async function logAllAddressMarkets(
