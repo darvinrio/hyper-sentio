@@ -11,6 +11,8 @@ type MorphoState @entity {
   loanSymbol: String!
   collateralUsdPrice: BigDecimal!
   loanUsdPrice: BigDecimal!
+  collateralUnderlyingApr: BigDecimal!
+  loanUnderlyingApr: BigDecimal!
   borrowApy: BigDecimal!
   supplyApy: BigDecimal!
   loanToSharesRatio: BigDecimal!

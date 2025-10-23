@@ -51,7 +51,8 @@ export async function logOneAddressMarket(
 
   const supplyApr = marketInfo.supplyApy;
   const borrowApr = marketInfo.borrowApy;
-  const collateralApr = BigDecimal(0); // No APR for collateral
+  const collateralApr = marketInfo.collateralUnderlyingApr;
+  const underlyingApr = marketInfo.loanUnderlyingApr;
 
   const supplyRate = marketInfo.supplyToSharesRatio;
   const borrowRate = marketInfo.loanToSharesRatio;
@@ -63,7 +64,7 @@ export async function logOneAddressMarket(
       type: "supply",
       balance: supplyBalance,
       balanceUsd: supplyUsd,
-      apr: supplyApr,
+      apr: supplyApr.plus(underlyingApr),
       rate: supplyRate,
       protocolId: `${marketInfo.protocolId}_supply`,
       vaultName: `${marketInfo.vaultName} Supply`,
@@ -72,7 +73,7 @@ export async function logOneAddressMarket(
       type: "borrow",
       balance: borrowBalance,
       balanceUsd: borrowUsd,
-      apr: borrowApr,
+      apr: borrowApr.plus(underlyingApr),
       rate: borrowRate,
       protocolId: `${marketInfo.protocolId}_borrow`,
       vaultName: `${marketInfo.vaultName} Borrow`,
@@ -163,6 +164,11 @@ export async function logMarketRates(
 
   const usdPrice = await getUsdExchangeRate(ctx, loanAsset);
   const underlyingApr = await getAPR(ctx, loanAsset, Number(loanDecimals));
+  const collateralApr = await getAPR(
+    ctx,
+    morphoState.collateralAsset,
+    Number(morphoState.collateralDecimals),
+  );
 
   const supplyAprs: SingleAprOutput[] = [
     {
@@ -188,6 +194,13 @@ export async function logMarketRates(
       apr: bigD2Num(underlyingApr.negated()),
     },
   ].filter((item) => item.apr !== 0);
+  const collateralAprs: SingleAprOutput[] = [
+    {
+      aprType: "SINGLE" as const,
+      aprMetadata: AprMetaDataId.morpho_collateral,
+      apr: bigD2Num(collateralApr),
+    },
+  ].filter((item) => item.apr !== 0);
 
   ctx.eventLogger.emit("yieldAPR", {
     protocol_id: morphoState.protocolId,
@@ -211,6 +224,8 @@ export async function logMarketRates(
     underlyingSharePrice: BigDecimal(1),
     borrowAprBreakdown: JSON.stringify(borrowAprs),
     borrowAprTotal: JSON.stringify(sumAprOutputArray(borrowAprs)),
+    collateralAprBreakdown: JSON.stringify(collateralAprs),
+    collateralAprTotal: JSON.stringify(sumAprOutputArray(collateralAprs)),
   });
 
   const newMorphoState = new MorphoState({
@@ -226,6 +241,8 @@ export async function logMarketRates(
     loanSymbol: morphoState.loanSymbol,
     collateralUsdPrice: usdPrice,
     loanUsdPrice: usdPrice,
+    collateralUnderlyingApr: collateralApr,
+    loanUnderlyingApr: underlyingApr,
     supplyApy: supplyAPY,
     borrowApy: borrowAPY,
     loanToSharesRatio: loanToSharesRatio,

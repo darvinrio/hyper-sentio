@@ -17,6 +17,7 @@ import {
 } from "./market.js";
 import { logVaultRates } from "./vault.js";
 import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
+import { getAPR } from "@swell-network/swentio-utils/dist/apr/apr.js";
 
 const config = configs[deploymentID];
 const assets = config.whitelistedAssets.map((asset) => asset.address);
@@ -85,6 +86,17 @@ MorphoProcessor.bind({
           .catch(() => "unknown"),
         getERC20ContractOnContext(ctx, marketParams.loanToken).symbol(),
       ]);
+
+    const [collateralApr, underlyingApr] = await Promise.all([
+      getAPR(
+        ctx,
+        marketParams.collateralToken,
+        Number(collateralDecimals),
+      ).catch(() => BigDecimal(0)),
+      getAPR(ctx, marketParams.loanToken, Number(loanDecimals)).catch(() =>
+        BigDecimal(0),
+      ),
+    ]);
     const morphoState = new MorphoState({
       id: marketId,
       updatedAt: BigInt(ctx.timestamp.getTime() / 1000),
@@ -98,6 +110,8 @@ MorphoProcessor.bind({
       loanSymbol: loanSymbol,
       collateralUsdPrice: BigDecimal(0),
       loanUsdPrice: BigDecimal(0),
+      collateralUnderlyingApr: collateralApr,
+      loanUnderlyingApr: underlyingApr,
       supplyApy: BigDecimal(0),
       borrowApy: BigDecimal(0),
       loanToSharesRatio: BigDecimal(1),
