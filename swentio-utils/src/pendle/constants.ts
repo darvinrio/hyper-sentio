@@ -129,7 +129,8 @@ export const pendleConfigs: Record<Id, PendleConfig> = {
       rewardPool: "0xAe73a599d8410bCA08DcfCdEf703c606357cb3b8",
       startBlock: 10733795,
     },
-    minApiTimestamp: 1756724400n,
+    // minApiTimestamp: 1756724400n,
+    minApiTimestamp: 1756033200n,
   },
   pendle_vkhype_20251113_999: {
     network: EthChainId.HYPER_EVM,
@@ -153,6 +154,6 @@ export const pendleConfigs: Record<Id, PendleConfig> = {
       rewardPool: "0xfc9036Ec4bEfBbA1f839Db5F6C9439751FAB97E0",
       startBlock: 11440479,
     },
-    minApiTimestamp: 1756724400n,
+    minApiTimestamp: 1756033200n,
   },
 };

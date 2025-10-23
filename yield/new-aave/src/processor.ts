@@ -210,6 +210,7 @@ async function logRates(
       },
     ].filter((item) => item.apr !== 0);
     const supplyAprTotal = sumAprOutputArray(supplyAprBreakdown);
+    const totalSupplyApr = supplyAprTotal.apr;
     const borrowAprBreakdown: AprOutput[] = [
       {
         aprType: "SINGLE" as const,
@@ -223,6 +224,7 @@ async function logRates(
       },
     ].filter((item) => item.apr !== 0);
     const borrowAprTotal = sumAprOutputArray(borrowAprBreakdown);
+    const totalBorrowApr = borrowAprTotal.apr;
 
     const vaultName = config.protocol + " " + config.prefix + symbol;
     const debtVaultName = vaultName + " Debt";
@@ -242,7 +244,7 @@ async function logRates(
       oracleAddress: config.lendingPool,
       eventName: eventName,
       lastUpdatedAt: Number(lastUpdatedAt),
-      lastApr: supplyApr,
+      lastApr: totalSupplyApr,
       lastRate: totalSupplySharePrice,
       supply: supply,
       usdSupply: usdSupply,
@@ -284,7 +286,7 @@ async function logRates(
         balanceUsd: usdBalance,
         lastUpdatedAt: Number(now),
         lastRate: totalSupplySharePrice,
-        lastApr: supplyApr,
+        lastApr: totalSupplyApr,
         aprBreakdown: JSON.stringify(supplyAprBreakdown),
         aprTotal: JSON.stringify(supplyAprTotal),
       });
@@ -306,7 +308,7 @@ async function logRates(
           balanceUsd: usdDebtBalance.negated(),
           lastUpdatedAt: Number(now),
           lastRate: totalBorrowSharePrice,
-          lastApr: borrowApr.negated(),
+          lastApr: totalBorrowApr,
           aprBreakdown: JSON.stringify(borrowAprBreakdown),
           aprTotal: JSON.stringify(borrowAprTotal),
         });
