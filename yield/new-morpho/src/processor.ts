@@ -9,7 +9,12 @@ import {
   MetaMorphoProcessorTemplate,
 } from "./types/eth/metamorpho.js";
 import { checksumAddress } from "viem";
-import { logMarketRates, logOneAddressMarket } from "./market.js";
+import {
+  logAllAddressMarkets,
+  logAllMarketRates,
+  logMarketRates,
+  logOneAddressMarket,
+} from "./market.js";
 import { logVaultRates } from "./vault.js";
 import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
 
@@ -162,14 +167,19 @@ MorphoProcessor.bind({
       event.args.id,
       event.args.borrower,
     );
-  }, morphoLiquidateFilter);
-// .onTimeInterval(
-//     async (_, ctx) => {
-//       // await logAllMarketRates(ctx, "TimeInterval");
-//     },
-//     4 * 60,
-//     4 * 60,
-//   );
+  }, morphoLiquidateFilter)
+  .onTimeInterval(
+    async (_, ctx) => {
+      await logAllMarketRates(ctx, "TimeInterval");
+      await logAllAddressMarkets(
+        ctx,
+        "TimeInterval",
+        config.whitelistedAddresses ?? [],
+      );
+    },
+    4 * 60,
+    4 * 60,
+  );
 
 const transferFilters = config.whitelistedAddresses?.flatMap((addr) => [
   MetaMorphoProcessor.filters.Transfer(addr, null),

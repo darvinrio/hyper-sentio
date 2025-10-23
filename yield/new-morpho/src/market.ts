@@ -20,10 +20,12 @@ export async function logOneAddressMarket(
   eventName: string,
   marketId: string,
   address: string,
+  marketState?: MorphoState,
 ) {
   const morphoBlueContract = getMorphoContractOnContext(ctx, config.morphoBlue);
   const positions = await morphoBlueContract.position(marketId, address);
-  const marketInfo = await ctx.store.get(MorphoState, marketId);
+  const marketInfo =
+    marketState ?? (await ctx.store.get(MorphoState, marketId));
   if (!marketInfo) {
     ctx.eventLogger.emit("missing_market_info", {
       marketId: marketId,
@@ -254,18 +256,18 @@ export async function logAllAddressMarkets(
     // Loop through all provided addresses
     for (const address of addresses) {
       try {
-        await logOneAddressMarket(ctx, eventName, marketId, address);
+        await logOneAddressMarket(ctx, eventName, marketId, address, state);
 
         // Log summary information for this market-address combination
-        ctx.eventLogger.emit("morpho_position_summary", {
-          marketId: marketId,
-          address: address,
-          vaultName: state.vaultName,
-          protocolId: state.protocolId,
-          collateralSymbol: state.collateralSymbol,
-          loanSymbol: state.loanSymbol,
-          timestamp: Number(BigInt(ctx.timestamp.getTime() / 1000)),
-        });
+        // ctx.eventLogger.emit("morpho_position_summary", {
+        //   marketId: marketId,
+        //   address: address,
+        //   vaultName: state.vaultName,
+        //   protocolId: state.protocolId,
+        //   collateralSymbol: state.collateralSymbol,
+        //   loanSymbol: state.loanSymbol,
+        //   timestamp: Number(BigInt(ctx.timestamp.getTime() / 1000)),
+        // });
       } catch (error) {
         ctx.eventLogger.emit("morpho_position_error", {
           marketId: marketId,
