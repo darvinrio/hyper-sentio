@@ -14,7 +14,8 @@ export const configs: Record<Id, VaultConfig> = {
     noStableData: false,
     // startBlock: 76531,
     // startBlock: 77492, // starting from dataProvider deployment
-    startBlock: 9855743, // starting from hwHYPE deployment
+    // startBlock: 9855743, // starting from hwHYPE deployment
+    startBlock: 3270801, // hbUSDT start
     prefix: "hy",
     whitelistedAtokens: [
       {
@@ -97,7 +98,8 @@ export const configs: Record<Id, VaultConfig> = {
     // startBlock: 779363,
     // startBlock: 823631, // whype deployment
     // startBlock: 779332, // starting from dataProvider deployment
-    startBlock: 9855743, // starting from hwHYPE deployment
+    // startBlock: 9855743, // starting from hwHYPE deployment
+    startBlock: 3270801, // hbUSDT start
     prefix: "h",
     whitelistedAtokens: [
       {
