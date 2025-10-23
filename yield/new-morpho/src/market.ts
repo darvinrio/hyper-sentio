@@ -72,9 +72,9 @@ export async function logOneAddressMarket(
     },
     {
       type: "borrow",
-      balance: borrowBalance,
-      balanceUsd: borrowUsd,
-      apr: borrowApr.plus(underlyingApr),
+      balance: borrowBalance.negated(),
+      balanceUsd: borrowUsd.negated(),
+      apr: borrowApr.plus(underlyingApr).negated(),
       rate: borrowRate,
       protocolId: `${marketInfo.protocolId}_borrow`,
       vaultName: `${marketInfo.vaultName} Borrow`,
