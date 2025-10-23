@@ -34,10 +34,10 @@ export const configs: Record<Id, VaultConfig> = {
     vaultName: "whlp",
     vaultType: "Nucleus",
     decimals: 6,
-    vaultAddress: "0x1b94752487465dD62b6B2782b83B9e631f6A870A",
-    accountantAddress: "0xCE5DB2c1C1deEffe26D18F64AAbD8F00877EC116",
+    vaultAddress: "0x1359b05241cA5076c9F59605214f4F84114c0dE8",
+    accountantAddress: "0x470bd109A24f608590d85fc1f5a4B6e625E8bDfF",
     underlyingAddress: HYPEREVM_TOKEN_ADDRESSES.USDT0, // resolves to price to 1$
-    startBlock: 4853490,
+    startBlock: 6073702,
     // points: [],
     points: [],
   },
