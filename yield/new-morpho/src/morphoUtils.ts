@@ -1,4 +1,9 @@
 // MORPHO UTILS
+
+import { EthContext } from "@sentio/sdk/eth";
+import { getMorphoChainlinkOracleV2ContractOnContext } from "./types/eth/morphochainlinkoraclev2.js";
+import { BigDecimal } from "@sentio/sdk";
+
 // ref: https://docs.morpho.org/morpho/tutorials/track-positions
 export const pow10 = (exponant: bigint | number) => 10n ** BigInt(exponant);
 export const WAD = pow10(18);
@@ -15,4 +20,21 @@ export const wTaylorCompounded = (x: bigint, n: bigint): bigint => {
   const secondTerm = mulDivDown(firstTerm, firstTerm, 2n * WAD);
   const thirdTerm = mulDivDown(secondTerm, firstTerm, 3n * WAD);
   return firstTerm + secondTerm + thirdTerm;
+};
+
+export const morphoOracle = async (
+  ctx: EthContext,
+  oracleAddress: string,
+  loanPrice: BigDecimal,
+) => {
+  const morphoOracleContract = getMorphoChainlinkOracleV2ContractOnContext(
+    ctx,
+    oracleAddress,
+  );
+  const [price, scaleFactor] = await Promise.all([
+    morphoOracleContract.price(),
+    morphoOracleContract.SCALE_FACTOR(),
+  ]);
+  const decimals = scaleFactor.toString().length - 1;
+  return price.scaleDown(decimals).times(loanPrice);
 };
