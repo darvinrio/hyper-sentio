@@ -1,16 +1,64 @@
 import { EthChainId, EthContext } from "@sentio/sdk/eth";
-import { HYPEREVM_TOKEN_ADDRESSES } from "../../shared/constants.js";
+import { HYPEREVM_TOKEN_ADDRESSES, MTOKEN_FEEDS } from "../../shared/constants.js";
 import { getChainBlockAtTimestamp } from "../../shared/utils.js";
 import { BigDecimal, LogLevel } from "@sentio/sdk";
 import { TokenAPRStrategy } from "../types.js";
 import { getFeedAggregatorPrice } from "../../prices/utils.js";
 
 // MIDAS vaults
+
+interface MidasMTokenFeedConfig {
+  feed: string;
+  decimals: number;
+}
 export class FeedAggregationStrategy implements TokenAPRStrategy {
-  private readonly supportedTokens = [HYPEREVM_TOKEN_ADDRESSES.LIQHYPE];
+  private readonly tokenToFeedConfig = new Map<string, MidasMTokenFeedConfig>([
+    [
+      HYPEREVM_TOKEN_ADDRESSES.LIQHYPE,
+      {
+        feed: MTOKEN_FEEDS.LIQHYPE,
+        decimals: 18,
+      },
+    ],
+    [
+      HYPEREVM_TOKEN_ADDRESSES.LSTHYPE,
+      {
+        feed: MTOKEN_FEEDS.LSTHYPE,
+        decimals: 18,
+      },
+    ],
+    [
+      HYPEREVM_TOKEN_ADDRESSES.DNPUMP,
+      {
+        feed: MTOKEN_FEEDS.DNPUMP,
+        decimals: 18,
+      },
+    ],
+    [
+      HYPEREVM_TOKEN_ADDRESSES.DNHYPE,
+      {
+        feed: MTOKEN_FEEDS.DNHYPE,
+        decimals: 18,
+      },
+    ],
+    [
+      HYPEREVM_TOKEN_ADDRESSES.HBUSDC,
+      {
+        feed: MTOKEN_FEEDS.HBUSDC,
+        decimals: 6,
+      },
+    ],
+    [
+      HYPEREVM_TOKEN_ADDRESSES.HBUSDT,
+      {
+        feed: MTOKEN_FEEDS.HBUSDT,
+        decimals: 6,
+      },
+    ],
+  ]);
 
   canHandle(token: string): boolean {
-    return this.supportedTokens.includes(token);
+    return this.tokenToFeedConfig.has(token);
   }
 
   async calculateAPR(
@@ -18,11 +66,12 @@ export class FeedAggregationStrategy implements TokenAPRStrategy {
     token: string,
     decimals: number,
   ): Promise<BigDecimal> {
-    const START_BLOCK = 8725943;
-    if (ctx.blockNumber <= START_BLOCK) {
-      return BigDecimal(1);
+    const config = this.tokenToFeedConfig.get(token);
+    if (!config) {
+      throw new Error(`Configuration not found for token: ${token}`);
     }
-    const CALC_START_BLOCK = 7725943;
+    const FEED = config.feed;
+
     const now = ctx.timestamp;
     const time7DaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
     const blockNow = await getChainBlockAtTimestamp(ctx, EthChainId.HYPER_EVM);
@@ -30,10 +79,7 @@ export class FeedAggregationStrategy implements TokenAPRStrategy {
       ctx,
       EthChainId.HYPER_EVM,
       time7DaysAgo,
-      CALC_START_BLOCK,
     );
-
-    const FEED = "0x1CeaB703956e24b18a0AF6b272E0bF3F499aCa0F";
 
     const [rateNowRaw, rate7DaysAgoRaw] = await Promise.all([
       getFeedAggregatorPrice(ctx, FEED, EthChainId.HYPER_EVM, ctx.timestamp),

@@ -1,6 +1,6 @@
 import { EthChainId, EthContext } from "@sentio/sdk/eth";
 import { TokenOracleStrategy } from "../types.js";
-import { HYPEREVM_TOKEN_ADDRESSES } from "../../shared/constants.js";
+import { HYPEREVM_TOKEN_ADDRESSES, MTOKEN_FEEDS } from "../../shared/constants.js";
 import { BigDecimal } from "@sentio/sdk";
 import {
   getBtcEthPrice,
@@ -25,8 +25,48 @@ export class FeedAggregatorStrategy implements TokenOracleStrategy {
     [
       HYPEREVM_TOKEN_ADDRESSES.LIQHYPE,
       {
-        oracle: "0x1CeaB703956e24b18a0AF6b272E0bF3F499aCa0F",
+        oracle: MTOKEN_FEEDS.LIQHYPE,
         denom: "HYPE",
+        chainId: EthChainId.HYPER_EVM,
+      },
+    ],
+    [
+      HYPEREVM_TOKEN_ADDRESSES.LSTHYPE,
+      {
+        oracle: MTOKEN_FEEDS.LSTHYPE,
+        denom: "HYPE",
+        chainId: EthChainId.HYPER_EVM,
+      },
+    ],
+    [
+      HYPEREVM_TOKEN_ADDRESSES.DNPUMP,
+      {
+        oracle: MTOKEN_FEEDS.DNPUMP,
+        denom: "USD",
+        chainId: EthChainId.HYPER_EVM,
+      },
+    ],
+    [
+      HYPEREVM_TOKEN_ADDRESSES.DNHYPE,
+      {
+        oracle: MTOKEN_FEEDS.DNHYPE,
+        denom: "USD",
+        chainId: EthChainId.HYPER_EVM,
+      },
+    ],
+    [
+      HYPEREVM_TOKEN_ADDRESSES.HBUSDC,
+      {
+        oracle: MTOKEN_FEEDS.HBUSDC,
+        denom: "USD",
+        chainId: EthChainId.HYPER_EVM,
+      },
+    ],
+    [
+      HYPEREVM_TOKEN_ADDRESSES.HBUSDT,
+      {
+        oracle: MTOKEN_FEEDS.HBUSDT,
+        denom: "USD",
         chainId: EthChainId.HYPER_EVM,
       },
     ],
