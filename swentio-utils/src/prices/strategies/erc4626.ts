@@ -1,13 +1,15 @@
 import { EthChainId, EthContext } from "@sentio/sdk/eth";
 import { TokenOracleStrategy } from "../types.js";
-import { FRAXLEND_PAIRS } from "../../shared/constants.js";
+import { FRAXLEND_PAIRS, HYPEREVM_TOKEN_ADDRESSES } from "../../shared/constants.js";
 import { BigDecimal } from "@sentio/sdk";
 import { getBtcEthPrice, getBtcUsdPrice, getEthUsdPrice } from "../helpers.js";
-import { getERC4626ContractOnContext } from "../../types/eth/erc4626.js";
-import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
+import { getERC4626Contract, getERC4626ContractOnContext } from "../../types/eth/erc4626.js";
+import { getERC20Contract, getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
+import { getChainBlockAtTimestamp } from "../../shared/utils.js";
 
 interface ERC4626Mapping {
   denom: "USD" | "ETH" | "BTC"; // What value is returned as
+  decimals: bigint;
   chainId?: EthChainId; // Optional, defaults to Ethereum
 }
 
@@ -22,6 +24,15 @@ export class ERC4626OracleStrategy implements TokenOracleStrategy {
       {
         denom: "USD",
         chainId: EthChainId.HYPER_EVM,
+        decimals: 6n,
+      },
+    ],
+    [
+      HYPEREVM_TOKEN_ADDRESSES.THBILL,
+      {
+        denom: "USD",
+        chainId: EthChainId.ETHEREUM,
+        decimals: 6n,
       },
     ],
     // ETH-denominated feed (less common)
@@ -61,12 +72,14 @@ export class ERC4626OracleStrategy implements TokenOracleStrategy {
     ctx: EthContext,
     token: string,
   ): Promise<BigDecimal> {
-    const { denom, chainId = EthChainId.ETHEREUM } =
+    const { denom, decimals, chainId = EthChainId.ETHEREUM } =
       this.tokenToERC4626.get(token)!;
-    const erc4626Vault = getERC4626ContractOnContext(ctx, token);
-    const erc20Vault = getERC20ContractOnContext(ctx, token);
-    const decimals = await erc20Vault.decimals();
-    const sharePrice = await erc4626Vault.convertToAssets(10n ** decimals);
+    const erc4626Vault = getERC4626Contract(chainId, token);
+    const erc20Vault = getERC20Contract(chainId, token);
+    const block = await getChainBlockAtTimestamp(ctx, chainId);
+    const sharePrice = await erc4626Vault.convertToAssets(10n ** decimals, {
+      blockTag: block,
+    });
     const price = sharePrice.scaleDown(decimals);
 
     if (denom === "USD") return price;
