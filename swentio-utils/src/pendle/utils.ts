@@ -127,7 +127,7 @@ export async function getPendleAprInternal(
         usedHour: previousHourData.hour.toString(),
         timeDifference: (contextHour - previousHourData.hour).toString(),
       });
-      
+
       // Return previous hour data with updated id and hour to match context
       return [
         new MarketDataPoint({

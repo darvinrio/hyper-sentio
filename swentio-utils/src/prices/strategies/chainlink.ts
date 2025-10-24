@@ -66,7 +66,7 @@ export class ChainlinkOracleStrategy implements TokenOracleStrategy {
         denom: "USD",
       },
     ],
-    [ 
+    [
       HYPEREVM_TOKEN_ADDRESSES.USR,
       {
         oracle: CHAINLINK_ORACLES.USR_USD,

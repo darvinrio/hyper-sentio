@@ -31,7 +31,7 @@ export class HWHLPStrategy implements TokenAPRStrategy {
         accountant: EARN_ACCOUNTANTS.WHLP,
         decimals: 6,
         startDate: new Date("2025-06-23"),
-        startRate: BigDecimal(1.00),
+        startRate: BigDecimal(1.0),
       },
     ],
     [

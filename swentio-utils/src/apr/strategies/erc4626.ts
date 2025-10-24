@@ -60,7 +60,7 @@ export class ERC4626Strategy implements TokenAPRStrategy {
         config.decimals,
       ).catch(() => BigDecimal(1)),
     ]);
-    
+
     const rateNow = rateNowRaw;
     const rate7DaysAgo = rate7DaysAgoRaw;
     const rateDiv = rateNow.div(rate7DaysAgo);

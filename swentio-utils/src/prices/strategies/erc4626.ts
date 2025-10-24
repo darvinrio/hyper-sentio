@@ -1,10 +1,13 @@
 import { EthChainId, EthContext } from "@sentio/sdk/eth";
 import { TokenOracleStrategy } from "../types.js";
-import { FRAXLEND_PAIRS, HYPEREVM_TOKEN_ADDRESSES, MAINNET_TOKEN_ADDRESSES } from "../../shared/constants.js";
+import {
+  FRAXLEND_PAIRS,
+  HYPEREVM_TOKEN_ADDRESSES,
+  MAINNET_TOKEN_ADDRESSES,
+} from "../../shared/constants.js";
 import { BigDecimal } from "@sentio/sdk";
 import { getBtcEthPrice, getBtcUsdPrice, getEthUsdPrice } from "../helpers.js";
-import { getERC4626Contract, getERC4626ContractOnContext } from "../../types/eth/erc4626.js";
-import { getERC20Contract, getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
+import { getERC4626Contract } from "../../types/eth/erc4626.js";
 import { getChainBlockAtTimestamp } from "../../shared/utils.js";
 
 interface ERC4626Mapping {
@@ -49,8 +52,12 @@ export class ERC4626OracleStrategy implements TokenOracleStrategy {
     ctx: EthContext,
     token: string,
   ): Promise<BigDecimal> {
-    const { rateProvider = token, denom, decimals, chainId = EthChainId.ETHEREUM } =
-      this.tokenToERC4626.get(token)!;
+    const {
+      rateProvider = token,
+      denom,
+      decimals,
+      chainId = EthChainId.ETHEREUM,
+    } = this.tokenToERC4626.get(token)!;
     const erc4626Vault = getERC4626Contract(chainId, rateProvider);
     const block = await getChainBlockAtTimestamp(ctx, chainId);
     const sharePrice = await erc4626Vault.convertToAssets(10n ** decimals, {
@@ -75,8 +82,12 @@ export class ERC4626OracleStrategy implements TokenOracleStrategy {
     ctx: EthContext,
     token: string,
   ): Promise<BigDecimal> {
-    const { rateProvider = token, denom, decimals, chainId = EthChainId.ETHEREUM } =
-      this.tokenToERC4626.get(token)!;
+    const {
+      rateProvider = token,
+      denom,
+      decimals,
+      chainId = EthChainId.ETHEREUM,
+    } = this.tokenToERC4626.get(token)!;
     const erc4626Vault = getERC4626Contract(chainId, rateProvider);
     const block = await getChainBlockAtTimestamp(ctx, chainId);
     const sharePrice = await erc4626Vault.convertToAssets(10n ** decimals, {

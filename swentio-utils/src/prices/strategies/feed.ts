@@ -1,6 +1,9 @@
 import { EthChainId, EthContext } from "@sentio/sdk/eth";
 import { TokenOracleStrategy } from "../types.js";
-import { HYPEREVM_TOKEN_ADDRESSES, MTOKEN_FEEDS } from "../../shared/constants.js";
+import {
+  HYPEREVM_TOKEN_ADDRESSES,
+  MTOKEN_FEEDS,
+} from "../../shared/constants.js";
 import { BigDecimal } from "@sentio/sdk";
 import {
   getBtcEthPrice,

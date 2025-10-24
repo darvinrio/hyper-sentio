@@ -418,9 +418,11 @@ export async function getERC4626Price(
   );
   const vault = getERC4626Contract(deployedChainId, vaultAddress);
   const erc20Vault = getERC20Contract(deployedChainId, vaultAddress);
-  const decimals = decimalsOverride ? decimalsOverride : await erc20Vault.decimals({
-    blockTag: block,
-  });
+  const decimals = decimalsOverride
+    ? decimalsOverride
+    : await erc20Vault.decimals({
+        blockTag: block,
+      });
   const sharePrice = await vault.convertToAssets(10n ** decimals, {
     blockTag: block,
   });

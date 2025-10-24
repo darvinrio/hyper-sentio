@@ -1,5 +1,8 @@
 import { EthChainId, EthContext } from "@sentio/sdk/eth";
-import { HYPEREVM_TOKEN_ADDRESSES, MTOKEN_FEEDS } from "../../shared/constants.js";
+import {
+  HYPEREVM_TOKEN_ADDRESSES,
+  MTOKEN_FEEDS,
+} from "../../shared/constants.js";
 import { getChainBlockAtTimestamp } from "../../shared/utils.js";
 import { BigDecimal, LogLevel } from "@sentio/sdk";
 import { TokenAPRStrategy } from "../types.js";
