@@ -27,6 +27,9 @@ export const morphoOracle = async (
   oracleAddress: string,
   loanPrice: BigDecimal,
 ) => {
+  if (oracleAddress === "0x0000000000000000000000000000000000000000") {
+    return loanPrice;
+  }
   const morphoOracleContract = getMorphoChainlinkOracleV2ContractOnContext(
     ctx,
     oracleAddress,
