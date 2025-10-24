@@ -7,6 +7,7 @@ import {
   HWHYPE_INVARIANT,
   HWUSD_CAMPAIGN,
   HWUSD_INVARIANT,
+  HWAVE_INVARIANT,
 } from "@swell-network/swentio-utils/dist/shared/points.js";
 import {
   BASE_TOKEN_ADDRESSES,
@@ -185,6 +186,6 @@ export const configs: Record<Id, VaultConfig> = {
       startDate: "2025-10-20 13:00:00",
       initialRate: BigDecimal(1),
     },
-    points: [],
+    points: [HWAVE_INVARIANT],
   },
 };

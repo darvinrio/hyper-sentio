@@ -28,6 +28,15 @@ export const HWUSD_INVARIANT: PointInfo = {
   multiplier: 1,
 };
 
+export const HWAVE_INVARIANT: PointInfo = {
+  campaignId: "hwave_invariant",
+  pointId: "hwave_invariant",
+  startTimestamp: BigInt(0) * 1000n, // from beginning
+  endTimestamp: BigInt(3749148200) * 1000n, // LARGE value
+  baseRatePerHour: 1,
+  multiplier: 1,
+};
+
 interface CampaignOptions {
   multiplier?: number;
   campaignId?: string;
