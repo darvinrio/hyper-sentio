@@ -92,8 +92,8 @@ export async function logOneAddressMarket(
 
   // Loop through each position type and log
   for (const position of positionTypes) {
-    // Only log positions with non-zero balances
-    if (position.balance.gt(0)) {
+    // Only log positions with non-zero balances (positive for supply/collateral, negative for borrow)
+    if (!position.balance.eq(0)) {
       ctx.eventLogger.emit("yieldBalance", {
         protocol_id: position.protocolId,
         vaultType: "MorphoMarket",
