@@ -102,6 +102,14 @@ export class RedstoneOracleStrategy implements TokenOracleStrategy {
         chainId: EthChainId.HYPER_EVM,
       },
     ],
+    [
+      HYPEREVM_TOKEN_ADDRESSES.USOL,
+      {
+        oracle: REDSTONE_ORACLES.HYPEREVM_SOL,
+        denom: "USD",
+        chainId: EthChainId.HYPER_EVM,
+      },
+    ],
     // ETH-denominated feed (less common)
     [
       SWELLCHAIN_TOKEN_ADDRESSES.WEETH,
