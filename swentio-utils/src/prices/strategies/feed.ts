@@ -70,6 +70,14 @@ export class FeedAggregatorStrategy implements TokenOracleStrategy {
         chainId: EthChainId.HYPER_EVM,
       },
     ],
+    [
+      HYPEREVM_TOKEN_ADDRESSES.RLP,
+      {
+        oracle: MTOKEN_FEEDS.RLP,
+        denom: "USD",
+        chainId: EthChainId.ETHEREUM,
+      },
+    ],
   ]);
 
   canHandle(token: string): boolean {

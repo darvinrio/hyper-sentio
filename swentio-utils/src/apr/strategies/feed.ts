@@ -55,6 +55,13 @@ export class FeedAggregationStrategy implements TokenAPRStrategy {
         decimals: 6,
       },
     ],
+    [
+      HYPEREVM_TOKEN_ADDRESSES.RLP,
+      {
+        feed: MTOKEN_FEEDS.RLP,
+        decimals: 6,
+      },
+    ],
   ]);
 
   canHandle(token: string): boolean {
