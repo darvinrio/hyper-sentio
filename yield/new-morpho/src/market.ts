@@ -167,9 +167,18 @@ export async function logMarketRates(
   const collateralUsdPrice = await getUsdExchangeRate(
     ctx,
     morphoState.collateralAsset,
-  ).catch(
-    async () => await morphoOracle(ctx, morphoState.collateralOracle, usdPrice),
-  );
+  )
+    .catch(
+      async () =>
+        await morphoOracle(ctx, morphoState.collateralOracle, usdPrice),
+    )
+    .catch(() => {
+      ctx.eventLogger.emit("MorphoOracleError", {
+        message: "Morpho oracle address is zero address",
+        loglevel: LogLevel.WARNING,
+      });
+      return usdPrice;
+    });
   const underlyingApr = await getAPR(ctx, loanAsset, Number(loanDecimals));
   const collateralApr = await getAPR(
     ctx,

@@ -2,7 +2,7 @@
 
 import { EthContext } from "@sentio/sdk/eth";
 import { getMorphoChainlinkOracleV2ContractOnContext } from "./types/eth/morphochainlinkoraclev2.js";
-import { BigDecimal } from "@sentio/sdk";
+import { BigDecimal, LogLevel } from "@sentio/sdk";
 
 // ref: https://docs.morpho.org/morpho/tutorials/track-positions
 export const pow10 = (exponant: bigint | number) => 10n ** BigInt(exponant);
@@ -28,6 +28,10 @@ export const morphoOracle = async (
   loanPrice: BigDecimal,
 ) => {
   if (oracleAddress === "0x0000000000000000000000000000000000000000") {
+    ctx.eventLogger.emit("MorphoOracleMissing", {
+      message: "Morpho oracle address is zero address",
+      loglevel: LogLevel.WARNING,
+    });
     return loanPrice;
   }
   const morphoOracleContract = getMorphoChainlinkOracleV2ContractOnContext(
