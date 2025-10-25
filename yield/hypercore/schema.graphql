@@ -1,0 +1,22 @@
+type SpotPosition @entity {
+    id: ID!
+    address: String!
+    token: String!
+    balance: BigInt!
+}
+
+type VaultPosition @entity {
+    id: ID!
+    address: String!
+    vault: String!
+    balance: BigInt!
+}
+
+type PerpPosition @entity {
+    id: ID!
+    address: String!
+    token: String!
+    size: BigInt!
+    leverage: BigInt!
+    entryPrice: BigInt!
+}
