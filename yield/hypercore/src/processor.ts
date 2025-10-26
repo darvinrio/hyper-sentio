@@ -35,12 +35,31 @@ async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
   const {
     userFills,
     userFunding,
-    historicalOrders,
+    // historicalOrders,
     twapHistory,
     ledgerUpdates,
     explorerData,
     errors,
   } = await loadUserDataWithErrorHandling(ctx, address);
+
+  ctx.eventLogger.emit("data_load_summary", {
+    userFills: userFills.length,
+    userFunding: userFunding.length,
+    // historicalOrders: historicalOrders.length,
+    twapHistory: twapHistory.length,
+    ledgerUpdates: ledgerUpdates.length,
+    explorerData: explorerData.length,
+    errors: errors.length,
+  });
+  // ctx.eventLogger.emit("data_load_sample", {
+  //   userFills: JSON.stringify(userFills.slice(0, 2)),
+  //   userFunding: JSON.stringify(userFunding.slice(0, 2)),
+  //   // historicalOrders: JSON.stringify(historicalOrders.slice(0, 2)),
+  //   twapHistory: JSON.stringify(twapHistory.slice(0, 2)),
+  //   ledgerUpdates: JSON.stringify(ledgerUpdates.slice(0, 2)),
+  //   explorerData: JSON.stringify(explorerData.slice(0, 2)),
+  //   errors: JSON.stringify(errors.slice(0, 2)),
+  // });
 
   const updates = [
     ...twapHistory,

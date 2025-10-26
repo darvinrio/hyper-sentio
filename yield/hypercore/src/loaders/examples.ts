@@ -154,7 +154,7 @@ async function loadUserDataWithErrorHandling(ctx: EthContext, address: string) {
   const results = {
     userFills: [] as UserFill[],
     userFunding: [] as UserFunding[],
-    historicalOrders: [] as HistoricalOrder[],
+    // historicalOrders: [] as HistoricalOrder[],
     twapHistory: [] as TWAP[],
     ledgerUpdates: [] as Tx[],
     explorerData: [] as UpdateLeverage[],
@@ -171,10 +171,10 @@ async function loadUserDataWithErrorHandling(ctx: EthContext, address: string) {
       name: "userFunding",
       loader: () => getUserFunding(ctx, address),
     },
-    {
-      name: "historicalOrders",
-      loader: () => getHistoricalOrders(ctx, address),
-    },
+    // {
+    //   name: "historicalOrders",
+    //   loader: () => getHistoricalOrders(ctx, address),
+    // },
     {
       name: "twapHistory",
       loader: () => getTwapHistory(ctx, address),
