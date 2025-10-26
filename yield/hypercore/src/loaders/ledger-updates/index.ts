@@ -58,6 +58,7 @@ function parseLedgerUpdate(update: UserLedgerUpdateApiResponse): Tx | null {
     }
 
     return {
+      name: "Tx",
       time: Number(update.time),
       hash: update.hash,
       delta: delta,

@@ -151,6 +151,7 @@ const depositDelta: DepositTx = {
 };
 
 const transaction: Tx = {
+  name: "Tx",
   time: Date.now(),
   hash: "0xfedcba0987654321",
   delta: depositDelta,
