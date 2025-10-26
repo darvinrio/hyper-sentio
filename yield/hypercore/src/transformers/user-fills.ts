@@ -25,6 +25,17 @@ export async function userFillStateUpdate(ctx: EthContext, fill: UserFill) {
   const tokenStd = token in COIN_ID_MAP ? COIN_ID_MAP[token] : token;
   const delta = sz;
 
+  // if (time === 1756148709819) {
+  //   ctx.eventLogger.emit("debug_fill", {
+  //     fill: fill,
+  //     side: side,
+  //     token: token,
+  //     isPerp: isPerp,
+  //     sz: sz,
+  //     delta: delta,
+  //   });
+  // }
+
   // const currentState = await ctx.store.get(UsdcPosition, "LATEST");
   const currentPerpState = await ctx.store.get(PerpPosition, tokenStd);
   // const currentSpotState = await ctx.store.get(SpotPosition, tokenStd);
@@ -43,13 +54,13 @@ export async function userFillStateUpdate(ctx: EthContext, fill: UserFill) {
 
   const stateUpdates: StateUpdate[] = [
     {
-      time: BigInt(time) * 1000n,
+      time: BigInt(time),
       token: tokenStd,
       is_perp: isPerp,
       delta: delta,
     },
     {
-      time: BigInt(time) * 1000n,
+      time: BigInt(time),
       token: "USDC",
       is_perp: false,
       delta: usdcNtl,

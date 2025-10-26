@@ -37,13 +37,13 @@ export async function twapStateUpdate(ctx: EthContext, twap: TWAP) {
 
   const stateUpdates: StateUpdate[] = [
     {
-      time: BigInt(time) * 1000n,
+      time: BigInt(time),
       token: tokenStd,
       is_perp: isPerp,
       delta: delta,
     },
     {
-      time: BigInt(time) * 1000n,
+      time: BigInt(time),
       token: "USDC",
       is_perp: false,
       delta: usdcNtl,
