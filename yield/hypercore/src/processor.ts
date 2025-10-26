@@ -5,6 +5,10 @@ import { deploymentID } from "./deployment.js";
 import { PerpPosition, SpotPosition, UsdcPosition } from "./schema/schema.js";
 import { BigDecimal } from "@sentio/sdk";
 import { loadUserDataWithErrorHandling } from "./loaders/examples.js";
+import { userLedgerStateUpdate } from "./transformers/ledger-updates.js";
+import { twapStateUpdate } from "./transformers/twap.js";
+import { userFillStateUpdate } from "./transformers/user-fills.js";
+import { leverageUpdate } from "./transformers/explorer.js";
 
 const config = configs[deploymentID];
 const vaultType = "Hypercore";
@@ -43,6 +47,19 @@ async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
   ].sort((a, b) => a.time - b.time);
 
   for (const update of updates) {
+    if (update.name === "Tx") {
+      await userLedgerStateUpdate(ctx, update);
+    }
+    if (update.name === "TWAP") {
+      await twapStateUpdate(ctx, update);
+    }
+    if (update.name === "UserFill") {
+      await userFillStateUpdate(ctx, update);
+    }
+    if (update.name === "updateLeverage") {
+      await leverageUpdate(ctx, update);
+    }
+    logPositions(ctx, update.name);
   }
 }
 
@@ -50,4 +67,74 @@ async function recurrringHandler(block: RichBlock, ctx: EthContext) {
   ctx.eventLogger.emit("update_log", {
     message: "it works",
   });
+}
+
+async function logPositions(ctx: EthContext, eventName: string) {
+  const currentState = await ctx.store.get(UsdcPosition, "LATEST");
+  const currentPerpState = await ctx.store.list(PerpPosition);
+  const currentSpotState = await ctx.store.list(SpotPosition);
+  ctx.eventLogger.emit("yieldBalance", {
+    protocol_id: "hypercore",
+    vaultType: vaultType,
+    vaultName: "spot USDC",
+    vaultAddress: "",
+    eventName: eventName,
+    account: address,
+    balance: currentState?.spotBalance || 0,
+    balanceUsd: currentState?.spotBalance || 0,
+    lastUpdatedAt: currentState?.lastUpdatedAt || 0,
+    lastApr: 0,
+    lastRate: 1,
+    aprBreakdown: JSON.stringify([]),
+    aprTotal: JSON.stringify([]),
+  });
+  ctx.eventLogger.emit("yieldBalance", {
+    protocol_id: "hypercore",
+    vaultType: vaultType,
+    vaultName: "perp USDC",
+    vaultAddress: "",
+    eventName: eventName,
+    account: address,
+    balance: currentState?.perpBalance || 0,
+    balanceUsd: currentState?.perpBalance || 0,
+    lastUpdatedAt: currentState?.lastUpdatedAt || 0,
+    lastApr: 0,
+    lastRate: 1,
+    aprBreakdown: JSON.stringify([]),
+    aprTotal: JSON.stringify([]),
+  });
+  for (const perpPos of currentPerpState) {
+    ctx.eventLogger.emit("yieldBalance", {
+      protocol_id: "hypercore",
+      vaultType: vaultType,
+      vaultName: perpPos.id,
+      vaultAddress: "",
+      eventName: eventName,
+      account: address,
+      balance: perpPos.size,
+      balanceUsd: perpPos.size,
+      lastUpdatedAt: perpPos.lastUpdatedAt,
+      lastApr: 0,
+      lastRate: 1,
+      aprBreakdown: JSON.stringify([]),
+      aprTotal: JSON.stringify([]),
+    });
+  }
+  for (const spotPos of currentSpotState) {
+    ctx.eventLogger.emit("yieldBalance", {
+      protocol_id: "hypercore",
+      vaultType: vaultType,
+      vaultName: spotPos.id,
+      vaultAddress: "",
+      eventName: eventName,
+      account: address,
+      balance: spotPos.balance,
+      balanceUsd: spotPos.balance,
+      lastUpdatedAt: spotPos.lastUpdatedAt,
+      lastApr: 0,
+      lastRate: 1,
+      aprBreakdown: JSON.stringify([]),
+      aprTotal: JSON.stringify([]),
+    });
+  }
 }

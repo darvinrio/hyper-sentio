@@ -120,6 +120,8 @@ export interface Tx {
   hash: string;
   /** Ledger update details */
   delta: LedgerUpdate;
+  /** Model name */
+  readonly name: "Tx";
 }
 
 export class TxHelper {
