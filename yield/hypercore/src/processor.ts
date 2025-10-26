@@ -15,7 +15,7 @@ const vaultType = "Hypercore";
 
 const address = config.address;
 ATokenProcessor.bind({
-  address: "0x98C23E9d8f34FEFb1B7BD6a91B7FF122F4e16F5c", // aUSDC
+  address: "0x5F137306A1692207624FB0f012ac19fD42698756", // hyUSDH
 })
   .onEventInitialized(oneTimeHandler)
   .onTimeInterval(recurrringHandler, 4 * 60, 999999);
