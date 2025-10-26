@@ -47,7 +47,7 @@ type LedgerUpdate = {
 // InternalTransfer means Perp USDC transfer
 // RewardsClaim is for builder and referrer fees
 // Deposit/Withdraw refer to Arbitrum USDC bridge
-type LedgerDelta = Withdraw 
+type LedgerDelta = Withdraw
   | Deposit
   | VaultCreate
   | VaultDeposit
@@ -63,7 +63,7 @@ type LedgerDelta = Withdraw
   | AccountActivationGas
   | PerpDexClassTransfer
   | DeployGasAuction;
-  
+
 type Withdraw = {
   usdc: number;
   nonce: number;
@@ -105,7 +105,7 @@ type LiquidatedPosition {
   coin: string;
   szi: number;
 }
- 
+
 type InternalTransfer {
   usdc: number;
   user: string;

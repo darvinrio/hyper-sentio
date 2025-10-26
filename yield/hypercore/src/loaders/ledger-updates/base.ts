@@ -1,7 +1,7 @@
 /**
  * Base types and interfaces for ledger updates
  */
-import { LedgerUpdate } from '../../core_types/index.js';
+import { LedgerUpdate } from "../../core_types/index.js";
 
 /**
  * Raw API response interface for user ledger updates
@@ -34,12 +34,12 @@ export class DeltaParserRegistry {
   }
 
   static parse(delta: any): LedgerUpdate | null {
-    const parser = this.parsers.find(p => p.canParse(delta.type));
+    const parser = this.parsers.find((p) => p.canParse(delta.type));
     if (!parser) {
       console.warn(`No parser found for ledger update type: ${delta.type}`);
       return null;
     }
-    
+
     try {
       return parser.parse(delta);
     } catch (error) {
@@ -49,15 +49,23 @@ export class DeltaParserRegistry {
   }
 
   static getSupportedTypes(): string[] {
-    return this.parsers.map(p => {
-      // Get the type from the parser by testing with a dummy object
-      const testTypes = [
-        'deposit', 'withdraw', 'vaultDeposit', 'vaultWithdraw',
-        'internalTransfer', 'accountClassTransfer', 'spotTransfer',
-        'cStakingTransfer', 'accountActivationGas'
-      ];
-      
-      return testTypes.find(type => p.canParse(type)) || 'unknown';
-    }).filter(type => type !== 'unknown');
+    return this.parsers
+      .map((p) => {
+        // Get the type from the parser by testing with a dummy object
+        const testTypes = [
+          "deposit",
+          "withdraw",
+          "vaultDeposit",
+          "vaultWithdraw",
+          "internalTransfer",
+          "accountClassTransfer",
+          "spotTransfer",
+          "cStakingTransfer",
+          "accountActivationGas",
+        ];
+
+        return testTypes.find((type) => p.canParse(type)) || "unknown";
+      })
+      .filter((type) => type !== "unknown");
   }
 }

@@ -15,7 +15,7 @@ The ledger updates loader is organized using a registry pattern that allows for 
 ### Transaction Type Parsers
 
 - **`basic-transactions.ts`** - Deposit and withdraw transactions
-- **`vault-transactions.ts`** - Vault deposit and withdraw transactions  
+- **`vault-transactions.ts`** - Vault deposit and withdraw transactions
 - **`transfer-transactions.ts`** - Internal transfers, account class transfers, and spot transfers
 - **`staking-gas-transactions.ts`** - Staking transfers and account activation gas payments
 
@@ -24,9 +24,9 @@ The ledger updates loader is organized using a registry pattern that allows for 
 ### Basic Usage
 
 ```typescript
-import { getUserLedgerUpdates } from './ledger-updates/index.js';
+import { getUserLedgerUpdates } from "./ledger-updates/index.js";
 
-const updates = await getUserLedgerUpdates('0x123...', {
+const updates = await getUserLedgerUpdates("0x123...", {
   timeout: 15000,
 });
 
@@ -36,60 +36,60 @@ console.log(`Loaded ${updates.length} ledger updates`);
 ### Filtering by Transaction Type
 
 ```typescript
-import { 
-  getUserLedgerUpdates, 
-  filterLedgerUpdatesByType 
-} from './ledger-updates/index.js';
+import {
+  getUserLedgerUpdates,
+  filterLedgerUpdatesByType,
+} from "./ledger-updates/index.js";
 
-const allUpdates = await getUserLedgerUpdates('0x123...');
+const allUpdates = await getUserLedgerUpdates("0x123...");
 
 // Filter for just deposits
-const deposits = filterLedgerUpdatesByType(allUpdates, 'deposit');
+const deposits = filterLedgerUpdatesByType(allUpdates, "deposit");
 
 // Filter for vault transactions
-const vaultDeposits = filterLedgerUpdatesByType(allUpdates, 'vaultDeposit');
-const vaultWithdrawals = filterLedgerUpdatesByType(allUpdates, 'vaultWithdraw');
+const vaultDeposits = filterLedgerUpdatesByType(allUpdates, "vaultDeposit");
+const vaultWithdrawals = filterLedgerUpdatesByType(allUpdates, "vaultWithdraw");
 ```
 
 ### Running Analysis
 
 ```typescript
-import { 
+import {
   demonstrateLedgerUpdates,
-  analyzeLedgerUpdatePatterns 
-} from './ledger-updates/examples.js';
+  analyzeLedgerUpdatePatterns,
+} from "./ledger-updates/examples.js";
 
 // Comprehensive demonstration
-await demonstrateLedgerUpdates('0x123...');
+await demonstrateLedgerUpdates("0x123...");
 
 // Pattern analysis
-const analysis = await analyzeLedgerUpdatePatterns('0x123...');
-console.log('Transaction patterns:', analysis);
+const analysis = await analyzeLedgerUpdatePatterns("0x123...");
+console.log("Transaction patterns:", analysis);
 ```
 
 ### Getting Supported Types
 
 ```typescript
-import { getSupportedLedgerUpdateTypes } from './ledger-updates/index.js';
+import { getSupportedLedgerUpdateTypes } from "./ledger-updates/index.js";
 
 const supportedTypes = getSupportedLedgerUpdateTypes();
-console.log('Supported transaction types:', supportedTypes);
+console.log("Supported transaction types:", supportedTypes);
 // Output: ['deposit', 'withdraw', 'vaultDeposit', 'vaultWithdraw', ...]
 ```
 
 ## Supported Transaction Types
 
-| Type | Description | Parser File |
-|------|-------------|-------------|
-| `deposit` | USDC deposits from Arbitrum | `basic-transactions.ts` |
-| `withdraw` | USDC withdrawals to Arbitrum | `basic-transactions.ts` |
-| `vaultDeposit` | Deposits to vaults | `vault-transactions.ts` |
-| `vaultWithdraw` | Withdrawals from vaults | `vault-transactions.ts` |
-| `internalTransfer` | Transfers between users | `transfer-transactions.ts` |
-| `accountClassTransfer` | Transfers between Spot/Perp accounts | `transfer-transactions.ts` |
-| `spotTransfer` | Spot token transfers | `transfer-transactions.ts` |
-| `cStakingTransfer` | Staking/unstaking operations | `staking-gas-transactions.ts` |
-| `accountActivationGas` | Gas payments for account activation | `staking-gas-transactions.ts` |
+| Type                   | Description                          | Parser File                   |
+| ---------------------- | ------------------------------------ | ----------------------------- |
+| `deposit`              | USDC deposits from Arbitrum          | `basic-transactions.ts`       |
+| `withdraw`             | USDC withdrawals to Arbitrum         | `basic-transactions.ts`       |
+| `vaultDeposit`         | Deposits to vaults                   | `vault-transactions.ts`       |
+| `vaultWithdraw`        | Withdrawals from vaults              | `vault-transactions.ts`       |
+| `internalTransfer`     | Transfers between users              | `transfer-transactions.ts`    |
+| `accountClassTransfer` | Transfers between Spot/Perp accounts | `transfer-transactions.ts`    |
+| `spotTransfer`         | Spot token transfers                 | `transfer-transactions.ts`    |
+| `cStakingTransfer`     | Staking/unstaking operations         | `staking-gas-transactions.ts` |
+| `accountActivationGas` | Gas payments for account activation  | `staking-gas-transactions.ts` |
 
 ## Adding New Transaction Types
 
@@ -106,19 +106,19 @@ Example:
 // In your-new-transactions.ts
 export class YourNewTxParser implements DeltaParser<YourNewTx> {
   canParse(type: string): boolean {
-    return type === 'yourNewType';
+    return type === "yourNewType";
   }
 
   parse(delta: any): YourNewTx | null {
     return {
-      type: 'yourNewType',
+      type: "yourNewType",
       // ... parse your fields
     };
   }
 }
 
 // In index.ts
-import { YourNewTxParser } from './your-new-transactions.js';
+import { YourNewTxParser } from "./your-new-transactions.js";
 DeltaParserRegistry.register(new YourNewTxParser());
 ```
 

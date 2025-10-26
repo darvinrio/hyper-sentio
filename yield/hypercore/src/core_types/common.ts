@@ -3,6 +3,6 @@
  */
 
 export enum OrderSide {
-  BUY = 'b',
-  SELL = 'a'
+  BUY = "b",
+  SELL = "a",
 }

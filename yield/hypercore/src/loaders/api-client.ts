@@ -17,10 +17,10 @@ export interface ApiRequestOptions {
  * Base API client for making requests to Hyperliquid API
  */
 export class HyperliquidApiClient {
-  private static readonly BASE_URL = 'https://api-ui.hyperliquid.xyz/info';
+  private static readonly BASE_URL = "https://api-ui.hyperliquid.xyz/info";
   private static readonly DEFAULT_HEADERS = {
-    'Accept': '*/*',
-    'Content-Type': 'application/json',
+    Accept: "*/*",
+    "Content-Type": "application/json",
   };
 
   /**
@@ -28,7 +28,7 @@ export class HyperliquidApiClient {
    */
   static async makeRequest<T>(
     payload: Record<string, any>,
-    options: ApiRequestOptions = {}
+    options: ApiRequestOptions = {},
   ): Promise<ApiResponse<T>> {
     const { timeout = 10000 } = options;
 
@@ -37,7 +37,7 @@ export class HyperliquidApiClient {
       const timeoutId = setTimeout(() => controller.abort(), timeout);
 
       const response = await fetch(this.BASE_URL, {
-        method: 'POST',
+        method: "POST",
         headers: this.DEFAULT_HEADERS,
         body: JSON.stringify(payload),
         signal: controller.signal,
@@ -51,10 +51,10 @@ export class HyperliquidApiClient {
 
       const data = await response.json();
       return { success: true, data };
-
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-      console.error('API request failed:', errorMessage);
+      const errorMessage =
+        error instanceof Error ? error.message : "Unknown error";
+      console.error("API request failed:", errorMessage);
       return { success: false, error: errorMessage };
     }
   }
@@ -66,7 +66,7 @@ export class HyperliquidApiClient {
     type: string,
     user: string,
     additionalParams: Record<string, any> = {},
-    options: ApiRequestOptions = {}
+    options: ApiRequestOptions = {},
   ): Promise<T[]> {
     const payload = {
       type,
@@ -75,7 +75,7 @@ export class HyperliquidApiClient {
     };
 
     const response = await this.makeRequest<T[]>(payload, options);
-    
+
     if (!response.success) {
       throw new Error(`Failed to fetch ${type} for ${user}: ${response.error}`);
     }

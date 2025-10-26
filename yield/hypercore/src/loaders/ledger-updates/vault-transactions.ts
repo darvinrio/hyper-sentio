@@ -1,15 +1,15 @@
 /**
  * Parsers for vault-related transactions (vaultDeposit, vaultWithdraw)
  */
-import { VaultDepositTx, VaultWithdrawTx } from '../../core_types/index.js';
-import { DeltaParser } from './base.js';
+import { VaultDepositTx, VaultWithdrawTx } from "../../core_types/index.js";
+import { DeltaParser } from "./base.js";
 
 /**
  * Parser for vault deposit transactions
  */
 export class VaultDepositTxParser implements DeltaParser<VaultDepositTx> {
   canParse(type: string): boolean {
-    return type === 'vaultDeposit';
+    return type === "vaultDeposit";
   }
 
   parse(delta: any): VaultDepositTx | null {
@@ -18,7 +18,7 @@ export class VaultDepositTxParser implements DeltaParser<VaultDepositTx> {
     }
 
     return {
-      type: 'vaultDeposit',
+      type: "vaultDeposit",
       vault: delta.vault,
       usdc: Number(delta.usdc || 0),
     };
@@ -30,7 +30,7 @@ export class VaultDepositTxParser implements DeltaParser<VaultDepositTx> {
  */
 export class VaultWithdrawTxParser implements DeltaParser<VaultWithdrawTx> {
   canParse(type: string): boolean {
-    return type === 'vaultWithdraw';
+    return type === "vaultWithdraw";
   }
 
   parse(delta: any): VaultWithdrawTx | null {
@@ -39,7 +39,7 @@ export class VaultWithdrawTxParser implements DeltaParser<VaultWithdrawTx> {
     }
 
     return {
-      type: 'vaultWithdraw',
+      type: "vaultWithdraw",
       vault: delta.vault,
       user: delta.user,
       requestedUsd: Number(delta.requestedUsd),

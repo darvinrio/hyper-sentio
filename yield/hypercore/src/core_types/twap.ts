@@ -1,18 +1,18 @@
 /**
  * TWAP (Time-Weighted Average Price) types for hypercore
  */
-import { OrderSide } from './common.js';
+import { OrderSide } from "./common.js";
 
 export enum TwapStatus {
-  FINISHED = 'finished',
-  ACTIVATED = 'activated', 
-  TERMINATED = 'terminated',
-  ERROR = 'error'
+  FINISHED = "finished",
+  ACTIVATED = "activated",
+  TERMINATED = "terminated",
+  ERROR = "error",
 }
 
 export interface TWAP {
   /** Model name */
-  readonly name: 'TWAP';
+  readonly name: "TWAP";
   /** Timestamp in milliseconds */
   time: number;
   /** Coin symbol */

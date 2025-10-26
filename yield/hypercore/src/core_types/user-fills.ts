@@ -1,21 +1,21 @@
 /**
  * User fills types for hypercore
  */
-import { OrderSide } from './common.js';
+import { OrderSide } from "./common.js";
 
 export enum OrderDirection {
-  OPEN_LONG = 'Open Long',
-  OPEN_SHORT = 'Open Short',
-  CLOSE_LONG = 'Close Long',
-  CLOSE_SHORT = 'Close Short',
-  SELL = 'Sell',
-  BUY = 'Buy',
-  ADL = 'Auto-Deleveraging'
+  OPEN_LONG = "Open Long",
+  OPEN_SHORT = "Open Short",
+  CLOSE_LONG = "Close Long",
+  CLOSE_SHORT = "Close Short",
+  SELL = "Sell",
+  BUY = "Buy",
+  ADL = "Auto-Deleveraging",
 }
 
 export interface UserFill {
   /** Model name */
-  readonly name: 'UserFill';
+  readonly name: "UserFill";
   /** Coin symbol */
   coin: string;
   /** Price at which the order was filled */

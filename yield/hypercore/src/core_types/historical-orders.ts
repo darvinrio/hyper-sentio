@@ -1,32 +1,32 @@
 /**
  * Historical orders types for hypercore
  */
-import { OrderSide } from './common.js';
+import { OrderSide } from "./common.js";
 
 export enum OrderStatus {
-  OPEN = 'open',
-  FILLED = 'filled',
-  CANCELED = 'canceled',
-  TERMINATED = 'terminated'
+  OPEN = "open",
+  FILLED = "filled",
+  CANCELED = "canceled",
+  TERMINATED = "terminated",
 }
 
 export enum OrderType {
-  MARKET = 'Market',
-  LIMIT = 'Limit'
+  MARKET = "Market",
+  LIMIT = "Limit",
 }
 
 export enum TimeInForce {
-  GTC = 'Gtc',
-  FRONTEND_MARKET = 'FrontendMarket'
+  GTC = "Gtc",
+  FRONTEND_MARKET = "FrontendMarket",
 }
 
 export enum TriggerCondition {
-  NA = 'N/A'
+  NA = "N/A",
 }
 
 export interface HistoricalOrder {
   /** Model name */
-  readonly name: 'HistoricalOrder';
+  readonly name: "HistoricalOrder";
   /** Coin symbol */
   coin: string;
   /** Order side: 'b' for buy, 'a' for sell */

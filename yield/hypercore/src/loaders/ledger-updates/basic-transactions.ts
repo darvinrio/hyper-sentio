@@ -1,15 +1,15 @@
 /**
  * Parsers for basic transaction types (deposit, withdraw)
  */
-import { DepositTx, WithdrawTx } from '../../core_types/index.js';
-import { DeltaParser } from './base.js';
+import { DepositTx, WithdrawTx } from "../../core_types/index.js";
+import { DeltaParser } from "./base.js";
 
 /**
  * Parser for deposit transactions
  */
 export class DepositTxParser implements DeltaParser<DepositTx> {
   canParse(type: string): boolean {
-    return type === 'deposit';
+    return type === "deposit";
   }
 
   parse(delta: any): DepositTx | null {
@@ -18,7 +18,7 @@ export class DepositTxParser implements DeltaParser<DepositTx> {
     }
 
     return {
-      type: 'deposit',
+      type: "deposit",
       usdc: Number(delta.usdc || 0),
     };
   }
@@ -29,7 +29,7 @@ export class DepositTxParser implements DeltaParser<DepositTx> {
  */
 export class WithdrawTxParser implements DeltaParser<WithdrawTx> {
   canParse(type: string): boolean {
-    return type === 'withdraw';
+    return type === "withdraw";
   }
 
   parse(delta: any): WithdrawTx | null {
@@ -38,7 +38,7 @@ export class WithdrawTxParser implements DeltaParser<WithdrawTx> {
     }
 
     return {
-      type: 'withdraw',
+      type: "withdraw",
       usdc: Number(delta.usdc || 0),
       nonce: Number(delta.nonce),
       fee: Number(delta.fee || 0),

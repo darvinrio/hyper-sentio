@@ -1,8 +1,8 @@
 /**
  * Explorer (user details) loader functions
  */
-import { ApiRequestOptions } from './api-client.js';
-import { UpdateLeverage } from '../core_types/index.js';
+import { ApiRequestOptions } from "./api-client.js";
+import { UpdateLeverage } from "../core_types/index.js";
 
 /**
  * Raw API response interface for explorer user details
@@ -28,10 +28,10 @@ interface ExplorerApiResponse {
  * Explorer API client - uses different endpoint
  */
 class ExplorerApiClient {
-  private static readonly BASE_URL = 'https://rpc.hyperliquid.xyz/explorer';
+  private static readonly BASE_URL = "https://rpc.hyperliquid.xyz/explorer";
   private static readonly DEFAULT_HEADERS = {
-    'Accept': '*/*',
-    'Content-Type': 'application/json',
+    Accept: "*/*",
+    "Content-Type": "application/json",
   };
 
   /**
@@ -39,7 +39,7 @@ class ExplorerApiClient {
    */
   static async makeRequest<T>(
     payload: Record<string, any>,
-    options: ApiRequestOptions = {}
+    options: ApiRequestOptions = {},
   ): Promise<{ success: boolean; data?: T; error?: string }> {
     const { timeout = 10000 } = options;
 
@@ -48,7 +48,7 @@ class ExplorerApiClient {
       const timeoutId = setTimeout(() => controller.abort(), timeout);
 
       const response = await fetch(this.BASE_URL, {
-        method: 'POST',
+        method: "POST",
         headers: this.DEFAULT_HEADERS,
         body: JSON.stringify(payload),
         signal: controller.signal,
@@ -62,10 +62,10 @@ class ExplorerApiClient {
 
       const data = await response.json();
       return { success: true, data };
-
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-      console.error('Explorer API request failed:', errorMessage);
+      const errorMessage =
+        error instanceof Error ? error.message : "Unknown error";
+      console.error("Explorer API request failed:", errorMessage);
       return { success: false, error: errorMessage };
     }
   }
@@ -76,28 +76,33 @@ class ExplorerApiClient {
  */
 export async function getUserExplorerJson(
   address: string,
-  options: ApiRequestOptions & { filtered?: boolean } = {}
+  options: ApiRequestOptions & { filtered?: boolean } = {},
 ): Promise<ExplorerApiResponse> {
   const { filtered = true, ...apiOptions } = options;
-  
+
   const payload = {
-    type: 'userDetails',
+    type: "userDetails",
     user: address,
   };
 
-  const response = await ExplorerApiClient.makeRequest<ExplorerApiResponse>(payload, apiOptions);
-  
+  const response = await ExplorerApiClient.makeRequest<ExplorerApiResponse>(
+    payload,
+    apiOptions,
+  );
+
   if (!response.success) {
-    throw new Error(`Failed to fetch user details for ${address}: ${response.error}`);
+    throw new Error(
+      `Failed to fetch user details for ${address}: ${response.error}`,
+    );
   }
 
   let result = response.data || { txs: [] };
 
   // Filter out certain transaction types if requested
   if (filtered) {
-    const filteredTxTypes = ['evmRawTx'];
-    result.txs = result.txs.filter(tx => 
-      !filteredTxTypes.includes(tx.action?.type || '')
+    const filteredTxTypes = ["evmRawTx"];
+    result.txs = result.txs.filter(
+      (tx) => !filteredTxTypes.includes(tx.action?.type || ""),
     );
   }
 
@@ -110,13 +115,13 @@ export async function getUserExplorerJson(
 function parseUpdateLeverage(tx: any): UpdateLeverage | null {
   try {
     const action = tx.action || {};
-    
-    if (action.type !== 'updateLeverage') {
+
+    if (action.type !== "updateLeverage") {
       return null;
     }
 
     return {
-      name: 'updateLeverage',
+      name: "updateLeverage",
       time: Number(tx.time),
       user: tx.user,
       asset: Number(action.asset),
@@ -127,7 +132,7 @@ function parseUpdateLeverage(tx: any): UpdateLeverage | null {
       error: tx.error || null,
     };
   } catch (error) {
-    console.error('Error parsing UpdateLeverage:', error, tx);
+    console.error("Error parsing UpdateLeverage:", error, tx);
     return null;
   }
 }
@@ -138,22 +143,22 @@ function parseUpdateLeverage(tx: any): UpdateLeverage | null {
  */
 export async function getUserExplorer(
   address: string,
-  options: ApiRequestOptions & { filtered?: boolean } = {}
+  options: ApiRequestOptions & { filtered?: boolean } = {},
 ): Promise<UpdateLeverage[]> {
   const explorerData = await getUserExplorerJson(address, options);
-  
+
   const txs = explorerData.txs || [];
-  
+
   if (txs.length === 0) {
     console.warn(`No transactions found for address ${address}`);
     return [];
   }
 
   const parsedUpdates: UpdateLeverage[] = [];
-  
+
   for (const tx of txs) {
     // Currently only handling updateLeverage transactions
-    if (tx.action?.type === 'updateLeverage') {
+    if (tx.action?.type === "updateLeverage") {
       const parsed = parseUpdateLeverage(tx);
       if (parsed) {
         parsedUpdates.push(parsed);
@@ -161,6 +166,8 @@ export async function getUserExplorer(
     }
   }
 
-  console.log(`Parsed ${parsedUpdates.length} update leverage transactions for address ${address}`);
+  console.log(
+    `Parsed ${parsedUpdates.length} update leverage transactions for address ${address}`,
+  );
   return parsedUpdates;
 }

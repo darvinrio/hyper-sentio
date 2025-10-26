@@ -1,25 +1,25 @@
 /**
  * Main user ledger updates loader
  */
-import { HyperliquidApiClient, ApiRequestOptions } from '../api-client.js';
-import { Tx } from '../../core_types/index.js';
-import { 
-  UserLedgerUpdateApiResponse, 
-  DeltaParserRegistry 
-} from './base.js';
+import { HyperliquidApiClient, ApiRequestOptions } from "../api-client.js";
+import { Tx } from "../../core_types/index.js";
+import { UserLedgerUpdateApiResponse, DeltaParserRegistry } from "./base.js";
 
 // Import and register all parsers
-import { DepositTxParser, WithdrawTxParser } from './basic-transactions.js';
-import { VaultDepositTxParser, VaultWithdrawTxParser } from './vault-transactions.js';
-import { 
-  InternalTransferTxParser, 
-  AccountClassTransferTxParser, 
-  SpotTransferTxParser 
-} from './transfer-transactions.js';
-import { 
-  CStakingTransferTxParser, 
-  AccountActivationGasTxParser 
-} from './staking-gas-transactions.js';
+import { DepositTxParser, WithdrawTxParser } from "./basic-transactions.js";
+import {
+  VaultDepositTxParser,
+  VaultWithdrawTxParser,
+} from "./vault-transactions.js";
+import {
+  InternalTransferTxParser,
+  AccountClassTransferTxParser,
+  SpotTransferTxParser,
+} from "./transfer-transactions.js";
+import {
+  CStakingTransferTxParser,
+  AccountActivationGasTxParser,
+} from "./staking-gas-transactions.js";
 
 // Register all parsers
 DeltaParserRegistry.register(new DepositTxParser());
@@ -37,13 +37,13 @@ DeltaParserRegistry.register(new AccountActivationGasTxParser());
  */
 export async function getUserLedgerUpdatesJson(
   address: string,
-  options: ApiRequestOptions = {}
+  options: ApiRequestOptions = {},
 ): Promise<UserLedgerUpdateApiResponse[]> {
   return await HyperliquidApiClient.loadData<UserLedgerUpdateApiResponse>(
-    'userNonFundingLedgerUpdates',
+    "userNonFundingLedgerUpdates",
     address,
     {},
-    options
+    options,
   );
 }
 
@@ -63,7 +63,7 @@ function parseLedgerUpdate(update: UserLedgerUpdateApiResponse): Tx | null {
       delta: delta,
     };
   } catch (error) {
-    console.error('Error parsing ledger update:', error, update);
+    console.error("Error parsing ledger update:", error, update);
     return null;
   }
 }
@@ -73,17 +73,17 @@ function parseLedgerUpdate(update: UserLedgerUpdateApiResponse): Tx | null {
  */
 export async function getUserLedgerUpdates(
   address: string,
-  options: ApiRequestOptions = {}
+  options: ApiRequestOptions = {},
 ): Promise<Tx[]> {
   const rawUpdates = await getUserLedgerUpdatesJson(address, options);
-  
+
   if (!rawUpdates || rawUpdates.length === 0) {
     console.warn(`No user ledger updates found for address ${address}`);
     return [];
   }
 
   const parsedUpdates: Tx[] = [];
-  
+
   for (const update of rawUpdates) {
     const parsed = parseLedgerUpdate(update);
     if (parsed) {
@@ -91,7 +91,9 @@ export async function getUserLedgerUpdates(
     }
   }
 
-  console.log(`Parsed ${parsedUpdates.length} user ledger updates for address ${address}`);
+  console.log(
+    `Parsed ${parsedUpdates.length} user ledger updates for address ${address}`,
+  );
   return parsedUpdates;
 }
 
@@ -107,13 +109,13 @@ export function getSupportedLedgerUpdateTypes(): string[] {
  */
 export function filterLedgerUpdatesByType<T extends Tx>(
   updates: Tx[],
-  type: string
+  type: string,
 ): T[] {
-  return updates.filter(update => update.delta.type === type) as T[];
+  return updates.filter((update) => update.delta.type === type) as T[];
 }
 
 // Re-export examples
 export {
   demonstrateLedgerUpdates,
   analyzeLedgerUpdatePatterns,
-} from './examples.js';
+} from "./examples.js";

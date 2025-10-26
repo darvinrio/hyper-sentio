@@ -4,7 +4,7 @@
 
 export interface UserFunding {
   /** Model name */
-  readonly name: 'UserFunding';
+  readonly name: "UserFunding";
   /** Timestamp in milliseconds */
   time: number;
   /** Transaction hash */

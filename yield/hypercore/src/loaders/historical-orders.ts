@@ -1,8 +1,12 @@
 /**
  * Historical orders loader functions
  */
-import { HyperliquidApiClient, ApiRequestOptions } from './api-client.js';
-import { HistoricalOrder, OrderSide, OrderStatus } from '../core_types/index.js';
+import { HyperliquidApiClient, ApiRequestOptions } from "./api-client.js";
+import {
+  HistoricalOrder,
+  OrderSide,
+  OrderStatus,
+} from "../core_types/index.js";
 
 /**
  * Raw API response interface for historical orders
@@ -32,24 +36,26 @@ interface HistoricalOrderApiResponse {
  */
 export async function getHistoricalOrdersJson(
   address: string,
-  options: ApiRequestOptions = {}
+  options: ApiRequestOptions = {},
 ): Promise<HistoricalOrderApiResponse[]> {
   return await HyperliquidApiClient.loadData<HistoricalOrderApiResponse>(
-    'historicalOrders',
+    "historicalOrders",
     address,
     {},
-    options
+    options,
   );
 }
 
 /**
  * Parse raw API response to HistoricalOrder type
  */
-function parseHistoricalOrder(order: HistoricalOrderApiResponse): HistoricalOrder | null {
+function parseHistoricalOrder(
+  order: HistoricalOrderApiResponse,
+): HistoricalOrder | null {
   try {
     // Validate required OrderSide
     const side = order.side?.toLowerCase();
-    if (side !== 'b' && side !== 'a') {
+    if (side !== "b" && side !== "a") {
       console.warn(`Invalid order side: ${order.side}`);
       return null;
     }
@@ -62,7 +68,7 @@ function parseHistoricalOrder(order: HistoricalOrderApiResponse): HistoricalOrde
     }
 
     return {
-      name: 'HistoricalOrder',
+      name: "HistoricalOrder",
       coin: order.coin,
       side: side as OrderSide,
       limitPx: Number(order.limitPx),
@@ -82,7 +88,7 @@ function parseHistoricalOrder(order: HistoricalOrderApiResponse): HistoricalOrde
       statusTimestamp: Number(order.statusTimestamp),
     };
   } catch (error) {
-    console.error('Error parsing HistoricalOrder:', error, order);
+    console.error("Error parsing HistoricalOrder:", error, order);
     return null;
   }
 }
@@ -92,17 +98,17 @@ function parseHistoricalOrder(order: HistoricalOrderApiResponse): HistoricalOrde
  */
 export async function getHistoricalOrders(
   address: string,
-  options: ApiRequestOptions = {}
+  options: ApiRequestOptions = {},
 ): Promise<HistoricalOrder[]> {
   const rawOrders = await getHistoricalOrdersJson(address, options);
-  
+
   if (!rawOrders || rawOrders.length === 0) {
     console.warn(`No historical orders found for address ${address}`);
     return [];
   }
 
   const parsedOrders: HistoricalOrder[] = [];
-  
+
   for (const order of rawOrders) {
     const parsed = parseHistoricalOrder(order);
     if (parsed) {
@@ -110,6 +116,8 @@ export async function getHistoricalOrders(
     }
   }
 
-  console.log(`Parsed ${parsedOrders.length} historical orders for address ${address}`);
+  console.log(
+    `Parsed ${parsedOrders.length} historical orders for address ${address}`,
+  );
   return parsedOrders;
 }

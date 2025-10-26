@@ -1,15 +1,20 @@
 /**
  * Parsers for staking and gas-related transactions (cStakingTransfer, accountActivationGas)
  */
-import { CStakingTransferTx, AccountActivationGasTx } from '../../core_types/index.js';
-import { DeltaParser } from './base.js';
+import {
+  CStakingTransferTx,
+  AccountActivationGasTx,
+} from "../../core_types/index.js";
+import { DeltaParser } from "./base.js";
 
 /**
  * Parser for staking transfer transactions
  */
-export class CStakingTransferTxParser implements DeltaParser<CStakingTransferTx> {
+export class CStakingTransferTxParser
+  implements DeltaParser<CStakingTransferTx>
+{
   canParse(type: string): boolean {
-    return type === 'cStakingTransfer';
+    return type === "cStakingTransfer";
   }
 
   parse(delta: any): CStakingTransferTx | null {
@@ -18,7 +23,7 @@ export class CStakingTransferTxParser implements DeltaParser<CStakingTransferTx>
     }
 
     return {
-      type: 'cStakingTransfer',
+      type: "cStakingTransfer",
       token: delta.token,
       amount: Number(delta.amount),
       isDeposit: Boolean(delta.isDeposit),
@@ -29,9 +34,11 @@ export class CStakingTransferTxParser implements DeltaParser<CStakingTransferTx>
 /**
  * Parser for account activation gas transactions
  */
-export class AccountActivationGasTxParser implements DeltaParser<AccountActivationGasTx> {
+export class AccountActivationGasTxParser
+  implements DeltaParser<AccountActivationGasTx>
+{
   canParse(type: string): boolean {
-    return type === 'accountActivationGas';
+    return type === "accountActivationGas";
   }
 
   parse(delta: any): AccountActivationGasTx | null {
@@ -40,7 +47,7 @@ export class AccountActivationGasTxParser implements DeltaParser<AccountActivati
     }
 
     return {
-      type: 'accountActivationGas',
+      type: "accountActivationGas",
       amount: Number(delta.amount),
       token: delta.token,
     };

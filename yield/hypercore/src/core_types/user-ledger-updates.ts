@@ -3,13 +3,13 @@
  */
 
 export interface DepositTx {
-  type: 'deposit';
+  type: "deposit";
   /** USDC amount deposited */
   usdc: number;
 }
 
 export interface WithdrawTx {
-  type: 'withdraw';
+  type: "withdraw";
   /** USDC amount withdrawn */
   usdc: number;
   /** Withdrawal nonce */
@@ -19,7 +19,7 @@ export interface WithdrawTx {
 }
 
 export interface VaultDepositTx {
-  type: 'vaultDeposit';
+  type: "vaultDeposit";
   /** Vault address */
   vault: string;
   /** USDC amount deposited to vault */
@@ -27,7 +27,7 @@ export interface VaultDepositTx {
 }
 
 export interface VaultWithdrawTx {
-  type: 'vaultWithdraw';
+  type: "vaultWithdraw";
   /** Vault address */
   vault: string;
   /** User address */
@@ -45,7 +45,7 @@ export interface VaultWithdrawTx {
 }
 
 export interface InternalTransferTx {
-  type: 'internalTransfer';
+  type: "internalTransfer";
   /** USDC amount transferred */
   usdc: number;
   /** User address initiating the transfer */
@@ -57,7 +57,7 @@ export interface InternalTransferTx {
 }
 
 export interface AccountClassTransferTx {
-  type: 'accountClassTransfer';
+  type: "accountClassTransfer";
   /** USDC amount transferred */
   usdc: number;
   /** True if transferring to Perp account, False if to Spot account */
@@ -65,7 +65,7 @@ export interface AccountClassTransferTx {
 }
 
 export interface SpotTransferTx {
-  type: 'spotTransfer';
+  type: "spotTransfer";
   /** Token being transferred */
   token: string;
   /** Amount of token transferred */
@@ -85,7 +85,7 @@ export interface SpotTransferTx {
 }
 
 export interface CStakingTransferTx {
-  type: 'cStakingTransfer';
+  type: "cStakingTransfer";
   /** Token being staked/unstaked */
   token: string;
   /** Amount of token staked/unstaked */
@@ -95,22 +95,22 @@ export interface CStakingTransferTx {
 }
 
 export interface AccountActivationGasTx {
-  type: 'accountActivationGas';
+  type: "accountActivationGas";
   /** Gas fee for account activation */
   amount: number;
   /** Token used to pay the gas fee */
   token: string;
 }
 
-export type LedgerUpdate = 
-  | DepositTx 
-  | WithdrawTx 
-  | VaultDepositTx 
-  | VaultWithdrawTx 
-  | InternalTransferTx 
-  | AccountClassTransferTx 
-  | SpotTransferTx 
-  | CStakingTransferTx 
+export type LedgerUpdate =
+  | DepositTx
+  | WithdrawTx
+  | VaultDepositTx
+  | VaultWithdrawTx
+  | InternalTransferTx
+  | AccountClassTransferTx
+  | SpotTransferTx
+  | CStakingTransferTx
   | AccountActivationGasTx;
 
 export interface Tx {
@@ -132,6 +132,6 @@ export class TxHelper {
 
   /** Returns the transaction name based on the delta type */
   get name(): string {
-    return this.tx.delta.type + 'Tx';
+    return this.tx.delta.type + "Tx";
   }
 }

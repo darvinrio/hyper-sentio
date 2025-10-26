@@ -1,8 +1,8 @@
 /**
  * TWAP history loader functions
  */
-import { HyperliquidApiClient, ApiRequestOptions } from './api-client.js';
-import { TWAP, OrderSide, TwapStatus } from '../core_types/index.js';
+import { HyperliquidApiClient, ApiRequestOptions } from "./api-client.js";
+import { TWAP, OrderSide, TwapStatus } from "../core_types/index.js";
 
 /**
  * Raw API response interface for TWAP history
@@ -28,13 +28,13 @@ interface TWAPApiResponse {
  */
 export async function getTwapHistoryJson(
   address: string,
-  options: ApiRequestOptions = {}
+  options: ApiRequestOptions = {},
 ): Promise<TWAPApiResponse[]> {
   return await HyperliquidApiClient.loadData<TWAPApiResponse>(
-    'twapHistory',
+    "twapHistory",
     address,
     {},
-    options
+    options,
   );
 }
 
@@ -45,7 +45,7 @@ function parseTwap(twap: TWAPApiResponse): TWAP | null {
   try {
     // Validate required OrderSide
     const side = twap.side?.toLowerCase();
-    if (side !== 'b' && side !== 'a') {
+    if (side !== "b" && side !== "a") {
       console.warn(`Invalid order side: ${twap.side}`);
       return null;
     }
@@ -53,16 +53,16 @@ function parseTwap(twap: TWAPApiResponse): TWAP | null {
     // Map status string to TwapStatus enum
     let status: TwapStatus;
     switch (twap.status) {
-      case 'f':
+      case "f":
         status = TwapStatus.FINISHED;
         break;
-      case 'a':
+      case "a":
         status = TwapStatus.ACTIVATED;
         break;
-      case 't':
+      case "t":
         status = TwapStatus.TERMINATED;
         break;
-      case 'e':
+      case "e":
         status = TwapStatus.ERROR;
         break;
       default:
@@ -71,7 +71,7 @@ function parseTwap(twap: TWAPApiResponse): TWAP | null {
     }
 
     return {
-      name: 'TWAP',
+      name: "TWAP",
       time: Number(twap.time),
       coin: twap.coin,
       user: twap.user,
@@ -87,7 +87,7 @@ function parseTwap(twap: TWAPApiResponse): TWAP | null {
       twapId: twap.twapId ? Number(twap.twapId) : null,
     };
   } catch (error) {
-    console.error('Error parsing TWAP:', error, twap);
+    console.error("Error parsing TWAP:", error, twap);
     return null;
   }
 }
@@ -97,17 +97,17 @@ function parseTwap(twap: TWAPApiResponse): TWAP | null {
  */
 export async function getTwapHistory(
   address: string,
-  options: ApiRequestOptions = {}
+  options: ApiRequestOptions = {},
 ): Promise<TWAP[]> {
   const rawTwaps = await getTwapHistoryJson(address, options);
-  
+
   if (!rawTwaps || rawTwaps.length === 0) {
     console.warn(`No TWAP history found for address ${address}`);
     return [];
   }
 
   const parsedTwaps: TWAP[] = [];
-  
+
   for (const twap of rawTwaps) {
     const parsed = parseTwap(twap);
     if (parsed) {
@@ -115,6 +115,8 @@ export async function getTwapHistory(
     }
   }
 
-  console.log(`Parsed ${parsedTwaps.length} TWAP records for address ${address}`);
+  console.log(
+    `Parsed ${parsedTwaps.length} TWAP records for address ${address}`,
+  );
   return parsedTwaps;
 }

@@ -4,7 +4,7 @@
 
 export interface UpdateLeverage {
   /** Model name */
-  readonly name: 'updateLeverage';
+  readonly name: "updateLeverage";
   /** Timestamp in milliseconds */
   time: number;
   /** User address */

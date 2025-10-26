@@ -1,8 +1,8 @@
 /**
  * User funding loader functions
  */
-import { HyperliquidApiClient, ApiRequestOptions } from './api-client.js';
-import { UserFunding } from '../core_types/index.js';
+import { HyperliquidApiClient, ApiRequestOptions } from "./api-client.js";
+import { UserFunding } from "../core_types/index.js";
 
 /**
  * Raw API response interface for user funding
@@ -25,13 +25,13 @@ interface UserFundingApiResponse {
  */
 export async function getUserFundingJson(
   address: string,
-  options: ApiRequestOptions = {}
+  options: ApiRequestOptions = {},
 ): Promise<UserFundingApiResponse[]> {
   return await HyperliquidApiClient.loadData<UserFundingApiResponse>(
-    'userFunding',
+    "userFunding",
     address,
     {},
-    options
+    options,
   );
 }
 
@@ -41,14 +41,14 @@ export async function getUserFundingJson(
 function parseUserFunding(funding: UserFundingApiResponse): UserFunding | null {
   try {
     const delta = funding.delta;
-    
+
     if (!delta) {
-      console.warn('Missing delta in funding response');
+      console.warn("Missing delta in funding response");
       return null;
     }
 
     return {
-      name: 'UserFunding',
+      name: "UserFunding",
       time: Number(funding.time),
       hash: funding.hash,
       delta_type: delta.type,
@@ -59,7 +59,7 @@ function parseUserFunding(funding: UserFundingApiResponse): UserFunding | null {
       nSamples: delta.nSamples ? Number(delta.nSamples) : null,
     };
   } catch (error) {
-    console.error('Error parsing UserFunding:', error, funding);
+    console.error("Error parsing UserFunding:", error, funding);
     return null;
   }
 }
@@ -69,17 +69,17 @@ function parseUserFunding(funding: UserFundingApiResponse): UserFunding | null {
  */
 export async function getUserFunding(
   address: string,
-  options: ApiRequestOptions = {}
+  options: ApiRequestOptions = {},
 ): Promise<UserFunding[]> {
   const rawFunding = await getUserFundingJson(address, options);
-  
+
   if (!rawFunding || rawFunding.length === 0) {
     console.warn(`No user funding found for address ${address}`);
     return [];
   }
 
   const parsedFunding: UserFunding[] = [];
-  
+
   for (const funding of rawFunding) {
     const parsed = parseUserFunding(funding);
     if (parsed) {
@@ -87,6 +87,8 @@ export async function getUserFunding(
     }
   }
 
-  console.log(`Parsed ${parsedFunding.length} user funding records for address ${address}`);
+  console.log(
+    `Parsed ${parsedFunding.length} user funding records for address ${address}`,
+  );
   return parsedFunding;
 }

@@ -1,15 +1,21 @@
 /**
  * Parsers for transfer-related transactions (internalTransfer, accountClassTransfer, spotTransfer)
  */
-import { InternalTransferTx, AccountClassTransferTx, SpotTransferTx } from '../../core_types/index.js';
-import { DeltaParser } from './base.js';
+import {
+  InternalTransferTx,
+  AccountClassTransferTx,
+  SpotTransferTx,
+} from "../../core_types/index.js";
+import { DeltaParser } from "./base.js";
 
 /**
  * Parser for internal transfer transactions
  */
-export class InternalTransferTxParser implements DeltaParser<InternalTransferTx> {
+export class InternalTransferTxParser
+  implements DeltaParser<InternalTransferTx>
+{
   canParse(type: string): boolean {
-    return type === 'internalTransfer';
+    return type === "internalTransfer";
   }
 
   parse(delta: any): InternalTransferTx | null {
@@ -18,7 +24,7 @@ export class InternalTransferTxParser implements DeltaParser<InternalTransferTx>
     }
 
     return {
-      type: 'internalTransfer',
+      type: "internalTransfer",
       usdc: Number(delta.usdc || 0),
       user: delta.user,
       destination: delta.destination,
@@ -30,9 +36,11 @@ export class InternalTransferTxParser implements DeltaParser<InternalTransferTx>
 /**
  * Parser for account class transfer transactions
  */
-export class AccountClassTransferTxParser implements DeltaParser<AccountClassTransferTx> {
+export class AccountClassTransferTxParser
+  implements DeltaParser<AccountClassTransferTx>
+{
   canParse(type: string): boolean {
-    return type === 'accountClassTransfer';
+    return type === "accountClassTransfer";
   }
 
   parse(delta: any): AccountClassTransferTx | null {
@@ -41,7 +49,7 @@ export class AccountClassTransferTxParser implements DeltaParser<AccountClassTra
     }
 
     return {
-      type: 'accountClassTransfer',
+      type: "accountClassTransfer",
       usdc: Number(delta.usdc || 0),
       toPerp: Boolean(delta.toPerp),
     };
@@ -53,7 +61,7 @@ export class AccountClassTransferTxParser implements DeltaParser<AccountClassTra
  */
 export class SpotTransferTxParser implements DeltaParser<SpotTransferTx> {
   canParse(type: string): boolean {
-    return type === 'spotTransfer';
+    return type === "spotTransfer";
   }
 
   parse(delta: any): SpotTransferTx | null {
@@ -62,7 +70,7 @@ export class SpotTransferTxParser implements DeltaParser<SpotTransferTx> {
     }
 
     return {
-      type: 'spotTransfer',
+      type: "spotTransfer",
       token: delta.token,
       amount: Number(delta.amount),
       usdcValue: Number(delta.usdcValue),

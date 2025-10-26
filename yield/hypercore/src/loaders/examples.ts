@@ -15,7 +15,7 @@ import {
   TWAP,
   Tx,
   UpdateLeverage,
-} from './index.js';
+} from "./index.js";
 
 /**
  * Example function demonstrating how to load all data for a user
@@ -25,14 +25,14 @@ async function loadUserData(address: string) {
 
   try {
     // Load user fills
-    console.log('\n--- Loading User Fills ---');
+    console.log("\n--- Loading User Fills ---");
     const userFills: UserFill[] = await getUserFills(address, {
       aggregateByTime: true,
       timeout: 15000,
     });
     console.log(`Loaded ${userFills.length} user fills`);
     if (userFills.length > 0) {
-      console.log('Sample fill:', {
+      console.log("Sample fill:", {
         coin: userFills[0].coin,
         side: userFills[0].side,
         size: userFills[0].sz,
@@ -42,13 +42,13 @@ async function loadUserData(address: string) {
     }
 
     // Load user funding
-    console.log('\n--- Loading User Funding ---');
+    console.log("\n--- Loading User Funding ---");
     const userFunding: UserFunding[] = await getUserFunding(address, {
       timeout: 15000,
     });
     console.log(`Loaded ${userFunding.length} funding records`);
     if (userFunding.length > 0) {
-      console.log('Sample funding:', {
+      console.log("Sample funding:", {
         coin: userFunding[0].coin,
         usdc: userFunding[0].usdc,
         fundingRate: userFunding[0].fundingRate,
@@ -57,13 +57,16 @@ async function loadUserData(address: string) {
     }
 
     // Load historical orders
-    console.log('\n--- Loading Historical Orders ---');
-    const historicalOrders: HistoricalOrder[] = await getHistoricalOrders(address, {
-      timeout: 15000,
-    });
+    console.log("\n--- Loading Historical Orders ---");
+    const historicalOrders: HistoricalOrder[] = await getHistoricalOrders(
+      address,
+      {
+        timeout: 15000,
+      },
+    );
     console.log(`Loaded ${historicalOrders.length} historical orders`);
     if (historicalOrders.length > 0) {
-      console.log('Sample order:', {
+      console.log("Sample order:", {
         coin: historicalOrders[0].coin,
         side: historicalOrders[0].side,
         status: historicalOrders[0].status,
@@ -74,13 +77,13 @@ async function loadUserData(address: string) {
     }
 
     // Load TWAP history
-    console.log('\n--- Loading TWAP History ---');
+    console.log("\n--- Loading TWAP History ---");
     const twapHistory: TWAP[] = await getTwapHistory(address, {
       timeout: 15000,
     });
     console.log(`Loaded ${twapHistory.length} TWAP orders`);
     if (twapHistory.length > 0) {
-      console.log('Sample TWAP:', {
+      console.log("Sample TWAP:", {
         coin: twapHistory[0].coin,
         side: twapHistory[0].side,
         status: twapHistory[0].status,
@@ -91,13 +94,13 @@ async function loadUserData(address: string) {
     }
 
     // Load user ledger updates
-    console.log('\n--- Loading User Ledger Updates ---');
+    console.log("\n--- Loading User Ledger Updates ---");
     const ledgerUpdates: Tx[] = await getUserLedgerUpdates(address, {
       timeout: 15000,
     });
     console.log(`Loaded ${ledgerUpdates.length} ledger updates`);
     if (ledgerUpdates.length > 0) {
-      console.log('Sample ledger update:', {
+      console.log("Sample ledger update:", {
         type: ledgerUpdates[0].delta.type,
         time: new Date(ledgerUpdates[0].time).toISOString(),
         hash: ledgerUpdates[0].hash,
@@ -105,14 +108,14 @@ async function loadUserData(address: string) {
     }
 
     // Load explorer data
-    console.log('\n--- Loading Explorer Data ---');
+    console.log("\n--- Loading Explorer Data ---");
     const explorerData: UpdateLeverage[] = await getUserExplorer(address, {
       filtered: true,
       timeout: 15000,
     });
     console.log(`Loaded ${explorerData.length} explorer transactions`);
     if (explorerData.length > 0) {
-      console.log('Sample explorer tx:', {
+      console.log("Sample explorer tx:", {
         asset: explorerData[0].asset,
         leverage: explorerData[0].leverage,
         isCross: explorerData[0].isCross,
@@ -120,7 +123,7 @@ async function loadUserData(address: string) {
       });
     }
 
-    console.log('\n=== Data Loading Summary ===');
+    console.log("\n=== Data Loading Summary ===");
     console.log(`User Fills: ${userFills.length}`);
     console.log(`User Funding: ${userFunding.length}`);
     console.log(`Historical Orders: ${historicalOrders.length}`);
@@ -136,9 +139,8 @@ async function loadUserData(address: string) {
       ledgerUpdates,
       explorerData,
     };
-
   } catch (error) {
-    console.error('Error loading user data:', error);
+    console.error("Error loading user data:", error);
     throw error;
   }
 }
@@ -160,27 +162,27 @@ async function loadUserDataWithErrorHandling(address: string) {
   // Load each data type separately with individual error handling
   const loaders = [
     {
-      name: 'userFills',
+      name: "userFills",
       loader: () => getUserFills(address),
     },
     {
-      name: 'userFunding', 
+      name: "userFunding",
       loader: () => getUserFunding(address),
     },
     {
-      name: 'historicalOrders',
+      name: "historicalOrders",
       loader: () => getHistoricalOrders(address),
     },
     {
-      name: 'twapHistory',
+      name: "twapHistory",
       loader: () => getTwapHistory(address),
     },
     {
-      name: 'ledgerUpdates',
+      name: "ledgerUpdates",
       loader: () => getUserLedgerUpdates(address),
     },
     {
-      name: 'explorerData',
+      name: "explorerData",
       loader: () => getUserExplorer(address),
     },
   ];
@@ -191,7 +193,7 @@ async function loadUserDataWithErrorHandling(address: string) {
       (results as any)[name] = data;
       console.log(`✅ Loaded ${data.length} ${name}`);
     } catch (error) {
-      const errorMsg = `Failed to load ${name}: ${error instanceof Error ? error.message : 'Unknown error'}`;
+      const errorMsg = `Failed to load ${name}: ${error instanceof Error ? error.message : "Unknown error"}`;
       console.error(`❌ ${errorMsg}`);
       results.errors.push(errorMsg);
     }
@@ -223,7 +225,4 @@ async function main() {
 // main();
 */
 
-export {
-  loadUserData,
-  loadUserDataWithErrorHandling,
-};
+export { loadUserData, loadUserDataWithErrorHandling };
