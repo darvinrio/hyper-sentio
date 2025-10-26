@@ -1,4 +1,4 @@
-import { EthContext, RichBlock } from "@sentio/sdk/eth";
+import { EthChainId, EthContext, RichBlock } from "@sentio/sdk/eth";
 import { ATokenProcessor, InitializedEvent } from "./types/eth/atoken.js";
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
@@ -16,9 +16,10 @@ const vaultType = "Hypercore";
 const address = config.address;
 ATokenProcessor.bind({
   address: "0x5F137306A1692207624FB0f012ac19fD42698756", // hyUSDH
+  network: EthChainId.HYPER_EVM,
 })
   .onEventInitialized(oneTimeHandler)
-  .onTimeInterval(recurrringHandler, 4 * 60, 999999);
+  // .onTimeInterval(recurrringHandler, 4 * 60, 999999);
 
 async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
   const initUsdcPosition = new UsdcPosition({
@@ -76,7 +77,7 @@ async function logPositions(ctx: EthContext, eventName: string) {
   ctx.eventLogger.emit("yieldBalance", {
     protocol_id: "hypercore",
     vaultType: vaultType,
-    vaultName: "spot USDC",
+    vaultName: "SPOT-USDC",
     vaultAddress: "",
     eventName: eventName,
     account: address,
@@ -91,7 +92,7 @@ async function logPositions(ctx: EthContext, eventName: string) {
   ctx.eventLogger.emit("yieldBalance", {
     protocol_id: "hypercore",
     vaultType: vaultType,
-    vaultName: "perp USDC",
+    vaultName: "PERP-USDC",
     vaultAddress: "",
     eventName: eventName,
     account: address,
@@ -107,7 +108,7 @@ async function logPositions(ctx: EthContext, eventName: string) {
     ctx.eventLogger.emit("yieldBalance", {
       protocol_id: "hypercore",
       vaultType: vaultType,
-      vaultName: perpPos.id,
+      vaultName: `PERP-${perpPos.id}`,
       vaultAddress: "",
       eventName: eventName,
       account: address,
@@ -124,7 +125,7 @@ async function logPositions(ctx: EthContext, eventName: string) {
     ctx.eventLogger.emit("yieldBalance", {
       protocol_id: "hypercore",
       vaultType: vaultType,
-      vaultName: spotPos.id,
+      vaultName: `SPOT-${spotPos.id}`,
       vaultAddress: "",
       eventName: eventName,
       account: address,
