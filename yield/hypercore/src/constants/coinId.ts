@@ -1,4 +1,4 @@
-export const COIN_ID_MAP = {
+export const COIN_ID_MAP: Record<string, string> = {
   "@107": "HYPE",
   "@207": "HYPE",
   "159": "HYPE",

@@ -2,7 +2,7 @@ import { EthContext, RichBlock } from "@sentio/sdk/eth";
 import { ATokenProcessor, InitializedEvent } from "./types/eth/atoken.js";
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
-import { SpotPosition } from "./schema/schema.js";
+import { PerpPosition, SpotPosition, UsdcPosition } from "./schema/schema.js";
 import { BigDecimal } from "@sentio/sdk";
 import { loadUserDataWithErrorHandling } from "./loaders/examples.js";
 
@@ -17,13 +17,13 @@ ATokenProcessor.bind({
   .onTimeInterval(recurrringHandler, 4 * 60, 999999);
 
 async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
-  const usdcId = `USDC-${config.address}`;
-  const initSpotPosition = new SpotPosition({
-    id: usdcId,
-    address: config.address,
-    token: "USDC",
-    balance: BigDecimal(0),
+  const initUsdcPosition = new UsdcPosition({
+    id: "LATEST",
+    perpBalance: 0,
+    spotBalance: 0,
+    lastUpdatedAt: 0n,
   });
+  await ctx.store.upsert(initUsdcPosition);
 
   const {
     userFills,

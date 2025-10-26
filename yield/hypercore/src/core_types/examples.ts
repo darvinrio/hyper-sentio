@@ -70,11 +70,10 @@ const userState: State = {
 
 // Example: Creating a state update
 const stateUpdate: StateUpdate = {
-  time: Date.now(),
+  time: BigInt(Date.now()),
   token: "ETH",
   vault: "0x0000000000000000000000000000000000000000",
   is_perp: false,
-  is_vault: false,
   delta: 0.5,
 };
 

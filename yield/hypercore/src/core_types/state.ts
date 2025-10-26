@@ -52,15 +52,13 @@ export interface State {
 
 export interface StateUpdate {
   /** The timestamp of the update */
-  time: number;
+  time: bigint;
   /** The token symbol for the update */
   token: string;
   /** The vault identifier for the update */
-  vault: string;
+  vault?: string;
   /** Whether the update is for a perp position */
-  is_perp: boolean;
-  /** Whether the update is for a vault position */
-  is_vault: boolean;
+  is_perp?: boolean;
   /** The change in size or balance */
   delta: number;
 }

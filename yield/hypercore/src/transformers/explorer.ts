@@ -1,0 +1,34 @@
+import { EthContext } from "@sentio/sdk/eth";
+import { UpdateLeverage } from "../core_types/explorer.js";
+import { PerpPosition } from "../schema/schema.js";
+import { COIN_ID_MAP } from "../constants/coinId.js";
+
+export async function leverageUpdate(
+  ctx: EthContext,
+  leverageUpdate: UpdateLeverage,
+) {
+  const token = String(leverageUpdate.asset);
+  const tokenStd = token in COIN_ID_MAP ? COIN_ID_MAP[token] : token;
+
+  const currentPerpState = await ctx.store.get(PerpPosition, tokenStd);
+
+  if (currentPerpState) {
+    const newPerpState = new PerpPosition({
+      id: tokenStd,
+      leverage: leverageUpdate.leverage,
+      size: currentPerpState.size,
+      lastUpdatedAt: BigInt(leverageUpdate.time),
+      entryPrice: currentPerpState.entryPrice,
+    });
+    await ctx.store.upsert(newPerpState);
+  } else {
+    const newPerpState = new PerpPosition({
+      id: tokenStd,
+      leverage: leverageUpdate.leverage,
+      size: 0,
+      lastUpdatedAt: BigInt(leverageUpdate.time),
+      entryPrice: 0,
+    });
+    await ctx.store.upsert(newPerpState);
+  }
+}

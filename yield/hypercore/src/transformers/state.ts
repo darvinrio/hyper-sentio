@@ -1,0 +1,64 @@
+import { EthContext } from "@sentio/sdk/eth";
+import { StateUpdate } from "../core_types/state.js";
+import {
+  PerpPosition,
+  SpotPosition,
+  UsdcPosition,
+  VaultPosition,
+} from "../schema/schema.js";
+
+export async function updateState(ctx: EthContext, stateUpdate: StateUpdate) {
+  if (stateUpdate.token === "USDC") {
+    const currentState = await ctx.store.get(UsdcPosition, "LATEST");
+    let newSpotBalance = currentState ? currentState.spotBalance : 0;
+    let newPerpBalance = currentState ? currentState.perpBalance : 0;
+    if (stateUpdate.is_perp) {
+      newPerpBalance += stateUpdate.delta;
+    } else if (stateUpdate.vault) {
+      newPerpBalance += -stateUpdate.delta;
+    } else {
+      newSpotBalance += stateUpdate.delta;
+    }
+    const newState = new UsdcPosition({
+      id: "LATEST",
+      spotBalance: newSpotBalance,
+      perpBalance: newPerpBalance,
+      lastUpdatedAt: stateUpdate.time,
+    });
+    await ctx.store.upsert(newState);
+  } else {
+    const tokenStd = stateUpdate.token;
+    if (stateUpdate.is_perp) {
+      const currentPerpState = await ctx.store.get(PerpPosition, tokenStd);
+      const size = currentPerpState ? currentPerpState.size : 0;
+      const leverage = currentPerpState ? currentPerpState.leverage : 10;
+      const newPerpState = new PerpPosition({
+        id: tokenStd,
+        leverage: leverage,
+        size: size + stateUpdate.delta,
+        lastUpdatedAt: stateUpdate.time,
+        entryPrice: 0,
+      });
+      await ctx.store.upsert(newPerpState);
+    } else {
+      const currentSpotState = await ctx.store.get(SpotPosition, tokenStd);
+      const balance = currentSpotState ? currentSpotState.balance : 0;
+      const newSpotState = new SpotPosition({
+        id: tokenStd,
+        balance: balance + stateUpdate.delta,
+        lastUpdatedAt: stateUpdate.time,
+      });
+      await ctx.store.upsert(newSpotState);
+    }
+  }
+  if (stateUpdate.vault) {
+    const vaultState = await ctx.store.get(VaultPosition, stateUpdate.vault);
+    const balance = vaultState ? vaultState.balance : 0;
+    const newVaultState = new VaultPosition({
+      id: stateUpdate.vault,
+      balance: balance + stateUpdate.delta,
+      lastUpdatedAt: stateUpdate.time,
+    });
+    await ctx.store.upsert(newVaultState);
+  }
+}
