@@ -10,17 +10,21 @@ import { EthContext } from "@sentio/sdk/eth";
  */
 interface TWAPApiResponse {
   time: number;
-  coin: string;
-  user: string;
-  side: string;
-  sz: number;
-  executedSz: number;
-  executedNtl: number;
-  minutes: number;
-  reduceOnly: boolean;
-  randomize: boolean;
-  timestamp: number;
-  status: string;
+  state: {
+    coin: string;
+    user: string;
+    side: string;
+    sz: string;
+    executedSz: string;
+    executedNtl: string;
+    minutes: number;
+    reduceOnly: boolean;
+    randomize: boolean;
+    timestamp: number;
+  };
+  status: {
+    status: string;
+  };
   twapId?: number | null;
 }
 
@@ -45,47 +49,52 @@ export async function getTwapHistoryJson(
 function parseTwap(twap: TWAPApiResponse): TWAP | null {
   try {
     // Validate required OrderSide
-    const side = twap.side?.toLowerCase();
+    if (!twap.state?.side) {
+      console.warn(`Missing order side in TWAP ${JSON.stringify(twap)}`);
+      return null;
+    }
+
+    const side = twap.state.side.toLowerCase();
     if (side !== "b" && side !== "a") {
       console.warn(
-        `Invalid order side: ${twap.side} in TWAP ${JSON.stringify(twap)}`,
+        `Invalid order side: ${twap.state.side} (normalized: ${side}) in TWAP ${JSON.stringify(twap)}`,
       );
       return null;
     }
 
     // Map status string to TwapStatus enum
     let status: TwapStatus;
-    switch (twap.status) {
-      case "f":
+    switch (twap.status.status) {
+      case "finished":
         status = TwapStatus.FINISHED;
         break;
-      case "a":
+      case "activated":
         status = TwapStatus.ACTIVATED;
         break;
-      case "t":
+      case "terminated":
         status = TwapStatus.TERMINATED;
         break;
-      case "e":
+      case "error":
         status = TwapStatus.ERROR;
         break;
       default:
-        console.warn(`Invalid TWAP status: ${twap.status}`);
+        console.warn(`Invalid TWAP status: ${twap.status.status}`);
         return null;
     }
 
     return {
       name: "TWAP",
-      time: Number(twap.time),
-      coin: twap.coin,
-      user: twap.user,
+      time: Number(twap.time) * 1000,
+      coin: twap.state.coin,
+      user: twap.state.user,
       side: side as OrderSide,
-      sz: Number(twap.sz),
-      executedSz: Number(twap.executedSz),
-      executedNtl: Number(twap.executedNtl),
-      minutes: Number(twap.minutes),
-      reduceOnly: Boolean(twap.reduceOnly),
-      randomize: Boolean(twap.randomize),
-      timestamp: Number(twap.timestamp),
+      sz: Number(twap.state.sz),
+      executedSz: Number(twap.state.executedSz),
+      executedNtl: Number(twap.state.executedNtl),
+      minutes: Number(twap.state.minutes),
+      reduceOnly: Boolean(twap.state.reduceOnly),
+      randomize: Boolean(twap.state.randomize),
+      timestamp: Number(twap.state.timestamp),
       status: status,
       twapId: twap.twapId ? Number(twap.twapId) : null,
     };

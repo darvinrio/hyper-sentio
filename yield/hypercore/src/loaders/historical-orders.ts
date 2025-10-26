@@ -13,21 +13,24 @@ import { EthContext } from "@sentio/sdk/eth";
  * Raw API response interface for historical orders
  */
 interface HistoricalOrderApiResponse {
-  coin: string;
-  side: string;
-  limitPx: number;
-  sz: number;
-  oid: number;
-  timestamp: number;
-  triggerCondition: string;
-  isTrigger: boolean;
-  triggerPx: number;
-  isPositionTpsl: boolean;
-  reduceOnly: boolean;
-  orderType: string;
-  origSz: number;
-  tif: string;
-  cloid?: string | null;
+  order: {
+    coin: string;
+    side: string;
+    limitPx: string;
+    sz: string;
+    oid: number;
+    timestamp: number;
+    triggerCondition: string;
+    isTrigger: boolean;
+    triggerPx: string;
+    children: any[];
+    isPositionTpsl: boolean;
+    reduceOnly: boolean;
+    orderType: string;
+    origSz: string;
+    tif: string;
+    cloid?: string | null;
+  };
   status: string;
   statusTimestamp: number;
 }
@@ -51,47 +54,54 @@ export async function getHistoricalOrdersJson(
  * Parse raw API response to HistoricalOrder type
  */
 function parseHistoricalOrder(
-  order: HistoricalOrderApiResponse,
+  orderResponse: HistoricalOrderApiResponse,
 ): HistoricalOrder | null {
   try {
     // Validate required OrderSide
-    const side = order.side?.toLowerCase();
+    if (!orderResponse.order?.side) {
+      console.warn(
+        `Missing order side in order ${JSON.stringify(orderResponse)}`,
+      );
+      return null;
+    }
+
+    const side = orderResponse.order.side.toLowerCase();
     if (side !== "b" && side !== "a") {
       console.warn(
-        `Invalid order side: ${order.side} in order ${JSON.stringify(order)}`,
+        `Invalid order side: ${orderResponse.order.side} (normalized: ${side}) in order ${JSON.stringify(orderResponse)}`,
       );
       return null;
     }
 
     // Validate OrderStatus
     const validStatuses = Object.values(OrderStatus);
-    if (!validStatuses.includes(order.status as OrderStatus)) {
-      console.warn(`Invalid order status: ${order.status}`);
+    if (!validStatuses.includes(orderResponse.status as OrderStatus)) {
+      console.warn(`Invalid order status: ${orderResponse.status}`);
       return null;
     }
 
     return {
       name: "HistoricalOrder",
-      coin: order.coin,
+      coin: orderResponse.order.coin,
       side: side as OrderSide,
-      limitPx: Number(order.limitPx),
-      sz: Number(order.sz),
-      oid: Number(order.oid),
-      timestamp: Number(order.timestamp),
-      triggerCondition: order.triggerCondition,
-      isTrigger: Boolean(order.isTrigger),
-      triggerPx: Number(order.triggerPx),
-      isPositionTpsl: Boolean(order.isPositionTpsl),
-      reduceOnly: Boolean(order.reduceOnly),
-      orderType: order.orderType,
-      origSz: Number(order.origSz),
-      tif: order.tif,
-      cloid: order.cloid || null,
-      status: order.status as OrderStatus,
-      statusTimestamp: Number(order.statusTimestamp),
+      limitPx: Number(orderResponse.order.limitPx),
+      sz: Number(orderResponse.order.sz),
+      oid: Number(orderResponse.order.oid),
+      timestamp: Number(orderResponse.order.timestamp),
+      triggerCondition: orderResponse.order.triggerCondition,
+      isTrigger: Boolean(orderResponse.order.isTrigger),
+      triggerPx: Number(orderResponse.order.triggerPx),
+      isPositionTpsl: Boolean(orderResponse.order.isPositionTpsl),
+      reduceOnly: Boolean(orderResponse.order.reduceOnly),
+      orderType: orderResponse.order.orderType,
+      origSz: Number(orderResponse.order.origSz),
+      tif: orderResponse.order.tif,
+      cloid: orderResponse.order.cloid || null,
+      status: orderResponse.status as OrderStatus,
+      statusTimestamp: Number(orderResponse.statusTimestamp),
     };
   } catch (error) {
-    console.error("Error parsing HistoricalOrder:", error, order);
+    console.error("Error parsing HistoricalOrder:", error, orderResponse);
     return null;
   }
 }
