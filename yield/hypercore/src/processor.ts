@@ -82,6 +82,7 @@ async function logPositions(
   eventName: string,
   update: UserFill | TWAP | Tx | UpdateLeverage,
 ) {
+  const currentTime = update.time;
   const currentState = await ctx.store.get(UsdcPosition, "LATEST");
   const currentPerpState = await ctx.store.list(PerpPosition);
   const currentSpotState = await ctx.store.list(SpotPosition);
@@ -100,6 +101,7 @@ async function logPositions(
     aprBreakdown: JSON.stringify([]),
     aprTotal: JSON.stringify([]),
     // debug
+    currentTime: currentTime,
     update: JSON.stringify(update),
   });
   ctx.eventLogger.emit("yieldBalance", {
@@ -117,6 +119,7 @@ async function logPositions(
     aprBreakdown: JSON.stringify([]),
     aprTotal: JSON.stringify([]),
     // debug
+    currentTime: currentTime,
     update: JSON.stringify(update),
   });
   for (const perpPos of currentPerpState) {
@@ -135,6 +138,7 @@ async function logPositions(
       aprBreakdown: JSON.stringify([]),
       aprTotal: JSON.stringify([]),
       // debug
+      currentTime: currentTime,
       update: JSON.stringify(update),
     });
   }
@@ -154,6 +158,7 @@ async function logPositions(
       aprBreakdown: JSON.stringify([]),
       aprTotal: JSON.stringify([]),
       // debug
+      currentTime: currentTime,
       update: JSON.stringify(update),
     });
   }
