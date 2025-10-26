@@ -3,12 +3,15 @@ import { ATokenProcessor, InitializedEvent } from "./types/eth/atoken.js";
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import { PerpPosition, SpotPosition, UsdcPosition } from "./schema/schema.js";
-import { BigDecimal } from "@sentio/sdk";
 import { loadUserDataWithErrorHandling } from "./loaders/examples.js";
 import { userLedgerStateUpdate } from "./transformers/ledger-updates.js";
 import { twapStateUpdate } from "./transformers/twap.js";
 import { userFillStateUpdate } from "./transformers/user-fills.js";
 import { leverageUpdate } from "./transformers/explorer.js";
+import { UserFill } from "./core_types/user-fills.js";
+import { TWAP } from "./core_types/twap.js";
+import { Tx } from "./core_types/user-ledger-updates.js";
+import { UpdateLeverage } from "./core_types/explorer.js";
 
 const config = configs[deploymentID];
 const vaultType = "Hypercore";
@@ -64,7 +67,7 @@ async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
     if (update.name === "updateLeverage") {
       await leverageUpdate(ctx, update);
     }
-    logPositions(ctx, update.name);
+    logPositions(ctx, update.name, update);
   }
 }
 
@@ -74,7 +77,11 @@ async function recurrringHandler(block: RichBlock, ctx: EthContext) {
   });
 }
 
-async function logPositions(ctx: EthContext, eventName: string) {
+async function logPositions(
+  ctx: EthContext,
+  eventName: string,
+  update: UserFill | TWAP | Tx | UpdateLeverage,
+) {
   const currentState = await ctx.store.get(UsdcPosition, "LATEST");
   const currentPerpState = await ctx.store.list(PerpPosition);
   const currentSpotState = await ctx.store.list(SpotPosition);
@@ -92,6 +99,8 @@ async function logPositions(ctx: EthContext, eventName: string) {
     lastRate: 1,
     aprBreakdown: JSON.stringify([]),
     aprTotal: JSON.stringify([]),
+    // debug
+    update: JSON.stringify(update),
   });
   ctx.eventLogger.emit("yieldBalance", {
     protocol_id: "hypercore",
@@ -107,6 +116,8 @@ async function logPositions(ctx: EthContext, eventName: string) {
     lastRate: 1,
     aprBreakdown: JSON.stringify([]),
     aprTotal: JSON.stringify([]),
+    // debug
+    update: JSON.stringify(update),
   });
   for (const perpPos of currentPerpState) {
     ctx.eventLogger.emit("yieldBalance", {
@@ -123,6 +134,8 @@ async function logPositions(ctx: EthContext, eventName: string) {
       lastRate: 1,
       aprBreakdown: JSON.stringify([]),
       aprTotal: JSON.stringify([]),
+      // debug
+      update: JSON.stringify(update),
     });
   }
   for (const spotPos of currentSpotState) {
@@ -140,6 +153,8 @@ async function logPositions(ctx: EthContext, eventName: string) {
       lastRate: 1,
       aprBreakdown: JSON.stringify([]),
       aprTotal: JSON.stringify([]),
+      // debug
+      update: JSON.stringify(update),
     });
   }
 }

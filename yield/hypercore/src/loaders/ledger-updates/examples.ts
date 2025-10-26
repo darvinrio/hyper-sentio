@@ -18,11 +18,15 @@ import {
   CStakingTransferTx,
   AccountActivationGasTx,
 } from "../../core_types/index.js";
+import { EthContext } from "@sentio/sdk/eth";
 
 /**
  * Example function to demonstrate loading and filtering ledger updates
  */
-export async function demonstrateLedgerUpdates(address: string) {
+export async function demonstrateLedgerUpdates(
+  ctx: EthContext,
+  address: string,
+) {
   console.log(`\n=== Ledger Updates Demo for ${address} ===`);
 
   // Show supported transaction types
@@ -31,7 +35,7 @@ export async function demonstrateLedgerUpdates(address: string) {
   supportedTypes.forEach((type) => console.log(`  - ${type}`));
 
   // Load all ledger updates
-  const allUpdates = await getUserLedgerUpdates(address);
+  const allUpdates = await getUserLedgerUpdates(ctx, address);
   console.log(`\nLoaded ${allUpdates.length} total ledger updates`);
 
   if (allUpdates.length === 0) {
@@ -203,8 +207,11 @@ async function demonstrateStakingGasTransactions(allUpdates: Tx[]) {
 /**
  * Example function to analyze transaction patterns
  */
-export async function analyzeLedgerUpdatePatterns(address: string) {
-  const updates = await getUserLedgerUpdates(address);
+export async function analyzeLedgerUpdatePatterns(
+  ctx: EthContext,
+  address: string,
+) {
+  const updates = await getUserLedgerUpdates(ctx, address);
 
   if (updates.length === 0) {
     console.log("No transactions to analyze");
