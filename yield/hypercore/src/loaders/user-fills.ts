@@ -50,7 +50,9 @@ function parseUserFill(fill: UserFillApiResponse): UserFill | null {
     // Validate required OrderSide
     const side = fill.side?.toLowerCase();
     if (side !== "b" && side !== "a") {
-      console.warn(`Invalid order side: ${fill.side}`);
+      console.warn(
+        `Invalid order side: ${fill.side} in fill ${JSON.stringify(fill)}`,
+      );
       return null;
     }
 

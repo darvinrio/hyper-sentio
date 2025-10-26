@@ -56,7 +56,9 @@ function parseHistoricalOrder(
     // Validate required OrderSide
     const side = order.side?.toLowerCase();
     if (side !== "b" && side !== "a") {
-      console.warn(`Invalid order side: ${order.side}`);
+      console.warn(
+        `Invalid order side: ${order.side} in order ${JSON.stringify(order)}`,
+      );
       return null;
     }
 

@@ -46,7 +46,9 @@ function parseTwap(twap: TWAPApiResponse): TWAP | null {
     // Validate required OrderSide
     const side = twap.side?.toLowerCase();
     if (side !== "b" && side !== "a") {
-      console.warn(`Invalid order side: ${twap.side}`);
+      console.warn(
+        `Invalid order side: ${twap.side} in TWAP ${JSON.stringify(twap)}`,
+      );
       return null;
     }
 
