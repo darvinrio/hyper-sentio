@@ -7,6 +7,7 @@ import {
   OrderSide,
   OrderStatus,
 } from "../core_types/index.js";
+import { EthContext } from "@sentio/sdk/eth";
 
 /**
  * Raw API response interface for historical orders
@@ -99,6 +100,7 @@ function parseHistoricalOrder(
  * Fetch historical orders and parse to TypeScript types
  */
 export async function getHistoricalOrders(
+  ctx: EthContext,
   address: string,
   options: ApiRequestOptions = {},
 ): Promise<HistoricalOrder[]> {
@@ -106,6 +108,11 @@ export async function getHistoricalOrders(
 
   if (!rawOrders || rawOrders.length === 0) {
     console.warn(`No historical orders found for address ${address}`);
+    ctx.eventLogger.emit("loader_warning", {
+      loader: "historicalOrders",
+      address: address,
+      message: "No historical orders found",
+    });
     return [];
   }
 

@@ -17,9 +17,8 @@ const address = config.address;
 ATokenProcessor.bind({
   address: "0x5F137306A1692207624FB0f012ac19fD42698756", // hyUSDH
   network: EthChainId.HYPER_EVM,
-})
-  .onEventInitialized(oneTimeHandler)
-  // .onTimeInterval(recurrringHandler, 4 * 60, 999999);
+}).onEventInitialized(oneTimeHandler);
+// .onTimeInterval(recurrringHandler, 4 * 60, 999999);
 
 async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
   const initUsdcPosition = new UsdcPosition({
@@ -38,7 +37,7 @@ async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
     ledgerUpdates,
     explorerData,
     errors,
-  } = await loadUserDataWithErrorHandling(address);
+  } = await loadUserDataWithErrorHandling(ctx, address);
 
   const updates = [
     ...twapHistory,
@@ -48,6 +47,11 @@ async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
   ].sort((a, b) => a.time - b.time);
 
   for (const update of updates) {
+    ctx.eventLogger.emit("update_log", {
+      name: update.name,
+      time: update.time.toString(),
+      update: JSON.stringify(update),
+    });
     if (update.name === "Tx") {
       await userLedgerStateUpdate(ctx, update);
     }

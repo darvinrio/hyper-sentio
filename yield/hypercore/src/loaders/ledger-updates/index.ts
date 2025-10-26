@@ -20,6 +20,7 @@ import {
   CStakingTransferTxParser,
   AccountActivationGasTxParser,
 } from "./staking-gas-transactions.js";
+import { EthContext } from "@sentio/sdk/eth";
 
 // Register all parsers
 DeltaParserRegistry.register(new DepositTxParser());
@@ -73,6 +74,7 @@ function parseLedgerUpdate(update: UserLedgerUpdateApiResponse): Tx | null {
  * Fetch user ledger updates and parse to TypeScript types
  */
 export async function getUserLedgerUpdates(
+  ctx: EthContext,
   address: string,
   options: ApiRequestOptions = {},
 ): Promise<Tx[]> {
@@ -80,6 +82,11 @@ export async function getUserLedgerUpdates(
 
   if (!rawUpdates || rawUpdates.length === 0) {
     console.warn(`No user ledger updates found for address ${address}`);
+    ctx.eventLogger.emit("loader_warning", {
+      loader: "ledgerUpdates",
+      address: address,
+      message: "No user ledger updates found",
+    });
     return [];
   }
 

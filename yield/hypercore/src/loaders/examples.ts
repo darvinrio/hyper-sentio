@@ -2,6 +2,7 @@
  * Example usage of the hypercore API loaders
  */
 
+import { EthContext } from "@sentio/sdk/eth";
 import {
   getUserFills,
   getUserFunding,
@@ -20,13 +21,13 @@ import {
 /**
  * Example function demonstrating how to load all data for a user
  */
-async function loadUserData(address: string) {
+async function loadUserData(ctx: EthContext, address: string) {
   console.log(`Loading data for user: ${address}`);
 
   try {
     // Load user fills
     console.log("\n--- Loading User Fills ---");
-    const userFills: UserFill[] = await getUserFills(address, {
+    const userFills: UserFill[] = await getUserFills(ctx, address, {
       aggregateByTime: true,
       timeout: 15000,
     });
@@ -43,7 +44,7 @@ async function loadUserData(address: string) {
 
     // Load user funding
     console.log("\n--- Loading User Funding ---");
-    const userFunding: UserFunding[] = await getUserFunding(address, {
+    const userFunding: UserFunding[] = await getUserFunding(ctx, address, {
       timeout: 15000,
     });
     console.log(`Loaded ${userFunding.length} funding records`);
@@ -59,6 +60,7 @@ async function loadUserData(address: string) {
     // Load historical orders
     console.log("\n--- Loading Historical Orders ---");
     const historicalOrders: HistoricalOrder[] = await getHistoricalOrders(
+      ctx,
       address,
       {
         timeout: 15000,
@@ -78,7 +80,7 @@ async function loadUserData(address: string) {
 
     // Load TWAP history
     console.log("\n--- Loading TWAP History ---");
-    const twapHistory: TWAP[] = await getTwapHistory(address, {
+    const twapHistory: TWAP[] = await getTwapHistory(ctx, address, {
       timeout: 15000,
     });
     console.log(`Loaded ${twapHistory.length} TWAP orders`);
@@ -95,7 +97,7 @@ async function loadUserData(address: string) {
 
     // Load user ledger updates
     console.log("\n--- Loading User Ledger Updates ---");
-    const ledgerUpdates: Tx[] = await getUserLedgerUpdates(address, {
+    const ledgerUpdates: Tx[] = await getUserLedgerUpdates(ctx, address, {
       timeout: 15000,
     });
     console.log(`Loaded ${ledgerUpdates.length} ledger updates`);
@@ -109,7 +111,7 @@ async function loadUserData(address: string) {
 
     // Load explorer data
     console.log("\n--- Loading Explorer Data ---");
-    const explorerData: UpdateLeverage[] = await getUserExplorer(address, {
+    const explorerData: UpdateLeverage[] = await getUserExplorer(ctx, address, {
       filtered: true,
       timeout: 15000,
     });
@@ -148,7 +150,7 @@ async function loadUserData(address: string) {
 /**
  * Example function showing error handling
  */
-async function loadUserDataWithErrorHandling(address: string) {
+async function loadUserDataWithErrorHandling(ctx: EthContext, address: string) {
   const results = {
     userFills: [] as UserFill[],
     userFunding: [] as UserFunding[],
@@ -163,27 +165,27 @@ async function loadUserDataWithErrorHandling(address: string) {
   const loaders = [
     {
       name: "userFills",
-      loader: () => getUserFills(address),
+      loader: () => getUserFills(ctx, address),
     },
     {
       name: "userFunding",
-      loader: () => getUserFunding(address),
+      loader: () => getUserFunding(ctx, address),
     },
     {
       name: "historicalOrders",
-      loader: () => getHistoricalOrders(address),
+      loader: () => getHistoricalOrders(ctx, address),
     },
     {
       name: "twapHistory",
-      loader: () => getTwapHistory(address),
+      loader: () => getTwapHistory(ctx, address),
     },
     {
       name: "ledgerUpdates",
-      loader: () => getUserLedgerUpdates(address),
+      loader: () => getUserLedgerUpdates(ctx, address),
     },
     {
       name: "explorerData",
-      loader: () => getUserExplorer(address),
+      loader: () => getUserExplorer(ctx, address),
     },
   ];
 

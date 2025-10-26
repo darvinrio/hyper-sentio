@@ -3,6 +3,7 @@
  */
 import { HyperliquidApiClient, ApiRequestOptions } from "./api-client.js";
 import { UserFunding } from "../core_types/index.js";
+import { EthContext } from "@sentio/sdk/eth";
 
 /**
  * Raw API response interface for user funding
@@ -68,6 +69,7 @@ function parseUserFunding(funding: UserFundingApiResponse): UserFunding | null {
  * Fetch user funding and parse to TypeScript types
  */
 export async function getUserFunding(
+  ctx: EthContext,
   address: string,
   options: ApiRequestOptions = {},
 ): Promise<UserFunding[]> {
@@ -75,6 +77,11 @@ export async function getUserFunding(
 
   if (!rawFunding || rawFunding.length === 0) {
     console.warn(`No user funding found for address ${address}`);
+    ctx.eventLogger.emit("loader_warning", {
+      loader: "userFunding",
+      address: address,
+      message: "No user funding found",
+    });
     return [];
   }
 

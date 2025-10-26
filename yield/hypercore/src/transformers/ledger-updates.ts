@@ -11,7 +11,7 @@ const vaultType = "Hypercore";
 const address = config.address;
 
 export async function userLedgerStateUpdate(ctx: EthContext, tx: Tx) {
-  const time = tx.time*1000;
+  const time = tx.time * 1000;
   const type = tx.delta.type;
 
   const stateUpdates = [];

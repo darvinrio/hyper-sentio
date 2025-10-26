@@ -3,6 +3,7 @@
  */
 import { HyperliquidApiClient, ApiRequestOptions } from "./api-client.js";
 import { UserFill, OrderSide, OrderDirection } from "../core_types/index.js";
+import { EthContext } from "@sentio/sdk/eth";
 
 /**
  * Raw API response interface for user fills
@@ -91,6 +92,7 @@ function parseUserFill(fill: UserFillApiResponse): UserFill | null {
  * Fetch user fills and parse to TypeScript types
  */
 export async function getUserFills(
+  ctx: EthContext,
   address: string,
   options: ApiRequestOptions & { aggregateByTime?: boolean } = {},
 ): Promise<UserFill[]> {
@@ -98,6 +100,11 @@ export async function getUserFills(
 
   if (!rawFills || rawFills.length === 0) {
     console.warn(`No user fills found for address ${address}`);
+    ctx.eventLogger.emit("loader_warning", {
+      loader: "userFills",
+      address: address,
+      message: "No user fills found",
+    });
     return [];
   }
 

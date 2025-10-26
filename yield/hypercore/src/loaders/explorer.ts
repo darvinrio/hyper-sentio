@@ -3,6 +3,7 @@
  */
 import { ApiRequestOptions } from "./api-client.js";
 import { UpdateLeverage } from "../core_types/index.js";
+import { EthContext } from "@sentio/sdk/eth";
 
 /**
  * Raw API response interface for explorer user details
@@ -142,6 +143,7 @@ function parseUpdateLeverage(tx: any): UpdateLeverage | null {
  * Currently only supports UpdateLeverage transactions
  */
 export async function getUserExplorer(
+  ctx: EthContext,
   address: string,
   options: ApiRequestOptions & { filtered?: boolean } = {},
 ): Promise<UpdateLeverage[]> {
@@ -151,6 +153,11 @@ export async function getUserExplorer(
 
   if (txs.length === 0) {
     console.warn(`No transactions found for address ${address}`);
+    ctx.eventLogger.emit("loader_warning", {
+      loader: "explorer",
+      address: address,
+      message: "No transactions found",
+    });
     return [];
   }
 

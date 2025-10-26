@@ -3,6 +3,7 @@
  */
 import { HyperliquidApiClient, ApiRequestOptions } from "./api-client.js";
 import { TWAP, OrderSide, TwapStatus } from "../core_types/index.js";
+import { EthContext } from "@sentio/sdk/eth";
 
 /**
  * Raw API response interface for TWAP history
@@ -98,6 +99,7 @@ function parseTwap(twap: TWAPApiResponse): TWAP | null {
  * Fetch TWAP history and parse to TypeScript types
  */
 export async function getTwapHistory(
+  ctx: EthContext,
   address: string,
   options: ApiRequestOptions = {},
 ): Promise<TWAP[]> {
@@ -105,6 +107,11 @@ export async function getTwapHistory(
 
   if (!rawTwaps || rawTwaps.length === 0) {
     console.warn(`No TWAP history found for address ${address}`);
+    ctx.eventLogger.emit("loader_warning", {
+      loader: "twapHistory",
+      address: address,
+      message: "No TWAP history found",
+    });
     return [];
   }
 
