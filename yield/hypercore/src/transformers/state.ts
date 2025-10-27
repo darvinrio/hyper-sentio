@@ -36,6 +36,11 @@ export async function updateState(
       perpBalance: newPerpBalance,
       lastUpdatedAt: stateUpdate.time,
     });
+    ctx.eventLogger.emit("usdc_debug", {
+      update: JSON.stringify(stateUpdate),
+      currentState : JSON.stringify(currentState),
+      newState : JSON.stringify(newState),
+    })
     await ctx.store.upsert(newState);
   } else {
     const tokenStd = stateUpdate.token;
