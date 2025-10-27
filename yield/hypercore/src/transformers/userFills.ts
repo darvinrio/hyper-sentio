@@ -62,7 +62,7 @@ export async function userFillStateUpdate(ctx: EthContext, fill: UserFill) {
     {
       time: BigInt(time),
       token: "USDC",
-      isPerp: false,
+      isPerp: isPerp,
       delta: usdcNtl,
     },
   ];
