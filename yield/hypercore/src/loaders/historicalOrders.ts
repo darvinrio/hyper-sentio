@@ -2,11 +2,7 @@
  * Historical orders loader functions
  */
 import { HyperliquidApiClient, ApiRequestOptions } from "./apiClient.js";
-import {
-  HistoricalOrder,
-  OrderSide,
-  OrderStatus,
-} from "../coreTypes/index.js";
+import { HistoricalOrder, OrderSide, OrderStatus } from "../coreTypes/index.js";
 import { EthContext } from "@sentio/sdk/eth";
 
 /**
