@@ -1,9 +1,9 @@
 import { EthContext } from "@sentio/sdk/eth";
-import { OrderDirection, UserFill } from "../core_types/userFills.js";
-import { OrderSide } from "../core_types/common.js";
+import { OrderDirection, UserFill } from "../coreTypes/userFills.js";
+import { OrderSide } from "../coreTypes/common.js";
 import { COIN_ID_MAP } from "../constants/coinId.js";
 import { PerpPosition } from "../schema/schema.js";
-import { StateUpdate } from "../core_types/state.js";
+import { StateUpdate } from "../coreTypes/state.js";
 import { updateState } from "./state.js";
 
 const perpOrderDirections: OrderDirection[] = [

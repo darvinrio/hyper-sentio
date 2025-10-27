@@ -8,7 +8,7 @@ export interface SpotPosition {
   /** The balance of the spot position */
   balance: number;
   /** The USDC value of the spot position */
-  usdc_value: number;
+  usdcValue: number;
 }
 
 export interface VaultPosition {
@@ -17,7 +17,7 @@ export interface VaultPosition {
   /** The balance of the vault position */
   balance: number;
   /** The USDC value of the vault position */
-  usdc_value: number;
+  usdcValue: number;
 }
 
 export interface PerpPosition {
@@ -28,9 +28,9 @@ export interface PerpPosition {
   /** The leverage of the perp position */
   leverage: number;
   /** The entry price of the perp position */
-  entry_price: number;
+  entryPrice: number;
   /** The USDC value of the perp position */
-  usdc_value: number;
+  usdcValue: number;
 }
 
 export interface State {
@@ -39,15 +39,15 @@ export interface State {
   /** The timestamp of the state record */
   time: number;
   /** The spot USDC balance of the user */
-  spot_usdc: number;
+  spotUsdc: number;
   /** The perpetual USDC balance of the user */
-  perp_usdc: number;
+  perpUsdc: number;
   /** Spot positions indexed by token symbol */
-  spot_positions: Record<string, SpotPosition>;
+  spotPositions: Record<string, SpotPosition>;
   /** Perp positions indexed by token symbol */
-  perp_positions: Record<string, PerpPosition>;
+  perpPositions: Record<string, PerpPosition>;
   /** Vault positions indexed by vault identifier */
-  vault_positions: Record<string, VaultPosition>;
+  vaultPositions: Record<string, VaultPosition>;
 }
 
 export interface StateUpdate {
@@ -58,7 +58,7 @@ export interface StateUpdate {
   /** The vault identifier for the update */
   vault?: string;
   /** Whether the update is for a perp position */
-  is_perp?: boolean;
+  isPerp?: boolean;
   /** The change in size or balance */
   delta: number;
 }

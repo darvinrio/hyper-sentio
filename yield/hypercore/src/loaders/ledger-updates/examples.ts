@@ -17,7 +17,7 @@ import {
   SpotTransferTx,
   CStakingTransferTx,
   AccountActivationGasTx,
-} from "../../core_types/index.js";
+} from "../../coreTypes/index.js";
 import { EthContext } from "@sentio/sdk/eth";
 
 /**

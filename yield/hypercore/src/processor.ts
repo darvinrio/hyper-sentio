@@ -8,11 +8,11 @@ import { userLedgerStateUpdate } from "./transformers/ledgerUpdates.js";
 import { twapStateUpdate } from "./transformers/twap.js";
 import { userFillStateUpdate } from "./transformers/userFills.js";
 import { leverageUpdate } from "./transformers/explorer.js";
-import { UserFill } from "./core_types/userFills.js";
-import { TWAP } from "./core_types/twap.js";
-import { Tx } from "./core_types/userledgerUpdates.js";
-import { UpdateLeverage } from "./core_types/explorer.js";
-import { TimeInterval } from "./core_types/timeInterval.js";
+import { UserFill } from "./coreTypes/userFills.js";
+import { TWAP } from "./coreTypes/twap.js";
+import { Tx } from "./coreTypes/userledgerUpdates.js";
+import { UpdateLeverage } from "./coreTypes/explorer.js";
+import { TimeInterval } from "./coreTypes/timeInterval.js";
 import { getTimeIntervals } from "./loaders/timeInterval.js";
 
 const config = configs[deploymentID];

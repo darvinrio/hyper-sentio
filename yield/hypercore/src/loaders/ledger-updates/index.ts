@@ -2,7 +2,7 @@
  * Main user ledger updates loader
  */
 import { HyperliquidApiClient, ApiRequestOptions } from "../apiClient.js";
-import { Tx } from "../../core_types/index.js";
+import { Tx } from "../../coreTypes/index.js";
 import { UserLedgerUpdateApiResponse, DeltaParserRegistry } from "./base.js";
 
 // Import and register all parsers

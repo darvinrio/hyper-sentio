@@ -2,7 +2,7 @@
  * TWAP history loader functions
  */
 import { HyperliquidApiClient, ApiRequestOptions } from "./apiClient.js";
-import { TWAP, OrderSide, TwapStatus } from "../core_types/index.js";
+import { TWAP, OrderSide, TwapStatus } from "../coreTypes/index.js";
 import { EthContext } from "@sentio/sdk/eth";
 
 /**

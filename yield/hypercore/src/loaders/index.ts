@@ -38,4 +38,4 @@ export type {
   OrderStatus,
   OrderDirection,
   TwapStatus,
-} from "../core_types/index.js";
+} from "../coreTypes/index.js";

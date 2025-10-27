@@ -1,7 +1,7 @@
 /**
  * Parsers for vault-related transactions (vaultDeposit, vaultWithdraw)
  */
-import { VaultDepositTx, VaultWithdrawTx } from "../../core_types/index.js";
+import { VaultDepositTx, VaultWithdrawTx } from "../../coreTypes/index.js";
 import { DeltaParser } from "./base.js";
 
 /**

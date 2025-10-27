@@ -18,17 +18,17 @@ type Delegation = {
   user: string;
   validator: string;
   amount: number;
-  is_undelegate: boolean;
+  isUndelegate: boolean;
 }
 
 type CWithdrawal = {
   user: string;
   amount: number;
-  is_finalized: boolean;
+  isFinalized: boolean;
 }
 
 type ValidatorRewards = {
-  validator_to_reward: Array<[string, number]>;
+  validatorToReward: Array<[string, number]>;
 }
 
 type Funding {

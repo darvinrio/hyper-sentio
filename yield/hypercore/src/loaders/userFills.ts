@@ -2,7 +2,7 @@
  * User fills loader functions
  */
 import { HyperliquidApiClient, ApiRequestOptions } from "./apiClient.js";
-import { UserFill, OrderSide, OrderDirection } from "../core_types/index.js";
+import { UserFill, OrderSide, OrderDirection } from "../coreTypes/index.js";
 import { EthContext } from "@sentio/sdk/eth";
 
 /**

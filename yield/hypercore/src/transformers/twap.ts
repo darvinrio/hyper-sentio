@@ -1,9 +1,9 @@
 import { EthContext } from "@sentio/sdk/eth";
-import { TWAP, TwapStatus } from "../core_types/twap.js";
-import { OrderSide } from "../core_types/common.js";
+import { TWAP, TwapStatus } from "../coreTypes/twap.js";
+import { OrderSide } from "../coreTypes/common.js";
 import { PerpPosition, SpotPosition, UsdcPosition } from "../schema/schema.js";
 import { COIN_ID_MAP } from "../constants/coinId.js";
-import { StateUpdate } from "../core_types/state.js";
+import { StateUpdate } from "../coreTypes/state.js";
 import { updateState } from "./state.js";
 
 export async function twapStateUpdate(ctx: EthContext, twap: TWAP) {

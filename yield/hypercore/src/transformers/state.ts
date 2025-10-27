@@ -1,5 +1,5 @@
 import { EthContext } from "@sentio/sdk/eth";
-import { StateUpdate } from "../core_types/state.js";
+import { StateUpdate } from "../coreTypes/state.js";
 import {
   PerpPosition,
   SpotPosition,

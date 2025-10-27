@@ -1,7 +1,7 @@
 /**
  * Base types and interfaces for ledger updates
  */
-import { LedgerUpdate } from "../../core_types/index.js";
+import { LedgerUpdate } from "../../coreTypes/index.js";
 
 /**
  * Raw API response interface for user ledger updates

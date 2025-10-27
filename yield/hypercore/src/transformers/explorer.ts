@@ -1,5 +1,5 @@
 import { EthContext } from "@sentio/sdk/eth";
-import { UpdateLeverage } from "../core_types/explorer.js";
+import { UpdateLeverage } from "../coreTypes/explorer.js";
 import { PerpPosition } from "../schema/schema.js";
 import { COIN_ID_MAP } from "../constants/coinId.js";
 

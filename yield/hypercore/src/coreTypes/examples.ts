@@ -32,7 +32,7 @@ import {
 const ethPosition: SpotPosition = {
   token: "ETH",
   balance: 2.5,
-  usdc_value: 6250.0,
+  usdcValue: 6250.0,
 };
 
 // Example: Creating a perp position
@@ -40,30 +40,30 @@ const btcPerpPosition: PerpPosition = {
   token: "BTC",
   size: 0.1,
   leverage: 10,
-  entry_price: 65000,
-  usdc_value: 6500,
+  entryPrice: 65000,
+  usdcValue: 6500,
 };
 
 // Example: Creating a vault position
 const vaultPosition: VaultPosition = {
   vault: "0x1234567890123456789012345678901234567890",
   balance: 1000,
-  usdc_value: 1000,
+  usdcValue: 1000,
 };
 
 // Example: Creating a complete state
 const userState: State = {
   user: "0xabcdef1234567890abcdef1234567890abcdef12",
   time: Date.now(),
-  spot_usdc: 5000,
-  perp_usdc: 2000,
-  spot_positions: {
+  spotUsdc: 5000,
+  perpUsdc: 2000,
+  spotPositions: {
     ETH: ethPosition,
   },
-  perp_positions: {
+  perpPositions: {
     BTC: btcPerpPosition,
   },
-  vault_positions: {
+  vaultPositions: {
     "0x1234567890123456789012345678901234567890": vaultPosition,
   },
 };
@@ -73,7 +73,7 @@ const stateUpdate: StateUpdate = {
   time: BigInt(Date.now()),
   token: "ETH",
   vault: "0x0000000000000000000000000000000000000000",
-  is_perp: false,
+  isPerp: false,
   delta: 0.5,
 };
 
@@ -133,7 +133,7 @@ const funding: UserFunding = {
   name: "UserFunding",
   time: Date.now(),
   hash: "0x1234567890abcdef",
-  delta_type: "funding",
+  deltaType: "funding",
   coin: "BTC",
   usdc: -5.25,
   szi: 0.1,

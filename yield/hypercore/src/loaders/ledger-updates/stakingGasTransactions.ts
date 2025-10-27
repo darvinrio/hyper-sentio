@@ -4,7 +4,7 @@
 import {
   CStakingTransferTx,
   AccountActivationGasTx,
-} from "../../core_types/index.js";
+} from "../../coreTypes/index.js";
 import { DeltaParser } from "./base.js";
 
 /**

@@ -10,7 +10,7 @@ export interface UserFunding {
   /** Transaction hash */
   hash: string;
   /** Type of funding delta */
-  delta_type: string;
+  deltaType: string;
   /** Coin symbol */
   coin: string;
   /** Funding amount in USDC */

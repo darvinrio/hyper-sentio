@@ -1,7 +1,7 @@
 /**
  * Parsers for basic transaction types (deposit, withdraw)
  */
-import { DepositTx, WithdrawTx } from "../../core_types/index.js";
+import { DepositTx, WithdrawTx } from "../../coreTypes/index.js";
 import { DeltaParser } from "./base.js";
 
 /**

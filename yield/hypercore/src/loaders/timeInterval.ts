@@ -1,5 +1,5 @@
 import { EthContext } from "@sentio/sdk/eth";
-import { TimeInterval } from "../core_types/timeInterval.js";
+import { TimeInterval } from "../coreTypes/timeInterval.js";
 
 /**
  * Generates a list of TimeInterval events with specified spacing between start and end times

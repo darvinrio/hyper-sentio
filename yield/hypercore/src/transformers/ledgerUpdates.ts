@@ -1,10 +1,10 @@
 import { EthContext } from "@sentio/sdk/eth";
-import { Tx, TxHelper } from "../core_types/userledgerUpdates.js";
+import { Tx, TxHelper } from "../coreTypes/userledgerUpdates.js";
 import { configs } from "../config.js";
 import { deploymentID } from "../deployment.js";
 import { COIN_ID_MAP } from "../constants/coinId.js";
 import { updateState } from "./state.js";
-import { StateUpdate } from "../core_types/state.js";
+import { StateUpdate } from "../coreTypes/state.js";
 
 const config = configs[deploymentID];
 const vaultType = "Hypercore";
