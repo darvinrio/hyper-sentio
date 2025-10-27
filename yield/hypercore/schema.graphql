@@ -13,6 +13,7 @@ type VaultPosition @entity {
 type PerpPosition @entity {
   id: ID! # token
   size: Float!
+  rate: Float!
   leverage: Float!
   entryPrice: Float!
   lastUpdatedAt: BigInt!

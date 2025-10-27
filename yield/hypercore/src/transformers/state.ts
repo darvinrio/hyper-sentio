@@ -6,6 +6,7 @@ import {
   UsdcPosition,
   VaultPosition,
 } from "../schema/schema.js";
+import { DEFAULT_RATE } from "../constants/rate.js";
 
 export async function updateState(
   ctx: EthContext,
@@ -48,9 +49,11 @@ export async function updateState(
       const currentPerpState = await ctx.store.get(PerpPosition, tokenStd);
       const size = currentPerpState ? currentPerpState.size : 0;
       const leverage = currentPerpState ? currentPerpState.leverage : 10;
+      const rate = currentPerpState ? currentPerpState.rate : DEFAULT_RATE;
       const newPerpState = new PerpPosition({
         id: tokenStd,
         leverage: leverage,
+        rate: rate,
         size: size + stateUpdate.delta,
         lastUpdatedAt: stateUpdate.time,
         entryPrice: 0,

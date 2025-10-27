@@ -14,6 +14,8 @@ import { Tx } from "./coreTypes/userledgerUpdates.js";
 import { UpdateLeverage } from "./coreTypes/explorer.js";
 import { TimeInterval } from "./coreTypes/timeInterval.js";
 import { getTimeIntervals } from "./loaders/timeInterval.js";
+import { userFundingStateUpdate } from "./transformers/funding.js";
+import { UserFunding } from "./coreTypes/userFunding.js";
 
 const config = configs[deploymentID];
 const vaultType = "Hypercore";
@@ -66,6 +68,7 @@ async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
   // Combine all updates to find min and max times
   const allUpdates = [
     ...twapHistory,
+    ...userFunding,
     ...userFills,
     ...ledgerUpdates,
     ...explorerData,
@@ -93,6 +96,7 @@ async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
   const updates = [
     ...twapHistory,
     ...userFills,
+    ...userFunding,
     ...ledgerUpdates,
     ...explorerData,
     ...timeIntervals,
@@ -116,6 +120,9 @@ async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
     if (update.name === "updateLeverage") {
       await leverageUpdate(ctx, update);
     }
+    if (update.name === "UserFunding") {
+      await userFundingStateUpdate(ctx, update);
+    }
     if (update.name === "TimeInterval") {
       // TimeInterval events don't need state updates, just logging
     }
@@ -132,7 +139,7 @@ async function recurrringHandler(block: RichBlock, ctx: EthContext) {
 async function logPositions(
   ctx: EthContext,
   eventName: string,
-  update: UserFill | TWAP | Tx | UpdateLeverage | TimeInterval,
+  update: UserFill | TWAP | Tx | UpdateLeverage | TimeInterval | UserFunding,
 ) {
   const currentTime = update.time;
   const currentState = await ctx.store.get(UsdcPosition, "LATEST");
@@ -185,7 +192,7 @@ async function logPositions(
       balance: perpPos.size,
       balanceUsd: perpPos.size,
       lastUpdatedAt: perpPos.lastUpdatedAt,
-      lastApr: 0,
+      lastApr: perpPos.rate,
       lastRate: 1,
       aprBreakdown: JSON.stringify([]),
       aprTotal: JSON.stringify([]),
