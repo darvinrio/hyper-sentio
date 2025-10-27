@@ -34,6 +34,14 @@ export async function userLedgerStateUpdate(ctx: EthContext, tx: Tx) {
         isPerp: true,
         delta: -tx.delta.usdc,
       });
+      if (tx.delta.fee) {
+        stateUpdates.push({
+          time: BigInt(time),
+          token: "USDC",
+          isPerp: false,
+          delta: -tx.delta.fee,
+        });
+      }
       break;
 
     case "vaultDeposit":
@@ -64,6 +72,15 @@ export async function userLedgerStateUpdate(ctx: EthContext, tx: Tx) {
           isPerp: true,
           delta: -tx.delta.usdc,
         });
+        // only charge fee to sender
+        if (tx.delta.fee) {
+          stateUpdates.push({
+            time: BigInt(time),
+            token: "USDC",
+            isPerp: false,
+            delta: -tx.delta.fee,
+          });
+        }
       }
       if (tx.delta.destination.toLowerCase() === address.toLowerCase()) {
         stateUpdates.push({
@@ -121,6 +138,27 @@ export async function userLedgerStateUpdate(ctx: EthContext, tx: Tx) {
           isPerp: false,
           delta: -tx.delta.amount,
         });
+        // fee only charged to sender
+        if (tx.delta.feeToken) {
+          const feeToken = tx.delta.feeToken;
+          const feeTokenStd =
+            feeToken in COIN_ID_MAP ? COIN_ID_MAP[feeToken] : feeToken;
+          stateUpdates.push({
+            time: BigInt(time),
+            token: feeTokenStd,
+            isPerp: false,
+            delta: -tx.delta.fee,
+          });
+        }
+        if (tx.delta.nativeTokenFee) {
+          const nativeToken = "HYPE";
+          stateUpdates.push({
+            time: BigInt(time),
+            token: nativeToken,
+            isPerp: false,
+            delta: -tx.delta.nativeTokenFee,
+          });
+        }
       }
       // transfer in
       if (tx.delta.destination.toLowerCase() === address.toLowerCase()) {
@@ -129,18 +167,6 @@ export async function userLedgerStateUpdate(ctx: EthContext, tx: Tx) {
           token: tokenStd,
           isPerp: false,
           delta: tx.delta.amount,
-        });
-      }
-      // fee
-      if (tx.delta.feeToken) {
-        const feeToken = tx.delta.feeToken;
-        const feeTokenStd =
-          feeToken in COIN_ID_MAP ? COIN_ID_MAP[feeToken] : feeToken;
-        stateUpdates.push({
-          time: BigInt(time),
-          token: feeTokenStd,
-          isPerp: false,
-          delta: -tx.delta.fee,
         });
       }
       break;

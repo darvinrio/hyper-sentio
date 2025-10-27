@@ -26,6 +26,10 @@ export async function userFillStateUpdate(ctx: EthContext, fill: UserFill) {
   const tokenStd = token in COIN_ID_MAP ? COIN_ID_MAP[token] : token;
   const delta = sz;
 
+  const feeTokenStd =
+    fill.feeToken in COIN_ID_MAP ? COIN_ID_MAP[fill.feeToken] : fill.feeToken;
+  const fee = fill.fee;
+
   // if (time === 1756148709819) {
   //   ctx.eventLogger.emit("debug_fill", {
   //     fill: fill,
@@ -71,6 +75,12 @@ export async function userFillStateUpdate(ctx: EthContext, fill: UserFill) {
       token: "USDC",
       isPerp: isPerp,
       delta: pnl,
+    },
+    {
+      time: BigInt(time),
+      token: feeTokenStd,
+      isPerp: isPerp,
+      delta: -fee,
     },
   ];
 

@@ -16,4 +16,6 @@ export const COIN_ID_MAP: Record<string, string> = {
   "@210": "XPL",
   "203": "XPL",
   UXPL: "XPL",
+
+  "@182": "XAUT0",
 };
