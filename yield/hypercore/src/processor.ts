@@ -12,6 +12,8 @@ import { UserFill } from "./core_types/user-fills.js";
 import { TWAP } from "./core_types/twap.js";
 import { Tx } from "./core_types/user-ledger-updates.js";
 import { UpdateLeverage } from "./core_types/explorer.js";
+import { TimeInterval } from "./core_types/time-interval.js";
+import { getTimeIntervals } from "./loaders/time-interval.js";
 
 const config = configs[deploymentID];
 const vaultType = "Hypercore";
@@ -61,11 +63,39 @@ async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
   //   errors: JSON.stringify(errors.slice(0, 2)),
   // });
 
+  // Combine all updates to find min and max times
+  const allUpdates = [
+    ...twapHistory,
+    ...userFills,
+    ...ledgerUpdates,
+    ...explorerData,
+  ];
+
+  // Find min and max times
+  const minTime = Math.min(...allUpdates.map((u) => u.time));
+  const maxTime = Math.max(...allUpdates.map((u) => u.time));
+
+  ctx.eventLogger.emit("time_range", {
+    minTime: minTime,
+    maxTime: maxTime,
+    minTimeDate: new Date(minTime).toISOString(),
+    maxTimeDate: new Date(maxTime).toISOString(),
+  });
+
+  // Generate time intervals (4 hours)
+  const timeIntervals = getTimeIntervals(ctx, minTime, maxTime, 4);
+
+  ctx.eventLogger.emit("time_intervals_summary", {
+    count: timeIntervals.length,
+    intervalHours: 4,
+  });
+
   const updates = [
     ...twapHistory,
     ...userFills,
     ...ledgerUpdates,
     ...explorerData,
+    ...timeIntervals,
   ].sort((a, b) => a.time - b.time);
 
   for (const update of updates) {
@@ -86,6 +116,9 @@ async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
     if (update.name === "updateLeverage") {
       await leverageUpdate(ctx, update);
     }
+    if (update.name === "TimeInterval") {
+      // TimeInterval events don't need state updates, just logging
+    }
     await logPositions(ctx, update.name, update);
   }
 }
@@ -99,7 +132,7 @@ async function recurrringHandler(block: RichBlock, ctx: EthContext) {
 async function logPositions(
   ctx: EthContext,
   eventName: string,
-  update: UserFill | TWAP | Tx | UpdateLeverage,
+  update: UserFill | TWAP | Tx | UpdateLeverage | TimeInterval,
 ) {
   const currentTime = update.time;
   const currentState = await ctx.store.get(UsdcPosition, "LATEST");
