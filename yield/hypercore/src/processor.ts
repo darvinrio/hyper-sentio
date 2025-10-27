@@ -16,6 +16,7 @@ import { TimeInterval } from "./coreTypes/timeInterval.js";
 import { getTimeIntervals } from "./loaders/timeInterval.js";
 import { userFundingStateUpdate } from "./transformers/funding.js";
 import { UserFunding } from "./coreTypes/userFunding.js";
+import { getPriceBySymbol } from "@sentio/sdk/utils";
 
 const config = configs[deploymentID];
 const vaultType = "Hypercore";
@@ -182,6 +183,9 @@ async function logPositions(
     update: JSON.stringify(update),
   });
   for (const perpPos of currentPerpState) {
+    const now = new Date(currentTime);
+    const usdRate = await getPriceBySymbol(perpPos.id as string, now);
+    const balanceUsd = perpPos.size * (usdRate ?? 0);
     ctx.eventLogger.emit("yieldBalance", {
       protocol_id: "hypercore",
       vaultType: vaultType,
@@ -190,7 +194,7 @@ async function logPositions(
       eventName: eventName,
       account: address,
       balance: perpPos.size,
-      balanceUsd: perpPos.size,
+      balanceUsd: balanceUsd,
       lastUpdatedAt: perpPos.lastUpdatedAt,
       lastApr: perpPos.rate,
       lastRate: 1,
@@ -202,6 +206,9 @@ async function logPositions(
     });
   }
   for (const spotPos of currentSpotState) {
+    const now = new Date(currentTime);
+    const usdRate = await getPriceBySymbol(spotPos.id as string, now);
+    const balanceUsd = spotPos.balance * (usdRate ?? 0);
     ctx.eventLogger.emit("yieldBalance", {
       protocol_id: "hypercore",
       vaultType: vaultType,
@@ -210,7 +217,7 @@ async function logPositions(
       eventName: eventName,
       account: address,
       balance: spotPos.balance,
-      balanceUsd: spotPos.balance,
+      balanceUsd: balanceUsd,
       lastUpdatedAt: spotPos.lastUpdatedAt,
       lastApr: 0,
       lastRate: 1,
