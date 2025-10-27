@@ -84,7 +84,8 @@ function parseTwap(twap: TWAPApiResponse): TWAP | null {
 
     return {
       name: "TWAP",
-      time: Number(twap.time) * 1000,
+      // time: Number(twap.time) * 1000,
+      time: Number(twap.state.timestamp),
       coin: twap.state.coin,
       user: twap.state.user,
       side: side as OrderSide,
