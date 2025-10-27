@@ -9,16 +9,16 @@ export {
   getUserLedgerUpdatesJson,
   getSupportedLedgerUpdateTypes,
   filterLedgerUpdatesByType,
-} from "./ledger-updates/index.js";
+} from "./ledgerUpdates/index.js";
 
 // Re-export types for convenience
 export type {
   UserLedgerUpdateApiResponse,
   DeltaParser,
-} from "./ledger-updates/base.js";
+} from "./ledgerUpdates/base.js";
 
 // Re-export examples
 export {
   demonstrateLedgerUpdates,
   analyzeLedgerUpdatePatterns,
-} from "./ledger-updates/examples.js";
+} from "./ledgerUpdates/examples.js";

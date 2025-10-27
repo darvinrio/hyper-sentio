@@ -52,7 +52,7 @@ function parseUserFunding(funding: UserFundingApiResponse): UserFunding | null {
       name: "UserFunding",
       time: Number(funding.time),
       hash: funding.hash,
-      delta_type: delta.type,
+      deltaType: delta.type,
       coin: delta.coin,
       usdc: Number(delta.usdc),
       szi: Number(delta.szi),

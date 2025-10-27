@@ -39,13 +39,13 @@ export async function twapStateUpdate(ctx: EthContext, twap: TWAP) {
     {
       time: BigInt(time),
       token: tokenStd,
-      is_perp: isPerp,
+      isPerp: isPerp,
       delta: delta,
     },
     {
       time: BigInt(time),
       token: "USDC",
-      is_perp: false,
+      isPerp: false,
       delta: usdcNtl,
     },
   ];

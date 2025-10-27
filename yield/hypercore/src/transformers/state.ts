@@ -15,7 +15,7 @@ export async function updateState(
   ctx.eventLogger.emit("state_update", {
     time: String(stateUpdate.time),
     token: String(stateUpdate.token),
-    is_perp: String(stateUpdate.is_perp),
+    isPerp: String(stateUpdate.isPerp),
     delta: String(stateUpdate.delta),
     vault: String(stateUpdate.vault),
   });
@@ -23,7 +23,7 @@ export async function updateState(
     const currentState = await ctx.store.get(UsdcPosition, "LATEST");
     let newSpotBalance = currentState ? currentState.spotBalance : 0;
     let newPerpBalance = currentState ? currentState.perpBalance : 0;
-    if (stateUpdate.is_perp) {
+    if (stateUpdate.isPerp) {
       newPerpBalance += stateUpdate.delta;
     } else if (stateUpdate.vault) {
       newPerpBalance += -stateUpdate.delta;
@@ -44,7 +44,7 @@ export async function updateState(
     await ctx.store.upsert(newState);
   } else {
     const tokenStd = stateUpdate.token;
-    if (stateUpdate.is_perp) {
+    if (stateUpdate.isPerp) {
       const currentPerpState = await ctx.store.get(PerpPosition, tokenStd);
       const size = currentPerpState ? currentPerpState.size : 0;
       const leverage = currentPerpState ? currentPerpState.leverage : 10;
