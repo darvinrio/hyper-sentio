@@ -1,7 +1,7 @@
 /**
  * Explorer (user details) loader functions
  */
-import { ApiRequestOptions } from "./api-client.js";
+import { ApiRequestOptions } from "./apiClient.js";
 import { UpdateLeverage } from "../core_types/index.js";
 import { EthContext } from "@sentio/sdk/eth";
 

@@ -1,7 +1,7 @@
 /**
  * User funding loader functions
  */
-import { HyperliquidApiClient, ApiRequestOptions } from "./api-client.js";
+import { HyperliquidApiClient, ApiRequestOptions } from "./apiClient.js";
 import { UserFunding } from "../core_types/index.js";
 import { EthContext } from "@sentio/sdk/eth";
 

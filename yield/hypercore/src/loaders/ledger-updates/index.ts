@@ -1,25 +1,25 @@
 /**
  * Main user ledger updates loader
  */
-import { HyperliquidApiClient, ApiRequestOptions } from "../api-client.js";
+import { HyperliquidApiClient, ApiRequestOptions } from "../apiClient.js";
 import { Tx } from "../../core_types/index.js";
 import { UserLedgerUpdateApiResponse, DeltaParserRegistry } from "./base.js";
 
 // Import and register all parsers
-import { DepositTxParser, WithdrawTxParser } from "./basic-transactions.js";
+import { DepositTxParser, WithdrawTxParser } from "./basictTransactions.js";
 import {
   VaultDepositTxParser,
   VaultWithdrawTxParser,
-} from "./vault-transactions.js";
+} from "./vaultTransactions.js";
 import {
   InternalTransferTxParser,
   AccountClassTransferTxParser,
   SpotTransferTxParser,
-} from "./transfer-transactions.js";
+} from "./transferTransactions.js";
 import {
   CStakingTransferTxParser,
   AccountActivationGasTxParser,
-} from "./staking-gas-transactions.js";
+} from "./stakingGasTransactions.js";
 import { EthContext } from "@sentio/sdk/eth";
 
 // Register all parsers

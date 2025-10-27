@@ -12,16 +12,16 @@ export * from "./common.js";
 export * from "./state.js";
 
 // Historical orders
-export * from "./historical-orders.js";
+export * from "./historicalOrders.js";
 
 // User fills
-export * from "./user-fills.js";
+export * from "./userFills.js";
 
 // User funding
-export * from "./user-funding.js";
+export * from "./userFunding.js";
 
 // User ledger updates
-export * from "./user-ledger-updates.js";
+export * from "./userledgerUpdates.js";
 
 // TWAP
 export * from "./twap.js";

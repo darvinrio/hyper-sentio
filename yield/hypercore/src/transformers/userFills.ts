@@ -1,5 +1,5 @@
 import { EthContext } from "@sentio/sdk/eth";
-import { OrderDirection, UserFill } from "../core_types/user-fills.js";
+import { OrderDirection, UserFill } from "../core_types/userFills.js";
 import { OrderSide } from "../core_types/common.js";
 import { COIN_ID_MAP } from "../constants/coinId.js";
 import { PerpPosition } from "../schema/schema.js";

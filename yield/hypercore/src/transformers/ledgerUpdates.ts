@@ -1,9 +1,10 @@
 import { EthContext } from "@sentio/sdk/eth";
-import { Tx, TxHelper } from "../core_types/user-ledger-updates.js";
+import { Tx, TxHelper } from "../core_types/userledgerUpdates.js";
 import { configs } from "../config.js";
 import { deploymentID } from "../deployment.js";
 import { COIN_ID_MAP } from "../constants/coinId.js";
 import { updateState } from "./state.js";
+import { StateUpdate } from "../core_types/state.js";
 
 const config = configs[deploymentID];
 const vaultType = "Hypercore";
@@ -14,7 +15,7 @@ export async function userLedgerStateUpdate(ctx: EthContext, tx: Tx) {
   const time = tx.time;
   const type = tx.delta.type;
 
-  const stateUpdates = [];
+  const stateUpdates: StateUpdate[] = [];
 
   switch (type) {
     case "deposit":

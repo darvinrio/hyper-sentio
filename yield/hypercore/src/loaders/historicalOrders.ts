@@ -1,7 +1,7 @@
 /**
  * Historical orders loader functions
  */
-import { HyperliquidApiClient, ApiRequestOptions } from "./api-client.js";
+import { HyperliquidApiClient, ApiRequestOptions } from "./apiClient.js";
 import {
   HistoricalOrder,
   OrderSide,
