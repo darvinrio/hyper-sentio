@@ -21,6 +21,7 @@ export async function userFillStateUpdate(ctx: EthContext, fill: UserFill) {
   const startPosition = fill.startPosition;
   const sz = side === OrderSide.BUY ? fill.sz : -fill.sz;
   const isPerp = perpOrderDirections.includes(fill.dir);
+  const pnl = fill.closedPnl;
 
   const tokenStd = token in COIN_ID_MAP ? COIN_ID_MAP[token] : token;
   const delta = sz;
@@ -64,6 +65,12 @@ export async function userFillStateUpdate(ctx: EthContext, fill: UserFill) {
       token: "USDC",
       isPerp: isPerp,
       delta: usdcNtl,
+    },
+    {
+      time: BigInt(time),
+      token: "USDC",
+      isPerp: isPerp,
+      delta: pnl,
     },
   ];
 
