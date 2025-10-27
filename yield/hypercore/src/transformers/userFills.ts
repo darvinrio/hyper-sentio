@@ -72,17 +72,20 @@ export async function userFillStateUpdate(ctx: EthContext, fill: UserFill) {
     },
     {
       time: BigInt(time),
-      token: "USDC",
-      isPerp: isPerp,
-      delta: pnl,
-    },
-    {
-      time: BigInt(time),
       token: feeTokenStd,
       isPerp: isPerp,
       delta: -fee,
     },
   ];
+
+  if (isPerp) {
+    stateUpdates.push({
+      time: BigInt(time),
+      token: "USDC",
+      isPerp: isPerp,
+      delta: pnl,
+    });
+  }
 
   for (const stateUpdate of stateUpdates) {
     await updateState(ctx, stateUpdate, fill.name);
