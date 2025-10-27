@@ -68,6 +68,6 @@ export async function userFillStateUpdate(ctx: EthContext, fill: UserFill) {
   ];
 
   for (const stateUpdate of stateUpdates) {
-    await updateState(ctx, stateUpdate);
+    await updateState(ctx, stateUpdate, fill.name);
   }
 }

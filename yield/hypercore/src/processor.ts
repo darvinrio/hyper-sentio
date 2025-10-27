@@ -86,7 +86,7 @@ async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
     if (update.name === "updateLeverage") {
       await leverageUpdate(ctx, update);
     }
-    logPositions(ctx, update.name, update);
+    await logPositions(ctx, update.name, update);
   }
 }
 

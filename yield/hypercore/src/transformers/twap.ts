@@ -15,7 +15,7 @@ export async function twapStateUpdate(ctx: EthContext, twap: TWAP) {
   const side = twap.side;
   const token = twap.coin;
   const isPerp = token.startsWith("@") ? false : true;
-  const delta = side === OrderSide.BUY ? twap.executedNtl : -twap.executedNtl;
+  const delta = side === OrderSide.BUY ? twap.executedSz : -twap.executedSz;
 
   const tokenStd = token in COIN_ID_MAP ? COIN_ID_MAP[token] : token;
 
@@ -51,6 +51,6 @@ export async function twapStateUpdate(ctx: EthContext, twap: TWAP) {
   ];
 
   for (const stateUpdate of stateUpdates) {
-    await updateState(ctx, stateUpdate);
+    await updateState(ctx, stateUpdate, twap.name);
   }
 }

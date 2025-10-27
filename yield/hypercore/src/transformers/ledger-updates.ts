@@ -1,5 +1,5 @@
 import { EthContext } from "@sentio/sdk/eth";
-import { Tx } from "../core_types/user-ledger-updates.js";
+import { Tx, TxHelper } from "../core_types/user-ledger-updates.js";
 import { configs } from "../config.js";
 import { deploymentID } from "../deployment.js";
 import { COIN_ID_MAP } from "../constants/coinId.js";
@@ -185,6 +185,6 @@ export async function userLedgerStateUpdate(ctx: EthContext, tx: Tx) {
   }
 
   for (const update of stateUpdates) {
-    await updateState(ctx, update);
+    await updateState(ctx, update, new TxHelper(tx).name);
   }
 }

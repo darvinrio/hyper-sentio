@@ -7,7 +7,18 @@ import {
   VaultPosition,
 } from "../schema/schema.js";
 
-export async function updateState(ctx: EthContext, stateUpdate: StateUpdate) {
+export async function updateState(
+  ctx: EthContext,
+  stateUpdate: StateUpdate,
+  eventName: string,
+) {
+  ctx.eventLogger.emit("state_update", {
+    time: String(stateUpdate.time),
+    token: String(stateUpdate.token),
+    is_perp: String(stateUpdate.is_perp),
+    delta: String(stateUpdate.delta),
+    vault: String(stateUpdate.vault),
+  });
   if (stateUpdate.token === "USDC") {
     const currentState = await ctx.store.get(UsdcPosition, "LATEST");
     let newSpotBalance = currentState ? currentState.spotBalance : 0;
