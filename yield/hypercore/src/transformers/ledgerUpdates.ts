@@ -5,6 +5,7 @@ import { deploymentID } from "../deployment.js";
 import { COIN_ID_MAP } from "../constants/coinId.js";
 import { updateState } from "./state.js";
 import { StateUpdate } from "../coreTypes/state.js";
+import { userStakeStateUpdate } from "./staking.js";
 
 const config = configs[deploymentID];
 const vaultType = "Hypercore";
@@ -193,6 +194,7 @@ export async function userLedgerStateUpdate(ctx: EthContext, tx: Tx) {
           delta: tx.delta.amount,
         });
       }
+      await userStakeStateUpdate(ctx, tx);
       break;
 
     case "accountActivationGas":

@@ -25,3 +25,14 @@ type UsdcPosition @entity {
   spotBalance: Float!
   lastUpdatedAt: BigInt!
 }
+
+type StakePosition @entity {
+  id: ID! # latest
+  stakedAmount: Float!
+  lastUpdatedAt: BigInt!
+}
+
+type lastUpdate @entity {
+  id: ID! # latest
+  timestamp: BigInt!
+}

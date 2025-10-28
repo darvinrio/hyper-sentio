@@ -2,7 +2,12 @@ import { EthChainId, EthContext, RichBlock } from "@sentio/sdk/eth";
 import { ATokenProcessor, InitializedEvent } from "./types/eth/atoken.js";
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
-import { PerpPosition, SpotPosition, UsdcPosition } from "./schema/schema.js";
+import {
+  PerpPosition,
+  SpotPosition,
+  StakePosition,
+  UsdcPosition,
+} from "./schema/schema.js";
 import { loadUserDataWithErrorHandling } from "./loaders/examples.js";
 import { userLedgerStateUpdate } from "./transformers/ledgerUpdates.js";
 import { twapStateUpdate } from "./transformers/twap.js";
@@ -143,6 +148,30 @@ async function logPositions(
   const currentState = await ctx.store.get(UsdcPosition, "LATEST");
   const currentPerpState = await ctx.store.list(PerpPosition);
   const currentSpotState = await ctx.store.list(SpotPosition);
+  const currentStakeState = await ctx.store.get(StakePosition, "LATEST");
+  if (currentStakeState) {
+    const now = new Date(currentTime);
+    const usdRate = await getPrice(ctx, "HYPE", now);
+    const balanceUsd = currentStakeState.stakedAmount * (usdRate ?? 0);
+    ctx.eventLogger.emit("yieldBalance", {
+      protocol_id: "hypercore",
+      vaultType: vaultType,
+      vaultName: "STAKE-HYPE",
+      vaultAddress: "",
+      eventName: eventName,
+      account: address,
+      balance: currentStakeState.stakedAmount,
+      balanceUsd: balanceUsd,
+      lastUpdatedAt: currentState?.lastUpdatedAt || 0,
+      lastApr: 0,
+      lastRate: 1,
+      aprBreakdown: JSON.stringify([]),
+      aprTotal: JSON.stringify([]),
+      // debug
+      currentTime: currentTime,
+      update: JSON.stringify(update),
+    });
+  }
   ctx.eventLogger.emit("yieldBalance", {
     protocol_id: "hypercore",
     vaultType: vaultType,
