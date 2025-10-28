@@ -17,6 +17,7 @@ import { getTimeIntervals } from "./loaders/timeInterval.js";
 import { userFundingStateUpdate } from "./transformers/funding.js";
 import { UserFunding } from "./coreTypes/userFunding.js";
 import { getPriceBySymbol } from "@sentio/sdk/utils";
+import { getPrice } from "./price.js";
 
 const config = configs[deploymentID];
 const vaultType = "Hypercore";
@@ -131,11 +132,7 @@ async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
   }
 }
 
-async function recurrringHandler(block: RichBlock, ctx: EthContext) {
-  ctx.eventLogger.emit("update_log", {
-    message: "it works",
-  });
-}
+async function recurrringHandler(block: RichBlock, ctx: EthContext) {}
 
 async function logPositions(
   ctx: EthContext,
@@ -184,7 +181,7 @@ async function logPositions(
   });
   for (const perpPos of currentPerpState) {
     const now = new Date(currentTime);
-    const usdRate = await getPriceBySymbol(perpPos.id as string, now);
+    const usdRate = await getPrice(ctx, perpPos.id as string, now);
     const balanceUsd = perpPos.size * (usdRate ?? 0);
     ctx.eventLogger.emit("yieldBalance", {
       protocol_id: "hypercore",
@@ -207,7 +204,7 @@ async function logPositions(
   }
   for (const spotPos of currentSpotState) {
     const now = new Date(currentTime);
-    const usdRate = await getPriceBySymbol(spotPos.id as string, now);
+    const usdRate = await getPrice(ctx, spotPos.id as string, now);
     const balanceUsd = spotPos.balance * (usdRate ?? 0);
     ctx.eventLogger.emit("yieldBalance", {
       protocol_id: "hypercore",
