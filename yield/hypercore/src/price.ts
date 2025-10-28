@@ -1,6 +1,8 @@
-import { EthChainId, EthContext } from "@sentio/sdk/eth";
+import { EthContext } from "@sentio/sdk/eth";
 import { GECKP_ID_MAP } from "./constants/coingeckoMap.js";
-import { getPriceBySymbol, getPriceByType } from "@sentio/sdk/utils";
+import { getPriceBySymbol, getPriceClient } from "@sentio/sdk/utils";
+
+const PriceClient = getPriceClient();
 
 export async function getPrice(
   ctx: EthContext,
@@ -17,12 +19,9 @@ export async function getPrice(
     });
     return 0;
   }
-  if (config.address?.chain) {
-    const price = await getPriceByType(
-      config.address.chain as EthChainId,
-      config.address.address,
-      date,
-    );
+  if (config.coingeckoId) {
+    await addCoin(config.coingeckoId);
+    const price = await getPriceBySymbol(config.symbol, date);
     if (price) {
       return price;
     }
@@ -45,3 +44,22 @@ export async function getPrice(
   }
   return 0;
 }
+
+async function addCoin(geckoId: string) {
+  try {
+    const response = await PriceClient.addCoinByGecko({
+      body: {
+        coingeckoId: geckoId,
+      },
+    });
+
+    console.log("Coin added successfully:", response);
+    return response;
+  } catch (error) {
+    console.error("Failed to add coin:", error);
+    throw error;
+  }
+}
+
+// Usage
+await addCoin("ethereum");
