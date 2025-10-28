@@ -16,6 +16,8 @@ import {
   TWAP,
   Tx,
   UpdateLeverage,
+  getDelegatorRewards,
+  DelegatorRewards,
 } from "./index.js";
 
 /**
@@ -158,6 +160,7 @@ async function loadUserDataWithErrorHandling(ctx: EthContext, address: string) {
     twapHistory: [] as TWAP[],
     ledgerUpdates: [] as Tx[],
     explorerData: [] as UpdateLeverage[],
+    delegatorRewards: [] as DelegatorRewards[],
     errors: [] as string[],
   };
 
@@ -186,6 +189,10 @@ async function loadUserDataWithErrorHandling(ctx: EthContext, address: string) {
     {
       name: "explorerData",
       loader: () => getUserExplorer(ctx, address),
+    },
+    {
+      name: "delegatorRewards",
+      loader: () => getDelegatorRewards(ctx, address),
     },
   ];
 

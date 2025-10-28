@@ -14,6 +14,9 @@ export * from "./userFills.js";
 // User funding loaders
 export * from "./userFunding.js";
 
+// Delegator rewards loaders
+export * from "./delegatorRewards.js";
+
 // Historical orders loaders
 export * from "./historicalOrders.js";
 
@@ -30,6 +33,7 @@ export * from "./explorer.js";
 export type {
   UserFill,
   UserFunding,
+  DelegatorRewards,
   HistoricalOrder,
   TWAP,
   Tx,

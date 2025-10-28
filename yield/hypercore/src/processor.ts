@@ -21,8 +21,9 @@ import { TimeInterval } from "./coreTypes/timeInterval.js";
 import { getTimeIntervals } from "./loaders/timeInterval.js";
 import { userFundingStateUpdate } from "./transformers/funding.js";
 import { UserFunding } from "./coreTypes/userFunding.js";
-import { getPriceBySymbol } from "@sentio/sdk/utils";
 import { getPrice } from "./price.js";
+import { userStakeRewardStateUpdate } from "./transformers/delegatorRewards.js";
+import { DelegatorRewards } from "./coreTypes/delegatorRewards.js";
 
 const config = configs[deploymentID];
 const vaultType = "Hypercore";
@@ -50,6 +51,7 @@ async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
     twapHistory,
     ledgerUpdates,
     explorerData,
+    delegatorRewards,
     errors,
   } = await loadUserDataWithErrorHandling(ctx, address);
 
@@ -78,6 +80,7 @@ async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
     ...userFunding,
     ...userFills,
     ...ledgerUpdates,
+    ...delegatorRewards,
     ...explorerData,
   ];
 
@@ -106,6 +109,7 @@ async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
     ...userFunding,
     ...ledgerUpdates,
     ...explorerData,
+    ...delegatorRewards,
     ...timeIntervals,
   ].sort((a, b) => a.time - b.time);
 
@@ -130,6 +134,9 @@ async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
     if (update.name === "UserFunding") {
       await userFundingStateUpdate(ctx, update);
     }
+    if (update.name === "DelegatorRewards") {
+      await userStakeRewardStateUpdate(ctx, update);
+    }
     if (update.name === "TimeInterval") {
       // TimeInterval events don't need state updates, just logging
     }
@@ -142,7 +149,14 @@ async function recurrringHandler(block: RichBlock, ctx: EthContext) {}
 async function logPositions(
   ctx: EthContext,
   eventName: string,
-  update: UserFill | TWAP | Tx | UpdateLeverage | TimeInterval | UserFunding,
+  update:
+    | UserFill
+    | TWAP
+    | Tx
+    | UpdateLeverage
+    | TimeInterval
+    | UserFunding
+    | DelegatorRewards,
 ) {
   const currentTime = update.time;
   const currentState = await ctx.store.get(UsdcPosition, "LATEST");
@@ -162,8 +176,8 @@ async function logPositions(
       account: address,
       balance: currentStakeState.stakedAmount,
       balanceUsd: balanceUsd,
-      lastUpdatedAt: currentState?.lastUpdatedAt || 0,
-      lastApr: 0,
+      lastUpdatedAt: currentStakeState.lastUpdatedAt,
+      lastApr: currentStakeState.rate,
       lastRate: 1,
       aprBreakdown: JSON.stringify([]),
       aprTotal: JSON.stringify([]),

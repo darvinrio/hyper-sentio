@@ -20,6 +20,9 @@ export * from "./userFills.js";
 // User funding
 export * from "./userFunding.js";
 
+// Delegator rewards
+export * from "./delegatorRewards.js";
+
 // User ledger updates
 export * from "./userledgerUpdates.js";
 
