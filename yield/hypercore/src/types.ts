@@ -1,3 +1,11 @@
+import { DelegatorRewards } from "./coreTypes/delegatorRewards.js";
+import { UpdateLeverage } from "./coreTypes/explorer.js";
+import { TimeInterval } from "./coreTypes/timeInterval.js";
+import { TWAP } from "./coreTypes/twap.js";
+import { UserFill } from "./coreTypes/userFills.js";
+import { UserFunding } from "./coreTypes/userFunding.js";
+import { Tx } from "./coreTypes/userledgerUpdates.js";
+
 export type Id =
   | "dnhype_spot_999c"
   | "dnhype_short_999c"
@@ -10,3 +18,12 @@ export type Id =
 export interface HyperCoreConfig {
   address: string;
 }
+
+export type Updates =
+  | UserFill
+  | UserFunding
+  | TWAP
+  | Tx
+  | UpdateLeverage
+  | DelegatorRewards
+  | TimeInterval;

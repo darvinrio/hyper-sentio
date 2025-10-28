@@ -3,6 +3,7 @@ import { ATokenProcessor, InitializedEvent } from "./types/eth/atoken.js";
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import {
+  lastUpdate,
   PerpPosition,
   SpotPosition,
   StakePosition,
@@ -24,6 +25,7 @@ import { UserFunding } from "./coreTypes/userFunding.js";
 import { getPrice } from "./price.js";
 import { userStakeRewardStateUpdate } from "./transformers/delegatorRewards.js";
 import { DelegatorRewards } from "./coreTypes/delegatorRewards.js";
+import { Updates } from "./types.js";
 
 const config = configs[deploymentID];
 const vaultType = "Hypercore";
@@ -32,8 +34,9 @@ const address = config.address;
 ATokenProcessor.bind({
   address: "0x5F137306A1692207624FB0f012ac19fD42698756", // hyUSDH
   network: EthChainId.HYPER_EVM,
-}).onEventInitialized(oneTimeHandler);
-// .onTimeInterval(recurrringHandler, 4 * 60, 999999);
+})
+  .onEventInitialized(oneTimeHandler)
+  .onTimeInterval(recurrringHandler, 1 * 60, 999999);
 
 async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
   const initUsdcPosition = new UsdcPosition({
@@ -55,6 +58,13 @@ async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
     errors,
   } = await loadUserDataWithErrorHandling(ctx, address);
 
+  const currentTime = Date.now();
+  const lastUpdateObj = new lastUpdate({
+    id: "LATEST",
+    timestamp: BigInt(currentTime),
+  });
+  await ctx.store.upsert(lastUpdateObj);
+
   ctx.eventLogger.emit("data_load_summary", {
     userFills: userFills.length,
     userFunding: userFunding.length,
@@ -64,15 +74,6 @@ async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
     explorerData: explorerData.length,
     errors: errors.length,
   });
-  // ctx.eventLogger.emit("data_load_sample", {
-  //   userFills: JSON.stringify(userFills.slice(0, 2)),
-  //   userFunding: JSON.stringify(userFunding.slice(0, 2)),
-  //   // historicalOrders: JSON.stringify(historicalOrders.slice(0, 2)),
-  //   twapHistory: JSON.stringify(twapHistory.slice(0, 2)),
-  //   ledgerUpdates: JSON.stringify(ledgerUpdates.slice(0, 2)),
-  //   explorerData: JSON.stringify(explorerData.slice(0, 2)),
-  //   errors: JSON.stringify(errors.slice(0, 2)),
-  // });
 
   // Combine all updates to find min and max times
   const allUpdates = [
@@ -103,6 +104,12 @@ async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
     intervalHours: 4,
   });
 
+  const finalTimeInterval: TimeInterval = {
+    name: "TimeInterval",
+    time: currentTime,
+  };
+  timeIntervals.push(finalTimeInterval);
+
   const updates = [
     ...twapHistory,
     ...userFills,
@@ -111,9 +118,15 @@ async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
     ...explorerData,
     ...delegatorRewards,
     ...timeIntervals,
-  ].sort((a, b) => a.time - b.time);
+  ];
 
-  for (const update of updates) {
+  await handleUpdates(ctx, updates);
+}
+
+async function handleUpdates(ctx: EthContext, updates: Updates[]) {
+  const sortedUpdates = updates.sort((a, b) => a.time - b.time);
+
+  for (const update of sortedUpdates) {
     ctx.eventLogger.emit("update_log", {
       name: update.name,
       time: update.time.toString(),
@@ -144,19 +157,66 @@ async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
   }
 }
 
-async function recurrringHandler(block: RichBlock, ctx: EthContext) {}
+async function recurrringHandler(block: RichBlock, ctx: EthContext) {
+  const {
+    userFills,
+    userFunding,
+    // historicalOrders,
+    twapHistory,
+    ledgerUpdates,
+    explorerData,
+    delegatorRewards,
+    errors,
+  } = await loadUserDataWithErrorHandling(ctx, address);
+
+  const lastUpdateObj = await ctx.store.get(lastUpdate, "LATEST");
+  if (!lastUpdateObj) {
+    ctx.eventLogger.emit("error", {
+      message: "No last update found in store during recurring handler",
+    });
+    return;
+  }
+  const currentTime = Date.now();
+  const lastestUpdateObj = new lastUpdate({
+    id: "LATEST",
+    timestamp: BigInt(currentTime),
+  });
+  await ctx.store.upsert(lastestUpdateObj);
+
+  ctx.eventLogger.emit("data_load_summary", {
+    userFills: userFills.length,
+    userFunding: userFunding.length,
+    // historicalOrders: historicalOrders.length,
+    twapHistory: twapHistory.length,
+    ledgerUpdates: ledgerUpdates.length,
+    explorerData: explorerData.length,
+    errors: errors.length,
+  });
+
+  const timeIntervals: TimeInterval[] = [];
+  const finalTimeInterval: TimeInterval = {
+    name: "TimeInterval",
+    time: currentTime,
+  };
+  timeIntervals.push(finalTimeInterval);
+
+  const updates = [
+    ...twapHistory,
+    ...userFills,
+    ...userFunding,
+    ...ledgerUpdates,
+    ...explorerData,
+    ...delegatorRewards,
+    ...timeIntervals,
+  ].filter((u) => u.time > Number(lastUpdateObj.timestamp));
+
+  await handleUpdates(ctx, updates);
+}
 
 async function logPositions(
   ctx: EthContext,
   eventName: string,
-  update:
-    | UserFill
-    | TWAP
-    | Tx
-    | UpdateLeverage
-    | TimeInterval
-    | UserFunding
-    | DelegatorRewards,
+  update: Updates,
 ) {
   const currentTime = update.time;
   const currentState = await ctx.store.get(UsdcPosition, "LATEST");
