@@ -19,18 +19,6 @@ export async function getPrice(
     });
     return 0;
   }
-  if (config.coingeckoId) {
-    await addCoin(config.coingeckoId);
-    const price = await getPriceBySymbol(config.symbol, date);
-    if (price) {
-      return price;
-    }
-    ctx.eventLogger.emit("price_error", {
-      message: `No price found for ${name}`,
-      name: name,
-      config: JSON.stringify(config),
-    });
-  }
   if (config.symbol) {
     const price = await getPriceBySymbol(config.symbol, date);
     if (price) {
@@ -44,22 +32,3 @@ export async function getPrice(
   }
   return 0;
 }
-
-async function addCoin(geckoId: string) {
-  try {
-    const response = await PriceClient.addCoinByGecko({
-      body: {
-        coingeckoId: geckoId,
-      },
-    });
-
-    console.log("Coin added successfully:", response);
-    return response;
-  } catch (error) {
-    console.error("Failed to add coin:", error);
-    throw error;
-  }
-}
-
-// Usage
-await addCoin("ethereum");

@@ -13,13 +13,22 @@ export const configs: Record<Id, HyperCoreConfig> = {
   dnpump_spot_999c: {
     address: "0x975b62b498ed8369f781c2bd2e181ee53612a704",
   },
-  hbusdt_deposit_999c: {
-    address: "0xD317d8Bf73fCB1758bAA772819163B452D6e2b01",
-  },
+  // hbusdt_deposit_999c: {
+  //   address: "0xD317d8Bf73fCB1758bAA772819163B452D6e2b01",
+  // },
   hbusdt_spot1_999c: {
     address: "0x1C020F03305acD09994C1910D440646E4a5F91B0",
   },
   hbusdt_spot2_999c: {
-    address: "0xf545003323da8419ce95dd4137ec90577d420ea1",
+    address: "0xf545003323DA8419Ce95dD4137eC90577D420eA1",
+  },
+  hbhype_spot_999c: {
+    address: "0x37B9De93bbe9747c7fc48913417A9AADe1E59FA2",
+  },
+  hbusdc_spot_999c: {
+    address: "0xBBB2f471a72D4ea4B2C92B65859A503526BB3622",
+  },
+  lsthype_short_999c: {
+    address: "0xA66B5862FD471A1b1EeC8710071f3d085F79d5e4",
   },
 };
