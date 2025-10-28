@@ -54,7 +54,8 @@ export const configs: Record<Id, VaultConfig> = {
   valantis_999: {
     network: EthChainId.HYPER_EVM,
     protocol: "Valantis",
-    startBlock: 1937868, // starting for WSTHYPE_AMM_LP deployment
+    // startBlock: 1937868, // starting for WSTHYPE_AMM_LP deployment
+    startBlock: 6195763,
     // startBlock: 7773262, // starting for KHYPE_AMM_LP deployment
     whitelistedTokens: [
       {
