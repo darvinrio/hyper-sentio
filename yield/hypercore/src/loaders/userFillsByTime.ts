@@ -91,8 +91,9 @@ export async function getUserFillsByTimeJson(
       );
       break;
     }
-
-    currentStartTime = maxTime;
+    // Set up for next iteration
+    // Increment by 1 to avoid fetching the same last entry again
+    currentStartTime = maxTime + 1;
     iteration++;
   }
 
