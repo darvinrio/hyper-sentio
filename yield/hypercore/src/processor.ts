@@ -2,14 +2,7 @@ import { EthChainId, EthContext, RichBlock } from "@sentio/sdk/eth";
 import { ATokenProcessor, InitializedEvent } from "./types/eth/atoken.js";
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
-import {
-  lastUpdate,
-  PerpPosition,
-  SpotPosition,
-  StakePosition,
-  UsdcPosition,
-  VaultPosition,
-} from "./schema/schema.js";
+import { lastUpdate, UsdcPosition } from "./schema/schema.js";
 import { loadUserDataWithErrorHandling } from "./loaders/examples.js";
 import { userLedgerStateUpdate } from "./transformers/ledgerUpdates.js";
 import { twapStateUpdate } from "./transformers/twap.js";
@@ -18,9 +11,9 @@ import { leverageUpdate } from "./transformers/explorer.js";
 import { TimeInterval } from "./coreTypes/timeInterval.js";
 import { getTimeIntervals } from "./loaders/timeInterval.js";
 import { userFundingStateUpdate } from "./transformers/funding.js";
-import { getPrice } from "./price.js";
 import { userStakeRewardStateUpdate } from "./transformers/delegatorRewards.js";
 import { Updates } from "./types.js";
+import { logPositions } from "./logger.js";
 
 const config = configs[deploymentID];
 const vaultType = "Hypercore";
@@ -209,122 +202,4 @@ async function recurrringHandler(block: RichBlock, ctx: EthContext) {
   ].filter((u) => u.time > Number(lastUpdateObj.timestamp));
 
   await handleUpdates(ctx, updates);
-}
-
-async function logPositions(
-  ctx: EthContext,
-  eventName: string,
-  update: Updates,
-) {
-  const currentTime = update.time;
-  const currentState = await ctx.store.get(UsdcPosition, "LATEST");
-  const currentPerpState = await ctx.store.list(PerpPosition);
-  const currentSpotState = await ctx.store.list(SpotPosition);
-  const currentStakeState = await ctx.store.get(StakePosition, "LATEST");
-  // const currentVaultBalances = await ctx.store.list(VaultPosition)
-  if (currentStakeState) {
-    const now = new Date(currentTime);
-    const usdRate = await getPrice(ctx, "HYPE", now);
-    const balanceUsd = currentStakeState.stakedAmount * (usdRate ?? 0);
-    ctx.eventLogger.emit("yieldBalance", {
-      protocol_id: "hypercore",
-      vaultType: vaultType,
-      vaultName: "STAKE-HYPE",
-      vaultAddress: "",
-      eventName: eventName,
-      account: address,
-      balance: currentStakeState.stakedAmount,
-      balanceUsd: balanceUsd,
-      lastUpdatedAt: currentStakeState.lastUpdatedAt,
-      lastApr: currentStakeState.rate,
-      lastRate: 1,
-      aprBreakdown: JSON.stringify([]),
-      aprTotal: JSON.stringify([]),
-      // debug
-      currentTime: currentTime,
-      update: JSON.stringify(update),
-    });
-  }
-  ctx.eventLogger.emit("yieldBalance", {
-    protocol_id: "hypercore",
-    vaultType: vaultType,
-    vaultName: "SPOT-USDC",
-    vaultAddress: "",
-    eventName: eventName,
-    account: address,
-    balance: currentState?.spotBalance || 0,
-    balanceUsd: currentState?.spotBalance || 0,
-    lastUpdatedAt: currentState?.lastUpdatedAt || 0,
-    lastApr: 0,
-    lastRate: 1,
-    aprBreakdown: JSON.stringify([]),
-    aprTotal: JSON.stringify([]),
-    // debug
-    currentTime: currentTime,
-    update: JSON.stringify(update),
-  });
-  ctx.eventLogger.emit("yieldBalance", {
-    protocol_id: "hypercore",
-    vaultType: vaultType,
-    vaultName: "PERP-USDC",
-    vaultAddress: "",
-    eventName: eventName,
-    account: address,
-    balance: currentState?.perpBalance || 0,
-    balanceUsd: currentState?.perpBalance || 0,
-    lastUpdatedAt: currentState?.lastUpdatedAt || 0,
-    lastApr: 0,
-    lastRate: 1,
-    aprBreakdown: JSON.stringify([]),
-    aprTotal: JSON.stringify([]),
-    // debug
-    currentTime: currentTime,
-    update: JSON.stringify(update),
-  });
-  for (const perpPos of currentPerpState) {
-    const now = new Date(currentTime);
-    const usdRate = await getPrice(ctx, perpPos.id as string, now);
-    const balanceUsd = perpPos.size * (usdRate ?? 0);
-    ctx.eventLogger.emit("yieldBalance", {
-      protocol_id: "hypercore",
-      vaultType: vaultType,
-      vaultName: `PERP-${perpPos.id}`,
-      vaultAddress: "",
-      eventName: eventName,
-      account: address,
-      balance: perpPos.size,
-      balanceUsd: balanceUsd,
-      lastUpdatedAt: perpPos.lastUpdatedAt,
-      lastApr: perpPos.rate,
-      lastRate: 1,
-      aprBreakdown: JSON.stringify([]),
-      aprTotal: JSON.stringify([]),
-      // debug
-      currentTime: currentTime,
-      update: JSON.stringify(update),
-    });
-  }
-  for (const spotPos of currentSpotState) {
-    const now = new Date(currentTime);
-    const usdRate = await getPrice(ctx, spotPos.id as string, now);
-    const balanceUsd = spotPos.balance * (usdRate ?? 0);
-    ctx.eventLogger.emit("yieldBalance", {
-      protocol_id: "hypercore",
-      vaultType: vaultType,
-      vaultName: `SPOT-${spotPos.id}`,
-      vaultAddress: "",
-      eventName: eventName,
-      account: address,
-      balance: spotPos.balance,
-      balanceUsd: balanceUsd,
-      lastUpdatedAt: spotPos.lastUpdatedAt,
-      lastApr: 0,
-      lastRate: 1,
-      aprBreakdown: JSON.stringify([]),
-      aprTotal: JSON.stringify([]),
-      // debug
-      currentTime: currentTime,
-      update: JSON.stringify(update),
-    });
-  }
 }
