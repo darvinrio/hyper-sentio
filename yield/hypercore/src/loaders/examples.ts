@@ -179,7 +179,10 @@ async function loadUserDataWithErrorHandling(
     {
       name: "userFillsByTime",
       loader: () =>
-        getUserFillsByTime(ctx, address, { startTime: options?.startTime }),
+        getUserFillsByTime(ctx, address, {
+          startTime: options?.startTime,
+          aggregateByTime: false,
+        }),
     },
     {
       name: "userFunding",

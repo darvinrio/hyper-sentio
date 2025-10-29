@@ -30,6 +30,7 @@ interface UserFillApiResponse {
  * Fetch user fills JSON data from the Hyperliquid API with pagination
  */
 export async function getUserFillsByTimeJson(
+  ctx: EthContext,
   address: string,
   options: ApiRequestOptions & {
     aggregateByTime?: boolean;
@@ -62,6 +63,13 @@ export async function getUserFillsByTimeJson(
 
     // Check if we've hit the backend limit
     if (allFills.length >= 10000) {
+      ctx.eventLogger.emit("loader_warning", {
+        loader: "userFillsByTime",
+        address: address,
+        message:
+          "Reached 10000 entries limit. Backend only stores the last 10000 entries.",
+        totalEntries: allFills.length,
+      });
       console.warn(
         `Reached 10000 entries for address ${address}. Backend only stores the last 10000 entries.`,
       );
@@ -153,7 +161,7 @@ export async function getUserFillsByTime(
     startTime?: number;
   } = {},
 ): Promise<UserFill[]> {
-  const rawFills = await getUserFillsByTimeJson(address, options);
+  const rawFills = await getUserFillsByTimeJson(ctx, address, options);
 
   if (!rawFills || rawFills.length === 0) {
     console.warn(`No user fills found for address ${address}`);
