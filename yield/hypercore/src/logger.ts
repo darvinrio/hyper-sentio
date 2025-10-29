@@ -15,6 +15,11 @@ const config = configs[deploymentID];
 const vaultType = "Hypercore";
 const address = config.address;
 
+function roundToDecimals(value: number, decimals: number = 4): number {
+  const multiplier = Math.pow(10, decimals);
+  return Math.round(value * multiplier) / multiplier;
+}
+
 export async function logPositions(
   ctx: EthContext,
   eventName: string,
@@ -59,7 +64,7 @@ export async function logPositions(
       currentTime: currentTime,
       update: JSON.stringify(update),
     });
-    if (currentStakeState.stakedAmount === 0) {
+    if (roundToDecimals(currentStakeState.stakedAmount) === 0) {
       deletePromises.push(ctx.store.delete(StakePosition, "LATEST"));
     }
   }
@@ -121,7 +126,7 @@ export async function logPositions(
       currentTime: currentTime,
       update: JSON.stringify(update),
     });
-    if (perpPos.size === 0) {
+    if (roundToDecimals(perpPos.size) === 0) {
       deletePromises.push(ctx.store.delete(PerpPosition, perpPos.id as string));
     }
   }
@@ -147,7 +152,7 @@ export async function logPositions(
       currentTime: currentTime,
       update: JSON.stringify(update),
     });
-    if (spotPos.balance === 0) {
+    if (roundToDecimals(spotPos.balance) === 0) {
       deletePromises.push(ctx.store.delete(SpotPosition, spotPos.id as string));
     }
   }
@@ -170,7 +175,7 @@ export async function logPositions(
       currentTime: currentTime,
       update: JSON.stringify(update),
     });
-    if (vaultPos.balance === 0) {
+    if (roundToDecimals(vaultPos.balance) === 0) {
       deletePromises.push(
         ctx.store.delete(VaultPosition, vaultPos.id as string),
       );
