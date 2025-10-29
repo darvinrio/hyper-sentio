@@ -10,6 +10,7 @@ export * from "./apiClient.js";
 
 // User fills loaders
 export * from "./userFills.js";
+export * from "./userFillsByTime.js";
 
 // User funding loaders
 export * from "./userFunding.js";

@@ -2,14 +2,15 @@ import { EthContext } from "@sentio/sdk/eth";
 import { GECKP_ID_MAP } from "./constants/coingeckoMap.js";
 import { getPriceBySymbol, getPriceClient } from "@sentio/sdk/utils";
 
-const PriceClient = getPriceClient();
-
 export async function getPrice(
   ctx: EthContext,
   name: string,
   date: Date,
 ): Promise<number> {
   const config = GECKP_ID_MAP[name];
+  if (name === "USDXL") {
+    return 1;
+  }
   if (!config) {
     // throw new Error(`No CoinGecko config found for ${name}`);
     ctx.eventLogger.emit("price_error", {

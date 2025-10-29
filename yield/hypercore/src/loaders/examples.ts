@@ -5,6 +5,7 @@
 import { EthContext } from "@sentio/sdk/eth";
 import {
   getUserFills,
+  getUserFillsByTime,
   getUserFunding,
   getHistoricalOrders,
   getTwapHistory,
@@ -152,9 +153,14 @@ async function loadUserData(ctx: EthContext, address: string) {
 /**
  * Example function showing error handling
  */
-async function loadUserDataWithErrorHandling(ctx: EthContext, address: string) {
+async function loadUserDataWithErrorHandling(
+  ctx: EthContext,
+  address: string,
+  options?: { startTime?: number },
+) {
   const results = {
-    userFills: [] as UserFill[],
+    // userFills: [] as UserFill[],
+    userFillsByTime: [] as UserFill[],
     userFunding: [] as UserFunding[],
     // historicalOrders: [] as HistoricalOrder[],
     twapHistory: [] as TWAP[],
@@ -166,9 +172,14 @@ async function loadUserDataWithErrorHandling(ctx: EthContext, address: string) {
 
   // Load each data type separately with individual error handling
   const loaders = [
+    // {
+    //   name: "userFills",
+    //   loader: () => getUserFills(ctx, address),
+    // },
     {
-      name: "userFills",
-      loader: () => getUserFills(ctx, address),
+      name: "userFillsByTime",
+      loader: () =>
+        getUserFillsByTime(ctx, address, { startTime: options?.startTime }),
     },
     {
       name: "userFunding",

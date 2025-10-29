@@ -8,23 +8,18 @@ import {
   SpotPosition,
   StakePosition,
   UsdcPosition,
+  VaultPosition,
 } from "./schema/schema.js";
 import { loadUserDataWithErrorHandling } from "./loaders/examples.js";
 import { userLedgerStateUpdate } from "./transformers/ledgerUpdates.js";
 import { twapStateUpdate } from "./transformers/twap.js";
 import { userFillStateUpdate } from "./transformers/userFills.js";
 import { leverageUpdate } from "./transformers/explorer.js";
-import { UserFill } from "./coreTypes/userFills.js";
-import { TWAP } from "./coreTypes/twap.js";
-import { Tx } from "./coreTypes/userledgerUpdates.js";
-import { UpdateLeverage } from "./coreTypes/explorer.js";
 import { TimeInterval } from "./coreTypes/timeInterval.js";
 import { getTimeIntervals } from "./loaders/timeInterval.js";
 import { userFundingStateUpdate } from "./transformers/funding.js";
-import { UserFunding } from "./coreTypes/userFunding.js";
 import { getPrice } from "./price.js";
 import { userStakeRewardStateUpdate } from "./transformers/delegatorRewards.js";
-import { DelegatorRewards } from "./coreTypes/delegatorRewards.js";
 import { Updates } from "./types.js";
 
 const config = configs[deploymentID];
@@ -48,7 +43,7 @@ async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
   await ctx.store.upsert(initUsdcPosition);
 
   const {
-    userFills,
+    userFillsByTime,
     userFunding,
     // historicalOrders,
     twapHistory,
@@ -66,7 +61,7 @@ async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
   await ctx.store.upsert(lastUpdateObj);
 
   ctx.eventLogger.emit("data_load_summary", {
-    userFills: userFills.length,
+    userFills: userFillsByTime.length,
     userFunding: userFunding.length,
     // historicalOrders: historicalOrders.length,
     twapHistory: twapHistory.length,
@@ -79,7 +74,7 @@ async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
   const allUpdates = [
     ...twapHistory,
     ...userFunding,
-    ...userFills,
+    ...userFillsByTime,
     ...ledgerUpdates,
     ...delegatorRewards,
     ...explorerData,
@@ -112,7 +107,7 @@ async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
 
   const updates = [
     ...twapHistory,
-    ...userFills,
+    ...userFillsByTime,
     ...userFunding,
     ...ledgerUpdates,
     ...explorerData,
@@ -158,17 +153,6 @@ async function handleUpdates(ctx: EthContext, updates: Updates[]) {
 }
 
 async function recurrringHandler(block: RichBlock, ctx: EthContext) {
-  const {
-    userFills,
-    userFunding,
-    // historicalOrders,
-    twapHistory,
-    ledgerUpdates,
-    explorerData,
-    delegatorRewards,
-    errors,
-  } = await loadUserDataWithErrorHandling(ctx, address);
-
   const lastUpdateObj = await ctx.store.get(lastUpdate, "LATEST");
   if (!lastUpdateObj) {
     ctx.eventLogger.emit("error", {
@@ -176,6 +160,20 @@ async function recurrringHandler(block: RichBlock, ctx: EthContext) {
     });
     return;
   }
+
+  const {
+    userFillsByTime,
+    userFunding,
+    // historicalOrders,
+    twapHistory,
+    ledgerUpdates,
+    explorerData,
+    delegatorRewards,
+    errors,
+  } = await loadUserDataWithErrorHandling(ctx, address, {
+    startTime: Number(lastUpdateObj.timestamp),
+  });
+
   const currentTime = Date.now();
   const lastestUpdateObj = new lastUpdate({
     id: "LATEST",
@@ -184,7 +182,7 @@ async function recurrringHandler(block: RichBlock, ctx: EthContext) {
   await ctx.store.upsert(lastestUpdateObj);
 
   ctx.eventLogger.emit("data_load_summary", {
-    userFills: userFills.length,
+    userFills: userFillsByTime.length,
     userFunding: userFunding.length,
     // historicalOrders: historicalOrders.length,
     twapHistory: twapHistory.length,
@@ -202,7 +200,7 @@ async function recurrringHandler(block: RichBlock, ctx: EthContext) {
 
   const updates = [
     ...twapHistory,
-    ...userFills,
+    ...userFillsByTime,
     ...userFunding,
     ...ledgerUpdates,
     ...explorerData,
@@ -223,6 +221,7 @@ async function logPositions(
   const currentPerpState = await ctx.store.list(PerpPosition);
   const currentSpotState = await ctx.store.list(SpotPosition);
   const currentStakeState = await ctx.store.get(StakePosition, "LATEST");
+  // const currentVaultBalances = await ctx.store.list(VaultPosition)
   if (currentStakeState) {
     const now = new Date(currentTime);
     const usdRate = await getPrice(ctx, "HYPE", now);
