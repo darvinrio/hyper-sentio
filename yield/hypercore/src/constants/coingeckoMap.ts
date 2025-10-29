@@ -6,6 +6,8 @@ export const GECKP_ID_MAP: Record<
   }
 > = {
   HYPE: { symbol: "HYPE" },
+  ETH: { symbol: "ETH" },
+  BTC: { symbol: "BTC" },
   XPL: {
     symbol: "XPL",
     // coingeckoId: "plasma",
