@@ -8,8 +8,7 @@ import { userLedgerStateUpdate } from "./transformers/ledgerUpdates.js";
 import { twapStateUpdate } from "./transformers/twap.js";
 import { userFillStateUpdate } from "./transformers/userFills.js";
 import { leverageUpdate } from "./transformers/explorer.js";
-import { TimeInterval } from "./coreTypes/timeInterval.js";
-import { getTimeIntervals } from "./loaders/timeInterval.js";
+import { generateTimeIntervalsFromUpdates } from "./loaders/timeInterval.js";
 import { userFundingStateUpdate } from "./transformers/funding.js";
 import { userStakeRewardStateUpdate } from "./transformers/delegatorRewards.js";
 import { Updates } from "./types.js";
@@ -26,7 +25,7 @@ ATokenProcessor.bind({
   .onEventInitialized(oneTimeHandler)
   .onTimeInterval(recurrringHandler, 1 * 60, 999999);
 
-async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
+async function initializeStore(ctx: EthContext) {
   const initUsdcPosition = new UsdcPosition({
     id: "LATEST",
     perpBalance: 0,
@@ -34,17 +33,27 @@ async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
     lastUpdatedAt: 0n,
   });
   await ctx.store.upsert(initUsdcPosition);
+}
+
+async function loadAndProcessData(
+  ctx: EthContext,
+  startTime?: number,
+): Promise<void> {
+  const isInitialLoad = !startTime;
 
   const {
     userFillsByTime,
     userFunding,
-    // historicalOrders,
     twapHistory,
     ledgerUpdates,
     explorerData,
     delegatorRewards,
     errors,
-  } = await loadUserDataWithErrorHandling(ctx, address);
+  } = await loadUserDataWithErrorHandling(
+    ctx,
+    address,
+    startTime ? { startTime } : undefined,
+  );
 
   const currentTime = Date.now();
   const lastUpdateObj = new lastUpdate({
@@ -56,14 +65,12 @@ async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
   ctx.eventLogger.emit("data_load_summary", {
     userFills: userFillsByTime.length,
     userFunding: userFunding.length,
-    // historicalOrders: historicalOrders.length,
     twapHistory: twapHistory.length,
     ledgerUpdates: ledgerUpdates.length,
     explorerData: explorerData.length,
     errors: errors.length,
   });
 
-  // Combine all updates to find min and max times
   const allUpdates = [
     ...twapHistory,
     ...userFunding,
@@ -73,42 +80,23 @@ async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
     ...explorerData,
   ];
 
-  // Find min and max times
-  const minTime = Math.min(...allUpdates.map((u) => u.time));
-  const maxTime = Math.max(...allUpdates.map((u) => u.time));
+  const timeIntervals = generateTimeIntervalsFromUpdates(
+    ctx,
+    allUpdates,
+    isInitialLoad,
+    4,
+  );
 
-  ctx.eventLogger.emit("time_range", {
-    minTime: minTime,
-    maxTime: maxTime,
-    minTimeDate: new Date(minTime).toISOString(),
-    maxTimeDate: new Date(maxTime).toISOString(),
-  });
-
-  // Generate time intervals (4 hours)
-  const timeIntervals = getTimeIntervals(ctx, minTime, maxTime, 4);
-
-  ctx.eventLogger.emit("time_intervals_summary", {
-    count: timeIntervals.length,
-    intervalHours: 4,
-  });
-
-  const finalTimeInterval: TimeInterval = {
-    name: "TimeInterval",
-    time: currentTime,
-  };
-  timeIntervals.push(finalTimeInterval);
-
-  const updates = [
-    ...twapHistory,
-    ...userFillsByTime,
-    ...userFunding,
-    ...ledgerUpdates,
-    ...explorerData,
-    ...delegatorRewards,
-    ...timeIntervals,
-  ];
+  const updates = [...allUpdates, ...timeIntervals].filter(
+    (u) => !startTime || u.time > startTime,
+  );
 
   await handleUpdates(ctx, updates);
+}
+
+async function oneTimeHandler(event: InitializedEvent, ctx: EthContext) {
+  await initializeStore(ctx);
+  await loadAndProcessData(ctx);
 }
 
 async function handleUpdates(ctx: EthContext, updates: Updates[]) {
@@ -120,27 +108,31 @@ async function handleUpdates(ctx: EthContext, updates: Updates[]) {
       time: update.time.toString(),
       update: JSON.stringify(update),
     });
-    if (update.name === "Tx") {
-      await userLedgerStateUpdate(ctx, update);
+
+    switch (update.name) {
+      case "Tx":
+        await userLedgerStateUpdate(ctx, update);
+        break;
+      case "TWAP":
+        await twapStateUpdate(ctx, update);
+        break;
+      case "UserFill":
+        await userFillStateUpdate(ctx, update);
+        break;
+      case "updateLeverage":
+        await leverageUpdate(ctx, update);
+        break;
+      case "UserFunding":
+        await userFundingStateUpdate(ctx, update);
+        break;
+      case "DelegatorRewards":
+        await userStakeRewardStateUpdate(ctx, update);
+        break;
+      case "TimeInterval":
+        // TimeInterval events don't need state updates, just logging
+        break;
     }
-    if (update.name === "TWAP") {
-      await twapStateUpdate(ctx, update);
-    }
-    if (update.name === "UserFill") {
-      await userFillStateUpdate(ctx, update);
-    }
-    if (update.name === "updateLeverage") {
-      await leverageUpdate(ctx, update);
-    }
-    if (update.name === "UserFunding") {
-      await userFundingStateUpdate(ctx, update);
-    }
-    if (update.name === "DelegatorRewards") {
-      await userStakeRewardStateUpdate(ctx, update);
-    }
-    if (update.name === "TimeInterval") {
-      // TimeInterval events don't need state updates, just logging
-    }
+
     await logPositions(ctx, update.name, update);
   }
 }
@@ -154,52 +146,5 @@ async function recurrringHandler(block: RichBlock, ctx: EthContext) {
     return;
   }
 
-  const {
-    userFillsByTime,
-    userFunding,
-    // historicalOrders,
-    twapHistory,
-    ledgerUpdates,
-    explorerData,
-    delegatorRewards,
-    errors,
-  } = await loadUserDataWithErrorHandling(ctx, address, {
-    startTime: Number(lastUpdateObj.timestamp),
-  });
-
-  const currentTime = Date.now();
-  const lastestUpdateObj = new lastUpdate({
-    id: "LATEST",
-    timestamp: BigInt(currentTime),
-  });
-  await ctx.store.upsert(lastestUpdateObj);
-
-  ctx.eventLogger.emit("data_load_summary", {
-    userFills: userFillsByTime.length,
-    userFunding: userFunding.length,
-    // historicalOrders: historicalOrders.length,
-    twapHistory: twapHistory.length,
-    ledgerUpdates: ledgerUpdates.length,
-    explorerData: explorerData.length,
-    errors: errors.length,
-  });
-
-  const timeIntervals: TimeInterval[] = [];
-  const finalTimeInterval: TimeInterval = {
-    name: "TimeInterval",
-    time: currentTime,
-  };
-  timeIntervals.push(finalTimeInterval);
-
-  const updates = [
-    ...twapHistory,
-    ...userFillsByTime,
-    ...userFunding,
-    ...ledgerUpdates,
-    ...explorerData,
-    ...delegatorRewards,
-    ...timeIntervals,
-  ].filter((u) => u.time > Number(lastUpdateObj.timestamp));
-
-  await handleUpdates(ctx, updates);
+  await loadAndProcessData(ctx, Number(lastUpdateObj.timestamp));
 }
