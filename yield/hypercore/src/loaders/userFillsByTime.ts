@@ -73,7 +73,7 @@ export async function getUserFillsByTimeJson(
       console.warn(
         `Reached 10000 entries for address ${address}. Backend only stores the last 10000 entries.`,
       );
-      break;
+      // break;
     }
 
     // If we got less than 2000 entries, we've reached the end
