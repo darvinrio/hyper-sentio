@@ -18,4 +18,6 @@ export const COIN_ID_MAP: Record<string, string> = {
   UXPL: "XPL",
 
   "@182": "XAUT0",
+
+  "@152": "USDXL",
 };
