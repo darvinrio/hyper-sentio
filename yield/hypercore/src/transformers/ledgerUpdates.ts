@@ -39,7 +39,7 @@ export async function userLedgerStateUpdate(ctx: EthContext, tx: Tx) {
         stateUpdates.push({
           time: BigInt(time),
           token: "USDC",
-          isPerp: false,
+          isPerp: true,
           delta: -tx.delta.fee,
         });
       }
