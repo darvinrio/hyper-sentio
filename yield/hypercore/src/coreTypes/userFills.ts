@@ -11,6 +11,7 @@ export enum OrderDirection {
   SELL = "Sell",
   BUY = "Buy",
   ADL = "Auto-Deleveraging",
+  DUST = "Spot Dust Conversion",
 }
 
 export interface UserFill {
