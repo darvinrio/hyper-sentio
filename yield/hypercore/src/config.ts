@@ -17,10 +17,10 @@ export const configs: Record<Id, HyperCoreConfig> = {
   //   address: "0xD317d8Bf73fCB1758bAA772819163B452D6e2b01",
   // },
   hbusdt_spot1_999c: {
-    address: "0x1C020F03305acD09994C1910D440646E4a5F91B0",
+    address: "0x1C020F03305acD09994C1910D440646E4a5F91B0", // sus
   },
   hbusdt_spot2_999c: {
-    address: "0xf545003323DA8419Ce95dD4137eC90577D420eA1",
+    address: "0xf545003323DA8419Ce95dD4137eC90577D420eA1", // sus spot usdc
   },
   hbhype_spot_999c: {
     address: "0x37B9De93bbe9747c7fc48913417A9AADe1E59FA2",
