@@ -112,6 +112,39 @@ export async function getPendleAprInternal(
     (point) => point.hour === contextHour,
   );
   if (!contextData) {
+    // Try to find data from exactly the previous hour (contextHour - 1)
+    const previousHour = contextHour - 1n;
+    const previousHourData = historicalData.find(
+      (point) => point.hour === previousHour,
+    );
+
+    if (previousHourData) {
+      // Emit a warning that we're using previous hour data
+      ctx.eventLogger.emit("pendle_apr_using_previous_data", {
+        market: market,
+        triggerEvent: triggerEvent,
+        contextHour: contextHour.toString(),
+        usedHour: previousHourData.hour.toString(),
+        timeDifference: (contextHour - previousHourData.hour).toString(),
+      });
+
+      // Return previous hour data with updated id and hour to match context
+      return [
+        new MarketDataPoint({
+          id: id,
+          market: market,
+          hour: contextHour,
+          maxApy: previousHourData.maxApy,
+          baseApy: previousHourData.baseApy,
+          underlyingApy: previousHourData.underlyingApy,
+          impliedApy: previousHourData.impliedApy,
+          tvl: previousHourData.tvl,
+        }),
+        timestampStart,
+      ];
+    }
+
+    // If previous hour data not available, fall back to error logging
     const hours = historicalData.map((p) => p.hour);
     const minHour =
       hours.length > 0 ? hours.reduce((a, b) => (a < b ? a : b)) : null;

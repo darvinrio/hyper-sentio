@@ -1,5 +1,6 @@
 import { EthContext } from "@sentio/sdk/eth";
 import {
+  HYPEREVM_TOKEN_ADDRESSES,
   MAINNET_TOKEN_ADDRESSES,
   SWELLCHAIN_TOKEN_ADDRESSES,
   VAULT_RATE_PROVIDERS,
@@ -49,6 +50,12 @@ export class BalancerTokenStrategy implements TokenAPRStrategy {
     ],
     [
       MAINNET_TOKEN_ADDRESSES.WEETH,
+      {
+        rateProvider: MAINNET_TOKEN_ADDRESSES.WEETH,
+      },
+    ],
+    [
+      HYPEREVM_TOKEN_ADDRESSES.WEETH,
       {
         rateProvider: MAINNET_TOKEN_ADDRESSES.WEETH,
       },

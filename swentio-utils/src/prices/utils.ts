@@ -11,6 +11,8 @@ import { getCurveStableSwapContract } from "../types/eth/curvestableswap.js";
 import { getBalancerRateProviderContract } from "../types/eth/balancerrateprovider.js";
 import { getChainBlockAtTimestamp } from "../shared/utils.js";
 import { getAggregatorFeedContract } from "../types/eth/aggregatorfeed.js";
+import { getERC4626Contract } from "../types/eth/erc4626.js";
+import { getERC20Contract } from "@sentio/sdk/eth/builtin/erc20";
 
 /**
  * Retrieves the price from a Chainlink oracle at a specified timestamp on a given Ethereum chain.
@@ -374,4 +376,55 @@ export async function getFeedAggregatorPrice(
   ]);
   const priceRaw = latestRound.answer;
   return priceRaw.scaleDown(decimals);
+}
+
+/**
+ * Retrieves the price of an ERC4626 vault at a specified timestamp on a given Ethereum chain.
+ *
+ * This function estimates the block number at the target timestamp using `getChainBlockAtTimestamp`,
+ * then queries the ERC4626 vault contract for the share price by converting 10^decimals shares to assets
+ * at that block. The raw share price is scaled down by the vault's decimals to return a normalized BigDecimal value.
+ *
+ * @param ctx - The Ethereum context containing chain and block information.
+ * @param vaultAddress - The address of the ERC4626 vault contract.
+ * @param deployedChainId - The chain ID where the vault is deployed (e.g., EthChainId.ETHEREUM). Defaults to Ethereum mainnet.
+ * @param targetTimestamp - The date and time for which to retrieve the price. Defaults to the context's timestamp.
+ * @returns A promise that resolves to the scaled price as a BigDecimal.
+ * @throws {Error} If block estimation fails, contract calls fail (e.g., network errors or invalid responses), or scaling encounters issues. Errors from `getChainBlockAtTimestamp` or contract interactions are propagated.
+ *
+ * @example
+ * // Example 1: Get the ERC4626 vault price on Ethereum mainnet at a specific timestamp
+ * const price = await getERC4626Price(ctx, "0xVaultAddress", EthChainId.ETHEREUM, new Date("2024-01-01T00:00:00Z"));
+ *
+ * @example
+ * // Example 2: Get the price on Swell mainnet at the current context timestamp (uses defaults)
+ * const swellPrice = await getERC4626Price(ctx, "0xVaultAddress", EthChainId.SWELL_MAINNET);
+ *
+ * @example
+ * // Example 3: Get the price on Ethereum at the context timestamp (defaults to ctx.timestamp and EthChainId.ETHEREUM)
+ * const ethPrice = await getERC4626Price(ctx, "0xVaultAddress");
+ */
+export async function getERC4626Price(
+  ctx: EthContext,
+  vaultAddress: string,
+  deployedChainId: EthChainId = EthChainId.ETHEREUM,
+  targetTimestamp: Date = ctx.timestamp,
+  decimalsOverride?: bigint,
+): Promise<BigDecimal> {
+  const block = await getChainBlockAtTimestamp(
+    ctx,
+    deployedChainId,
+    targetTimestamp,
+  );
+  const vault = getERC4626Contract(deployedChainId, vaultAddress);
+  const erc20Vault = getERC20Contract(deployedChainId, vaultAddress);
+  const decimals = decimalsOverride
+    ? decimalsOverride
+    : await erc20Vault.decimals({
+        blockTag: block,
+      });
+  const sharePrice = await vault.convertToAssets(10n ** decimals, {
+    blockTag: block,
+  });
+  return sharePrice.scaleDown(decimals);
 }

@@ -40,6 +40,7 @@ export const MAINNET_TOKENS: Record<MainnetTokens, Token> = {
 
 export type HyperEvmTokens =
   | "USDE"
+  | "WHLP"
   | "USDHL"
   | "USDT0"
   | "HWHLP"
@@ -86,6 +87,7 @@ export const HYPER_EVM_TOKENS: Record<HyperEvmTokens, Token> = {
   HWAVE: new Token(999, HYPEREVM_TOKEN_ADDRESSES.HWAVE, 18, "HWAVE"),
   USDC: new Token(999, HYPEREVM_TOKEN_ADDRESSES.USDC, 6, "USDC"),
   USDH: new Token(999, HYPEREVM_TOKEN_ADDRESSES.USDH, 6, "USDH"),
+  WHLP: new Token(999, HYPEREVM_TOKEN_ADDRESSES.WHLP, 6, "wHLP"),
   KHYPE_AMM_LP: new Token(
     999,
     HYPEREVM_TOKEN_ADDRESSES.KHYPE_AMM_LP,

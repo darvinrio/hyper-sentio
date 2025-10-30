@@ -3,7 +3,7 @@ import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import { getMorphoContractOnContext } from "./types/eth/morpho.js";
 import { BigDecimal, LogLevel } from "@sentio/sdk";
-import { wTaylorCompounded } from "./morphoUtils.js";
+import { morphoOracle, wTaylorCompounded } from "./morphoUtils.js";
 import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
 import { getAPR } from "@swell-network/swentio-utils/dist/apr/apr.js";
 import { SingleAprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
@@ -92,8 +92,8 @@ export async function logOneAddressMarket(
 
   // Loop through each position type and log
   for (const position of positionTypes) {
-    // Only log positions with non-zero balances
-    if (position.balance.gt(0)) {
+    // Only log positions with non-zero balances (positive for supply/collateral, negative for borrow)
+    if (!position.balance.eq(0)) {
       ctx.eventLogger.emit("yieldBalance", {
         protocol_id: position.protocolId,
         vaultType: "MorphoMarket",
@@ -164,6 +164,21 @@ export async function logMarketRates(
     .times(BigDecimal(1).minus(feeScaled));
 
   const usdPrice = await getUsdExchangeRate(ctx, loanAsset);
+  const collateralUsdPrice = await getUsdExchangeRate(
+    ctx,
+    morphoState.collateralAsset,
+  )
+    .catch(
+      async () =>
+        await morphoOracle(ctx, morphoState.collateralOracle, usdPrice),
+    )
+    .catch(() => {
+      ctx.eventLogger.emit("MorphoOracleError", {
+        message: "Morpho oracle address is zero address",
+        loglevel: LogLevel.WARNING,
+      });
+      return usdPrice;
+    });
   const underlyingApr = await getAPR(ctx, loanAsset, Number(loanDecimals));
   const collateralApr = await getAPR(
     ctx,
@@ -237,10 +252,11 @@ export async function logMarketRates(
     collateralAsset: morphoState.collateralAsset,
     collateralDecimals: morphoState.collateralDecimals,
     collateralSymbol: morphoState.collateralSymbol,
+    collateralOracle: morphoState.collateralOracle,
     loanAsset: morphoState.loanAsset,
     loanDecimals: morphoState.loanDecimals,
     loanSymbol: morphoState.loanSymbol,
-    collateralUsdPrice: usdPrice,
+    collateralUsdPrice: collateralUsdPrice,
     loanUsdPrice: usdPrice,
     collateralUnderlyingApr: collateralApr,
     loanUnderlyingApr: underlyingApr,

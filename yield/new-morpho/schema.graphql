@@ -6,6 +6,7 @@ type MorphoState @entity {
   collateralAsset: String!
   collateralDecimals: BigInt!
   collateralSymbol: String!
+  collateralOracle: String!
   loanAsset: String!
   loanDecimals: BigInt!
   loanSymbol: String!

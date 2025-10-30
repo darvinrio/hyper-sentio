@@ -30,7 +30,7 @@ export class TokenRegistry {
     new KHypeStrategy(),
     new BeHypeStrategy(),
     new ValantisStrategy(),
-    new M0Strategy(),
+    // new M0Strategy(),
     new UpshiftRedeemStrategy(),
     new FraxLendStrategy(),
     new FixedAPRStrategy(),
