@@ -12,6 +12,8 @@ import {
   getTwapHistory,
   getUserLedgerUpdates,
   getUserExplorer,
+  getPortfolio,
+  getPerpPortfolio,
   UserFill,
   UserFunding,
   HistoricalOrder,
@@ -20,6 +22,8 @@ import {
   UpdateLeverage,
   getDelegatorRewards,
   DelegatorRewards,
+  PortfolioSnapshot,
+  PerpPortfolioSnapshot,
 } from "./index.js";
 
 /**
@@ -173,6 +177,8 @@ async function loadUserDataWithErrorHandling(
     ledgerUpdates: [] as Tx[],
     explorerData: [] as UpdateLeverage[],
     delegatorRewards: [] as DelegatorRewards[],
+    portfolio: [] as PortfolioSnapshot[],
+    // perpPortfolio: [] as PerpPortfolioSnapshot[],
     errors: [] as string[],
   };
 
@@ -214,6 +220,14 @@ async function loadUserDataWithErrorHandling(
       name: "delegatorRewards",
       loader: () => getDelegatorRewards(ctx, address),
     },
+    {
+      name: "portfolio",
+      loader: () => getPortfolio(ctx, address),
+    },
+    // {
+    //   name: "perpPortfolio",
+    //   loader: () => getPerpPortfolio(ctx, address),
+    // },
   ];
 
   for (const { name, loader } of loaders) {

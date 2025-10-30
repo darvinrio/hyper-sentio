@@ -1,5 +1,6 @@
 import { DelegatorRewards } from "./coreTypes/delegatorRewards.js";
 import { UpdateLeverage } from "./coreTypes/explorer.js";
+import { PortfolioSnapshot } from "./coreTypes/portfolio.js";
 import { TimeInterval } from "./coreTypes/timeInterval.js";
 import { TWAP } from "./coreTypes/twap.js";
 import { UserFill } from "./coreTypes/userFills.js";
@@ -29,4 +30,5 @@ export type Updates =
   | Tx
   | UpdateLeverage
   | DelegatorRewards
+  | PortfolioSnapshot
   | TimeInterval;

@@ -13,6 +13,7 @@ import { userFundingStateUpdate } from "./transformers/funding.js";
 import { userStakeRewardStateUpdate } from "./transformers/delegatorRewards.js";
 import { Updates } from "./types.js";
 import { logPositions } from "./logger.js";
+import { portfolioSnapshotUpdate } from "./transformers/portfolio.js";
 
 const config = configs[deploymentID];
 const vaultType = "Hypercore";
@@ -48,6 +49,7 @@ async function loadAndProcessData(
     ledgerUpdates,
     explorerData,
     delegatorRewards,
+    portfolio,
     errors,
   } = await loadUserDataWithErrorHandling(
     ctx,
@@ -68,15 +70,18 @@ async function loadAndProcessData(
     twapHistory: twapHistory.length,
     ledgerUpdates: ledgerUpdates.length,
     explorerData: explorerData.length,
+    delegatorRewards: delegatorRewards.length,
+    portfolio: portfolio.length,
     errors: errors.length,
   });
 
-  const allUpdates = [
+  const allUpdates: Updates[] = [
     ...twapHistory,
     ...userFunding,
     ...userFillsByTime,
     ...ledgerUpdates,
     ...delegatorRewards,
+    ...portfolio,
     ...explorerData,
   ];
 
@@ -127,6 +132,9 @@ async function handleUpdates(ctx: EthContext, updates: Updates[]) {
         break;
       case "DelegatorRewards":
         await userStakeRewardStateUpdate(ctx, update);
+        break;
+      case "PortfolioSnapshot":
+        await portfolioSnapshotUpdate(ctx, update);
         break;
       case "TimeInterval":
         // TimeInterval events don't need state updates, just logging

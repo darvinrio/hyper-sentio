@@ -26,6 +26,13 @@ type UsdcPosition @entity {
   lastUpdatedAt: BigInt!
 }
 
+type PortfolioPosition @entity {
+  id: ID! # latest
+  accountValue: Float!
+  pnl: Float!
+  lastUpdatedAt: BigInt!
+}
+
 type StakePosition @entity {
   id: ID! # latest
   stakedAmount: Float!

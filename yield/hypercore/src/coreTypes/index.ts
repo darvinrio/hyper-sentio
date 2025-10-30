@@ -31,3 +31,6 @@ export * from "./twap.js";
 
 // Explorer
 export * from "./explorer.js";
+
+// Portfolio
+export * from "./portfolio.js";

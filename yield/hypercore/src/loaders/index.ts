@@ -30,6 +30,9 @@ export * from "./userLedgerUpdates.js";
 // Explorer loaders
 export * from "./explorer.js";
 
+// Portfolio loaders
+export * from "./portfolio.js";
+
 // Re-export types for convenience
 export type {
   UserFill,
@@ -39,6 +42,8 @@ export type {
   TWAP,
   Tx,
   UpdateLeverage,
+  PortfolioSnapshot,
+  PerpPortfolioSnapshot,
   OrderSide,
   OrderStatus,
   OrderDirection,
