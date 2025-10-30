@@ -4,6 +4,7 @@
 import { HyperliquidApiClient, ApiRequestOptions } from "./apiClient.js";
 import { UserFill, OrderSide, OrderDirection } from "../coreTypes/index.js";
 import { EthContext } from "@sentio/sdk/eth";
+import { LogLevel } from "@sentio/sdk";
 
 /**
  * Raw API response interface for user fills
@@ -30,12 +31,14 @@ interface UserFillApiResponse {
  * Fetch user fills JSON data from the Hyperliquid API
  */
 export async function getUserFillsJson(
+  ctx: EthContext,
   address: string,
   options: ApiRequestOptions & { aggregateByTime?: boolean } = {},
 ): Promise<UserFillApiResponse[]> {
   const { aggregateByTime = true, ...apiOptions } = options;
 
   return await HyperliquidApiClient.loadData<UserFillApiResponse>(
+    ctx,
     "userFills",
     address,
     { aggregateByTime },
@@ -46,7 +49,10 @@ export async function getUserFillsJson(
 /**
  * Parse raw API response to UserFill type
  */
-function parseUserFill(fill: UserFillApiResponse): UserFill | null {
+function parseUserFill(
+  ctx: EthContext,
+  fill: UserFillApiResponse,
+): UserFill | null {
   try {
     // Validate required OrderSide
     const side = fill.side?.toLowerCase();
@@ -54,6 +60,11 @@ function parseUserFill(fill: UserFillApiResponse): UserFill | null {
       console.warn(
         `Invalid order side: ${fill.side} in fill ${JSON.stringify(fill)}`,
       );
+      ctx.eventLogger.emit("loader_warning", {
+        loader: "userFills",
+        message: `Invalid order side: ${fill.side} in fill ${JSON.stringify(fill)}`,
+        severity: LogLevel.WARNING,
+      });
       return null;
     }
 
@@ -61,6 +72,11 @@ function parseUserFill(fill: UserFillApiResponse): UserFill | null {
     const validDirections = Object.values(OrderDirection);
     if (!validDirections.includes(fill.dir as OrderDirection)) {
       console.warn(`Invalid order direction: ${fill.dir}`);
+      ctx.eventLogger.emit("loader_warning", {
+        loader: "userFills",
+        message: `Invalid order direction: ${fill.dir}`,
+        severity: LogLevel.WARNING,
+      });
       return null;
     }
 
@@ -84,6 +100,12 @@ function parseUserFill(fill: UserFillApiResponse): UserFill | null {
     };
   } catch (error) {
     console.error("Error parsing UserFill:", error, fill);
+    ctx.eventLogger.emit("loader_error", {
+      loader: "userFills",
+      message: `Error parsing UserFill: ${error}`,
+      fill: JSON.stringify(fill),
+      severity: LogLevel.ERROR,
+    });
     return null;
   }
 }
@@ -96,7 +118,7 @@ export async function getUserFills(
   address: string,
   options: ApiRequestOptions & { aggregateByTime?: boolean } = {},
 ): Promise<UserFill[]> {
-  const rawFills = await getUserFillsJson(address, options);
+  const rawFills = await getUserFillsJson(ctx, address, options);
 
   if (!rawFills || rawFills.length === 0) {
     console.warn(`No user fills found for address ${address}`);
@@ -104,6 +126,7 @@ export async function getUserFills(
       loader: "userFills",
       address: address,
       message: "No user fills found",
+      severity: LogLevel.WARNING,
     });
     return [];
   }
@@ -111,7 +134,7 @@ export async function getUserFills(
   const parsedFills: UserFill[] = [];
 
   for (const fill of rawFills) {
-    const parsed = parseUserFill(fill);
+    const parsed = parseUserFill(ctx, fill);
     if (parsed) {
       parsedFills.push(parsed);
     }

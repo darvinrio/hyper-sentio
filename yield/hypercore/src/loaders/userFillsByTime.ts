@@ -4,6 +4,7 @@
 import { HyperliquidApiClient, ApiRequestOptions } from "./apiClient.js";
 import { UserFill, OrderSide, OrderDirection } from "../coreTypes/index.js";
 import { EthContext } from "@sentio/sdk/eth";
+import { LogLevel } from "@sentio/sdk";
 
 /**
  * Raw API response interface for user fills
@@ -46,6 +47,7 @@ export async function getUserFillsByTimeJson(
 
   while (iteration < maxIterations) {
     const fills = await HyperliquidApiClient.loadData<UserFillApiResponse>(
+      ctx,
       "userFillsByTime",
       address,
       {
@@ -63,16 +65,17 @@ export async function getUserFillsByTimeJson(
 
     // Check if we've hit the backend limit
     if (allFills.length >= 10000) {
+      console.warn(
+        `Reached 10000 entries for address ${address}. Backend only stores the last 10000 entries.`,
+      );
       ctx.eventLogger.emit("loader_warning", {
         loader: "userFillsByTime",
         address: address,
         message:
           "Reached 10000 entries limit. Backend only stores the last 10000 entries.",
         totalEntries: allFills.length,
+        severity: LogLevel.WARNING,
       });
-      console.warn(
-        `Reached 10000 entries for address ${address}. Backend only stores the last 10000 entries.`,
-      );
       // break;
     }
 
@@ -89,6 +92,12 @@ export async function getUserFillsByTimeJson(
       console.warn(
         `Pagination stuck at time ${currentStartTime} for address ${address}`,
       );
+      ctx.eventLogger.emit("loader_warning", {
+        loader: "userFillsByTime",
+        address: address,
+        message: `Pagination stuck at time ${currentStartTime}`,
+        severity: LogLevel.WARNING,
+      });
       break;
     }
     // Set up for next iteration
@@ -101,6 +110,12 @@ export async function getUserFillsByTimeJson(
     console.warn(
       `Reached maximum iterations (${maxIterations}) while paginating user fills for address ${address}`,
     );
+    ctx.eventLogger.emit("loader_warning", {
+      loader: "userFillsByTime",
+      address: address,
+      message: `Reached maximum iterations (${maxIterations}) while paginating user fills`,
+      severity: LogLevel.WARNING,
+    });
   }
 
   return allFills;
@@ -109,7 +124,10 @@ export async function getUserFillsByTimeJson(
 /**
  * Parse raw API response to UserFill type
  */
-function parseUserFill(fill: UserFillApiResponse): UserFill | null {
+function parseUserFill(
+  ctx: EthContext,
+  fill: UserFillApiResponse,
+): UserFill | null {
   try {
     // Validate required OrderSide
     const side = fill.side?.toLowerCase();
@@ -117,6 +135,11 @@ function parseUserFill(fill: UserFillApiResponse): UserFill | null {
       console.warn(
         `Invalid order side: ${fill.side} in fill ${JSON.stringify(fill)}`,
       );
+      ctx.eventLogger.emit("loader_warning", {
+        loader: "userFillsByTime",
+        message: `Invalid order side: ${fill.side} in fill ${JSON.stringify(fill)}`,
+        severity: LogLevel.WARNING,
+      });
       return null;
     }
 
@@ -124,6 +147,11 @@ function parseUserFill(fill: UserFillApiResponse): UserFill | null {
     const validDirections = Object.values(OrderDirection);
     if (!validDirections.includes(fill.dir as OrderDirection)) {
       console.warn(`Invalid order direction: ${fill.dir}`);
+      ctx.eventLogger.emit("loader_warning", {
+        loader: "userFillsByTime",
+        message: `Invalid order direction: ${fill.dir}`,
+        severity: LogLevel.WARNING,
+      });
       return null;
     }
 
@@ -147,6 +175,12 @@ function parseUserFill(fill: UserFillApiResponse): UserFill | null {
     };
   } catch (error) {
     console.error("Error parsing UserFill:", error, fill);
+    ctx.eventLogger.emit("loader_error", {
+      loader: "userFillsByTime",
+      message: `Error parsing UserFill: ${error}`,
+      fill: JSON.stringify(fill),
+      severity: LogLevel.ERROR,
+    });
     return null;
   }
 }
@@ -170,6 +204,7 @@ export async function getUserFillsByTime(
       loader: "userFillsByTime",
       address: address,
       message: "No user fills found",
+      severity: LogLevel.WARNING,
     });
     return [];
   }
@@ -182,13 +217,14 @@ export async function getUserFillsByTime(
       message:
         "Reached 10000 entries limit. Backend only stores the last 10000 entries.",
       totalEntries: rawFills.length,
+      severity: LogLevel.WARNING,
     });
   }
 
   const parsedFills: UserFill[] = [];
 
   for (const fill of rawFills) {
-    const parsed = parseUserFill(fill);
+    const parsed = parseUserFill(ctx, fill);
     if (parsed) {
       parsedFills.push(parsed);
     }

@@ -6,6 +6,7 @@ import { COIN_ID_MAP } from "../constants/coinId.js";
 import { updateState } from "./state.js";
 import { StateUpdate } from "../coreTypes/state.js";
 import { userStakeStateUpdate } from "./staking.js";
+import { LogLevel } from "@sentio/sdk";
 
 const config = configs[deploymentID];
 const vaultType = "Hypercore";
@@ -211,6 +212,11 @@ export async function userLedgerStateUpdate(ctx: EthContext, tx: Tx) {
 
     default:
       console.warn(`Unknown ledger update type: ${type}`);
+      ctx.eventLogger.emit("loader_warning", {
+        loader: "userLedgerStateUpdate",
+        message: `Unknown ledger update type: ${type}`,
+        severity: LogLevel.WARNING,
+      });
   }
 
   for (const update of stateUpdates) {

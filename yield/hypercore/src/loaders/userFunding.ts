@@ -4,6 +4,7 @@
 import { HyperliquidApiClient, ApiRequestOptions } from "./apiClient.js";
 import { UserFunding } from "../coreTypes/index.js";
 import { EthContext } from "@sentio/sdk/eth";
+import { LogLevel } from "@sentio/sdk";
 
 /**
  * Raw API response interface for user funding
@@ -25,10 +26,12 @@ interface UserFundingApiResponse {
  * Fetch user funding JSON data from the Hyperliquid API
  */
 export async function getUserFundingJson(
+  ctx: EthContext,
   address: string,
   options: ApiRequestOptions = {},
 ): Promise<UserFundingApiResponse[]> {
   return await HyperliquidApiClient.loadData<UserFundingApiResponse>(
+    ctx,
     "userFunding",
     address,
     {},
@@ -39,12 +42,20 @@ export async function getUserFundingJson(
 /**
  * Parse raw API response to UserFunding type
  */
-function parseUserFunding(funding: UserFundingApiResponse): UserFunding | null {
+function parseUserFunding(
+  ctx: EthContext,
+  funding: UserFundingApiResponse,
+): UserFunding | null {
   try {
     const delta = funding.delta;
 
     if (!delta) {
       console.warn("Missing delta in funding response");
+      ctx.eventLogger.emit("loader_warning", {
+        loader: "userFunding",
+        message: "Missing delta in funding response",
+        severity: LogLevel.WARNING,
+      });
       return null;
     }
 
@@ -61,6 +72,12 @@ function parseUserFunding(funding: UserFundingApiResponse): UserFunding | null {
     };
   } catch (error) {
     console.error("Error parsing UserFunding:", error, funding);
+    ctx.eventLogger.emit("loader_error", {
+      loader: "userFunding",
+      message: `Error parsing UserFunding: ${error}`,
+      funding: JSON.stringify(funding),
+      severity: LogLevel.ERROR,
+    });
     return null;
   }
 }
@@ -73,7 +90,7 @@ export async function getUserFunding(
   address: string,
   options: ApiRequestOptions = {},
 ): Promise<UserFunding[]> {
-  const rawFunding = await getUserFundingJson(address, options);
+  const rawFunding = await getUserFundingJson(ctx, address, options);
 
   if (!rawFunding || rawFunding.length === 0) {
     console.warn(`No user funding found for address ${address}`);
@@ -81,6 +98,7 @@ export async function getUserFunding(
       loader: "userFunding",
       address: address,
       message: "No user funding found",
+      severity: LogLevel.WARNING,
     });
     return [];
   }
@@ -88,7 +106,7 @@ export async function getUserFunding(
   const parsedFunding: UserFunding[] = [];
 
   for (const funding of rawFunding) {
-    const parsed = parseUserFunding(funding);
+    const parsed = parseUserFunding(ctx, funding);
     if (parsed) {
       parsedFunding.push(parsed);
     }

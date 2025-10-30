@@ -4,6 +4,7 @@
 import { HyperliquidApiClient, ApiRequestOptions } from "../apiClient.js";
 import { Tx } from "../../coreTypes/index.js";
 import { UserLedgerUpdateApiResponse, DeltaParserRegistry } from "./base.js";
+import { LogLevel } from "@sentio/sdk";
 
 // Import and register all parsers
 import { DepositTxParser, WithdrawTxParser } from "./basictTransactions.js";
@@ -37,10 +38,12 @@ DeltaParserRegistry.register(new AccountActivationGasTxParser());
  * Fetch user ledger updates JSON data from the Hyperliquid API
  */
 export async function getUserLedgerUpdatesJson(
+  ctx: EthContext,
   address: string,
   options: ApiRequestOptions = {},
 ): Promise<UserLedgerUpdateApiResponse[]> {
   return await HyperliquidApiClient.loadData<UserLedgerUpdateApiResponse>(
+    ctx,
     "userNonFundingLedgerUpdates",
     address,
     {},
@@ -51,9 +54,12 @@ export async function getUserLedgerUpdatesJson(
 /**
  * Parse raw API response to Tx type using the registry
  */
-function parseLedgerUpdate(update: UserLedgerUpdateApiResponse): Tx | null {
+function parseLedgerUpdate(
+  ctx: EthContext,
+  update: UserLedgerUpdateApiResponse,
+): Tx | null {
   try {
-    const delta = DeltaParserRegistry.parse(update.delta);
+    const delta = DeltaParserRegistry.parse(ctx, update.delta);
     if (!delta) {
       return null;
     }
@@ -66,6 +72,12 @@ function parseLedgerUpdate(update: UserLedgerUpdateApiResponse): Tx | null {
     };
   } catch (error) {
     console.error("Error parsing ledger update:", error, update);
+    ctx.eventLogger.emit("loader_error", {
+      loader: "ledgerUpdates",
+      message: `Error parsing ledger update: ${error}`,
+      update: JSON.stringify(update),
+      severity: LogLevel.ERROR,
+    });
     return null;
   }
 }
@@ -78,7 +90,7 @@ export async function getUserLedgerUpdates(
   address: string,
   options: ApiRequestOptions = {},
 ): Promise<Tx[]> {
-  const rawUpdates = await getUserLedgerUpdatesJson(address, options);
+  const rawUpdates = await getUserLedgerUpdatesJson(ctx, address, options);
 
   if (!rawUpdates || rawUpdates.length === 0) {
     console.warn(`No user ledger updates found for address ${address}`);
@@ -86,6 +98,7 @@ export async function getUserLedgerUpdates(
       loader: "ledgerUpdates",
       address: address,
       message: "No user ledger updates found",
+      severity: LogLevel.WARNING,
     });
     return [];
   }
@@ -93,7 +106,7 @@ export async function getUserLedgerUpdates(
   const parsedUpdates: Tx[] = [];
 
   for (const update of rawUpdates) {
-    const parsed = parseLedgerUpdate(update);
+    const parsed = parseLedgerUpdate(ctx, update);
     if (parsed) {
       parsedUpdates.push(parsed);
     }

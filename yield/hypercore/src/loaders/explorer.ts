@@ -4,6 +4,7 @@
 import { ApiRequestOptions } from "./apiClient.js";
 import { UpdateLeverage } from "../coreTypes/index.js";
 import { EthContext } from "@sentio/sdk/eth";
+import { LogLevel } from "@sentio/sdk";
 
 /**
  * Raw API response interface for explorer user details
@@ -39,8 +40,9 @@ class ExplorerApiClient {
    * Make a POST request to the Hyperliquid Explorer API
    */
   static async makeRequest<T>(
+    ctx: EthContext,
     payload: Record<string, any>,
-    options: ApiRequestOptions = {},
+    options: ApiRequestOptions & { ctx?: EthContext } = {},
   ): Promise<{ success: boolean; data?: T; error?: string }> {
     const { timeout = 10000 } = options;
 
@@ -67,6 +69,13 @@ class ExplorerApiClient {
       const errorMessage =
         error instanceof Error ? error.message : "Unknown error";
       console.error("Explorer API request failed:", errorMessage);
+      if (ctx) {
+        ctx.eventLogger.emit("loader_error", {
+          loader: "explorerApiClient",
+          message: `Explorer API request failed: ${errorMessage}`,
+          severity: LogLevel.ERROR,
+        });
+      }
       return { success: false, error: errorMessage };
     }
   }
@@ -76,6 +85,7 @@ class ExplorerApiClient {
  * Fetch user details JSON data from the Hyperliquid Explorer API
  */
 export async function getUserExplorerJson(
+  ctx: EthContext,
   address: string,
   options: ApiRequestOptions & { filtered?: boolean } = {},
 ): Promise<ExplorerApiResponse> {
@@ -87,6 +97,7 @@ export async function getUserExplorerJson(
   };
 
   const response = await ExplorerApiClient.makeRequest<ExplorerApiResponse>(
+    ctx,
     payload,
     apiOptions,
   );
@@ -113,7 +124,7 @@ export async function getUserExplorerJson(
 /**
  * Parse raw API response to UpdateLeverage type
  */
-function parseUpdateLeverage(tx: any): UpdateLeverage | null {
+function parseUpdateLeverage(ctx: EthContext, tx: any): UpdateLeverage | null {
   try {
     const action = tx.action || {};
 
@@ -134,6 +145,12 @@ function parseUpdateLeverage(tx: any): UpdateLeverage | null {
     };
   } catch (error) {
     console.error("Error parsing UpdateLeverage:", error, tx);
+    ctx.eventLogger.emit("loader_error", {
+      loader: "explorer",
+      message: `Error parsing UpdateLeverage: ${error}`,
+      tx: JSON.stringify(tx),
+      severity: LogLevel.ERROR,
+    });
     return null;
   }
 }
@@ -147,7 +164,7 @@ export async function getUserExplorer(
   address: string,
   options: ApiRequestOptions & { filtered?: boolean } = {},
 ): Promise<UpdateLeverage[]> {
-  const explorerData = await getUserExplorerJson(address, options);
+  const explorerData = await getUserExplorerJson(ctx, address, options);
 
   const txs = explorerData.txs || [];
 
@@ -157,6 +174,7 @@ export async function getUserExplorer(
       loader: "explorer",
       address: address,
       message: "No transactions found",
+      severity: LogLevel.WARNING,
     });
     return [];
   }
@@ -166,7 +184,7 @@ export async function getUserExplorer(
   for (const tx of txs) {
     // Currently only handling updateLeverage transactions
     if (tx.action?.type === "updateLeverage") {
-      const parsed = parseUpdateLeverage(tx);
+      const parsed = parseUpdateLeverage(ctx, tx);
       if (parsed) {
         parsedUpdates.push(parsed);
       }

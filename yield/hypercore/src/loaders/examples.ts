@@ -3,6 +3,7 @@
  */
 
 import { EthContext } from "@sentio/sdk/eth";
+import { LogLevel } from "@sentio/sdk";
 import {
   getUserFills,
   getUserFillsByTime,
@@ -146,6 +147,11 @@ async function loadUserData(ctx: EthContext, address: string) {
     };
   } catch (error) {
     console.error("Error loading user data:", error);
+    ctx.eventLogger.emit("loader_error", {
+      loader: "examples",
+      message: `Error loading user data: ${error}`,
+      severity: LogLevel.ERROR,
+    });
     throw error;
   }
 }
@@ -218,6 +224,12 @@ async function loadUserDataWithErrorHandling(
     } catch (error) {
       const errorMsg = `Failed to load ${name}: ${error instanceof Error ? error.message : "Unknown error"}`;
       console.error(`❌ ${errorMsg}`);
+      ctx.eventLogger.emit("loader_error", {
+        loader: "examples",
+        loaderName: name,
+        message: errorMsg,
+        severity: LogLevel.ERROR,
+      });
       results.errors.push(errorMsg);
     }
   }
@@ -241,6 +253,7 @@ async function main() {
     
   } catch (error) {
     console.error('Main execution error:', error);
+    // Note: ctx would need to be passed in to emit eventLogger here
   }
 }
 

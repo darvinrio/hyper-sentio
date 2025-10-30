@@ -4,6 +4,7 @@
 import { HyperliquidApiClient, ApiRequestOptions } from "./apiClient.js";
 import { HistoricalOrder, OrderSide, OrderStatus } from "../coreTypes/index.js";
 import { EthContext } from "@sentio/sdk/eth";
+import { LogLevel } from "@sentio/sdk";
 
 /**
  * Raw API response interface for historical orders
@@ -35,10 +36,12 @@ interface HistoricalOrderApiResponse {
  * Fetch historical orders JSON data from the Hyperliquid API
  */
 export async function getHistoricalOrdersJson(
+  ctx: EthContext,
   address: string,
   options: ApiRequestOptions = {},
 ): Promise<HistoricalOrderApiResponse[]> {
   return await HyperliquidApiClient.loadData<HistoricalOrderApiResponse>(
+    ctx,
     "historicalOrders",
     address,
     {},
@@ -50,6 +53,7 @@ export async function getHistoricalOrdersJson(
  * Parse raw API response to HistoricalOrder type
  */
 function parseHistoricalOrder(
+  ctx: EthContext,
   orderResponse: HistoricalOrderApiResponse,
 ): HistoricalOrder | null {
   try {
@@ -58,6 +62,11 @@ function parseHistoricalOrder(
       console.warn(
         `Missing order side in order ${JSON.stringify(orderResponse)}`,
       );
+      ctx.eventLogger.emit("loader_warning", {
+        loader: "historicalOrders",
+        message: `Missing order side in order ${JSON.stringify(orderResponse)}`,
+        severity: LogLevel.WARNING,
+      });
       return null;
     }
 
@@ -66,6 +75,11 @@ function parseHistoricalOrder(
       console.warn(
         `Invalid order side: ${orderResponse.order.side} (normalized: ${side}) in order ${JSON.stringify(orderResponse)}`,
       );
+      ctx.eventLogger.emit("loader_warning", {
+        loader: "historicalOrders",
+        message: `Invalid order side: ${orderResponse.order.side} (normalized: ${side}) in order ${JSON.stringify(orderResponse)}`,
+        severity: LogLevel.WARNING,
+      });
       return null;
     }
 
@@ -73,6 +87,11 @@ function parseHistoricalOrder(
     const validStatuses = Object.values(OrderStatus);
     if (!validStatuses.includes(orderResponse.status as OrderStatus)) {
       console.warn(`Invalid order status: ${orderResponse.status}`);
+      ctx.eventLogger.emit("loader_warning", {
+        loader: "historicalOrders",
+        message: `Invalid order status: ${orderResponse.status}`,
+        severity: LogLevel.WARNING,
+      });
       return null;
     }
 
@@ -98,6 +117,12 @@ function parseHistoricalOrder(
     };
   } catch (error) {
     console.error("Error parsing HistoricalOrder:", error, orderResponse);
+    ctx.eventLogger.emit("loader_error", {
+      loader: "historicalOrders",
+      message: `Error parsing HistoricalOrder: ${error}`,
+      orderResponse: JSON.stringify(orderResponse),
+      severity: LogLevel.ERROR,
+    });
     return null;
   }
 }
@@ -110,7 +135,7 @@ export async function getHistoricalOrders(
   address: string,
   options: ApiRequestOptions = {},
 ): Promise<HistoricalOrder[]> {
-  const rawOrders = await getHistoricalOrdersJson(address, options);
+  const rawOrders = await getHistoricalOrdersJson(ctx, address, options);
 
   if (!rawOrders || rawOrders.length === 0) {
     console.warn(`No historical orders found for address ${address}`);
@@ -118,6 +143,7 @@ export async function getHistoricalOrders(
       loader: "historicalOrders",
       address: address,
       message: "No historical orders found",
+      severity: LogLevel.WARNING,
     });
     return [];
   }
@@ -125,7 +151,7 @@ export async function getHistoricalOrders(
   const parsedOrders: HistoricalOrder[] = [];
 
   for (const order of rawOrders) {
-    const parsed = parseHistoricalOrder(order);
+    const parsed = parseHistoricalOrder(ctx, order);
     if (parsed) {
       parsedOrders.push(parsed);
     }

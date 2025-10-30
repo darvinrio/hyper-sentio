@@ -4,6 +4,7 @@
 import { HyperliquidApiClient, ApiRequestOptions } from "./apiClient.js";
 import { TWAP, OrderSide, TwapStatus } from "../coreTypes/index.js";
 import { EthContext } from "@sentio/sdk/eth";
+import { LogLevel } from "@sentio/sdk";
 
 /**
  * Raw API response interface for TWAP history
@@ -32,10 +33,12 @@ interface TWAPApiResponse {
  * Fetch TWAP history JSON data from the Hyperliquid API
  */
 export async function getTwapHistoryJson(
+  ctx: EthContext,
   address: string,
   options: ApiRequestOptions = {},
 ): Promise<TWAPApiResponse[]> {
   return await HyperliquidApiClient.loadData<TWAPApiResponse>(
+    ctx,
     "twapHistory",
     address,
     {},
@@ -46,11 +49,16 @@ export async function getTwapHistoryJson(
 /**
  * Parse raw API response to TWAP type
  */
-function parseTwap(twap: TWAPApiResponse): TWAP | null {
+function parseTwap(ctx: EthContext, twap: TWAPApiResponse): TWAP | null {
   try {
     // Validate required OrderSide
     if (!twap.state?.side) {
       console.warn(`Missing order side in TWAP ${JSON.stringify(twap)}`);
+      ctx.eventLogger.emit("loader_warning", {
+        loader: "twapHistory",
+        message: `Missing order side in TWAP ${JSON.stringify(twap)}`,
+        severity: LogLevel.WARNING,
+      });
       return null;
     }
 
@@ -59,6 +67,11 @@ function parseTwap(twap: TWAPApiResponse): TWAP | null {
       console.warn(
         `Invalid order side: ${twap.state.side} (normalized: ${side}) in TWAP ${JSON.stringify(twap)}`,
       );
+      ctx.eventLogger.emit("loader_warning", {
+        loader: "twapHistory",
+        message: `Invalid order side: ${twap.state.side} (normalized: ${side}) in TWAP ${JSON.stringify(twap)}`,
+        severity: LogLevel.WARNING,
+      });
       return null;
     }
 
@@ -79,6 +92,11 @@ function parseTwap(twap: TWAPApiResponse): TWAP | null {
         break;
       default:
         console.warn(`Invalid TWAP status: ${twap.status.status}`);
+        ctx.eventLogger.emit("loader_warning", {
+          loader: "twapHistory",
+          message: `Invalid TWAP status: ${twap.status.status}`,
+          severity: LogLevel.WARNING,
+        });
         return null;
     }
 
@@ -101,6 +119,12 @@ function parseTwap(twap: TWAPApiResponse): TWAP | null {
     };
   } catch (error) {
     console.error("Error parsing TWAP:", error, twap);
+    ctx.eventLogger.emit("loader_error", {
+      loader: "twapHistory",
+      message: `Error parsing TWAP: ${error}`,
+      twap: JSON.stringify(twap),
+      severity: LogLevel.ERROR,
+    });
     return null;
   }
 }
@@ -113,7 +137,7 @@ export async function getTwapHistory(
   address: string,
   options: ApiRequestOptions = {},
 ): Promise<TWAP[]> {
-  const rawTwaps = await getTwapHistoryJson(address, options);
+  const rawTwaps = await getTwapHistoryJson(ctx, address, options);
 
   if (!rawTwaps || rawTwaps.length === 0) {
     console.warn(`No TWAP history found for address ${address}`);
@@ -121,6 +145,7 @@ export async function getTwapHistory(
       loader: "twapHistory",
       address: address,
       message: "No TWAP history found",
+      severity: LogLevel.WARNING,
     });
     return [];
   }
@@ -128,7 +153,7 @@ export async function getTwapHistory(
   const parsedTwaps: TWAP[] = [];
 
   for (const twap of rawTwaps) {
-    const parsed = parseTwap(twap);
+    const parsed = parseTwap(ctx, twap);
     if (parsed) {
       parsedTwaps.push(parsed);
     }

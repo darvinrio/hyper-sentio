@@ -1,7 +1,9 @@
 /**
  * Base types and interfaces for ledger updates
  */
+import { EthContext } from "@sentio/sdk/eth";
 import { LedgerUpdate } from "../../coreTypes/index.js";
+import { LogLevel } from "@sentio/sdk";
 
 /**
  * Raw API response interface for user ledger updates
@@ -33,10 +35,15 @@ export class DeltaParserRegistry {
     this.parsers.push(parser);
   }
 
-  static parse(delta: any): LedgerUpdate | null {
+  static parse(ctx: EthContext, delta: any): LedgerUpdate | null {
     const parser = this.parsers.find((p) => p.canParse(delta.type));
     if (!parser) {
       console.warn(`No parser found for ledger update type: ${delta.type}`);
+      ctx.eventLogger.emit("loader_warning", {
+        loader: "ledgerUpdates",
+        message: `No parser found for ledger update type: ${delta.type}`,
+        severity: LogLevel.WARNING,
+      });
       return null;
     }
 
@@ -44,6 +51,12 @@ export class DeltaParserRegistry {
       return parser.parse(delta);
     } catch (error) {
       console.error(`Error parsing ${delta.type}:`, error, delta);
+      ctx.eventLogger.emit("loader_error", {
+        loader: "ledgerUpdates",
+        message: `Error parsing ${delta.type}: ${error}`,
+        delta: JSON.stringify(delta),
+        severity: LogLevel.ERROR,
+      });
       return null;
     }
   }
