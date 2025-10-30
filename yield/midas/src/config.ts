@@ -1,6 +1,7 @@
 import { EthChainId } from "@sentio/sdk/eth";
 import { Id, VaultConfig } from "./types.js";
 import { HYPER_EVM_TOKENS } from "@swell-network/swentio-utils/dist/shared/tokens.js";
+import { HYPEREVM_TRACK_VAULTS } from "@swell-network/swentio-utils/dist/shared/constants.js";
 
 export const configs: Record<Id, VaultConfig> = {
   hyperbeat_usdt_999: {
@@ -12,6 +13,7 @@ export const configs: Record<Id, VaultConfig> = {
     oracleAddress: "0xAc3d811f5ff30Aa3ab4b26760d0560faf379536A",
     oracleDecimals: 8,
     startBlock: 3270686,
+    whitelistedAddresses: HYPEREVM_TRACK_VAULTS,
   },
   hyperbeat_usdc_999: {
     network: EthChainId.HYPER_EVM,
@@ -22,6 +24,7 @@ export const configs: Record<Id, VaultConfig> = {
     oracleAddress: "0xc82CAd78983436BddfcAf0F21316207D87b87462",
     oracleDecimals: 8,
     startBlock: 10226740,
+    whitelistedAddresses: HYPEREVM_TRACK_VAULTS,
   },
   hyperbeat_dnhype_999: {
     network: EthChainId.HYPER_EVM,
@@ -32,6 +35,7 @@ export const configs: Record<Id, VaultConfig> = {
     oracleAddress: "0xEB3459316211aB3e2bfee836B989f50fe08AA469",
     oracleDecimals: 8,
     startBlock: 11445176,
+    whitelistedAddresses: HYPEREVM_TRACK_VAULTS,
   },
   hyperbeat_lsthype_999: {
     network: EthChainId.HYPER_EVM,
@@ -42,6 +46,7 @@ export const configs: Record<Id, VaultConfig> = {
     oracleAddress: "0x2b959a9Deb8e62FaaEA1b226F3bbcbcC0Af31560",
     oracleDecimals: 8,
     startBlock: 8115617,
+    whitelistedAddresses: HYPEREVM_TRACK_VAULTS,
   },
   hyperbeat_liqhype_999: {
     network: EthChainId.HYPER_EVM,
@@ -52,6 +57,7 @@ export const configs: Record<Id, VaultConfig> = {
     oracleAddress: "0x1CeaB703956e24b18a0AF6b272E0bF3F499aCa0F",
     oracleDecimals: 8,
     startBlock: 8725211,
+    whitelistedAddresses: HYPEREVM_TRACK_VAULTS,
   },
   hyperbeat_dnpump_999: {
     network: EthChainId.HYPER_EVM,
@@ -62,6 +68,7 @@ export const configs: Record<Id, VaultConfig> = {
     oracleAddress: "0x707e99655f24747ceceb298b3aaf7fa721ec77fc",
     oracleDecimals: 8,
     startBlock: 12423459,
+    whitelistedAddresses: HYPEREVM_TRACK_VAULTS,
   },
   hyperbeat_wvlp_999: {
     network: EthChainId.HYPER_EVM,
@@ -72,5 +79,6 @@ export const configs: Record<Id, VaultConfig> = {
     oracleAddress: "0xA9fFe62E785324cb39cB5E2B3Ef713674391d31F",
     oracleDecimals: 8,
     startBlock: 10921614,
+    whitelistedAddresses: HYPEREVM_TRACK_VAULTS,
   },
 };
