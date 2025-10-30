@@ -16,7 +16,7 @@ import { getHypeUsdPrice } from "@swell-network/swentio-utils/dist/prices/helper
 import { BigDecimal } from "@sentio/sdk";
 
 const config = configs[deploymentID];
-const vaultType = "Aave";
+const vaultType = "ERC20";
 
 const transferFilters = config.whitelistedAddresses?.flatMap((address) => {
   return [
