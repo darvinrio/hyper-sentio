@@ -1,5 +1,6 @@
 import { EthChainId, EthContext } from "@sentio/sdk/eth";
 import {
+  HYPEREVM_TOKEN_ADDRESSES,
   MAINNET_TOKEN_ADDRESSES,
   SWELLCHAIN_TOKEN_ADDRESSES,
 } from "../../shared/constants.js";
@@ -16,6 +17,7 @@ export class EtherFiOracleStrategy implements TokenOracleStrategy {
   supportedTokens = [
     MAINNET_TOKEN_ADDRESSES.WEETH,
     SWELLCHAIN_TOKEN_ADDRESSES.WEETH,
+    HYPEREVM_TOKEN_ADDRESSES.WEETH,
   ];
   canHandle(token: string): boolean {
     return this.supportedTokens.includes(token);

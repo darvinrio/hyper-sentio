@@ -26,6 +26,15 @@ export class HWHLPStrategy implements TokenAPRStrategy {
       },
     ],
     [
+      HYPEREVM_TOKEN_ADDRESSES.WHLP,
+      {
+        accountant: EARN_ACCOUNTANTS.WHLP,
+        decimals: 6,
+        startDate: new Date("2025-06-23"),
+        startRate: BigDecimal(1.0),
+      },
+    ],
+    [
       MAINNET_TOKEN_ADDRESSES.HWHLP,
       {
         accountant: EARN_ACCOUNTANTS.HWHLP,

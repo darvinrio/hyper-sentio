@@ -138,6 +138,15 @@ export class BalancerRateOracleStrategy implements TokenOracleStrategy {
         deployedChainId: EthChainId.HYPER_EVM,
       },
     ],
+    [
+      HYPEREVM_TOKEN_ADDRESSES.WHLP,
+      {
+        rateProvider: EARN_ACCOUNTANTS.WHLP,
+        decimals: 6,
+        baseAsset: "HYPE",
+        deployedChainId: EthChainId.HYPER_EVM,
+      },
+    ],
     // ...add more tokens as required
   ]);
 

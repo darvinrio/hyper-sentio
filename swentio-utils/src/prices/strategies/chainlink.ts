@@ -2,6 +2,7 @@ import { EthChainId, EthContext } from "@sentio/sdk/eth";
 import { TokenOracleStrategy } from "../types.js";
 import {
   CHAINLINK_ORACLES,
+  HYPEREVM_TOKEN_ADDRESSES,
   MAINNET_TOKEN_ADDRESSES,
   SWELLCHAIN_TOKEN_ADDRESSES,
 } from "../../shared/constants.js";
@@ -38,9 +39,37 @@ export class ChainlinkOracleStrategy implements TokenOracleStrategy {
       },
     ],
     [
+      HYPEREVM_TOKEN_ADDRESSES.UBTC,
+      {
+        oracle: CHAINLINK_ORACLES.BTC_USD,
+        denom: "USD",
+      },
+    ],
+    [
       MAINNET_TOKEN_ADDRESSES.WETH,
       {
         oracle: CHAINLINK_ORACLES.ETH_USD,
+        denom: "USD",
+      },
+    ],
+    [
+      HYPEREVM_TOKEN_ADDRESSES.UETH,
+      {
+        oracle: CHAINLINK_ORACLES.ETH_USD,
+        denom: "USD",
+      },
+    ],
+    [
+      HYPEREVM_TOKEN_ADDRESSES.XAUT0,
+      {
+        oracle: CHAINLINK_ORACLES.XAU_USD,
+        denom: "USD",
+      },
+    ],
+    [
+      HYPEREVM_TOKEN_ADDRESSES.USR,
+      {
+        oracle: CHAINLINK_ORACLES.USR_USD,
         denom: "USD",
       },
     ],

@@ -28,7 +28,7 @@ export class OracleRegistry {
     new PtPendleOracleStrategy(),
     new SwellEthOracleStrategy(),
     new LidoOracleStrategy(),
-    new M0Strategy(),
+    // new M0Strategy(),
     new ValantisOracleStrategy(),
     new KHypeRateStrategy(),
     new BeHypeRateStrategy(),

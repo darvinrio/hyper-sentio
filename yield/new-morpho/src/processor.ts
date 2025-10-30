@@ -110,6 +110,7 @@ MorphoProcessor.bind({
       collateralAsset: marketParams.collateralToken,
       collateralDecimals: collateralDecimals,
       collateralSymbol: collateralSymbol,
+      collateralOracle: marketParams.oracle,
       loanAsset: marketParams.loanToken,
       loanDecimals: loanDecimals,
       loanSymbol: loanSymbol,

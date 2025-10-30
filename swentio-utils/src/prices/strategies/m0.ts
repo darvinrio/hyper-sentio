@@ -12,7 +12,8 @@ export class M0Strategy implements TokenOracleStrategy {
   supportedTokens = [HYPEREVM_TOKEN_ADDRESSES.USDHL];
   public readonly M_DEPLOYMENT = "0x866A2BF4E572CbcF37D5071A7a58503Bfb36be1b";
   canHandle(token: string): boolean {
-    return this.supportedTokens.includes(token);
+    // return this.supportedTokens.includes(token);
+    return false; // Disable M0 strategy for now
   }
 
   async getEthExchangeRate(

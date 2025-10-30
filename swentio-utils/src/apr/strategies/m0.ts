@@ -9,7 +9,8 @@ export class M0Strategy implements TokenAPRStrategy {
   private readonly supportedTokens = [HYPEREVM_TOKEN_ADDRESSES.USDHL];
 
   canHandle(token: string): boolean {
-    return this.supportedTokens.includes(token);
+    // return this.supportedTokens.includes(token);
+    return false; // Temporarily disable M0 APR calculation
   }
 
   async calculateAPR(
