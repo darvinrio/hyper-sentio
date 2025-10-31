@@ -2,7 +2,7 @@ import { EthContext } from "@sentio/sdk/eth";
 import { BigDecimal } from "@sentio/sdk";
 import { pendleConfigs } from "../../pendle/constants.js";
 import { PendleConfig } from "../../pendle/types.js";
-import { getPendleApr } from "../../pendle/utils.js";
+import { getPendlePtApy } from "../../pendle/utils.js";
 import { TokenAPRStrategy } from "../types.js";
 
 interface PTConfigMapping {
@@ -32,7 +32,7 @@ export class PtPendleAprStrategy implements TokenAPRStrategy {
     decimals: number,
   ): Promise<BigDecimal> {
     const { config } = this.ptToConfig.get(token)!;
-    const aprs = await getPendleApr(ctx, config, "");
-    return BigDecimal(aprs.impliedApy * 100);
+    const apr = await getPendlePtApy(ctx, config.LP);
+    return apr.times(100);
   }
 }
