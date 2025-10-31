@@ -19,7 +19,10 @@ import {
 } from "./templates/pt.template.js";
 import { isNullAddress } from "@sentio/sdk/eth";
 import { getPTContractOnContext } from "./types/eth/pt.js";
-import { getPendleAprInternal, getPendlePtApy } from "@swell-network/swentio-utils/dist/pendle/utils.js";
+import {
+  getPendleAprInternal,
+  getPendlePtApy,
+} from "@swell-network/swentio-utils/dist/pendle/utils.js";
 import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
 
 const config = configs[deploymentID];
