@@ -46,7 +46,18 @@ config.whitelistedTokens.map((token) => {
       return;
     }
     const hypeUsdPrice = await getHypeUsdPrice(ctx);
-    await logRates(ctx, token.token, hypeUsdPrice, affectedAddys);
+    const underlyingPrice =
+      token.underlyingToken &&
+      token.underlyingToken.address === HYPEREVM_TOKEN_ADDRESSES.WHYPE
+        ? hypeUsdPrice
+        : BigDecimal(1);
+    await logRates(
+      ctx,
+      token.token,
+      underlyingPrice,
+      affectedAddys,
+      event.name,
+    );
   }, transferFilters);
 });
 
@@ -67,7 +78,13 @@ ERC20Processor.bind({
       return;
     }
     const hypeUsdPrice = await getHypeUsdPrice(ctx);
-    await logRates(ctx, HYPER_EVM_TOKENS.WHYPE, hypeUsdPrice, affectedAddys);
+    await logRates(
+      ctx,
+      HYPER_EVM_TOKENS.WHYPE,
+      hypeUsdPrice,
+      affectedAddys,
+      event.name,
+    );
   }, transferFilters)
   .onTimeInterval(
     async (_, ctx) => {
@@ -75,14 +92,20 @@ ERC20Processor.bind({
       const activeTokens = config.whitelistedTokens.filter(
         (token) => ctx.blockNumber >= token.startBlock,
       );
-      const logPromises = activeTokens.map((token) =>
-        logRates(
+      const logPromises = activeTokens.map((token) => {
+        const underlyingPrice =
+          token.underlyingToken &&
+          token.underlyingToken.address === HYPEREVM_TOKEN_ADDRESSES.WHYPE
+            ? hypeUsdPrice
+            : BigDecimal(1);
+        return logRates(
           ctx,
           token.token,
-          hypeUsdPrice,
+          underlyingPrice,
           config.whitelistedAddresses || [],
-        ),
-      );
+          "TimeInterval",
+        );
+      });
       await Promise.all(logPromises);
     },
     4 * 60,
@@ -92,10 +115,10 @@ ERC20Processor.bind({
 async function logRates(
   ctx: EthContext,
   token: Token,
-  hypeUsdPrice: BigDecimal,
+  underlyingPrice: BigDecimal,
   addys: string[],
+  eventName: string,
 ) {
-  const eventName = "TimeInterval";
   const now = BigInt(ctx.timestamp.getTime() / 1000);
   const tokenContract = getERC20ContractOnContext(ctx, token.address);
   const [supply, usdPrice, underlyingApr] = await Promise.all([
@@ -122,10 +145,7 @@ async function logRates(
     },
   ].filter((item) => item.apr !== 0);
   const aprTotal = sumAprOutputArray(aprBreakdown);
-  const rate =
-    token.address === HYPEREVM_TOKEN_ADDRESSES.WHYPE
-      ? usdPrice.div(hypeUsdPrice)
-      : usdPrice;
+  const rate = usdPrice.div(underlyingPrice);
 
   const vaultName = config.protocol + " " + token.symbol;
   const protocolId =

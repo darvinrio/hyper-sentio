@@ -8,7 +8,7 @@ import {
 import { HYPEREVM_TRACK_VAULTS } from "@swell-network/swentio-utils/dist/shared/constants.js";
 
 export const configs: Record<Id, VaultConfig> = {
-  erc20_999: {
+  erc20_999_v2: {
     network: EthChainId.HYPER_EVM,
     protocol: "Hyperliquid",
     // startBlock: 8548, // starting for LHYPE deployment

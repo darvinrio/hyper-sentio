@@ -14,7 +14,7 @@ export interface VaultConfig {
 }
 
 export type Id =
-  | "erc20_999"
+  | "erc20_999_v2"
   | "valantis_999"
   | "pendlept_999"
   | "erc20_8453"
