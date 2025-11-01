@@ -15,6 +15,7 @@ import { Token } from "@uniswap/sdk-core";
 import { getHypeUsdPrice } from "@swell-network/swentio-utils/dist/prices/helpers.js";
 import { BigDecimal } from "@sentio/sdk";
 import { HYPER_EVM_TOKENS } from "@swell-network/swentio-utils/dist/shared/tokens.js";
+import { WHYPEProcessor } from "./types/eth/whype.js";
 
 const config = configs[deploymentID];
 const vaultType = "ERC20";
@@ -61,15 +62,60 @@ config.whitelistedTokens.map((token) => {
   }, transferFilters);
 });
 
-ERC20Processor.bind({
+const depositFilter = config.whitelistedAddresses?.flatMap((address) => {
+  return WHYPEProcessor.filters.Deposit(address);
+});
+const withdrawFilter = config.whitelistedAddresses?.flatMap((address) => {
+  return WHYPEProcessor.filters.Withdrawal(address);
+});
+
+WHYPEProcessor.bind({
   // going with wHYP cause its the oldest
   address: HYPEREVM_TOKEN_ADDRESSES.WHYPE,
   network: config.network,
   startBlock: config.startBlock,
 })
+  .onEventDeposit(async (event, ctx) => {
+    // Filter for whitelisted addresses only
+    const affectedAddys = [event.args.dst].filter((addy) =>
+      config.whitelistedAddresses
+        ? config.whitelistedAddresses.includes(addy)
+        : false,
+    );
+    if (affectedAddys.length === 0) {
+      return;
+    }
+    const hypeUsdPrice = await getHypeUsdPrice(ctx);
+    await logRates(
+      ctx,
+      HYPER_EVM_TOKENS.WHYPE,
+      hypeUsdPrice,
+      affectedAddys,
+      event.name,
+    );
+  }, depositFilter)
+  .onEventWithdrawal(async (event, ctx) => {
+    // Filter for whitelisted addresses only
+    const affectedAddys = [event.args.src].filter((addy) =>
+      config.whitelistedAddresses
+        ? config.whitelistedAddresses.includes(addy)
+        : false,
+    );
+    if (affectedAddys.length === 0) {
+      return;
+    }
+    const hypeUsdPrice = await getHypeUsdPrice(ctx);
+    await logRates(
+      ctx,
+      HYPER_EVM_TOKENS.WHYPE,
+      hypeUsdPrice,
+      affectedAddys,
+      event.name,
+    );
+  }, withdrawFilter)
   .onEventTransfer(async (event, ctx) => {
     // Filter for whitelisted addresses only
-    const affectedAddys = [event.args.from, event.args.to].filter((addy) =>
+    const affectedAddys = [event.args.src, event.args.dst].filter((addy) =>
       config.whitelistedAddresses
         ? config.whitelistedAddresses.includes(addy)
         : false,
