@@ -17,35 +17,40 @@ export const configs: Record<Id, VaultConfig> = {
     // startBlock: 6030819, // starting from hwHLP deployment
     whitelistedTokens: [
       {
-        underlying: HYPER_EVM_TOKENS.WHYPE,
+        token: HYPER_EVM_TOKENS.WHYPE,
+        underlyingToken: HYPER_EVM_TOKENS.WHYPE,
         startBlock: 0,
       },
       {
-        underlying: HYPER_EVM_TOKENS.KHYPE,
+        token: HYPER_EVM_TOKENS.KHYPE,
+        underlyingToken: HYPER_EVM_TOKENS.WHYPE,
         startBlock: 7635402,
       },
       {
-        underlying: HYPER_EVM_TOKENS.LHYPE,
+        token: HYPER_EVM_TOKENS.LHYPE,
+        underlyingToken: HYPER_EVM_TOKENS.WHYPE,
         startBlock: 8486,
       },
       {
-        underlying: HYPER_EVM_TOKENS.HBHYPE,
+        token: HYPER_EVM_TOKENS.HBHYPE,
+        underlyingToken: HYPER_EVM_TOKENS.WHYPE,
         startBlock: 2027830,
       },
       {
-        underlying: HYPER_EVM_TOKENS.LIQHYPE,
+        token: HYPER_EVM_TOKENS.LIQHYPE,
+        underlyingToken: HYPER_EVM_TOKENS.WHYPE,
         startBlock: 8725943,
       },
       {
-        underlying: HYPER_EVM_TOKENS.USDC,
+        token: HYPER_EVM_TOKENS.USDC,
         startBlock: 10934119,
       },
       {
-        underlying: HYPER_EVM_TOKENS.USDT0,
+        token: HYPER_EVM_TOKENS.USDT0,
         startBlock: 3161820,
       },
       {
-        underlying: HYPER_EVM_TOKENS.USDE,
+        token: HYPER_EVM_TOKENS.USDE,
         startBlock: 3073749,
       },
     ],
@@ -58,11 +63,11 @@ export const configs: Record<Id, VaultConfig> = {
     startBlock: 7773262, // starting for KHYPE_AMM_LP deployment
     whitelistedTokens: [
       {
-        underlying: HYPER_EVM_TOKENS.WSTHYPE_AMM_LP,
+        token: HYPER_EVM_TOKENS.WSTHYPE_AMM_LP,
         startBlock: 1937868,
       },
       {
-        underlying: HYPER_EVM_TOKENS.KHYPE_AMM_LP,
+        token: HYPER_EVM_TOKENS.KHYPE_AMM_LP,
         startBlock: 7773262,
       },
     ],
@@ -75,15 +80,15 @@ export const configs: Record<Id, VaultConfig> = {
     startBlock: 9691348, // starting for PT-hwHYPE deployment
     whitelistedTokens: [
       {
-        underlying: HYPER_EVM_TOKENS.PT_HWHYPE_18_DEC_2025_999,
+        token: HYPER_EVM_TOKENS.PT_HWHYPE_18_DEC_2025_999,
         startBlock: 11469088,
       },
       {
-        underlying: HYPER_EVM_TOKENS.PT_KHYPE_13_NOV_2025_999,
+        token: HYPER_EVM_TOKENS.PT_KHYPE_13_NOV_2025_999,
         startBlock: 9691348,
       },
       {
-        underlying: HYPER_EVM_TOKENS.PT_VKHYPE_13_NOV_2025_999,
+        token: HYPER_EVM_TOKENS.PT_VKHYPE_13_NOV_2025_999,
         startBlock: 10846584,
       },
     ],
@@ -95,15 +100,15 @@ export const configs: Record<Id, VaultConfig> = {
     startBlock: 23433451, // starting from hwUSD deployment
     whitelistedTokens: [
       {
-        underlying: MAINNET_TOKENS.USDC,
+        token: MAINNET_TOKENS.USDC,
         startBlock: 6082465,
       },
       {
-        underlying: MAINNET_TOKENS.USDT,
+        token: MAINNET_TOKENS.USDT,
         startBlock: 4634748,
       },
       {
-        underlying: MAINNET_TOKENS.USDE,
+        token: MAINNET_TOKENS.USDE,
         startBlock: 18571358,
       },
     ],
@@ -115,11 +120,11 @@ export const configs: Record<Id, VaultConfig> = {
     startBlock: 35972908, // starting from hwUSD deployment
     whitelistedTokens: [
       {
-        underlying: BASE_TOKENS.USDC,
+        token: BASE_TOKENS.USDC,
         startBlock: 2797221,
       },
       {
-        underlying: BASE_TOKENS.USDE,
+        token: BASE_TOKENS.USDE,
         startBlock: 15768548,
       },
     ],

@@ -6,7 +6,8 @@ export interface VaultConfig {
   protocol: string;
   startBlock: number;
   whitelistedTokens: {
-    underlying: Token;
+    token: Token;
+    underlyingToken?: Token;
     startBlock: number;
   }[];
   whitelistedAddresses?: string[];

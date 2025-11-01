@@ -14,6 +14,7 @@ import { HYPEREVM_TOKEN_ADDRESSES } from "@swell-network/swentio-utils/dist/shar
 import { Token } from "@uniswap/sdk-core";
 import { getHypeUsdPrice } from "@swell-network/swentio-utils/dist/prices/helpers.js";
 import { BigDecimal } from "@sentio/sdk";
+import { HYPER_EVM_TOKENS } from "@swell-network/swentio-utils/dist/shared/tokens.js";
 
 const config = configs[deploymentID];
 const vaultType = "ERC20";
@@ -25,30 +26,74 @@ const transferFilters = config.whitelistedAddresses?.flatMap((address) => {
   ];
 });
 
+config.whitelistedTokens.map((token) => {
+  if (token.token.address === HYPEREVM_TOKEN_ADDRESSES.WHYPE) {
+    // wHYPE is handled separately below
+    return;
+  }
+  ERC20Processor.bind({
+    address: token.token.address,
+    network: config.network,
+    startBlock: config.startBlock,
+  }).onEventTransfer(async (event, ctx) => {
+    // Filter for whitelisted addresses only
+    const affectedAddys = [event.args.from, event.args.to].filter((addy) =>
+      config.whitelistedAddresses
+        ? config.whitelistedAddresses.includes(addy)
+        : false,
+    );
+    if (affectedAddys.length === 0) {
+      return;
+    }
+    const hypeUsdPrice = await getHypeUsdPrice(ctx);
+    await logRates(ctx, token.token, hypeUsdPrice, affectedAddys);
+  }, transferFilters);
+});
+
 ERC20Processor.bind({
   // going with wHYP cause its the oldest
   address: HYPEREVM_TOKEN_ADDRESSES.WHYPE,
   network: config.network,
   startBlock: config.startBlock,
-}).onTimeInterval(
-  async (_, ctx) => {
+})
+  .onEventTransfer(async (event, ctx) => {
+    // Filter for whitelisted addresses only
+    const affectedAddys = [event.args.from, event.args.to].filter((addy) =>
+      config.whitelistedAddresses
+        ? config.whitelistedAddresses.includes(addy)
+        : false,
+    );
+    if (affectedAddys.length === 0) {
+      return;
+    }
     const hypeUsdPrice = await getHypeUsdPrice(ctx);
-    const activeTokens = config.whitelistedTokens.filter(
-      (token) => ctx.blockNumber >= token.startBlock,
-    );
-    const logPromises = activeTokens.map((token) =>
-      logRates(ctx, token.underlying, hypeUsdPrice),
-    );
-    await Promise.all(logPromises);
-  },
-  30, // 30 mins post back fill
-  4 * 60,
-);
+    await logRates(ctx, HYPER_EVM_TOKENS.WHYPE, hypeUsdPrice, affectedAddys);
+  }, transferFilters)
+  .onTimeInterval(
+    async (_, ctx) => {
+      const hypeUsdPrice = await getHypeUsdPrice(ctx);
+      const activeTokens = config.whitelistedTokens.filter(
+        (token) => ctx.blockNumber >= token.startBlock,
+      );
+      const logPromises = activeTokens.map((token) =>
+        logRates(
+          ctx,
+          token.token,
+          hypeUsdPrice,
+          config.whitelistedAddresses || [],
+        ),
+      );
+      await Promise.all(logPromises);
+    },
+    4 * 60,
+    4 * 60,
+  );
 
 async function logRates(
   ctx: EthContext,
   token: Token,
   hypeUsdPrice: BigDecimal,
+  addys: string[],
 ) {
   const eventName = "TimeInterval";
   const now = BigInt(ctx.timestamp.getTime() / 1000);
@@ -60,8 +105,8 @@ async function logRates(
     // Promise.resolve(BigDecimal(0)), // Temporarily disabling APR calculation
   ]);
 
-  const balancePromises = config.whitelistedAddresses
-    ? config.whitelistedAddresses.map((address) => {
+  const balancePromises = addys
+    ? addys.map((address) => {
         return tokenContract.balanceOf(address);
       })
     : [];
@@ -77,7 +122,10 @@ async function logRates(
     },
   ].filter((item) => item.apr !== 0);
   const aprTotal = sumAprOutputArray(aprBreakdown);
-  const rate = usdPrice.div(hypeUsdPrice);
+  const rate =
+    token.address === HYPEREVM_TOKEN_ADDRESSES.WHYPE
+      ? usdPrice.div(hypeUsdPrice)
+      : usdPrice;
 
   const vaultName = config.protocol + " " + token.symbol;
   const protocolId =
@@ -115,7 +163,7 @@ async function logRates(
       vaultName: vaultName,
       vaultAddress: token.address,
       eventName: eventName,
-      account: config.whitelistedAddresses?.[index] || "unknown",
+      account: addys?.[index] || "unknown",
       balance: balanceScaled,
       balanceUsd: usdBalance,
       lastUpdatedAt: Number(now),
