@@ -12,6 +12,86 @@ import { getMetaMorphoContractOnContext } from "./types/eth/metamorpho.js";
 const config = configs[deploymentID];
 const assets = config.whitelistedAssets.map((asset) => asset.address);
 
+interface Position {
+  marketId: string;
+  supplyAPY: BigDecimal;
+  supplyBalance: BigDecimal;
+  usdBalance: BigDecimal;
+}
+
+async function getVaultPositions(
+  ctx: EthContext,
+  vault: MetaVault,
+  vaultAddress: string,
+  metaVaultContract: ReturnType<typeof getMetaMorphoContractOnContext>,
+  marketsLength: bigint,
+): Promise<{ positions: Position[]; totalUsdSupply: BigDecimal }> {
+  const morphoBlueContract = getMorphoContractOnContext(ctx, config.morphoBlue);
+  const marketsDetails = await ctx.store.list(MorphoState, [
+    { field: "loanAsset", op: "=", value: vault.underlying },
+  ]);
+
+  if (marketsDetails.length === 0) {
+    return { positions: [], totalUsdSupply: BigDecimal(0) };
+  }
+
+  const loanUsdPrice = marketsDetails[0].loanUsdPrice;
+  let totalUsdSupply = BigDecimal(0);
+
+  const positions = await Promise.all(
+    Array.from({ length: Number(marketsLength) }).map(async (_, i) => {
+      const marketId = await metaVaultContract.withdrawQueue(i);
+      const marketState = marketsDetails.find((state) => state.id === marketId);
+      let supplyToSharesRatio: BigDecimal;
+      let supplyApy: BigDecimal;
+      if (!marketState) {
+        supplyToSharesRatio = BigDecimal(1);
+        supplyApy = BigDecimal(0);
+      } else {
+        supplyToSharesRatio = marketState.supplyToSharesRatio;
+        supplyApy = marketState.supplyApy;
+      }
+      const { supplyShares } = await morphoBlueContract.position(
+        marketId,
+        vaultAddress,
+      );
+      const supplyBalance = supplyShares
+        .scaleDown(vault.vaultDecimals + 6n)
+        .times(supplyToSharesRatio);
+      const usdSupply = supplyBalance.times(loanUsdPrice);
+      totalUsdSupply = totalUsdSupply.plus(usdSupply);
+      return {
+        marketId,
+        supplyAPY: supplyApy,
+        supplyBalance: supplyBalance,
+        usdBalance: usdSupply,
+      };
+    }),
+  );
+
+  return { positions, totalUsdSupply };
+}
+
+function calculateAprBreakdown(
+  positions: Position[],
+  totalUsdSupply: BigDecimal,
+): AprOutput[] {
+  return positions.map((position) => {
+    const scaledApr = totalUsdSupply.eq(0)
+      ? BigDecimal(0)
+      : position.supplyAPY.times(position.usdBalance).div(totalUsdSupply);
+    return {
+      aprType: "SINGLE" as const,
+      apr: bigD2Num(scaledApr),
+      aprMetadata: position.marketId,
+    };
+  });
+}
+
+function getProtocolId(vaultName: string, chainId: number | string): string {
+  return "morpho_" + vaultName.toLowerCase().replace(" ", "_") + "_" + chainId;
+}
+
 export async function logVaultRates(
   ctx: EthContext,
   eventName: string,
@@ -46,10 +126,16 @@ export async function logVaultRates(
   if (marketsLength === 0n) {
     return;
   }
-  const marketsDetails = await ctx.store.list(MorphoState, [
-    { field: "loanAsset", op: "=", value: metaVault.underlying },
-  ]);
-  if (marketsDetails.length === 0) {
+
+  const { positions, totalUsdSupply } = await getVaultPositions(
+    ctx,
+    metaVault,
+    metaVaultAddress,
+    metaVaultContract,
+    marketsLength,
+  );
+
+  if (positions.length === 0) {
     ctx.eventLogger.emit("missing_markets", {
       loanAsset: metaVault.underlying,
       vault: metaVaultAddress,
@@ -58,36 +144,9 @@ export async function logVaultRates(
     });
     return;
   }
-  const loanUsdPrice = marketsDetails[0].loanUsdPrice;
-  let totalUsdSupply = BigDecimal(0);
-  const positions = await Promise.all(
-    Array.from({ length: Number(marketsLength) }).map(async (_, i) => {
-      const marketId = await metaVaultContract.withdrawQueue(i);
-      const marketState = marketsDetails.find((state) => state.id === marketId);
-      let supplyToSharesRatio: BigDecimal;
-      let supplyApy: BigDecimal;
-      if (!marketState) {
-        supplyToSharesRatio = BigDecimal(1);
-        supplyApy = BigDecimal(0);
-      } else {
-        supplyToSharesRatio = marketState.supplyToSharesRatio;
-        supplyApy = marketState.supplyApy;
-      }
-      const { supplyShares, borrowShares, collateral } =
-        await morphoBlueContract.position(marketId, metaVaultAddress);
-      const supplyBalance = supplyShares
-        .scaleDown(metaVault.vaultDecimals + 6n)
-        .times(supplyToSharesRatio);
-      const usdSupply = supplyBalance.times(loanUsdPrice);
-      totalUsdSupply = totalUsdSupply.plus(usdSupply);
-      return {
-        marketId,
-        supplyAPY: supplyApy,
-        supplyBalance: supplyBalance,
-        usdBalance: usdSupply,
-      };
-    }),
-  );
+
+  const vaultName = metaVaultName;
+  const protocolId = getProtocolId(vaultName, ctx.chainId);
 
   ctx.eventLogger.emit("morpho_positions", {
     protocol_id: config.protocol,
@@ -95,20 +154,34 @@ export async function logVaultRates(
     positions: JSON.stringify(positions),
   });
 
-  const aprBreakdown: AprOutput[] = positions.map((position) => {
-    const scaledApr = totalUsdSupply.eq(0)
-      ? BigDecimal(0)
-      : position.supplyAPY.times(position.usdBalance).div(totalUsdSupply);
-    return {
-      aprType: "SINGLE" as const,
-      apr: bigD2Num(scaledApr),
-      aprMetadata: position.marketId,
-    };
-  });
-  const aprTotal = sumAprOutputArray(aprBreakdown);
+  // Emit individual yieldBalance events for each market position
+  for (const position of positions) {
+    const marketProtocolId = `${protocolId}_market_${position.marketId.slice(0, 8)}`;
+    const positionAprBreakdown = calculateAprBreakdown(
+      [position],
+      position.usdBalance,
+    );
+    const positionAprTotal = sumAprOutputArray(positionAprBreakdown);
 
-  const vaultName = metaVaultName;
-  const protocolId = "morpho_" + vaultName.toLowerCase() + "_" + ctx.chainId;
+    ctx.eventLogger.emit("yieldBalance", {
+      protocol_id: marketProtocolId,
+      vaultType: "MorphoMarket",
+      vaultName: `${metaVaultName} - Market ${position.marketId.slice(0, 8)}`,
+      vaultAddress: position.marketId,
+      eventName: eventName,
+      account: metaVaultAddress,
+      balance: position.supplyBalance,
+      balanceUsd: position.usdBalance,
+      lastUpdatedAt: Number(now),
+      lastRate: currentRate,
+      lastApr: positionAprTotal.apr,
+      aprBreakdown: JSON.stringify(positionAprBreakdown),
+      aprTotal: JSON.stringify(positionAprTotal),
+    });
+  }
+
+  const aprBreakdown = calculateAprBreakdown(positions, totalUsdSupply);
+  const aprTotal = sumAprOutputArray(aprBreakdown);
 
   ctx.eventLogger.emit("yieldAPR", {
     protocol_id: protocolId,
@@ -168,59 +241,20 @@ export async function logOneAddressVault(
   const totalSupplyScaled = totalSupply.scaleDown(vault.vaultDecimals);
   const userBalanceScaled = userBalance.scaleDown(vault.vaultDecimals);
 
-  // Get market details for APR calculation
-  const marketsDetails = await ctx.store.list(MorphoState, [
-    { field: "loanAsset", op: "=", value: vault.underlying },
-  ]);
-
   let totalUsdSupply = BigDecimal(0);
   let aprBreakdown: AprOutput[] = [];
 
-  if (marketsDetails.length > 0 && marketsLength > 0n) {
-    const loanUsdPrice = marketsDetails[0].loanUsdPrice;
-    const positions = await Promise.all(
-      Array.from({ length: Number(marketsLength) }).map(async (_, i) => {
-        const marketId = await metaVaultContract.withdrawQueue(i);
-        const marketState = marketsDetails.find(
-          (state) => state.id === marketId,
-        );
-        let supplyToSharesRatio: BigDecimal;
-        let supplyApy: BigDecimal;
-        if (!marketState) {
-          supplyToSharesRatio = BigDecimal(1);
-          supplyApy = BigDecimal(0);
-        } else {
-          supplyToSharesRatio = marketState.supplyToSharesRatio;
-          supplyApy = marketState.supplyApy;
-        }
-        const { supplyShares } = await morphoBlueContract.position(
-          marketId,
-          vaultAddress,
-        );
-        const supplyBalance = supplyShares
-          .scaleDown(vault.vaultDecimals + 6n)
-          .times(supplyToSharesRatio);
-        const usdSupply = supplyBalance.times(loanUsdPrice);
-        totalUsdSupply = totalUsdSupply.plus(usdSupply);
-        return {
-          marketId,
-          supplyAPY: supplyApy,
-          supplyBalance: supplyBalance,
-          usdBalance: usdSupply,
-        };
-      }),
-    );
-
-    aprBreakdown = positions.map((position) => {
-      const scaledApr = totalUsdSupply.eq(0)
-        ? BigDecimal(0)
-        : position.supplyAPY.times(position.usdBalance).div(totalUsdSupply);
-      return {
-        aprType: "SINGLE" as const,
-        apr: bigD2Num(scaledApr),
-        aprMetadata: position.marketId,
-      };
-    });
+  if (marketsLength > 0n) {
+    const { positions, totalUsdSupply: vaultTotalUsdSupply } =
+      await getVaultPositions(
+        ctx,
+        vault,
+        vaultAddress,
+        metaVaultContract,
+        marketsLength,
+      );
+    totalUsdSupply = vaultTotalUsdSupply;
+    aprBreakdown = calculateAprBreakdown(positions, totalUsdSupply);
   }
 
   const aprTotal = sumAprOutputArray(aprBreakdown);
@@ -229,7 +263,7 @@ export async function logOneAddressVault(
     : userBalanceScaled.times(totalUsdSupply).div(totalSupplyScaled);
 
   const vaultName = vault.vaultName;
-  const protocolId = "morpho_" + vaultName.toLowerCase() + "_" + ctx.chainId;
+  const protocolId = getProtocolId(vaultName, ctx.chainId);
 
   ctx.eventLogger.emit("yieldBalance", {
     protocol_id: protocolId,
