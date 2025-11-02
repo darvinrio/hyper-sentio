@@ -233,7 +233,7 @@ export async function logOneAddressVault(
       metaVaultContract.withdrawQueueLength(),
     ]);
 
-  if (userBalance === 0n) {
+  if (userBalance === 0n && eventName === "TimeInterval") {
     return;
   }
 
