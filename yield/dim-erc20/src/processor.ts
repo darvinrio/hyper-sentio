@@ -218,7 +218,7 @@ async function logRates(
   });
 
   balances.map((balance, index) => {
-    if (balance === 0n) {
+    if (balance === 0n && eventName === "TimeInterval") {
       return;
     }
     const balanceScaled = balance.scaleDown(token.decimals);
