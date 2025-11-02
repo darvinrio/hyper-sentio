@@ -19,9 +19,9 @@ export const configs: Record<Id, MorphoVaultConfig> = {
     metaMorphoFactory: "0xec051b19d654C48c357dC974376DeB6272f24e53",
     // startBlock: 76531,
     morphoStartBlock: 1988429,
-    // startBlock: 1988429, // morpho start
+    startBlock: 1988429, // morpho start
     // startBlock: 6271281, // starting from feHYPE deployment
-    startBlock: 9855743, // starting from hwHYPE deployment
+    // startBlock: 9855743, // starting from hwHYPE deployment
     whitelistedAssets: [
       HYPER_EVM_TOKENS.WHYPE,
       HYPER_EVM_TOKENS.USDE,
