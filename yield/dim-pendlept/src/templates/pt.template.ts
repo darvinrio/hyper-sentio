@@ -103,7 +103,7 @@ export function logOneAddress(
 ) {
   const token = position.token;
 
-  const protocolId = `dim_pendlept_${marketInfo.name.toLowerCase()}`;
+  const protocolId = `pendlept_${marketInfo.name.toLowerCase()}`;
   const vaultName = `Pendle PT ${marketInfo.name.replaceAll("_", " ")}`;
 
   const now = BigInt(ctx.timestamp.getTime() / 1000);

@@ -195,7 +195,7 @@ export function logOneAddress(
   triggerEvent: string,
 ) {
   const token = position.token;
-  const protocolId = `dim_pendlelp_${marketInfo.name.toLowerCase()}`;
+  const protocolId = `pendlelp_${marketInfo.name.toLowerCase()}`;
   const vaultName = `Pendle LP ${marketInfo.name.replaceAll("_", " ")}`;
 
   const now = BigInt(ctx.timestamp.getTime() / 1000);
