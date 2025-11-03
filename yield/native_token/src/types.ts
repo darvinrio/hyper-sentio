@@ -6,6 +6,7 @@ export interface VaultConfig {
   underlying: Token;
   startBlock: number;
   whitelistedAddresses: string[];
+  totalSupply: bigint;
   symbol: string;
 }
 

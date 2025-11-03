@@ -44,7 +44,7 @@ async function logRates(
     : [];
   const balances = await Promise.all(balancePromises);
 
-  const supply = 1000000000n * 10n ** BigInt(config.underlying.decimals);
+  const supply = config.totalSupply * 10n ** BigInt(config.underlying.decimals);
   const usdSupply = supply
     .scaleDown(config.underlying.decimals)
     .times(underlyingPrice);

@@ -12,6 +12,7 @@ export const configs: Record<Id, VaultConfig> = {
     startBlock: 3270801, // hbUSDT start
     // startBlock: 6030819, // starting from hwHLP deployment
     whitelistedAddresses: HYPEREVM_TRACK_VAULTS,
+    totalSupply: 1000000000n,
     symbol: "HYPE",
   },
 };
