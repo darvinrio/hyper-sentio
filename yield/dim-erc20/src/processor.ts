@@ -14,9 +14,11 @@ import { HYPEREVM_TOKEN_ADDRESSES } from "@swell-network/swentio-utils/dist/shar
 import { Token } from "@uniswap/sdk-core";
 import { getHypeUsdPrice } from "@swell-network/swentio-utils/dist/prices/helpers.js";
 import { BigDecimal } from "@sentio/sdk";
+import { HYPER_EVM_TOKENS } from "@swell-network/swentio-utils/dist/shared/tokens.js";
+import { WHYPEProcessor } from "./types/eth/whype.js";
 
 const config = configs[deploymentID];
-const vaultType = "Aave";
+const vaultType = "ERC20";
 
 const transferFilters = config.whitelistedAddresses?.flatMap((address) => {
   return [
@@ -25,32 +27,144 @@ const transferFilters = config.whitelistedAddresses?.flatMap((address) => {
   ];
 });
 
-ERC20Processor.bind({
+config.whitelistedTokens.map((token) => {
+  if (token.token.address === HYPEREVM_TOKEN_ADDRESSES.WHYPE) {
+    // wHYPE is handled separately below
+    return;
+  }
+  ERC20Processor.bind({
+    address: token.token.address,
+    network: config.network,
+    startBlock: config.startBlock,
+  }).onEventTransfer(async (event, ctx) => {
+    // Filter for whitelisted addresses only
+    const affectedAddys = [event.args.from, event.args.to].filter((addy) =>
+      config.whitelistedAddresses
+        ? config.whitelistedAddresses.includes(addy)
+        : false,
+    );
+    if (affectedAddys.length === 0) {
+      return;
+    }
+    const hypeUsdPrice = await getHypeUsdPrice(ctx);
+    const underlyingPrice =
+      token.underlyingToken &&
+      token.underlyingToken.address === HYPEREVM_TOKEN_ADDRESSES.WHYPE
+        ? hypeUsdPrice
+        : BigDecimal(1);
+    await logRates(
+      ctx,
+      token.token,
+      underlyingPrice,
+      affectedAddys,
+      event.name,
+    );
+  }, transferFilters);
+});
+
+const depositFilter = config.whitelistedAddresses?.flatMap((address) => {
+  return WHYPEProcessor.filters.Deposit(address);
+});
+const withdrawFilter = config.whitelistedAddresses?.flatMap((address) => {
+  return WHYPEProcessor.filters.Withdrawal(address);
+});
+
+WHYPEProcessor.bind({
   // going with wHYP cause its the oldest
   address: HYPEREVM_TOKEN_ADDRESSES.WHYPE,
   network: config.network,
   startBlock: config.startBlock,
-}).onTimeInterval(
-  async (_, ctx) => {
+})
+  .onEventDeposit(async (event, ctx) => {
+    // Filter for whitelisted addresses only
+    const affectedAddys = [event.args.dst].filter((addy) =>
+      config.whitelistedAddresses
+        ? config.whitelistedAddresses.includes(addy)
+        : false,
+    );
+    if (affectedAddys.length === 0) {
+      return;
+    }
     const hypeUsdPrice = await getHypeUsdPrice(ctx);
-    const activeTokens = config.whitelistedTokens.filter(
-      (token) => ctx.blockNumber >= token.startBlock,
+    await logRates(
+      ctx,
+      HYPER_EVM_TOKENS.WHYPE,
+      hypeUsdPrice,
+      affectedAddys,
+      event.name,
     );
-    const logPromises = activeTokens.map((token) =>
-      logRates(ctx, token.underlying, hypeUsdPrice),
+  }, depositFilter)
+  .onEventWithdrawal(async (event, ctx) => {
+    // Filter for whitelisted addresses only
+    const affectedAddys = [event.args.src].filter((addy) =>
+      config.whitelistedAddresses
+        ? config.whitelistedAddresses.includes(addy)
+        : false,
     );
-    await Promise.all(logPromises);
-  },
-  30, // 30 mins post back fill
-  4 * 60,
-);
+    if (affectedAddys.length === 0) {
+      return;
+    }
+    const hypeUsdPrice = await getHypeUsdPrice(ctx);
+    await logRates(
+      ctx,
+      HYPER_EVM_TOKENS.WHYPE,
+      hypeUsdPrice,
+      affectedAddys,
+      event.name,
+    );
+  }, withdrawFilter)
+  .onEventTransfer(async (event, ctx) => {
+    // Filter for whitelisted addresses only
+    const affectedAddys = [event.args.src, event.args.dst].filter((addy) =>
+      config.whitelistedAddresses
+        ? config.whitelistedAddresses.includes(addy)
+        : false,
+    );
+    if (affectedAddys.length === 0) {
+      return;
+    }
+    const hypeUsdPrice = await getHypeUsdPrice(ctx);
+    await logRates(
+      ctx,
+      HYPER_EVM_TOKENS.WHYPE,
+      hypeUsdPrice,
+      affectedAddys,
+      event.name,
+    );
+  }, transferFilters)
+  .onTimeInterval(
+    async (_, ctx) => {
+      const hypeUsdPrice = await getHypeUsdPrice(ctx);
+      const activeTokens = config.whitelistedTokens.filter(
+        (token) => ctx.blockNumber >= token.startBlock,
+      );
+      const logPromises = activeTokens.map((token) => {
+        const underlyingPrice =
+          token.underlyingToken &&
+          token.underlyingToken.address === HYPEREVM_TOKEN_ADDRESSES.WHYPE
+            ? hypeUsdPrice
+            : BigDecimal(1);
+        return logRates(
+          ctx,
+          token.token,
+          underlyingPrice,
+          config.whitelistedAddresses || [],
+          "TimeInterval",
+        );
+      });
+      await Promise.all(logPromises);
+    },
+    4 * 60,
+    4 * 60,
+  );
 
 async function logRates(
   ctx: EthContext,
   token: Token,
-  hypeUsdPrice: BigDecimal,
+  underlyingPrice: BigDecimal,
+  addys: string[],
+  eventName: string,
 ) {
-  const eventName = "TimeInterval";
   const now = BigInt(ctx.timestamp.getTime() / 1000);
   const tokenContract = getERC20ContractOnContext(ctx, token.address);
   const [supply, usdPrice, underlyingApr] = await Promise.all([
@@ -60,8 +174,8 @@ async function logRates(
     // Promise.resolve(BigDecimal(0)), // Temporarily disabling APR calculation
   ]);
 
-  const balancePromises = config.whitelistedAddresses
-    ? config.whitelistedAddresses.map((address) => {
+  const balancePromises = addys
+    ? addys.map((address) => {
         return tokenContract.balanceOf(address);
       })
     : [];
@@ -77,7 +191,7 @@ async function logRates(
     },
   ].filter((item) => item.apr !== 0);
   const aprTotal = sumAprOutputArray(aprBreakdown);
-  const rate = usdPrice.div(hypeUsdPrice);
+  const rate = usdPrice.div(underlyingPrice);
 
   const vaultName = config.protocol + " " + token.symbol;
   const protocolId =
@@ -104,7 +218,7 @@ async function logRates(
   });
 
   balances.map((balance, index) => {
-    if (balance === 0n) {
+    if (balance === 0n && eventName === "TimeInterval") {
       return;
     }
     const balanceScaled = balance.scaleDown(token.decimals);
@@ -115,7 +229,7 @@ async function logRates(
       vaultName: vaultName,
       vaultAddress: token.address,
       eventName: eventName,
-      account: config.whitelistedAddresses?.[index] || "unknown",
+      account: addys?.[index] || "unknown",
       balance: balanceScaled,
       balanceUsd: usdBalance,
       lastUpdatedAt: Number(now),

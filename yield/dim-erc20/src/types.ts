@@ -6,14 +6,15 @@ export interface VaultConfig {
   protocol: string;
   startBlock: number;
   whitelistedTokens: {
-    underlying: Token;
+    token: Token;
+    underlyingToken?: Token;
     startBlock: number;
   }[];
   whitelistedAddresses?: string[];
 }
 
 export type Id =
-  | "erc20_999"
+  | "erc20_999_v2"
   | "valantis_999"
   | "pendlept_999"
   | "erc20_8453"

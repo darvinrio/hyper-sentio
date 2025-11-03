@@ -87,6 +87,7 @@ export const marketTemplate = new PendleMarketV3ProcessorTemplate()
       "TimeInterval",
     );
     const { id, baseApy, impliedApy, maxApy, underlyingApy } = poolAprs;
+    const ptApy = Math.exp(impliedRate.toNumber()) - 1;
 
     const storeMarketInfo = new PendleMarketInfo({
       id: marketAddress,
@@ -112,6 +113,7 @@ export const marketTemplate = new PendleMarketV3ProcessorTemplate()
       baseApy: baseApy,
       maxApy: maxApy,
       underlyingApy: underlyingApy,
+      ptApy: BigDecimal(ptApy),
     });
     logMarketInfo(ctx, storeMarketInfo, "UpdateImpliedRate");
     await ctx.store.upsert(storeMarketInfo);

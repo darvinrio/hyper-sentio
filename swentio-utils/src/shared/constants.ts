@@ -285,6 +285,13 @@ export const HYPEREVM_TRACK_VAULTS = [
   "0xCA36897Cd0783a558f46407Cd663d0f46d2f3386", // spot
   "0x51f624E7B5E8bc85F7c798c24048E686D495B283", // withdrawals
 
+  // valantis
+  "0x5365b6EF09253C7aBc0A9286eC578A9f4B413B7D", // sthype amm
+  "0x69e487aA3132708d08a979b2d07c5119Bb77F698", // sthype amm withdraw
+
+  "0x88B214eC94276B825E641820D5C97a9042F9Dd60", // khype amm
+  "0xd939975c3b24f5Cc8F5cd794204378a5A34e55aa", // khype amm withdraw
+
   // more vaults to track
   HYPEREVM_TOKEN_ADDRESSES.VKHYPE,
 ];

@@ -10,6 +10,7 @@ export interface VaultConfig {
   oracleAddress: string;
   oracleDecimals: number;
   startBlock: number;
+  whitelistedAddresses?: string[];
 }
 
 export type Id =

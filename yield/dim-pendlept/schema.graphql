@@ -22,6 +22,7 @@ type PendleMarketInfo @entity {
   baseApy: Float! # LP APY
   maxApy: Float! # Max APY
   underlyingApy: Float! # SY APY
+  ptApy: BigDecimal!
 }
 
 enum PositionType {

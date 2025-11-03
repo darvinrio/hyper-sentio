@@ -43,6 +43,19 @@ export async function getPTRate(
   return BigDecimal(ptToUnderlying);
 }
 
+export async function getPendlePtApy(
+  ctx: EthContext,
+  market: string,
+): Promise<BigDecimal> {
+  const marketContract = getPendleMarketV3ContractOnContext(ctx, market);
+
+  // Fetch the lastLnImpliedRate from the storage
+  const { lastLnImpliedRate } = await marketContract._storage();
+  const lastLnImpliedRateBD = lastLnImpliedRate.scaleDown(18);
+  const apy = Math.exp(lastLnImpliedRateBD.toNumber()) - 1;
+  return BigDecimal(apy);
+}
+
 export async function getYTPrice(
   ctx: EthContext,
   pendleConfig: PendleConfig,

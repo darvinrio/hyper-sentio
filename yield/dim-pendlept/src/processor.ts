@@ -19,7 +19,10 @@ import {
 } from "./templates/pt.template.js";
 import { isNullAddress } from "@sentio/sdk/eth";
 import { getPTContractOnContext } from "./types/eth/pt.js";
-import { getPendleAprInternal } from "@swell-network/swentio-utils/dist/pendle/utils.js";
+import {
+  getPendleAprInternal,
+  getPendlePtApy,
+} from "@swell-network/swentio-utils/dist/pendle/utils.js";
 import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
 
 const config = configs[deploymentID];
@@ -67,6 +70,7 @@ CommonDeployProcessor.bind({
       undefined,
       "Deployment",
     );
+    const ptApy = await getPendlePtApy(ctx, market);
     const { id, baseApy, impliedApy, maxApy, underlyingApy } = poolAprs;
 
     const marketInfo = new PendleMarketInfo({
@@ -93,6 +97,7 @@ CommonDeployProcessor.bind({
       baseApy: baseApy,
       maxApy: maxApy,
       underlyingApy: underlyingApy,
+      ptApy: ptApy,
     });
     logMarketInfo(ctx, marketInfo, "MarketDeployment");
     logPTInfo(ctx, marketInfo, "MarketDeployment");
@@ -147,6 +152,7 @@ CommonDeployProcessor.bind({
             market,
             market.ptToUnderlyingRate.toNumber(),
           );
+          const ptApy = await getPendlePtApy(ctx, market.LP);
           const ptSupply = (
             await getERC20ContractOnContext(ctx, market.PT).totalSupply()
           ).scaleDown(market.ptDecimals);
@@ -177,6 +183,7 @@ CommonDeployProcessor.bind({
             baseApy: baseApy,
             maxApy: maxApy,
             underlyingApy: underlyingApy,
+            ptApy: ptApy,
           });
           logMarketInfo(ctx, newMarketInfo, "TimeInterval");
           logPTInfo(ctx, newMarketInfo, "TimeInterval");

@@ -11,6 +11,7 @@ import { updateBalance } from "../utils/balance.util.js";
 import { TotalAprOutput } from "@swell-network/swentio-utils/dist/apr/types.js";
 import { BigDecimal } from "@sentio/sdk";
 import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
+import { bigD2Num } from "@swell-network/swentio-utils/dist/apr/utils.js";
 
 const config = configs[deploymentID];
 const assets = config.whitelistedAssets.map((asset) => asset.address);
@@ -71,10 +72,10 @@ export async function logPTInfo(
     .times(marketInfo.underlyingUsdPrice)
     .times(marketInfo.ptToUnderlyingRate);
 
-  const ptApr = marketInfo.impliedApy * 100;
+  const ptApr = marketInfo.ptApy.times(100);
   const apr: TotalAprOutput = {
     aprType: "SINGLE",
-    apr: ptApr,
+    apr: bigD2Num(ptApr),
   };
 
   ctx.eventLogger.emit("yieldAPR", {
@@ -111,10 +112,10 @@ export function logOneAddress(
   const usdPrice = marketInfo.underlyingUsdPrice;
   const usdBalance = balanceScaled.times(usdPrice).times(rate);
 
-  const ptApr = marketInfo.impliedApy * 100;
+  const ptApr = marketInfo.ptApy.times(100);
   const apr: TotalAprOutput = {
     aprType: "SINGLE",
-    apr: ptApr,
+    apr: bigD2Num(ptApr),
   };
 
   ctx.eventLogger.emit("yieldBalance", {

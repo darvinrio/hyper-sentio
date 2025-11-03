@@ -268,7 +268,10 @@ async function logRates(
 
     // log user balances
     reserveUserPositions.map((userReserve) => {
-      if (userReserve.reserveData.scaledATokenBalance === 0n) {
+      if (
+        userReserve.reserveData.scaledATokenBalance === 0n &&
+        eventName === "TimeInterval"
+      ) {
         return;
       }
       const balanceScaled = userReserve.reserveData.scaledATokenBalance
