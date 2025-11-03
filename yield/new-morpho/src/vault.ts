@@ -89,7 +89,7 @@ function calculateAprBreakdown(
 }
 
 function getProtocolId(vaultName: string, chainId: number | string): string {
-  return "morpho_" + vaultName.toLowerCase().replace(" ", "_") + "_" + chainId;
+  return "morpho_" + vaultName.toLowerCase().replaceAll(" ", "_") + "_" + chainId;
 }
 
 export async function logVaultRates(
