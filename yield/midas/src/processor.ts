@@ -81,6 +81,7 @@ async function updateAddresses(
 
   const rate = lastState.data.scaleDown(config.oracleDecimals);
   ctx.eventLogger.emit("yieldAPR", {
+    protocol_id: protocolId,
     vaultType: vaultType,
     vaultName: config.vaultName,
     vaultAddress: config.vaultAddress,
@@ -186,6 +187,7 @@ async function logApr(ctx: EthContext, eventName: string) {
 
   const rate = lastState.data.scaleDown(config.oracleDecimals);
   ctx.eventLogger.emit("yieldAPR", {
+    protocol_id: protocolId,
     vaultType: vaultType,
     vaultName: config.vaultName,
     vaultAddress: config.vaultAddress,
