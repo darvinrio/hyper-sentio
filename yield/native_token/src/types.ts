@@ -9,5 +9,4 @@ export interface VaultConfig {
   symbol: string;
 }
 
-export type Id =
-  | "native_hyperevm_999";
+export type Id = "native_hyperevm_999";

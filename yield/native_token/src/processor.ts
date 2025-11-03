@@ -2,35 +2,32 @@ import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import { EthContext, getProvider } from "@sentio/sdk/eth";
 import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
-import {
-  ERC20Processor,
-} from "@sentio/sdk/eth/builtin/erc20";
+import { ERC20Processor } from "@sentio/sdk/eth/builtin/erc20";
 import { HYPEREVM_TOKEN_ADDRESSES } from "@swell-network/swentio-utils/dist/shared/constants.js";
 import { BigDecimal } from "@sentio/sdk";
 
 const config = configs[deploymentID];
 const vaultType = "Native Token";
-const protocol = "Native"
+const protocol = "Native";
 
 ERC20Processor.bind({
   // going with wHYP cause its the oldest
   address: HYPEREVM_TOKEN_ADDRESSES.WHYPE,
   network: config.network,
   startBlock: config.startBlock,
-})
-  .onTimeInterval(
-    async (_, ctx) => {
-      const underlyingPrice = await getUsdExchangeRate(ctx, config.underlying);
-      await logRates(
-        ctx,
-        underlyingPrice,
-        config.whitelistedAddresses,
-        "TimeInterval",
-      );
-    },
-    4 * 60,
-    4 * 60,
-  );
+}).onTimeInterval(
+  async (_, ctx) => {
+    const underlyingPrice = await getUsdExchangeRate(ctx, config.underlying);
+    await logRates(
+      ctx,
+      underlyingPrice,
+      config.whitelistedAddresses,
+      "TimeInterval",
+    );
+  },
+  4 * 60,
+  4 * 60,
+);
 
 async function logRates(
   ctx: EthContext,
@@ -47,8 +44,10 @@ async function logRates(
     : [];
   const balances = await Promise.all(balancePromises);
 
-  const supply = 1000000000n * (10n ** BigInt(config.underlying.decimals));
-  const usdSupply = supply.scaleDown(config.underlying.decimals).times(underlyingPrice);
+  const supply = 1000000000n * 10n ** BigInt(config.underlying.decimals);
+  const usdSupply = supply
+    .scaleDown(config.underlying.decimals)
+    .times(underlyingPrice);
 
   const vaultName = protocol + " " + config.symbol;
   const protocolId =
@@ -62,7 +61,7 @@ async function logRates(
     protocol_id: protocolId,
     vaultType: vaultType,
     vaultName: vaultName,
-      vaultAddress: "0x0000000000000000000000000000000000000000", // Gas Token
+    vaultAddress: "0x0000000000000000000000000000000000000000", // Gas Token
     oracleAddress: "0x0000000000000000000000000000000000000000", // Gas Token,
     eventName: eventName,
     lastUpdatedAt: Number(now),
@@ -100,7 +99,7 @@ async function logRates(
 
 async function getNativeBalance(ctx: EthContext, address: string) {
   const currentBlock = ctx.blockNumber;
-  const provider = getProvider(ctx.chainId)
+  const provider = getProvider(ctx.chainId);
   const balance = await provider.getBalance(address, currentBlock);
-  return balance
+  return balance;
 }

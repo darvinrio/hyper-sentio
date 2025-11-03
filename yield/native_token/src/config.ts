@@ -1,8 +1,6 @@
 import { EthChainId } from "@sentio/sdk/eth";
 import { Id, VaultConfig } from "./types.js";
-import {
-  HYPER_EVM_TOKENS,
-} from "@swell-network/swentio-utils/dist/shared/tokens.js";
+import { HYPER_EVM_TOKENS } from "@swell-network/swentio-utils/dist/shared/tokens.js";
 import { HYPEREVM_TRACK_VAULTS } from "@swell-network/swentio-utils/dist/shared/constants.js";
 
 export const configs: Record<Id, VaultConfig> = {
@@ -14,5 +12,6 @@ export const configs: Record<Id, VaultConfig> = {
     startBlock: 3270801, // hbUSDT start
     // startBlock: 6030819, // starting from hwHLP deployment
     whitelistedAddresses: HYPEREVM_TRACK_VAULTS,
-    symbol: "HYPE"
-  }}
+    symbol: "HYPE",
+  },
+};
