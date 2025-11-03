@@ -1,0 +1,35 @@
+import { EthContext } from "@sentio/sdk/eth";
+import { GECKP_ID_MAP } from "./constants/coingeckoMap.js";
+import { getPriceBySymbol, getPriceClient } from "@sentio/sdk/utils";
+
+export async function getPrice(
+  ctx: EthContext,
+  name: string,
+  date: Date,
+): Promise<number> {
+  const config = GECKP_ID_MAP[name];
+  if (name === "USDXL") {
+    return 1;
+  }
+  if (!config) {
+    // throw new Error(`No CoinGecko config found for ${name}`);
+    ctx.eventLogger.emit("price_error", {
+      message: `No CoinGecko config found for ${name}`,
+      name: name,
+      config: JSON.stringify(config),
+    });
+    return 0;
+  }
+  if (config.symbol) {
+    const price = await getPriceBySymbol(config.symbol, date);
+    if (price) {
+      return price;
+    }
+    ctx.eventLogger.emit("price_error", {
+      message: `No price found for ${name}`,
+      name: name,
+      config: JSON.stringify(config),
+    });
+  }
+  return 0;
+}

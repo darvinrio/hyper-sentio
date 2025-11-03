@@ -1,0 +1,46 @@
+type SpotPosition @entity {
+  id: ID! # token
+  balance: Float!
+  lastUpdatedAt: BigInt!
+}
+
+type VaultPosition @entity {
+  id: ID! # vault
+  balance: Float!
+  lastUpdatedAt: BigInt!
+}
+
+type PerpPosition @entity {
+  id: ID! # token
+  size: Float!
+  rate: Float!
+  leverage: Float!
+  entryPrice: Float!
+  lastUpdatedAt: BigInt!
+}
+
+type UsdcPosition @entity {
+  id: ID! # latest
+  perpBalance: Float!
+  spotBalance: Float!
+  lastUpdatedAt: BigInt!
+}
+
+type PortfolioPosition @entity {
+  id: ID! # latest
+  accountValue: Float!
+  pnl: Float!
+  lastUpdatedAt: BigInt!
+}
+
+type StakePosition @entity {
+  id: ID! # latest
+  stakedAmount: Float!
+  lastUpdatedAt: BigInt!
+  rate: Float!
+}
+
+type lastUpdate @entity {
+  id: ID! # latest
+  timestamp: BigInt!
+}
