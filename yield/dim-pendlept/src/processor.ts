@@ -43,7 +43,7 @@ CommonDeployProcessor.bind({
       syContract.assetInfo(),
       ptContract.symbol(),
     ]);
-    const name = ptName.replace("PT ", "").replace("-", "_");
+    const name = ptName.replace("PT-", "").replaceAll("-", "_");
     const underlying = isNullAddress(underlyingInfo.assetAddress)
       ? (config.nullOverride?.address ?? underlyingInfo.assetAddress)
       : underlyingInfo.assetAddress;
@@ -54,14 +54,19 @@ CommonDeployProcessor.bind({
       return;
     }
 
-    const [underlyingUsdPrice, expiry, syDecimals, ptDecimals, lpDecimals] =
+    const [underlyingUsdPrice, expiry, syDecimals, ptDecimals] =
       await Promise.all([
         getUsdExchangeRate(ctx, underlying),
         await marketContract.expiry(),
         syContract.decimals(),
         ptContract.decimals(),
-        marketContract.decimals(),
+        // marketContract.decimals(),
       ]);
+
+    const overrideLpDecimals =
+      ptDecimals != syDecimals
+        ? 18n - (syDecimals - ptDecimals) / 2n
+        : syDecimals;
 
     // const minApiTimestamp = BigInt(ctx.timestamp.getTime() / 1000); // + 24n * 60n * 60n;
     const [poolAprs, minApiTimestamp] = await getPendleAprInternal(
@@ -83,7 +88,7 @@ CommonDeployProcessor.bind({
       underlying: underlying,
       syDecimals: syDecimals,
       ptDecimals: ptDecimals,
-      lpDecimals: lpDecimals,
+      lpDecimals: overrideLpDecimals,
       underlyingDecimals: underlyingInfo.assetDecimals,
       impliedRate: BigDecimal(0), // initial rate set to 0
       ptSupply: BigDecimal(0), // initial supply set to 0

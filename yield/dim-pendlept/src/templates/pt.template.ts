@@ -64,8 +64,8 @@ export async function logPTInfo(
   triggerEvent: string,
   ptSupplyOverride?: BigDecimal,
 ) {
-  const protocolId = `dim_pendlept_${marketInfo.name.toLowerCase()}`;
-  const vaultName = `Pendle PT ${marketInfo.name.replace("_", " ")}`;
+  const protocolId = `pendlept_${marketInfo.name.toLowerCase()}`;
+  const vaultName = `Pendle PT ${marketInfo.name.replaceAll("_", " ")}`;
 
   const supply = ptSupplyOverride ? ptSupplyOverride : marketInfo.ptSupply;
   const usdSupply = supply
@@ -87,7 +87,7 @@ export async function logPTInfo(
     eventName: triggerEvent,
     lastUpdatedAt: marketInfo.updatedAt,
     lastApr: ptApr,
-    lastRate: marketInfo.lpToUnderlyingRate,
+    lastRate: marketInfo.ptToUnderlyingRate,
     supply: supply,
     usdSupply: usdSupply,
     aprBreakdown: JSON.stringify([]),
@@ -104,7 +104,7 @@ export function logOneAddress(
   const token = position.token;
 
   const protocolId = `dim_pendlept_${marketInfo.name.toLowerCase()}`;
-  const vaultName = `Pendle PT ${marketInfo.name.replace("_", " ")}`;
+  const vaultName = `Pendle PT ${marketInfo.name.replaceAll("_", " ")}`;
 
   const now = BigInt(ctx.timestamp.getTime() / 1000);
   const balanceScaled = position.balance.scaleDown(marketInfo.ptDecimals);

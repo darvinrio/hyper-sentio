@@ -124,8 +124,8 @@ export async function logMarketInfo(
   marketInfo: PendleMarketInfo,
   triggerEvent: string,
 ) {
-  const protocolId = `dim_pendlelp_${marketInfo.name.toLowerCase()}`;
-  const vaultName = `Pendle LP ${marketInfo.name.replace("_", " ")}`;
+  const protocolId = `pendlelp_${marketInfo.name.toLowerCase()}`;
+  const vaultName = `Pendle LP ${marketInfo.name.replaceAll("_", " ")}`;
   const supply = marketInfo.lpSupply;
   const usdSupply = supply
     .times(marketInfo.underlyingUsdPrice)
@@ -196,7 +196,7 @@ export function logOneAddress(
 ) {
   const token = position.token;
   const protocolId = `dim_pendlelp_${marketInfo.name.toLowerCase()}`;
-  const vaultName = `Pendle LP ${marketInfo.name.replace("_", " ")}`;
+  const vaultName = `Pendle LP ${marketInfo.name.replaceAll("_", " ")}`;
 
   const now = BigInt(ctx.timestamp.getTime() / 1000);
   const balanceScaled = position.balance.scaleDown(marketInfo.lpDecimals);

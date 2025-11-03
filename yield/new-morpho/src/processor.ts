@@ -259,7 +259,7 @@ MetaMorphoFactoryProcessor.bind({
     const vaultDecimals = await getERC20ContractOnContext(ctx, asset)
       .decimals()
       .catch(() => 18n);
-    const vaultName = name || symbol.replace(" ", "_") || "MetaMorpho Vault";
+    const vaultName = name || symbol.replaceAll(" ", "_") || "MetaMorpho Vault";
     const metaMorphoVault = new MetaVault({
       id: metaMorpho,
       vault: metaMorpho,
