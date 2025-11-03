@@ -66,7 +66,7 @@ async function logRates(
     eventName: eventName,
     lastUpdatedAt: Number(now),
     lastApr: 0,
-    lastRate: 1,
+    lastRate: underlyingPrice,
     supply: supply,
     usdSupply: usdSupply,
     aprBreakdown: JSON.stringify([]),
@@ -90,7 +90,7 @@ async function logRates(
       balanceUsd: usdBalance,
       lastUpdatedAt: Number(now),
       lastApr: 0,
-      lastRate: 1,
+      lastRate: underlyingPrice,
       aprBreakdown: JSON.stringify([]),
       aprTotal: JSON.stringify([]),
     });
