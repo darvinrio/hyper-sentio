@@ -1,0 +1,30 @@
+type PositionState @entity {
+  id: ID!
+  updatedAt: BigInt!
+  owner: String!
+  tickLower: BigInt!
+  tickUpper: BigInt!
+  liquidity: BigInt!
+  balance0: BigDecimal!
+  balance1: BigDecimal!
+}
+
+type ProtocolState @entity {
+  id: ID!
+  liquidity: BigInt!
+  balance0: BigDecimal!
+  balance1: BigDecimal!
+  activeTick: BigInt!
+  sqrtPriceX96: BigInt!
+  token0Price: BigDecimal!
+  token1Price: BigDecimal!
+}
+
+type HourPoolFeeState @entity {
+  id: ID!
+  hour: BigInt!
+  fees0: BigDecimal!
+  fees1: BigDecimal!
+  feesUsd: BigDecimal!
+  updatedAt: BigInt!
+}
