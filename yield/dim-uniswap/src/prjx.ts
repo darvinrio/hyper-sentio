@@ -4,15 +4,20 @@ import { deploymentID } from "./deployment.js";
 import { configs } from "./config.js";
 
 const config = configs[deploymentID];
+const whitelistedAddresses = config.whitelistedAddresses || [];
 
 export async function isPrjxNFT(ctx: EthContext, tokenId: bigint) {
   const nftManager = getPrjxNFTManagerContractOnContext(ctx, config.nftManager);
   try {
-    const tokenInfo = await nftManager.positions(tokenId);
+    const [tokenInfo, owner] = await Promise.all([
+      nftManager.positions(tokenId),
+      nftManager.ownerOf(tokenId),
+    ]);
     return (
-      tokenInfo.token0 === config.token0.token.address &&
-      tokenInfo.token1 === config.token1.token.address &&
-      tokenInfo.fee === BigInt(config.kittenFee)
+      tokenInfo.token0 === config.token0.address &&
+      tokenInfo.token1 === config.token1.address &&
+      tokenInfo.fee === BigInt(config.kittenFee) &&
+      whitelistedAddresses.includes(owner)
     );
   } catch (e) {
     // console.error(

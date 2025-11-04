@@ -15,14 +15,10 @@ import {
   updatePoolState,
 } from "./state.js";
 import { logSwap } from "./swap.js";
-import {
-  BalanceOutput,
-  PointOutput,
-} from "@swell-network/swentio-utils/dist/shared/types.js";
-import { groupAndSumPoints } from "@swell-network/swentio-utils/dist/shared/utils.js";
 import { isPrjxNFT } from "./prjx.js";
 
 const config = configs[deploymentID];
+const whitelistedAddresses = config.whitelistedAddresses || [];
 
 CLPoolProcessor.bind({
   network: config.network,
@@ -315,8 +311,8 @@ function updatePosition(
 ) {
   const newLiquidity = position.liquidity + liquidityDelta;
   const pool = new Pool(
-    config.token0.token,
-    config.token1.token,
+    config.token0,
+    config.token1,
     Number(config.fee),
     currentState.sqrtPriceX96.toString(),
     currentState.liquidity.toString(),
@@ -342,114 +338,9 @@ function updatePosition(
     balance1: BigDecimal(amount1),
   });
 
-  processAccount(ctx, position, newPosition, currentState, triggerEvent);
+  // processAccount(ctx, position, newPosition, currentState, triggerEvent);
   return newPosition;
 }
-
-function processAccount(
-  ctx: EthContext,
-  oldAccount: PositionState,
-  newAccount: PositionState,
-  currentState: ProtocolState,
-  triggerEvent: string,
-) {
-  const prevUpdatedAt = oldAccount.updatedAt;
-  const newUpdatedAt = newAccount.updatedAt;
-  const deltaSeconds = (newUpdatedAt - prevUpdatedAt) / 1000n;
-  const hoursElapsed = deltaSeconds.asBigDecimal().div(3600);
-
-  const oldTokenBalances = [oldAccount.balance0, oldAccount.balance1];
-  const newTokenBalances = [newAccount.balance0, newAccount.balance1];
-  const pointMap = [config.token0.points, config.token1.points];
-
-  const points: PointOutput[] = oldTokenBalances.flatMap(
-    (prevBalance, index) => {
-      return pointMap[index].map((point) => {
-        const {
-          campaignId,
-          pointId,
-          startTimestamp,
-          endTimestamp,
-          baseRatePerHour,
-          multiplier,
-        } = point;
-
-        const calcStartTimestamp =
-          startTimestamp < prevUpdatedAt ? prevUpdatedAt : startTimestamp;
-        const calcEndTimestamp =
-          endTimestamp > newUpdatedAt ? newUpdatedAt : endTimestamp;
-        const pointSeconds =
-          calcEndTimestamp > calcStartTimestamp
-            ? (calcEndTimestamp - calcStartTimestamp) / 1000n
-            : 0n;
-        const pointHours = pointSeconds.asBigDecimal().div(3600);
-
-        const pointsEarned = prevBalance
-          .times(pointHours)
-          .times(baseRatePerHour)
-          .times(multiplier);
-
-        const pointSpeed = newTokenBalances[index]
-          .times(baseRatePerHour)
-          .times(multiplier)
-          .div(3600); // convert 1 hour point to 1 second point
-
-        return {
-          campaignId,
-          pointId,
-          pointSeconds,
-          pointsEarned,
-          pointSpeed,
-          calcStartTimestamp,
-          calcEndTimestamp,
-        };
-      });
-    },
-  );
-
-  // const newBalanceUSD = newAccount.balance0.plus(newAccount.balance1);
-
-  const tokenBalances = [newAccount.balance0, newAccount.balance1];
-  const tokens = [config.token0, config.token1];
-  const tokenPrices = [currentState.token0Price, currentState.token1Price];
-
-  let newBalanceUSD = BigDecimal(0);
-  const balanceBreakdown: BalanceOutput[] = tokens.map((token, i) => {
-    const tokenPrice = tokenPrices[i];
-    const tokenBalance = tokenBalances[i];
-    const usd = tokenBalance.times(tokenPrice);
-
-    newBalanceUSD = newBalanceUSD.plus(usd);
-
-    return {
-      token: token.token.address,
-      symbol: token.token.symbol ?? "",
-      native: tokenBalance,
-      usd,
-    };
-  });
-
-  ctx.eventLogger.emit("account_snapshot", {
-    account: oldAccount.owner,
-    id: oldAccount.id,
-    triggerEvent,
-    points: JSON.stringify(groupAndSumPoints(points)),
-    pointsBreakDown: JSON.stringify(points),
-    prevBalance: oldAccount.liquidity,
-    newBalance: newAccount.liquidity,
-    prevToken0Balance: oldAccount.balance0,
-    newToken0Balance: newAccount.balance0,
-    prevToken1Balance: oldAccount.balance1,
-    newToken1Balance: newAccount.balance1,
-    prevUpdatedAt,
-    newUpdatedAt,
-    // balanceHours,
-    // rate,
-    newBalanceUSD: newBalanceUSD,
-    newBalanceBreakDown: JSON.stringify(balanceBreakdown),
-  });
-}
-
 async function isPoolNFT(ctx: EthContext, tokenId: bigint) {
   // if already exists, no need to check
   const position = await ctx.store.get(PositionState, tokenId);
@@ -460,13 +351,18 @@ async function isPoolNFT(ctx: EthContext, tokenId: bigint) {
   if (config.nftChecker === "prjx") {
     return await isPrjxNFT(ctx, tokenId);
   }
+  // default velo check
   const nftManager = getNFTManagerContractOnContext(ctx, config.nftManager);
   try {
-    const tokenInfo = await nftManager.positions(tokenId);
+    const [tokenInfo, owner] = await Promise.all([
+      nftManager.positions(tokenId),
+      nftManager.ownerOf(tokenId),
+    ]);
     return (
-      tokenInfo.token0 === config.token0.token.address &&
-      tokenInfo.token1 === config.token1.token.address &&
-      tokenInfo.tickSpacing === config.tickSpacing
+      tokenInfo.token0 === config.token0.address &&
+      tokenInfo.token1 === config.token1.address &&
+      tokenInfo.tickSpacing === config.tickSpacing &&
+      whitelistedAddresses.includes(owner)
     );
   } catch (e) {
     // console.error(

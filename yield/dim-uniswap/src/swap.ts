@@ -14,17 +14,17 @@ export async function logSwap(
 ) {
   const { liquidity, amount0, amount1, sqrtPriceX96, tick, sender, recipient } =
     swapData;
-  const amount0Adj = amount0.scaleDown(config.token0.token.decimals);
-  const amount1Adj = amount1.scaleDown(config.token1.token.decimals);
+  const amount0Adj = amount0.scaleDown(config.token0.decimals);
+  const amount1Adj = amount1.scaleDown(config.token1.decimals);
   const amount0Usd = amount0Adj.times(currentState.token0Price);
   const amount1Usd = amount1Adj.times(currentState.token1Price);
 
   const swapOutVolume = amount0 < 0n ? amount0Adj : amount1Adj;
   const swapOutVolumeUsd = amount0 < 0n ? amount0Usd : amount1Usd;
-  const swapOutToken = amount0 < 0n ? config.token0.token : config.token1.token;
+  const swapOutToken = amount0 < 0n ? config.token0 : config.token1;
 
   const swapInVolume = amount0 < 0n ? amount1Adj : amount0Adj;
-  const swapInToken = amount0 < 0n ? config.token1.token : config.token0.token;
+  const swapInToken = amount0 < 0n ? config.token1 : config.token0;
   const swapInVolumeUsd = amount0 < 0n ? amount1Usd : amount0Usd;
 
   const swapInFees = swapInVolume.times(config.kittenFee).div(1000000);

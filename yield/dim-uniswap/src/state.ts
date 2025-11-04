@@ -41,8 +41,8 @@ export async function updatePoolState(
     .map((tokenApr, i) => {
       const metadata: AprMetaDataId =
         i === 0
-          ? (config.token0.token.symbol ?? "")
-          : (config.token1.token.symbol ?? "");
+          ? (config.token0.symbol ?? "")
+          : (config.token1.symbol ?? "");
       return {
         aprType: "SINGLE" as const,
         aprMetadata: metadata,
@@ -56,10 +56,10 @@ export async function updatePoolState(
     liquidity:
       triggerEvent === "Swap" ? liquidityDelta : prevLiquidity + liquidityDelta,
     balance0: prevBalance0.plus(
-      amount0Delta.scaleDown(config.token0.token.decimals),
+      amount0Delta.scaleDown(config.token0.decimals),
     ),
     balance1: prevBalance1.plus(
-      amount1Delta.scaleDown(config.token1.token.decimals),
+      amount1Delta.scaleDown(config.token1.decimals),
     ),
     activeTick: triggerEvent === "Swap" ? newActiveTick : activeTick,
     sqrtPriceX96: triggerEvent === "Swap" ? newsqrtPriceX96 : sqrtPriceX96,
@@ -78,8 +78,8 @@ export async function updatePoolState(
     usdTvl = usdTvl.plus(usd);
 
     return {
-      token: token.token.address,
-      symbol: token.token.symbol ?? "",
+      token: token.address,
+      symbol: token.symbol ?? "",
       native: tokenBalance,
       usd,
     };
@@ -111,8 +111,8 @@ export async function updatePoolState(
     sqrtPriceX96: newState.sqrtPriceX96,
     price: BigDecimal(
       tickToPrice(
-        config.token0.token,
-        config.token1.token,
+        config.token0,
+        config.token1,
         Number(newState.activeTick),
       ).toSignificant(6),
     ),
@@ -120,8 +120,8 @@ export async function updatePoolState(
     prevSqrtPriceX96: prevState.sqrtPriceX96,
     prevPrice: BigDecimal(
       tickToPrice(
-        config.token0.token,
-        config.token1.token,
+        config.token0,
+        config.token1,
         Number(prevState.activeTick),
       ).toSignificant(6),
     ),
@@ -157,8 +157,8 @@ export async function getTokenExchangeRates(
   ctx: EthContext,
 ): Promise<[BigDecimal, BigDecimal]> {
   const tokenPrices = await Promise.all([
-    getUsdExchangeRate(ctx, config.token0.token.address),
-    getUsdExchangeRate(ctx, config.token1.token.address),
+    getUsdExchangeRate(ctx, config.token0.address),
+    getUsdExchangeRate(ctx, config.token1.address),
   ]);
   return tokenPrices;
 }

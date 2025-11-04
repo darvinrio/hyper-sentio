@@ -22,4 +22,5 @@ export interface VeloConcentratedConfig {
   nftManager: string;
   token0: Token;
   token1: Token;
+  whitelistedAddresses?: string[];
 }

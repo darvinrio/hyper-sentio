@@ -3,6 +3,7 @@ import { Id, VeloConcentratedConfig } from "./types.js";
 import { FeeAmount } from "@uniswap/v3-sdk";
 import { HYPER_EVM_TOKENS } from "@swell-network/swentio-utils/dist/shared/tokens.js";
 import { isPrjxNFT } from "./prjx.js";
+import { HYPEREVM_TRACK_VAULTS } from "@swell-network/swentio-utils/dist/shared/constants.js";
 
 export const configs: Record<Id, VeloConcentratedConfig> = {
   projectx_whype_khype_500_999: {
@@ -17,5 +18,6 @@ export const configs: Record<Id, VeloConcentratedConfig> = {
     nftChecker: "prjx",
     token0: HYPER_EVM_TOKENS.WHYPE,
     token1: HYPER_EVM_TOKENS.KHYPE,
+    whitelistedAddresses: HYPEREVM_TRACK_VAULTS,
   },
 };
