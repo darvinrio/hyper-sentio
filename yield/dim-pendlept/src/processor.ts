@@ -237,7 +237,7 @@ CommonDeployProcessor.bind({
         if (!market) continue;
 
         for (const position of lpPositions) {
-          logMarketPosition(ctx, position, market, "TimeIntervalUpdate");
+          logMarketPosition(ctx, position, market, "TimeInterval");
         }
       }
 
@@ -247,7 +247,7 @@ CommonDeployProcessor.bind({
         if (!market) continue;
 
         for (const position of ptPositions) {
-          logPTPosition(ctx, position, market, "TimeIntervalUpdate");
+          logPTPosition(ctx, position, market, "TimeInterval");
         }
       }
     },

@@ -256,7 +256,10 @@ MetaMorphoFactoryProcessor.bind({
 }).onEventCreateMetaMorpho(async (event, ctx) => {
   const { metaMorpho, asset, name, symbol } = event.args;
   if (assets.includes(asset)) {
-    const vaultDecimals = await getERC20ContractOnContext(ctx, asset)
+    const vaultDecimals = await getERC20ContractOnContext(ctx, metaMorpho)
+      .decimals()
+      .catch(() => 18n);
+    const underlyingDecimals = await getERC20ContractOnContext(ctx, asset)
       .decimals()
       .catch(() => 18n);
     const vaultName = name || symbol.replaceAll(" ", "_") || "MetaMorpho Vault";
@@ -264,6 +267,7 @@ MetaMorphoFactoryProcessor.bind({
       id: metaMorpho,
       vault: metaMorpho,
       vaultDecimals: vaultDecimals,
+      underlyingDecimals: underlyingDecimals,
       underlying: asset,
       vaultName: vaultName,
     });
