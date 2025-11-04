@@ -16,6 +16,7 @@ import {
 } from "./state.js";
 import { logSwap } from "./swap.js";
 import { isPrjxNFT } from "./prjx.js";
+import { BalanceOutput } from "@swell-network/swentio-utils/dist/shared/types.js";
 
 const config = configs[deploymentID];
 const whitelistedAddresses = config.whitelistedAddresses || [];
@@ -37,6 +38,7 @@ CLPoolProcessor.bind({
       sqrtPriceX96: sqrtPriceX96,
       token0Price: tokenPrices[0],
       token1Price: tokenPrices[1],
+      swapApr: BigDecimal(0),
     });
     await ctx.store.upsert(initState);
   })
@@ -336,6 +338,47 @@ function updatePosition(
     liquidity: newLiquidity,
     balance0: BigDecimal(amount0),
     balance1: BigDecimal(amount1),
+  });
+
+  const tokenBalances = [newPosition.balance0, newPosition.balance1];
+  const tokens = [config.token0, config.token1];
+  const tokenPrices = [currentState.token0Price, currentState.token1Price];
+
+  let newBalanceUSD = BigDecimal(0);
+  const balanceBreakdown: BalanceOutput[] = tokens.map((token, i) => {
+    const tokenPrice = tokenPrices[i];
+    const tokenBalance = tokenBalances[i];
+    const usd = tokenBalance.times(tokenPrice);
+
+    newBalanceUSD = newBalanceUSD.plus(usd);
+
+    return {
+      token: token.address,
+      symbol: token.symbol ?? "",
+      native: tokenBalance,
+      usd,
+    };
+  });
+
+  ctx.eventLogger.emit("yieldBalance", {
+    protocol_id: deploymentID,
+    vaultType: "Uniswap V3",
+    vaultName: config.name,
+    vaultAddress: config.poolAddress,
+    eventName: triggerEvent,
+    account: position.owner,
+    balance: newPosition.liquidity,
+    balanceUsd: newBalanceUSD,
+    lastUpdatedAt: Number(newPosition.updatedAt),
+    lastApr: currentState.swapApr,
+    lastRate: 1,
+    aprBreakdown: JSON.stringify([]),
+    aprTotal: JSON.stringify([]),
+
+    // DEBUG INFO
+    balanceBreakdown: JSON.stringify(balanceBreakdown),
+    positionId: position.id,
+    positionState: JSON.stringify(newPosition),
   });
 
   // processAccount(ctx, position, newPosition, currentState, triggerEvent);

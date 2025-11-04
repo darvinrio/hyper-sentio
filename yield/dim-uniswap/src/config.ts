@@ -8,6 +8,7 @@ import { HYPEREVM_TRACK_VAULTS } from "@swell-network/swentio-utils/dist/shared/
 export const configs: Record<Id, VeloConcentratedConfig> = {
   projectx_whype_khype_500_999: {
     network: EthChainId.HYPER_EVM,
+    name: "ProjectX WHYPE-KHYPE 0.05% Pool",
     poolAddress: "0xbe352daF66af94ccF2012a154a67DAEF95FAcB91",
     startBlock: 8411062,
     factory: "0xFf7B3e8C00e57ea31477c32A5B52a58Eea47b072",

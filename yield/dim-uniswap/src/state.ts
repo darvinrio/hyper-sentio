@@ -15,6 +15,10 @@ import { sumAprOutputArray } from "@swell-network/swentio-utils/dist/apr/sum.js"
 
 const config = configs[deploymentID];
 
+function extractAprValue(apr: number | [number, number]): number {
+  return Array.isArray(apr) ? apr[0] : apr;
+}
+
 export async function updatePoolState(
   ctx: EthContext,
   liquidityDelta: bigint,
@@ -40,9 +44,7 @@ export async function updatePoolState(
   const tokenAprOutputs: SingleAprOutput[] = tokenAprs
     .map((tokenApr, i) => {
       const metadata: AprMetaDataId =
-        i === 0
-          ? (config.token0.symbol ?? "")
-          : (config.token1.symbol ?? "");
+        i === 0 ? (config.token0.symbol ?? "") : (config.token1.symbol ?? "");
       return {
         aprType: "SINGLE" as const,
         aprMetadata: metadata,
@@ -51,23 +53,14 @@ export async function updatePoolState(
     })
     .filter((item) => item.apr !== 0);
 
-  const newState = new ProtocolState({
-    id: "latest",
-    liquidity:
-      triggerEvent === "Swap" ? liquidityDelta : prevLiquidity + liquidityDelta,
-    balance0: prevBalance0.plus(
-      amount0Delta.scaleDown(config.token0.decimals),
-    ),
-    balance1: prevBalance1.plus(
-      amount1Delta.scaleDown(config.token1.decimals),
-    ),
-    activeTick: triggerEvent === "Swap" ? newActiveTick : activeTick,
-    sqrtPriceX96: triggerEvent === "Swap" ? newsqrtPriceX96 : sqrtPriceX96,
-    token0Price: tokenPrices[0],
-    token1Price: tokenPrices[1],
-  });
+  const newBalance0 = prevBalance0.plus(
+    amount0Delta.scaleDown(config.token0.decimals),
+  );
+  const newBalance1 = prevBalance1.plus(
+    amount1Delta.scaleDown(config.token1.decimals),
+  );
 
-  const tokenBalances = [newState.balance0, newState.balance1];
+  const tokenBalances = [newBalance0, newBalance1];
 
   let usdTvl = BigDecimal(0);
   const supplyBreakdown: BalanceOutput[] = tokens.map((token, i) => {
@@ -95,6 +88,20 @@ export async function updatePoolState(
   const aprs = [DexAprOutput, ...tokenAprOutputs];
   const totalApr = sumAprOutputArray(aprs);
   const rateLastUpdatedAt = BigInt(ctx.timestamp.getTime());
+
+  const stateApr = extractAprValue(totalApr.apr);
+  const newState = new ProtocolState({
+    id: "latest",
+    liquidity:
+      triggerEvent === "Swap" ? liquidityDelta : prevLiquidity + liquidityDelta,
+    balance0: newBalance0,
+    balance1: newBalance1,
+    activeTick: triggerEvent === "Swap" ? newActiveTick : activeTick,
+    sqrtPriceX96: triggerEvent === "Swap" ? newsqrtPriceX96 : sqrtPriceX96,
+    token0Price: tokenPrices[0],
+    token1Price: tokenPrices[1],
+    swapApr: BigDecimal(stateApr),
+  });
 
   ctx.eventLogger.emit("protocol_state", {
     triggerEvent,
@@ -125,6 +132,22 @@ export async function updatePoolState(
         Number(prevState.activeTick),
       ).toSignificant(6),
     ),
+  });
+
+  ctx.eventLogger.emit("yieldAPR", {
+    protocol_id: deploymentID,
+    vaultType: "Uniswap V3",
+    vaultName: config.name,
+    vaultAddress: config.poolAddress,
+    oracleAddress: config.poolAddress,
+    eventName: triggerEvent,
+    lastUpdatedAt: rateLastUpdatedAt,
+    lastApr: totalApr.apr,
+    lastRate: 1, // TODO: add rate calculation for uniswap v3
+    supply: newState.liquidity,
+    usdSupply: usdTvl,
+    aprBreakdown: JSON.stringify(aprs),
+    aprTotal: JSON.stringify(totalApr),
   });
 
   await ctx.store.upsert(newState);

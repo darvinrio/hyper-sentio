@@ -18,6 +18,7 @@ type ProtocolState @entity {
   sqrtPriceX96: BigInt!
   token0Price: BigDecimal!
   token1Price: BigDecimal!
+  swapApr: BigDecimal!
 }
 
 type HourPoolFeeState @entity {
