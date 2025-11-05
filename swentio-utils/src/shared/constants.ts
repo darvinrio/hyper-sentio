@@ -273,7 +273,9 @@ export const HYPEREVM_TRACK_VAULTS = [
 
   // other hyperBeat vaults
   "0xA66B5862FD471A1b1EeC8710071f3d085F79d5e4", // lstHYPE
+  "0x1f5635d4981F2E90c58C8E19582f22c0a46227bB", // deposit
   "0x1eff01e0784ae8d06a17AF29A2300D2A9cdA5440", // withdrawals
+  "0xdF7feAADA36cf687962B286661A8b68CCA17E0f7", // withdrawals
 
   // dnTokens
   // dnPUMP
