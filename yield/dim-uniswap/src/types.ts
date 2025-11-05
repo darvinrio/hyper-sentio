@@ -3,7 +3,9 @@ import { TokenConfig } from "@swell-network/swentio-utils/dist/shared/types.js";
 import { Token } from "@uniswap/sdk-core";
 import { FeeAmount } from "@uniswap/v3-sdk";
 
-export type Id = "projectx_whype_khype_500_999";
+export type Id =
+  | "projectx_whype_khype_100_999"
+  | "hyperswap_whype_behype_100_999";
 
 type NftChecker = (ctx: EthContext, tokenId: bigint) => Promise<boolean>;
 

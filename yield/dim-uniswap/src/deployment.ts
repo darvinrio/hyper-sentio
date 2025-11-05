@@ -1,2 +1,2 @@
 import { Id } from "./types.js";
-export const deploymentID: Id = "projectx_whype_khype_500_999";
+export const deploymentID: Id = "hyperswap_whype_behype_100_999";
