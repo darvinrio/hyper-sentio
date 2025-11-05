@@ -57,7 +57,7 @@ CLPoolProcessor.bind({
       0n,
       "PoolMint",
     );
-    if (owner === config.nftManager) {
+    if (owner === config.nftManager || !whitelistedAddresses.includes(owner)) {
       return;
     }
 
@@ -71,7 +71,7 @@ CLPoolProcessor.bind({
       return;
     }
     // no token balance update in Burn, its automatically handled by Collect
-    if (owner === config.nftManager) {
+    if (owner === config.nftManager || !whitelistedAddresses.includes(owner)) {
       return;
     }
 
@@ -81,6 +81,10 @@ CLPoolProcessor.bind({
   })
   .onEventCollect(async (event, ctx) => {
     const { owner, tickLower, tickUpper, amount0, amount1 } = event.args;
+    if (tickUpper === tickLower) {
+      await badTicks(ctx, owner, tickLower, tickUpper);
+      return;
+    }
     const [prevState, newState] = await updatePoolState(
       ctx,
       0n,
@@ -90,7 +94,7 @@ CLPoolProcessor.bind({
       0n,
       "PoolCollect",
     );
-    if (owner === config.nftManager) {
+    if (owner === config.nftManager || !whitelistedAddresses.includes(owner)) {
       return;
     }
 
@@ -388,7 +392,11 @@ async function isPoolNFT(ctx: EthContext, tokenId: bigint) {
   // if already exists, no need to check
   const position = await ctx.store.get(PositionState, tokenId);
   if (position) {
-    return true;
+    if (whitelistedAddresses.includes(position.owner)) {
+      return true;
+    } else {
+      return false;
+    }
   }
   // nft check
   if (config.nftChecker === "prjx") {
@@ -419,4 +427,19 @@ async function isPoolNFT(ctx: EthContext, tokenId: bigint) {
     });
     return false;
   }
+}
+
+async function badTicks(
+  ctx: EthContext,
+  owner: string,
+  tickLower: bigint,
+  tickUpper: bigint,
+) {
+  ctx.eventLogger.emit("invalid_position", {
+    severity: LogLevel.WARNING,
+    owner: owner,
+    tickLower: tickLower,
+    tickUpper: tickUpper,
+  });
+  return;
 }
