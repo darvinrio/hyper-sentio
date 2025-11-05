@@ -13,7 +13,8 @@ export const configs: Record<Id, VaultConfig> = {
     protocol: "Hyperliquid",
     // startBlock: 8548, // starting for LHYPE deployment
     // startBlock: 9855743, // starting from hwHYPE deployment
-    startBlock: 3270801, // hbUSDT start
+    // startBlock: 3270801, // hbUSDT start
+    startBlock: 2027830, // hbHYPE start
     // startBlock: 6030819, // starting from hwHLP deployment
     whitelistedTokens: [
       {
