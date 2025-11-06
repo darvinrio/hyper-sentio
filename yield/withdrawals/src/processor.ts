@@ -60,18 +60,11 @@ KHypeStakingManagerProcessor.bind({
     await logOne(ctx, newWithdrawal, event.name);
     await ctx.store.delete(Withdrawal, id);
   })
-  .onTimeInterval(
-    async (_, ctx) => {
-      await logAll(ctx, "TimeInterval");
-    },
-    30, // 30 mins post back fill
-    4 * 60,
-  );
 
 StHypeOverseerProcessor.bind({
   address: "0xB96f07367e69e86d6e9C3F29215885104813eeAE",
   network: EthChainId.HYPER_EVM,
-  // startBlock: 25412,
+  startBlock: 25412,
 })
   .onEventBurn(async (event, ctx) => {
     const { recipient, burnId, amount } = event.args;
@@ -99,7 +92,14 @@ StHypeOverseerProcessor.bind({
     });
     await logOne(ctx, newWithdrawal, event.name);
     await ctx.store.delete(Withdrawal, id);
-  });
+  })
+  .onTimeInterval(
+    async (_, ctx) => {
+      await logAll(ctx, "TimeInterval");
+    },
+    30, // 30 mins post back fill
+    4 * 60,
+  );;
 
 async function logOne(
   ctx: EthContext,
