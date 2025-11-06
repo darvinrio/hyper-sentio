@@ -72,7 +72,7 @@ export const marketTemplate = new PendleMarketV3ProcessorTemplate()
       BigInt(expiry) - BigInt(Math.floor(ctx.timestamp.getTime() / 1000));
     const timeToExpiryInYears = Number(timeToExpiry) / (365 * 86400);
     const rt = Math.exp(impliedRate.toNumber() * timeToExpiryInYears);
-    const ptToUnderlyingRate = 1 / rt;
+    const ptToUnderlyingRate = timestamp < marketInfo.expiry ? 1 / rt : 1;
 
     const [supply, lpToUnderlyingRate] = await getPendleLpRate(
       ctx,
@@ -87,7 +87,8 @@ export const marketTemplate = new PendleMarketV3ProcessorTemplate()
       "TimeInterval",
     );
     const { id, baseApy, impliedApy, maxApy, underlyingApy } = poolAprs;
-    const ptApy = Math.exp(impliedRate.toNumber()) - 1;
+    const ptApy =
+      timestamp < marketInfo.expiry ? Math.exp(impliedRate.toNumber()) - 1 : 0;
 
     const storeMarketInfo = new PendleMarketInfo({
       id: marketAddress,

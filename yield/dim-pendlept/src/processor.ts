@@ -75,7 +75,7 @@ CommonDeployProcessor.bind({
       undefined,
       "Deployment",
     );
-    const ptApy = await getPendlePtApy(ctx, market);
+    const ptApy = await getPendlePtApy(ctx, market, expiry);
     const { id, baseApy, impliedApy, maxApy, underlyingApy } = poolAprs;
 
     const marketInfo = new PendleMarketInfo({
@@ -157,7 +157,7 @@ CommonDeployProcessor.bind({
             market,
             market.ptToUnderlyingRate.toNumber(),
           );
-          const ptApy = await getPendlePtApy(ctx, market.LP);
+          const ptApy = await getPendlePtApy(ctx, market.LP, market.expiry);
           const ptSupply = (
             await getERC20ContractOnContext(ctx, market.PT).totalSupply()
           ).scaleDown(market.ptDecimals);
