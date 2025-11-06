@@ -1,7 +1,13 @@
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
 import { EthContext } from "@sentio/sdk/eth";
-import { AaveLendingPoolProcessor } from "./types/eth/aavelendingpool.js";
+import {
+  AaveLendingPoolProcessor,
+  BorrowEventFilter,
+  RepayEventFilter,
+  SupplyEventFilter,
+  WithdrawEventFilter,
+} from "./types/eth/aavelendingpool.js";
 import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
 import { getAPR } from "@swell-network/swentio-utils/dist/apr/apr.js";
 import { bigD2Num } from "@swell-network/swentio-utils/dist/apr/utils.js";
@@ -33,8 +39,10 @@ const defaultAddress = config.whitelistedAddresses || [];
 // const reserveFilters = defaultReserves.map((underlying) => {
 //   return AaveLendingPoolProcessor.filters.ReserveDataUpdated(underlying);
 // });
-const supplyFilters: any[] = [];
-const withdrawFilters: any[] = [];
+const supplyFilters: SupplyEventFilter[] = [];
+const withdrawFilters: WithdrawEventFilter[] = [];
+const borrowFilters: BorrowEventFilter[] = [];
+const repayFilters: RepayEventFilter[] = [];
 defaultReserves.forEach((underlying) => {
   defaultAddress.forEach((address) => {
     supplyFilters.push(
@@ -42,6 +50,12 @@ defaultReserves.forEach((underlying) => {
     );
     withdrawFilters.push(
       AaveLendingPoolProcessor.filters.Withdraw(underlying, address),
+    );
+    borrowFilters.push(
+      AaveLendingPoolProcessor.filters.Borrow(underlying, null, address),
+    );
+    repayFilters.push(
+      AaveLendingPoolProcessor.filters.Repay(underlying, address),
     );
   });
 });
@@ -55,11 +69,30 @@ AaveLendingPoolProcessor.bind({
   //   await logRates(ctx, event.name, [event.args.reserve]);
   // }, reserveFilters)
   .onEventSupply(async (event, ctx) => {
-    await logRates(ctx, event.name, [event.args.reserve], [event.args.user]);
+    await logRates(
+      ctx,
+      event.name,
+      [event.args.reserve],
+      [event.args.onBehalfOf],
+    );
   }, supplyFilters)
   .onEventWithdraw(async (event, ctx) => {
     await logRates(ctx, event.name, [event.args.reserve], [event.args.user]);
   }, withdrawFilters)
+  .onEventBorrow(async (event, ctx) => {
+    await logRates(
+      ctx,
+      event.name,
+      [event.args.reserve],
+      [event.args.onBehalfOf],
+    );
+  }, borrowFilters)
+  .onEventRepay(async (event, ctx) => {
+    await logRates(ctx, event.name, [event.args.reserve], [event.args.user]);
+  }, repayFilters)
+  // .onEventLiquidationCall(async (event, ctx) => {
+  //   await logRates(ctx, event.name, [event.args.], [event.args.user]);
+  // }
   .onTimeInterval(
     async (_, ctx) => {
       await logRates(ctx, "TimeInterval");
@@ -149,11 +182,9 @@ async function logRates(
       | DefaultIUiPoolDataProviderV3.UserReserveDataStructOutput
       | AnotherIUiPoolDataProviderV3.UserReserveDataStructOutput;
   }[] = [];
-  if (["Supply", "Withdraw", "TimeInterval"].includes(eventName)) {
-    flatUsersReservesData = (
-      await Promise.all(usersReservesDataPromises)
-    ).flat();
-  }
+  // if (["Supply", "Withdraw", "TimeInterval"].includes(eventName)) {
+  flatUsersReservesData = (await Promise.all(usersReservesDataPromises)).flat();
+  // }
 
   reservesData.map(async (reserveData) => {
     const decimals = reserveData.decimals;
@@ -268,12 +299,12 @@ async function logRates(
 
     // log user balances
     reserveUserPositions.map((userReserve) => {
-      if (
-        userReserve.reserveData.scaledATokenBalance === 0n &&
-        eventName === "TimeInterval"
-      ) {
-        return;
-      }
+      // if (
+      //   userReserve.reserveData.scaledATokenBalance === 0n &&
+      //   eventName === "TimeInterval"
+      // ) {
+      //   return;
+      // }
       const balanceScaled = userReserve.reserveData.scaledATokenBalance
         .scaleDown(decimals)
         .times(supplySharePrice);
