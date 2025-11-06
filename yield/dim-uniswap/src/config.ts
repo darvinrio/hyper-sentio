@@ -40,7 +40,7 @@ export const configs: Record<Id, VeloConcentratedConfig> = {
     network: EthChainId.HYPER_EVM,
     name: "Hyperswap wHYPE-wstHYPE 0.01% Pool",
     poolAddress: "0x8D64d8273a3D50E44Cc0e6F43d927f78754EdefB",
-    startBlock: 29597,
+    startBlock: 38440,
     factory: "0xB1c0fa0B789320044A6F623cFe5eBda9562602E3",
     tickSpacing: 1n,
     kittenFee: 100,
