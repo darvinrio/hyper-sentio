@@ -6,6 +6,7 @@ import { HYPER_EVM_TOKENS } from "@swell-network/swentio-utils/dist/shared/token
 import { BigDecimal } from "@sentio/sdk";
 import { StHypeOverseerProcessor } from "./types/eth/sthypeoverseer.js";
 import { BeHypeWithdrawalsManagerProcessor } from "./types/eth/behypewithdrawalsmanager.js";
+import { HYPEREVM_TRACK_VAULTS } from "@swell-network/swentio-utils/dist/shared/constants.js";
 
 // CONSTANTS
 const vaultType = "Withdrawal";
@@ -14,6 +15,30 @@ const khype = HYPER_EVM_TOKENS.KHYPE;
 const wsthype = HYPER_EVM_TOKENS.WSTHYPE;
 const behype = HYPER_EVM_TOKENS.BEHYPE;
 const DECIMALS = 18;
+
+// filters
+const whitelistedAddresses = HYPEREVM_TRACK_VAULTS;
+const kHypeWithdrawalQueuedFilters = whitelistedAddresses.map((addr) =>
+  KHypeStakingManagerProcessor.filters.WithdrawalQueued(null, addr),
+);
+const kHypeWithdrawalCancelledFilters = whitelistedAddresses.map((addr) =>
+  KHypeStakingManagerProcessor.filters.WithdrawalCancelled(addr),
+);
+const kHypeWithdrawalConfirmedFilters = whitelistedAddresses.map((addr) =>
+  KHypeStakingManagerProcessor.filters.WithdrawalConfirmed(addr),
+);
+const beHypeWithdrawalQueuedFilters = whitelistedAddresses.map((addr) =>
+  BeHypeWithdrawalsManagerProcessor.filters.WithdrawalQueued(addr),
+);
+const beHypeWithdrawalClaimedFilters = whitelistedAddresses.map((addr) =>
+  BeHypeWithdrawalsManagerProcessor.filters.WithdrawalClaimed(addr),
+);
+const stHypeBurnFilters = whitelistedAddresses.map((addr) =>
+  StHypeOverseerProcessor.filters.Burn_(addr),
+);
+const stHypeRedeemFilters = whitelistedAddresses.map((addr) =>
+  StHypeOverseerProcessor.filters.Redeem(addr, null, null),
+);
 
 KHypeStakingManagerProcessor.bind({
   address: "0x393D0B87Ed38fc779FD9611144aE649BA6082109",
@@ -35,7 +60,7 @@ KHypeStakingManagerProcessor.bind({
     });
     await logOne(ctx, withdrawal, event.name);
     await ctx.store.upsert(withdrawal);
-  })
+  }, kHypeWithdrawalQueuedFilters)
   .onEventWithdrawalCancelled(async (event, ctx) => {
     const token = khype;
     const { user, withdrawalId, totalCancelled } = event.args;
@@ -51,7 +76,7 @@ KHypeStakingManagerProcessor.bind({
     });
     await logOne(ctx, newWithdrawal, event.name);
     await ctx.store.delete(Withdrawal, id);
-  })
+  }, kHypeWithdrawalCancelledFilters)
   .onEventWithdrawalConfirmed(async (event, ctx) => {
     const token = khype;
     const { user, withdrawalId, amount } = event.args;
@@ -67,7 +92,7 @@ KHypeStakingManagerProcessor.bind({
     });
     await logOne(ctx, newWithdrawal, event.name);
     await ctx.store.delete(Withdrawal, id);
-  });
+  }, kHypeWithdrawalConfirmedFilters);
 
 BeHypeWithdrawalsManagerProcessor.bind({
   address: "0x9d0B0877b9f2204CF414Ca7862E4f03506822538",
@@ -89,7 +114,7 @@ BeHypeWithdrawalsManagerProcessor.bind({
     });
     await logOne(ctx, withdrawal, event.name);
     await ctx.store.upsert(withdrawal);
-  })
+  }, beHypeWithdrawalQueuedFilters)
   .onEventWithdrawalClaimed(async (event, ctx) => {
     const token = behype;
     const { user, withdrawalId, hypeAmount } = event.args;
@@ -105,7 +130,7 @@ BeHypeWithdrawalsManagerProcessor.bind({
     });
     await logOne(ctx, newWithdrawal, event.name);
     await ctx.store.delete(Withdrawal, id);
-  });
+  }, beHypeWithdrawalClaimedFilters);
 
 StHypeOverseerProcessor.bind({
   address: "0xB96f07367e69e86d6e9C3F29215885104813eeAE",
@@ -126,7 +151,7 @@ StHypeOverseerProcessor.bind({
     });
     await logOne(ctx, withdrawal, event.name);
     await ctx.store.upsert(withdrawal);
-  })
+  }, stHypeBurnFilters)
   .onEventRedeem(async (event, ctx) => {
     const token = wsthype;
     const { user, burnId, amount } = event.args;
@@ -142,7 +167,7 @@ StHypeOverseerProcessor.bind({
     });
     await logOne(ctx, newWithdrawal, event.name);
     await ctx.store.delete(Withdrawal, id);
-  })
+  }, stHypeRedeemFilters)
   .onTimeInterval(
     async (_, ctx) => {
       await logAll(ctx, "TimeInterval");
