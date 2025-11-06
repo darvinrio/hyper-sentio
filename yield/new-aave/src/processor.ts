@@ -299,12 +299,13 @@ async function logRates(
 
     // log user balances
     reserveUserPositions.map((userReserve) => {
-      // if (
-      //   userReserve.reserveData.scaledATokenBalance === 0n &&
-      //   eventName === "TimeInterval"
-      // ) {
-      //   return;
-      // }
+      // do not log zero balance on time interval events
+      if (
+        userReserve.reserveData.scaledATokenBalance === 0n &&
+        eventName === "TimeInterval"
+      ) {
+        return;
+      }
       const balanceScaled = userReserve.reserveData.scaledATokenBalance
         .scaleDown(decimals)
         .times(supplySharePrice);
@@ -324,29 +325,36 @@ async function logRates(
         aprBreakdown: JSON.stringify(supplyAprBreakdown),
         aprTotal: JSON.stringify(supplyAprTotal),
       });
+    });
 
-      // logging debt
+    // logging debt
+    reserveUserPositions.map((userReserve) => {
+      // do not log zero balance on time interval events
+      if (
+        userReserve.reserveData.scaledVariableDebt === 0n &&
+        eventName === "TimeInterval"
+      ) {
+        return;
+      }
       const debtBalanceScaled = userReserve.reserveData.scaledVariableDebt
         .scaleDown(decimals)
         .times(borrowSharePrice);
-      if (debtBalanceScaled.gt(0)) {
-        const usdDebtBalance = debtBalanceScaled.times(usdPrice);
-        ctx.eventLogger.emit("yieldBalance", {
-          protocol_id: debtProtocolId,
-          vaultType: vaultType,
-          vaultName: debtVaultName,
-          vaultAddress: debtTokenAddress,
-          eventName: eventName,
-          account: userReserve.wallet,
-          balance: debtBalanceScaled.negated(),
-          balanceUsd: usdDebtBalance.negated(),
-          lastUpdatedAt: Number(now),
-          lastRate: totalBorrowSharePrice,
-          lastApr: totalBorrowApr,
-          aprBreakdown: JSON.stringify(borrowAprBreakdown),
-          aprTotal: JSON.stringify(borrowAprTotal),
-        });
-      }
+      const usdDebtBalance = debtBalanceScaled.times(usdPrice);
+      ctx.eventLogger.emit("yieldBalance", {
+        protocol_id: debtProtocolId,
+        vaultType: vaultType,
+        vaultName: debtVaultName,
+        vaultAddress: debtTokenAddress,
+        eventName: eventName,
+        account: userReserve.wallet,
+        balance: debtBalanceScaled.negated(),
+        balanceUsd: usdDebtBalance.negated(),
+        lastUpdatedAt: Number(now),
+        lastRate: totalBorrowSharePrice,
+        lastApr: totalBorrowApr,
+        aprBreakdown: JSON.stringify(borrowAprBreakdown),
+        aprTotal: JSON.stringify(borrowAprTotal),
+      });
     });
   });
 }
