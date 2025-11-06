@@ -5,12 +5,14 @@ import { getHypeUsdPrice } from "@swell-network/swentio-utils/dist/prices/helper
 import { HYPER_EVM_TOKENS } from "@swell-network/swentio-utils/dist/shared/tokens.js";
 import { BigDecimal } from "@sentio/sdk";
 import { StHypeOverseerProcessor } from "./types/eth/sthypeoverseer.js";
+import { BeHypeWithdrawalsManagerProcessor } from "./types/eth/behypewithdrawalsmanager.js";
 
 // CONSTANTS
 const vaultType = "Withdrawal";
 // const vaultName = "unstaking HYPE";
 const khype = HYPER_EVM_TOKENS.KHYPE;
 const wsthype = HYPER_EVM_TOKENS.WSTHYPE;
+const behype = HYPER_EVM_TOKENS.BEHYPE;
 const DECIMALS = 18;
 
 KHypeStakingManagerProcessor.bind({
@@ -19,75 +21,123 @@ KHypeStakingManagerProcessor.bind({
   startBlock: 7635341,
 })
   .onEventWithdrawalQueued(async (event, ctx) => {
+    const token = khype;
     const { user, kHYPEAmount, hypeAmount, withdrawalId, feeAmount, staking } =
       event.args;
-    const id = `${user}_${wsthype.symbol?.toLowerCase()}_${withdrawalId.toString()}`;
+    const id = `${user}_${token.symbol?.toLowerCase()}_${withdrawalId.toString()}`;
     const withdrawal = new Withdrawal({
       id: id,
       account: user,
-      vault: khype.address,
+      vault: token.address,
       amountTarget: hypeAmount,
+      symbol: token.symbol ?? "",
       // timestampTarget:
     });
     await logOne(ctx, withdrawal, event.name);
     await ctx.store.upsert(withdrawal);
   })
   .onEventWithdrawalCancelled(async (event, ctx) => {
+    const token = khype;
     const { user, withdrawalId, totalCancelled } = event.args;
-    const id = `${user}_${wsthype.symbol?.toLowerCase()}_${withdrawalId.toString()}`;
+    const id = `${user}_${token.symbol?.toLowerCase()}_${withdrawalId.toString()}`;
     const withdrawal = await ctx.store.get(Withdrawal, id);
     const newWithdrawal = new Withdrawal({
       id: id,
       account: withdrawal?.account || user,
-      vault: khype.address,
+      vault: token.address,
       amountTarget: BigInt(0),
+      symbol: token.symbol ?? "",
       // timestampTarget: BigInt(0),
     });
     await logOne(ctx, newWithdrawal, event.name);
     await ctx.store.delete(Withdrawal, id);
   })
   .onEventWithdrawalConfirmed(async (event, ctx) => {
+    const token = khype;
     const { user, withdrawalId, amount } = event.args;
-    const id = `${user}_${wsthype.symbol?.toLowerCase()}_${withdrawalId.toString()}`;
+    const id = `${user}_${token.symbol?.toLowerCase()}_${withdrawalId.toString()}`;
     const withdrawal = await ctx.store.get(Withdrawal, id);
     const newWithdrawal = new Withdrawal({
       id: id,
       account: withdrawal?.account || user,
-      vault: khype.address,
+      vault: token.address,
       amountTarget: BigInt(0),
+      symbol: token.symbol ?? "",
       // timestampTarget: BigInt(0),
     });
     await logOne(ctx, newWithdrawal, event.name);
     await ctx.store.delete(Withdrawal, id);
+  });
+
+BeHypeWithdrawalsManagerProcessor.bind({
+  address: "0x9d0B0877b9f2204CF414Ca7862E4f03506822538",
+  network: EthChainId.HYPER_EVM,
+  startBlock: 12965314,
+})
+  .onEventWithdrawalQueued(async (event, ctx) => {
+    const token = behype;
+    const { user, beHypeAmount, hypeAmount, withdrawalId, queueIndex } =
+      event.args;
+    const id = `${user}_${token.symbol?.toLowerCase()}_${withdrawalId.toString()}`;
+    const withdrawal = new Withdrawal({
+      id: id,
+      account: user,
+      vault: token.address,
+      amountTarget: hypeAmount,
+      symbol: token.symbol ?? "",
+      // timestampTarget:
+    });
+    await logOne(ctx, withdrawal, event.name);
+    await ctx.store.upsert(withdrawal);
   })
+  .onEventWithdrawalClaimed(async (event, ctx) => {
+    const token = behype;
+    const { user, withdrawalId, hypeAmount } = event.args;
+    const id = `${user}_${token.symbol?.toLowerCase()}_${withdrawalId.toString()}`;
+    const withdrawal = await ctx.store.get(Withdrawal, id);
+    const newWithdrawal = new Withdrawal({
+      id: id,
+      account: withdrawal?.account || user,
+      vault: token.address,
+      amountTarget: BigInt(0),
+      symbol: token.symbol ?? "",
+      // timestampTarget: BigInt(0),
+    });
+    await logOne(ctx, newWithdrawal, event.name);
+    await ctx.store.delete(Withdrawal, id);
+  });
 
 StHypeOverseerProcessor.bind({
   address: "0xB96f07367e69e86d6e9C3F29215885104813eeAE",
   network: EthChainId.HYPER_EVM,
   startBlock: 25412,
 })
-  .onEventBurn(async (event, ctx) => {
+  .onEventBurn_(async (event, ctx) => {
+    const token = wsthype;
     const { recipient, burnId, amount } = event.args;
-    const id = `${recipient}_${wsthype.symbol?.toLowerCase()}_${burnId.toString()}`;
+    const id = `${recipient}_${token.symbol?.toLowerCase()}_${burnId.toString()}`;
     const withdrawal = new Withdrawal({
       id: id,
       account: recipient,
-      vault: wsthype.address,
+      vault: token.address,
       amountTarget: amount,
+      symbol: token.symbol ?? "",
       // timestampTarget:
     });
     await logOne(ctx, withdrawal, event.name);
     await ctx.store.upsert(withdrawal);
   })
   .onEventRedeem(async (event, ctx) => {
-    const { recipient, burnId, shares } = event.args;
-    const id = `${recipient}_${wsthype.symbol?.toLowerCase()}_${burnId.toString()}`;
+    const token = wsthype;
+    const { user, burnId, amount } = event.args;
+    const id = `${user}_${token.symbol?.toLowerCase()}_${burnId.toString()}`;
     const withdrawal = await ctx.store.get(Withdrawal, id);
     const newWithdrawal = new Withdrawal({
       id: id,
-      account: recipient,
-      vault: wsthype.address,
+      account: withdrawal?.account || user,
+      vault: token.address,
       amountTarget: BigInt(0),
+      symbol: token.symbol ?? "",
       // timestampTarget: BigInt(0),
     });
     await logOne(ctx, newWithdrawal, event.name);
@@ -99,7 +149,7 @@ StHypeOverseerProcessor.bind({
     },
     30, // 30 mins post back fill
     4 * 60,
-  );;
+  );
 
 async function logOne(
   ctx: EthContext,
@@ -112,15 +162,8 @@ async function logOne(
   const usdBalance = hypeUsdPrice.times(balanceScaled);
   const now = BigInt(ctx.timestamp.getTime() / 1000);
 
-  let protocolId = "";
-  let vaultName = "";
-  if (withdrawal.vault === khype.address) {
-    protocolId = "withdrawal_khype_999";
-    vaultName = "unstaking kHYPE";
-  } else {
-    protocolId = "withdrawal_wsthype_999";
-    vaultName = "unstaking wstHYPE";
-  }
+  const protocolId = `withdrawal_${withdrawal.symbol.toLowerCase()}_999`;
+  const vaultName = `unstaking ${withdrawal.symbol}`;
 
   ctx.eventLogger.emit("yieldBalance", {
     protocol_id: protocolId,
@@ -151,15 +194,8 @@ async function logAll(ctx: EthContext, triggerEvent: string) {
     const usdBalance = hypeUsdPrice.times(balanceScaled);
     const now = BigInt(ctx.timestamp.getTime() / 1000);
 
-    let protocolId = "";
-    let vaultName = "";
-    if (withdrawal.vault === khype.address) {
-      protocolId = "withdrawal_khype_999";
-      vaultName = "unstaking kHYPE";
-    } else {
-      protocolId = "withdrawal_wsthype_999";
-      vaultName = "unstaking wstHYPE";
-    }
+    const protocolId = `withdrawal_${withdrawal.symbol.toLowerCase()}_999`;
+    const vaultName = `unstaking ${withdrawal.symbol}`;
     ctx.eventLogger.emit("yieldBalance", {
       protocol_id: protocolId,
       vaultType: vaultType,
