@@ -28,6 +28,8 @@ export const configs: Record<Id, MorphoVaultConfig> = {
       HYPER_EVM_TOKENS.USDT0,
       HYPER_EVM_TOKENS.USDHL,
       HYPER_EVM_TOKENS.USDC,
+      HYPER_EVM_TOKENS.USDE,
+      HYPER_EVM_TOKENS.USR,
     ],
     whitelistedAddresses: HYPEREVM_TRACK_VAULTS,
   },
