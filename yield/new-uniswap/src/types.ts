@@ -24,3 +24,27 @@ export interface VeloConcentratedConfig {
   token1: Token;
   whitelistedAddresses?: string[];
 }
+
+export interface PoolState {
+  sqrtPriceX96: bigint;
+  tick: bigint;
+  observationIndex: bigint;
+  observationCardinality: bigint;
+  observationCardinalityNext: bigint;
+  unlocked: boolean;
+}
+
+export interface PoolNftPosition {
+  nonce: bigint;
+  operator: string;
+  token0: string;
+  token1: string;
+  fee: bigint;
+  tickLower: bigint;
+  tickUpper: bigint;
+  liquidity: bigint;
+  feeGrowthInside0LastX128: bigint;
+  feeGrowthInside1LastX128: bigint;
+  tokensOwed0: bigint;
+  tokensOwed1: bigint;
+}
