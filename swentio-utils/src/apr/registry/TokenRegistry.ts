@@ -16,6 +16,7 @@ import { UpshiftRedeemStrategy } from "../strategies/upshift.js";
 import { KHypeStrategy } from "../strategies/khype.js";
 import { ValantisStrategy } from "../strategies/valantis.js";
 import { BeHypeStrategy } from "../strategies/behype.js";
+import { HyperpieStrategy } from "../strategies/hyperpie.js";
 
 export class TokenRegistry {
   private strategies: TokenAPRStrategy[] = [
@@ -30,6 +31,7 @@ export class TokenRegistry {
     new KHypeStrategy(),
     new BeHypeStrategy(),
     new ValantisStrategy(),
+    new HyperpieStrategy(),
     // new M0Strategy(),
     new UpshiftRedeemStrategy(),
     new FraxLendStrategy(),
