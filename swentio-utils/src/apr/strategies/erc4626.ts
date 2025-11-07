@@ -30,7 +30,7 @@ export class ERC4626Strategy implements TokenAPRStrategy {
     [
       HYPEREVM_TOKEN_ADDRESSES.HLP0,
       {
-        vault: HYPEREVM_TOKEN_ADDRESSES.HAHYPE,
+        vault: HYPEREVM_TOKEN_ADDRESSES.HLP0,
         chainId: EthChainId.ARBITRUM,
         decimals: 6n,
       },
