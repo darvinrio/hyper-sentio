@@ -43,7 +43,7 @@ CommonDeployProcessor.bind({
       syContract.assetInfo(),
       ptContract.symbol(),
     ]);
-    const name = ptName.replace("PT ", "").replace("-", "_");
+    const name = ptName.replace("PT-", "").replaceAll("-", "_");
     const underlying = isNullAddress(underlyingInfo.assetAddress)
       ? (config.nullOverride?.address ?? underlyingInfo.assetAddress)
       : underlyingInfo.assetAddress;
@@ -54,14 +54,19 @@ CommonDeployProcessor.bind({
       return;
     }
 
-    const [underlyingUsdPrice, expiry, syDecimals, ptDecimals, lpDecimals] =
+    const [underlyingUsdPrice, expiry, syDecimals, ptDecimals] =
       await Promise.all([
         getUsdExchangeRate(ctx, underlying),
         await marketContract.expiry(),
         syContract.decimals(),
         ptContract.decimals(),
-        marketContract.decimals(),
+        // marketContract.decimals(),
       ]);
+
+    const overrideLpDecimals =
+      ptDecimals != syDecimals
+        ? 18n - (syDecimals - ptDecimals) / 2n
+        : syDecimals;
 
     // const minApiTimestamp = BigInt(ctx.timestamp.getTime() / 1000); // + 24n * 60n * 60n;
     const [poolAprs, minApiTimestamp] = await getPendleAprInternal(
@@ -70,7 +75,7 @@ CommonDeployProcessor.bind({
       undefined,
       "Deployment",
     );
-    const ptApy = await getPendlePtApy(ctx, market);
+    const ptApy = await getPendlePtApy(ctx, market, expiry);
     const { id, baseApy, impliedApy, maxApy, underlyingApy } = poolAprs;
 
     const marketInfo = new PendleMarketInfo({
@@ -83,7 +88,7 @@ CommonDeployProcessor.bind({
       underlying: underlying,
       syDecimals: syDecimals,
       ptDecimals: ptDecimals,
-      lpDecimals: lpDecimals,
+      lpDecimals: overrideLpDecimals,
       underlyingDecimals: underlyingInfo.assetDecimals,
       impliedRate: BigDecimal(0), // initial rate set to 0
       ptSupply: BigDecimal(0), // initial supply set to 0
@@ -152,7 +157,7 @@ CommonDeployProcessor.bind({
             market,
             market.ptToUnderlyingRate.toNumber(),
           );
-          const ptApy = await getPendlePtApy(ctx, market.LP);
+          const ptApy = await getPendlePtApy(ctx, market.LP, market.expiry);
           const ptSupply = (
             await getERC20ContractOnContext(ctx, market.PT).totalSupply()
           ).scaleDown(market.ptDecimals);
@@ -232,7 +237,7 @@ CommonDeployProcessor.bind({
         if (!market) continue;
 
         for (const position of lpPositions) {
-          logMarketPosition(ctx, position, market, "TimeIntervalUpdate");
+          logMarketPosition(ctx, position, market, "TimeInterval");
         }
       }
 
@@ -242,7 +247,7 @@ CommonDeployProcessor.bind({
         if (!market) continue;
 
         for (const position of ptPositions) {
-          logPTPosition(ctx, position, market, "TimeIntervalUpdate");
+          logPTPosition(ctx, position, market, "TimeInterval");
         }
       }
     },

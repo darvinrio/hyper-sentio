@@ -72,7 +72,7 @@ export const marketTemplate = new PendleMarketV3ProcessorTemplate()
       BigInt(expiry) - BigInt(Math.floor(ctx.timestamp.getTime() / 1000));
     const timeToExpiryInYears = Number(timeToExpiry) / (365 * 86400);
     const rt = Math.exp(impliedRate.toNumber() * timeToExpiryInYears);
-    const ptToUnderlyingRate = 1 / rt;
+    const ptToUnderlyingRate = timestamp < marketInfo.expiry ? 1 / rt : 1;
 
     const [supply, lpToUnderlyingRate] = await getPendleLpRate(
       ctx,
@@ -87,7 +87,8 @@ export const marketTemplate = new PendleMarketV3ProcessorTemplate()
       "TimeInterval",
     );
     const { id, baseApy, impliedApy, maxApy, underlyingApy } = poolAprs;
-    const ptApy = Math.exp(impliedRate.toNumber()) - 1;
+    const ptApy =
+      timestamp < marketInfo.expiry ? Math.exp(impliedRate.toNumber()) - 1 : 0;
 
     const storeMarketInfo = new PendleMarketInfo({
       id: marketAddress,
@@ -124,8 +125,8 @@ export async function logMarketInfo(
   marketInfo: PendleMarketInfo,
   triggerEvent: string,
 ) {
-  const protocolId = `dim_pendlelp_${marketInfo.name.toLowerCase()}`;
-  const vaultName = `Pendle LP ${marketInfo.name.replace("_", " ")}`;
+  const protocolId = `pendlelp_${marketInfo.name.toLowerCase()}`;
+  const vaultName = `Pendle LP ${marketInfo.name.replaceAll("_", " ")}`;
   const supply = marketInfo.lpSupply;
   const usdSupply = supply
     .times(marketInfo.underlyingUsdPrice)
@@ -195,8 +196,8 @@ export function logOneAddress(
   triggerEvent: string,
 ) {
   const token = position.token;
-  const protocolId = `dim_pendlelp_${marketInfo.name.toLowerCase()}`;
-  const vaultName = `Pendle LP ${marketInfo.name.replace("_", " ")}`;
+  const protocolId = `pendlelp_${marketInfo.name.toLowerCase()}`;
+  const vaultName = `Pendle LP ${marketInfo.name.replaceAll("_", " ")}`;
 
   const now = BigInt(ctx.timestamp.getTime() / 1000);
   const balanceScaled = position.balance.scaleDown(marketInfo.lpDecimals);

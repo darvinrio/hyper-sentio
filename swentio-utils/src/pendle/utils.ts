@@ -46,13 +46,22 @@ export async function getPTRate(
 export async function getPendlePtApy(
   ctx: EthContext,
   market: string,
+  expiry?: bigint,
 ): Promise<BigDecimal> {
   const marketContract = getPendleMarketV3ContractOnContext(ctx, market);
+  const timestamp = BigInt(Math.floor(ctx.timestamp.getTime() / 1000));
+
+  if (!expiry) {
+    expiry = await marketContract.expiry();
+  }
 
   // Fetch the lastLnImpliedRate from the storage
   const { lastLnImpliedRate } = await marketContract._storage();
   const lastLnImpliedRateBD = lastLnImpliedRate.scaleDown(18);
-  const apy = Math.exp(lastLnImpliedRateBD.toNumber()) - 1;
+  // const apy = Math.exp(lastLnImpliedRateBD.toNumber()) - 1;
+  const apy =
+    timestamp < expiry ? Math.exp(lastLnImpliedRateBD.toNumber()) - 1 : 0;
+
   return BigDecimal(apy);
 }
 
