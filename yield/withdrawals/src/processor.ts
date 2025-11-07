@@ -7,12 +7,14 @@ import { BigDecimal } from "@sentio/sdk";
 import { StHypeOverseerProcessor } from "./types/eth/sthypeoverseer.js";
 import { BeHypeWithdrawalsManagerProcessor } from "./types/eth/behypewithdrawalsmanager.js";
 import { HYPEREVM_TRACK_VAULTS } from "@swell-network/swentio-utils/dist/shared/constants.js";
+import { MHypeWithdrawalsManagerProcessor } from "./types/eth/mhypewithdrawalsmanager.js";
 
 // CONSTANTS
 const vaultType = "Withdrawal";
 const khype = HYPER_EVM_TOKENS.KHYPE;
 const wsthype = HYPER_EVM_TOKENS.WSTHYPE;
 const behype = HYPER_EVM_TOKENS.BEHYPE;
+const mhype = HYPER_EVM_TOKENS.MHYPE;
 const DECIMALS = 18;
 
 // Helper function to create filters
@@ -41,6 +43,12 @@ const stHypeBurnFilters = createFilters((addr) =>
 );
 const stHypeRedeemFilters = createFilters((addr) =>
   StHypeOverseerProcessor.filters.Redeem(addr, null, null),
+);
+const mHypeWithdrawalQueuedFilters = createFilters((addr) =>
+  MHypeWithdrawalsManagerProcessor.filters.WithdrawalQueued(addr),
+);
+const mHypeWithdrawalClaimedFilters = createFilters((addr) =>
+  MHypeWithdrawalsManagerProcessor.filters.WithdrawalClaimed(addr),
 );
 
 // Helper function to create withdrawal ID
@@ -247,6 +255,54 @@ StHypeOverseerProcessor.bind({
     30, // 30 mins post back fill
     4 * 60,
   );
+
+MHypeWithdrawalsManagerProcessor.bind({
+  address: "0xdc57890aA92fcdb6df03edf77dde5ec6307cE80A",
+  network: EthChainId.HYPER_EVM,
+  startBlock: 457571,
+})
+  .onEventWithdrawalQueued(async (event, ctx) => {
+    const token = mhype;
+    const {
+      owner,
+      mHYPEAmount,
+      hyperpieAmount,
+      requestId,
+      availableToWithdraw,
+      queued,
+    } = event.args;
+    const id = createWithdrawalId(
+      owner,
+      token.symbol ?? "",
+      requestId.toString(),
+    );
+    const withdrawal = createWithdrawal(
+      id,
+      owner,
+      token.address,
+      hyperpieAmount,
+      token.symbol ?? "",
+    );
+    await logOne(ctx, withdrawal, event.name);
+    await ctx.store.upsert(withdrawal);
+  }, mHypeWithdrawalQueuedFilters)
+  .onEventWithdrawalClaimed(async (event, ctx) => {
+    const token = mhype;
+    const { owner, requestId, hyperpieAmount } = event.args;
+    const id = createWithdrawalId(
+      owner,
+      token.symbol ?? "",
+      requestId.toString(),
+    );
+    await handleWithdrawalCompletion(
+      ctx,
+      id,
+      owner,
+      token.address,
+      token.symbol ?? "",
+      event.name,
+    );
+  }, mHypeWithdrawalClaimedFilters);
 
 // Helper function to create event log data
 function createEventLogData(
