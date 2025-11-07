@@ -43,6 +43,11 @@ export const configs: Record<Id, VaultConfig> = {
         startBlock: 2027830,
       },
       {
+        token: HYPER_EVM_TOKENS.MHYPE,
+        underlyingToken: HYPER_EVM_TOKENS.WHYPE,
+        startBlock: 457571,
+      },
+      {
         token: HYPER_EVM_TOKENS.LIQHYPE,
         underlyingToken: HYPER_EVM_TOKENS.WHYPE,
         startBlock: 8725943,
