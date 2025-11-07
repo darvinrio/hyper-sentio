@@ -1,0 +1,23 @@
+type PositionState @entity {
+  id: ID!
+  # updatedAt: BigInt!
+  # owner: String!
+  # tickLower: BigInt!
+  # tickUpper: BigInt!
+  # liquidity: BigInt!
+  # balance0: BigDecimal!
+  # balance1: BigDecimal!
+}
+
+type ProtocolState @entity {
+  id: ID!
+  highestNFTId: BigInt!
+  # liquidity: BigInt!
+  # balance0: BigDecimal!
+  # balance1: BigDecimal!
+  # activeTick: BigInt!
+  # sqrtPriceX96: BigInt!
+  # token0Price: BigDecimal!
+  # token1Price: BigDecimal!
+  # swapApr: BigDecimal!
+}
