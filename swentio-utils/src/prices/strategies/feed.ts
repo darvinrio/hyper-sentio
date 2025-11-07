@@ -91,7 +91,11 @@ export class FeedAggregatorStrategy implements TokenOracleStrategy {
     ctx: EthContext,
     token: string,
   ): Promise<BigDecimal> {
-    const { oracle, denom, chainId } = this.tokenToFeed.get(token)!;
+    const {
+      oracle,
+      denom,
+      chainId = ctx.chainId,
+    } = this.tokenToFeed.get(token)!;
     const price = await getFeedAggregatorPrice(ctx, oracle, chainId);
 
     if (denom === "ETH") return price;
