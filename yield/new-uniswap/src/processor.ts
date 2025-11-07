@@ -63,7 +63,7 @@ async function logOne(ctx: EthContext, tokenId: bigint, eventName: string) {
   const protocolState = await ctx.store.get(ProtocolState, "LATEST");
   const positionState = await ctx.store.get(PositionState, tokenId);
 
-  const highestId = protocolState ? protocolState.highestNFTId : tokenId-1n;
+  const highestId = protocolState ? protocolState.highestNFTId : tokenId - 1n;
   if (!protocolState) {
     const newProtocolState = new ProtocolState({
       id: "LATEST",
@@ -121,7 +121,7 @@ async function logOne(ctx: EthContext, tokenId: bigint, eventName: string) {
 
   if (!positionState) {
     const validId = new PositionState({
-      id: tokenId,
+      id: tokenId.toString(),
     });
     await ctx.store.upsert(validId);
   }
@@ -206,7 +206,7 @@ async function logAddress(
 
     // DEBUG INFO
     balanceBreakdown: JSON.stringify(balanceBreakdown),
-    positionId: tokenId,
+    positionId: tokenId.toString(),
     positionState: JSON.stringify(positionSdk),
   });
 }
