@@ -40,8 +40,8 @@ export const configs: Record<Id, VeloConcentratedConfig> = {
     name: "Hyperswap wHYPE-wstHYPE 0.01% Pool",
     poolAddress: "0x8D64d8273a3D50E44Cc0e6F43d927f78754EdefB",
     // startBlock: 38440,
-    // startBlock: 3270801, // hbUSDT start
-    startBlock: 7406889, // Test
+    startBlock: 3270801, // hbUSDT start
+    // startBlock: 7406889, // Test
     factory: "0xB1c0fa0B789320044A6F623cFe5eBda9562602E3",
     tickSpacing: 1n,
     kittenFee: 100,
@@ -49,7 +49,7 @@ export const configs: Record<Id, VeloConcentratedConfig> = {
     nftManager: "0x6eDA206207c09e5428F281761DdC0D300851fBC8",
     nftChecker: "prjx",
     token0: HYPER_EVM_TOKENS.WHYPE,
-    token1: HYPER_EVM_TOKENS.WSTHYPE,
+    token1: HYPER_EVM_TOKENS.STHYPE,
     whitelistedAddresses: HYPEREVM_TRACK_VAULTS,
   },
 };
