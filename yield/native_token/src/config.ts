@@ -9,7 +9,8 @@ export const configs: Record<Id, VaultConfig> = {
     underlying: HYPER_EVM_TOKENS.WHYPE,
     // startBlock: 8548, // starting for LHYPE deployment
     // startBlock: 9855743, // starting from hwHYPE deployment
-    startBlock: 3270801, // hbUSDT start
+    // startBlock: 3270801, //
+    startBlock: 2027830, // hbHYPE start
     // startBlock: 6030819, // starting from hwHLP deployment
     whitelistedAddresses: HYPEREVM_TRACK_VAULTS,
     totalSupply: 1000000000n,

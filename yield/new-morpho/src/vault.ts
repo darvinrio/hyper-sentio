@@ -56,7 +56,7 @@ async function getVaultPositions(
         vaultAddress,
       );
       const supplyBalance = supplyShares
-        .scaleDown(vault.vaultDecimals + 6n)
+        .scaleDown(vault.underlyingDecimals + 6n)
         .times(supplyToSharesRatio);
       const usdSupply = supplyBalance.times(loanUsdPrice);
       totalUsdSupply = totalUsdSupply.plus(usdSupply);
@@ -89,7 +89,9 @@ function calculateAprBreakdown(
 }
 
 function getProtocolId(vaultName: string, chainId: number | string): string {
-  return "morpho_" + vaultName.toLowerCase().replaceAll(" ", "_") + "_" + chainId;
+  return (
+    "morpho_" + vaultName.toLowerCase().replaceAll(" ", "_") + "_" + chainId
+  );
 }
 
 export async function logVaultRates(
@@ -113,7 +115,7 @@ export async function logVaultRates(
     ctx,
     metaVaultAddress,
   );
-  const shareDecimals = BigInt(metaVault.vaultDecimals) + 6n;
+  const shareDecimals = BigInt(metaVault.underlyingDecimals) + 6n;
   const morphoBlueContract = getMorphoContractOnContext(ctx, config.morphoBlue);
   const [supply, marketsLength, sharesToAssets] = await Promise.all([
     metaVaultContract.totalSupply(),
@@ -122,7 +124,7 @@ export async function logVaultRates(
   ]);
 
   const currentRate = sharesToAssets.scaleDown(shareDecimals);
-  const supplyScaled = supply.scaleDown(metaVault.vaultDecimals);
+  const supplyScaled = supply.scaleDown(metaVault.underlyingDecimals);
   if (marketsLength === 0n) {
     return;
   }
@@ -187,7 +189,7 @@ export async function logVaultRates(
     protocol_id: protocolId,
     vaultType: "MetaMorpho",
     vaultName: vaultName,
-    vaultAddress: config.morphoBlue,
+    vaultAddress: metaVaultAddress,
     oracleAddress: config.morphoBlue,
     eventName: eventName,
     lastUpdatedAt: Number(now),
@@ -222,7 +224,7 @@ export async function logOneAddressVault(
 
   const now = BigInt(ctx.timestamp.getTime() / 1000);
   const metaVaultContract = getMetaMorphoContractOnContext(ctx, vaultAddress);
-  const shareDecimals = BigInt(vault.vaultDecimals) + 6n;
+  const shareDecimals = BigInt(vault.underlyingDecimals) + 6n;
   const morphoBlueContract = getMorphoContractOnContext(ctx, config.morphoBlue);
 
   const [userBalance, totalSupply, sharesToAssets, marketsLength] =

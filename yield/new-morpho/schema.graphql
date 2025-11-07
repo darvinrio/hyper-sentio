@@ -25,6 +25,7 @@ type MetaVault @entity {
   id: ID!
   vault: String!
   vaultDecimals: BigInt!
+  underlyingDecimals: BigInt!
   underlying: String!
   vaultName: String!
 }

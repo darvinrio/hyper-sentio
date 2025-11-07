@@ -13,13 +13,19 @@ export const configs: Record<Id, VaultConfig> = {
     protocol: "Hyperliquid",
     // startBlock: 8548, // starting for LHYPE deployment
     // startBlock: 9855743, // starting from hwHYPE deployment
-    startBlock: 3270801, // hbUSDT start
+    // startBlock: 3270801, // hbUSDT start
+    startBlock: 2027830, // hbHYPE start
     // startBlock: 6030819, // starting from hwHLP deployment
     whitelistedTokens: [
       {
         token: HYPER_EVM_TOKENS.WHYPE,
         underlyingToken: HYPER_EVM_TOKENS.WHYPE,
         startBlock: 0,
+      },
+      {
+        token: HYPER_EVM_TOKENS.WSTHYPE,
+        underlyingToken: HYPER_EVM_TOKENS.WHYPE,
+        startBlock: 25412,
       },
       {
         token: HYPER_EVM_TOKENS.KHYPE,
