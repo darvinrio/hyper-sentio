@@ -5,7 +5,9 @@ import { FeeAmount } from "@uniswap/v3-sdk";
 export type Id =
   | "projectx_whype_khype_100_999"
   | "hyperswap_whype_behype_100_999"
-  | "hyperswap_whype_wsthype_100_999";
+  | "hyperswap_whype_wsthype_100_999"
+  | "hyperswap_rlp_usr_500_999"
+  | "hyperswap_usde_usdt0_100_999";
 
 export interface VeloConcentratedConfig {
   network: EthChainId;
