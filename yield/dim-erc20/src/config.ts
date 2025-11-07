@@ -69,6 +69,26 @@ export const configs: Record<Id, VaultConfig> = {
         token: HYPER_EVM_TOKENS.USDE,
         startBlock: 3073749,
       },
+      {
+        token: HYPER_EVM_TOKENS.THBILL,
+        startBlock: 10187883,
+      },
+      {
+        token: HYPER_EVM_TOKENS.WHLP,
+        startBlock: 6073580,
+      },
+      {
+        token: HYPER_EVM_TOKENS.USDHL,
+        startBlock: 4714837,
+      },
+      {
+        token: HYPER_EVM_TOKENS.USR,
+        startBlock: 2925638,
+      },
+      {
+        token: HYPER_EVM_TOKENS.RLP,
+        startBlock: 2925545,
+      },
     ],
     whitelistedAddresses: HYPEREVM_TRACK_VAULTS,
   },
