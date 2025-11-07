@@ -17,7 +17,7 @@ import { getChainBlockAtTimestamp } from "../../shared/utils.js";
 
 interface ERC4626Mapping {
   rateProvider?: string; // Optional old rate provider for backward compatibility
-  denom: "USD" | "ETH" | "BTC" | "HYPE"; // What value is returned as
+  denom: "USD" | "ETH" | "BTC" | "HYPE"; // The denomination of the value returned by the rate provider
   decimals: bigint;
   chainId?: EthChainId; // Optional, defaults to Ethereum
 }

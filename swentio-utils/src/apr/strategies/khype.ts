@@ -19,7 +19,7 @@ export class KHypeStrategy implements TokenAPRStrategy {
   ): Promise<BigDecimal> {
     const kHYPE_START_BLOCK = 7635524;
     if (ctx.blockNumber <= kHYPE_START_BLOCK) {
-      return BigDecimal(1);
+      return BigDecimal(0);
     }
     const RATE_START_BLOCK = 6638451;
     const now = ctx.timestamp;

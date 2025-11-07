@@ -22,7 +22,7 @@ export class HyperpieStrategy implements TokenAPRStrategy {
   ): Promise<BigDecimal> {
     const mHYPE_START_BLOCK = 457571;
     if (ctx.blockNumber <= mHYPE_START_BLOCK) {
-      return BigDecimal(1);
+      return BigDecimal(0);
     }
     const now = ctx.timestamp;
     const time7DaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
