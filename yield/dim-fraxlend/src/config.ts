@@ -1,11 +1,7 @@
 import { EthChainId } from "@sentio/sdk/eth";
 import { Id, MorphoVaultConfig } from "./types.js";
-import {
-  HYPER_EVM_TOKENS,
-} from "@swell-network/swentio-utils/dist/shared/tokens.js";
-import {
-  HYPEREVM_TRACK_VAULTS,
-} from "@swell-network/swentio-utils/dist/shared/constants.js";
+import { HYPER_EVM_TOKENS } from "@swell-network/swentio-utils/dist/shared/tokens.js";
+import { HYPEREVM_TRACK_VAULTS } from "@swell-network/swentio-utils/dist/shared/constants.js";
 
 export const configs: Record<Id, MorphoVaultConfig> = {
   fraxlend_999_v2: {
