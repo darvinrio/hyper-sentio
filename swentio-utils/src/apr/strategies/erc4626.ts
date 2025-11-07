@@ -27,6 +27,14 @@ export class ERC4626Strategy implements TokenAPRStrategy {
         decimals: 18n,
       },
     ],
+    [
+      HYPEREVM_TOKEN_ADDRESSES.HLP0,
+      {
+        vault: HYPEREVM_TOKEN_ADDRESSES.HAHYPE,
+        chainId: EthChainId.ARBITRUM,
+        decimals: 6n,
+      },
+    ],
   ]);
 
   canHandle(token: string): boolean {

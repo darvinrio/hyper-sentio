@@ -6,7 +6,12 @@ import {
   MAINNET_TOKEN_ADDRESSES,
 } from "../../shared/constants.js";
 import { BigDecimal } from "@sentio/sdk";
-import { getBtcEthPrice, getBtcUsdPrice, getEthUsdPrice, getHypeUsdPrice } from "../helpers.js";
+import {
+  getBtcEthPrice,
+  getBtcUsdPrice,
+  getEthUsdPrice,
+  getHypeUsdPrice,
+} from "../helpers.js";
 import { getERC4626Contract } from "../../types/eth/erc4626.js";
 import { getChainBlockAtTimestamp } from "../../shared/utils.js";
 
@@ -28,6 +33,15 @@ export class ERC4626OracleStrategy implements TokenOracleStrategy {
       {
         denom: "USD",
         chainId: EthChainId.HYPER_EVM,
+        decimals: 6n,
+      },
+    ],
+    [
+      HYPEREVM_TOKEN_ADDRESSES.HLP0,
+      {
+        rateProvider: HYPEREVM_TOKEN_ADDRESSES.HLP0,
+        denom: "USD",
+        chainId: EthChainId.ARBITRUM,
         decimals: 6n,
       },
     ],
