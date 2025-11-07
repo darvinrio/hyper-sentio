@@ -2,6 +2,7 @@ type Withdrawal @entity {
   id: ID!
   account: String!
   vault: String!
+  symbol: String!
   amountTarget: BigInt!
   # timestampTarget: BigInt!
 }
