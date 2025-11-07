@@ -19,7 +19,7 @@ export class BeHypeStrategy implements TokenAPRStrategy {
   ): Promise<BigDecimal> {
     const behYPE_START_BLOCK = 12965192;
     if (ctx.blockNumber <= behYPE_START_BLOCK) {
-      return BigDecimal(1);
+      return BigDecimal(0);
     }
     const RATE_START_BLOCK = 11968119;
     const now = ctx.timestamp;

@@ -6,13 +6,18 @@ import {
   MAINNET_TOKEN_ADDRESSES,
 } from "../../shared/constants.js";
 import { BigDecimal } from "@sentio/sdk";
-import { getBtcEthPrice, getBtcUsdPrice, getEthUsdPrice } from "../helpers.js";
+import {
+  getBtcEthPrice,
+  getBtcUsdPrice,
+  getEthUsdPrice,
+  getHypeUsdPrice,
+} from "../helpers.js";
 import { getERC4626Contract } from "../../types/eth/erc4626.js";
 import { getChainBlockAtTimestamp } from "../../shared/utils.js";
 
 interface ERC4626Mapping {
   rateProvider?: string; // Optional old rate provider for backward compatibility
-  denom: "USD" | "ETH" | "BTC"; // What value is returned as
+  denom: "USD" | "ETH" | "BTC" | "HYPE"; // The denomination of the value returned by the rate provider
   decimals: bigint;
   chainId?: EthChainId; // Optional, defaults to Ethereum
 }
@@ -32,12 +37,30 @@ export class ERC4626OracleStrategy implements TokenOracleStrategy {
       },
     ],
     [
+      HYPEREVM_TOKEN_ADDRESSES.HLP0,
+      {
+        rateProvider: HYPEREVM_TOKEN_ADDRESSES.HLP0,
+        denom: "USD",
+        chainId: EthChainId.ARBITRUM,
+        decimals: 6n,
+      },
+    ],
+    [
       HYPEREVM_TOKEN_ADDRESSES.THBILL,
       {
         rateProvider: MAINNET_TOKEN_ADDRESSES.THBILL,
         denom: "USD",
         chainId: EthChainId.ETHEREUM,
         decimals: 6n,
+      },
+    ],
+    [
+      HYPEREVM_TOKEN_ADDRESSES.HAHYPE,
+      {
+        rateProvider: HYPEREVM_TOKEN_ADDRESSES.HAHYPE,
+        denom: "HYPE",
+        chainId: EthChainId.HYPER_EVM,
+        decimals: 18n,
       },
     ],
     // ETH-denominated feed (less common)
@@ -96,6 +119,10 @@ export class ERC4626OracleStrategy implements TokenOracleStrategy {
     const price = sharePrice.scaleDown(decimals);
 
     if (denom === "USD") return price;
+    if (denom === "HYPE") {
+      const hypeUsd = await getHypeUsdPrice(ctx);
+      return price.multipliedBy(hypeUsd);
+    }
     if (denom === "ETH") {
       const ethUsd = await getEthUsdPrice(ctx);
       return price.multipliedBy(ethUsd);

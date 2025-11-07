@@ -1,0 +1,21 @@
+type FraxLendPairState @entity {
+  id: ID!
+  updatedAt: BigInt!
+  vaultName: String!
+  protocolId: String!
+  collateralAsset: String!
+  collateralDecimals: BigInt!
+  collateralSymbol: String!
+  # collateralOracle: String!
+  loanAsset: String!
+  loanDecimals: BigInt!
+  loanSymbol: String!
+  collateralUsdPrice: BigDecimal!
+  loanUsdPrice: BigDecimal!
+  collateralUnderlyingApr: BigDecimal!
+  loanUnderlyingApr: BigDecimal!
+  borrowApy: BigDecimal!
+  supplyApy: BigDecimal!
+  loanToSharesRatio: BigDecimal!
+  supplyToSharesRatio: BigDecimal!
+}
