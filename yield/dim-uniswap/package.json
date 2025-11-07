@@ -1,0 +1,17 @@
+{
+  "private": true,
+  "name": "dim-uniswap",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "sentio build",
+    "gen": "sentio gen",
+    "test": "sentio test",
+    "upload": "sentio upload",
+    "postinstall": "sentio gen"
+  },
+  "dependencies": {
+    "@swell-network/swentio-utils": "^1.0.0",
+    "decimal.js": "^10.6.0"
+  }
+}

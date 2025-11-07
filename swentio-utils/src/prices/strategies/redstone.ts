@@ -71,6 +71,14 @@ export class RedstoneOracleStrategy implements TokenOracleStrategy {
       },
     ],
     [
+      HYPEREVM_TOKEN_ADDRESSES.STHYPE,
+      {
+        oracle: REDSTONE_ORACLES.HYPE,
+        denom: "USD",
+        chainId: EthChainId.HYPER_EVM,
+      },
+    ],
+    [
       MAINNET_TOKEN_ADDRESSES.USDE,
       {
         oracle: REDSTONE_ORACLES.MAINNET_USDE,

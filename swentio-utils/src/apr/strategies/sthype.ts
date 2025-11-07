@@ -6,7 +6,10 @@ import { TokenAPRStrategy } from "../types.js";
 import { getStHYPEContract } from "../../types/eth/sthype.js";
 
 export class StHypeStrategy implements TokenAPRStrategy {
-  private readonly supportedTokens = [HYPEREVM_TOKEN_ADDRESSES.WSTHYPE];
+  private readonly supportedTokens = [
+    HYPEREVM_TOKEN_ADDRESSES.WSTHYPE,
+    HYPEREVM_TOKEN_ADDRESSES.STHYPE,
+  ];
 
   canHandle(token: string): boolean {
     return this.supportedTokens.includes(token);
