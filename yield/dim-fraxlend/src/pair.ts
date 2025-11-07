@@ -92,24 +92,25 @@ export async function logOneAddress(
   // Loop through each position type and log
   for (const position of positionTypes) {
     // Only log positions with non-zero balances (positive for supply/collateral, negative for borrow)
-    if (!position.balance.eq(0)) {
-      ctx.eventLogger.emit("yieldBalance", {
-        protocol_id: position.protocolId,
-        vaultType: "FraxLend",
-        vaultName: position.vaultName,
-        vaultAddress: pair,
-        eventName: eventName,
-        account: account,
-        balance: position.balance,
-        balanceUsd: position.balanceUsd,
-        lastUpdatedAt: Number(now),
-        lastApr: position.apr,
-        lastRate: position.rate,
-        aprBreakdown: JSON.stringify([]),
-        aprTotal: JSON.stringify([]),
-        positionType: position.type, // Additional field to identify position type
-      });
+    if (position.balance.eq(0) && eventName === "TimeInterval") {
+      continue;
     }
+    ctx.eventLogger.emit("yieldBalance", {
+      protocol_id: position.protocolId,
+      vaultType: "FraxLend",
+      vaultName: position.vaultName,
+      vaultAddress: pair,
+      eventName: eventName,
+      account: account,
+      balance: position.balance,
+      balanceUsd: position.balanceUsd,
+      lastUpdatedAt: Number(now),
+      lastApr: position.apr,
+      lastRate: position.rate,
+      aprBreakdown: JSON.stringify([]),
+      aprTotal: JSON.stringify([]),
+      positionType: position.type, // Additional field to identify position type
+    });
   }
 }
 
@@ -266,4 +267,40 @@ export async function logOnePair(
     supplyToSharesRatio: supplyToSharesRatio,
   });
   await ctx.store.upsert(newPairState);
+}
+
+export async function logAllMarketRates(ctx: EthContext, eventName: string) {
+  const states = await ctx.store.list(FraxLendPairState);
+  await Promise.all(
+    states.map(async (state) => {
+      await logOnePair(ctx, state.id as string, eventName);
+    }),
+  );
+}
+
+export async function logAllAddressMarkets(
+  ctx: EthContext,
+  eventName: string,
+  addresses: string[],
+) {
+  const states = await ctx.store.list(FraxLendPairState);
+
+  // Loop through all market states
+  for (const state of states) {
+    const pair = state.id as string;
+
+    // Loop through all provided addresses
+    for (const address of addresses) {
+      try {
+        await logOneAddress(ctx, pair, address, eventName, state);
+      } catch (error) {
+        ctx.eventLogger.emit("fraxlend_position_error", {
+          pair: pair,
+          address: address,
+          error: error instanceof Error ? error.message : String(error),
+          severity: LogLevel.WARNING,
+        });
+      }
+    }
+  }
 }

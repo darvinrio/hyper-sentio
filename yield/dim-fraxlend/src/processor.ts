@@ -9,7 +9,12 @@ import { FraxLendPairDeployerProcessor } from "./types/eth/fraxlendpairdeployer.
 import { BigDecimal, LogLevel } from "@sentio/sdk";
 import { getAPR } from "@swell-network/swentio-utils/dist/apr/apr.js";
 import { FraxLendPairState } from "./schema/schema.js";
-import { logOneAddress, logOnePair } from "./pair.js";
+import {
+  logAllAddressMarkets,
+  logAllMarketRates,
+  logOneAddress,
+  logOnePair,
+} from "./pair.js";
 import { checksumAddress } from "viem";
 
 const config = configs[deploymentID];
@@ -121,88 +126,98 @@ FraxLendPairDeployerProcessor.bind({
   network: config.network,
   address: config.deployerFactory,
   startBlock: config.startBlock,
-}).onEventLogDeploy(async (event, ctx) => {
-  const {
-    address_,
-    asset,
-    collateral,
-    name,
-    configData,
-    immutables,
-    customConfigData,
-  } = event.args;
+})
+  .onEventLogDeploy(async (event, ctx) => {
+    const {
+      address_,
+      asset,
+      collateral,
+      name,
+      configData,
+      immutables,
+      customConfigData,
+    } = event.args;
 
-  const loanAsset = config.whitelistedAssets.find((a) => a.address === asset);
-  if (!loanAsset) {
-    ctx.eventLogger.emit("ignored_pair", {
-      protocol_id: config.protocol,
-      pair: address_,
-      loanToken: asset,
-      reason: "loan token not in whitelist",
-      eventName: event.name,
-      severity: LogLevel.WARNING,
-    });
-    return;
-  }
+    const loanAsset = config.whitelistedAssets.find((a) => a.address === asset);
+    if (!loanAsset) {
+      ctx.eventLogger.emit("ignored_pair", {
+        protocol_id: config.protocol,
+        pair: address_,
+        loanToken: asset,
+        reason: "loan token not in whitelist",
+        eventName: event.name,
+        severity: LogLevel.WARNING,
+      });
+      return;
+    }
 
-  const vaultName = "FraxLend " + name;
-  const protocolId =
-    "fraxlend_" +
-    loanAsset.symbol?.toLowerCase() +
-    "_" +
-    address_.substring(0, 6) +
-    "_" +
-    ctx.chainId;
+    const vaultName = "FraxLend " + name;
+    const protocolId =
+      "fraxlend_" +
+      loanAsset.symbol?.toLowerCase() +
+      "_" +
+      address_.substring(0, 6) +
+      "_" +
+      ctx.chainId;
 
-  const [collateralDecimals, loanDecimals, collateralSymbol, loanSymbol] =
-    await Promise.all([
-      getERC20ContractOnContext(ctx, collateral)
-        .decimals()
-        .catch(() => 18n),
-      getERC20ContractOnContext(ctx, asset).decimals(),
-      getERC20ContractOnContext(ctx, collateral)
-        .symbol()
-        .catch(() => "unknown"),
-      getERC20ContractOnContext(ctx, asset).symbol(),
+    const [collateralDecimals, loanDecimals, collateralSymbol, loanSymbol] =
+      await Promise.all([
+        getERC20ContractOnContext(ctx, collateral)
+          .decimals()
+          .catch(() => 18n),
+        getERC20ContractOnContext(ctx, asset).decimals(),
+        getERC20ContractOnContext(ctx, collateral)
+          .symbol()
+          .catch(() => "unknown"),
+        getERC20ContractOnContext(ctx, asset).symbol(),
+      ]);
+
+    const [collateralApr, underlyingApr] = await Promise.all([
+      getAPR(ctx, collateral, Number(collateralDecimals)).catch(() =>
+        BigDecimal(0),
+      ),
+      getAPR(ctx, asset, Number(loanDecimals)).catch(() => BigDecimal(0)),
     ]);
 
-  const [collateralApr, underlyingApr] = await Promise.all([
-    getAPR(ctx, collateral, Number(collateralDecimals)).catch(() =>
-      BigDecimal(0),
-    ),
-    getAPR(ctx, asset, Number(loanDecimals)).catch(() => BigDecimal(0)),
-  ]);
+    const fraxlendPairState = new FraxLendPairState({
+      id: address_,
+      updatedAt: BigInt(ctx.timestamp.getTime() / 1000),
+      vaultName: vaultName,
+      protocolId: protocolId,
+      collateralAsset: collateral,
+      collateralDecimals: collateralDecimals,
+      collateralSymbol: collateralSymbol,
+      // collateralOracle: oracle,
+      loanAsset: asset,
+      loanDecimals: loanDecimals,
+      loanSymbol: loanSymbol,
+      collateralUsdPrice: BigDecimal(0),
+      loanUsdPrice: BigDecimal(0),
+      collateralUnderlyingApr: collateralApr,
+      loanUnderlyingApr: underlyingApr,
+      supplyApy: BigDecimal(0),
+      borrowApy: BigDecimal(0),
+      loanToSharesRatio: BigDecimal(1),
+      supplyToSharesRatio: BigDecimal(1),
+    });
 
-  const fraxlendPairState = new FraxLendPairState({
-    id: address_,
-    updatedAt: BigInt(ctx.timestamp.getTime() / 1000),
-    vaultName: vaultName,
-    protocolId: protocolId,
-    collateralAsset: collateral,
-    collateralDecimals: collateralDecimals,
-    collateralSymbol: collateralSymbol,
-    // collateralOracle: oracle,
-    loanAsset: asset,
-    loanDecimals: loanDecimals,
-    loanSymbol: loanSymbol,
-    collateralUsdPrice: BigDecimal(0),
-    loanUsdPrice: BigDecimal(0),
-    collateralUnderlyingApr: collateralApr,
-    loanUnderlyingApr: underlyingApr,
-    supplyApy: BigDecimal(0),
-    borrowApy: BigDecimal(0),
-    loanToSharesRatio: BigDecimal(1),
-    supplyToSharesRatio: BigDecimal(1),
-  });
-
-  const startingBlock =
-    ctx.blockNumber > config.startBlock ? ctx.blockNumber : config.startBlock;
-  fraxlendPairTemplate.bind(
-    {
-      address: address_,
-      startBlock: startingBlock,
+    const startingBlock =
+      ctx.blockNumber > config.startBlock ? ctx.blockNumber : config.startBlock;
+    fraxlendPairTemplate.bind(
+      {
+        address: address_,
+        startBlock: startingBlock,
+      },
+      ctx,
+    );
+    await ctx.store.upsert(fraxlendPairState);
+  })
+  .onTimeInterval(
+    async (_, ctx) => {
+      if (ctx.blockNumber < config.startBlock) return;
+      await logAllMarketRates(ctx, "TimeInterval");
+      await logAllAddressMarkets(ctx, "TimeInterval", whitelistedAddresses);
     },
-    ctx,
+    4 * 60,
+    4 * 60,
   );
-  await ctx.store.upsert(fraxlendPairState);
-});
