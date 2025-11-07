@@ -19,7 +19,7 @@ export class StHypeStrategy implements TokenAPRStrategy {
   ): Promise<BigDecimal> {
     const START_BLOCK = 25412;
     if (ctx.blockNumber <= START_BLOCK) {
-      return BigDecimal(1);
+      return BigDecimal(0);
     }
     const CALC_START_BLOCK = 0;
     const now = ctx.timestamp;

@@ -21,7 +21,7 @@ export class UpshiftRedeemStrategy implements TokenAPRStrategy {
     const CALC_START_BLOCK = 1027830;
     const now = ctx.timestamp;
     if (ctx.blockNumber <= START_BLOCK) {
-      return BigDecimal(1);
+      return BigDecimal(0);
     }
     const time7DaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
     const blockNow = await getChainBlockAtTimestamp(ctx, EthChainId.HYPER_EVM);
