@@ -115,16 +115,15 @@ export async function logVaultRates(
     ctx,
     metaVaultAddress,
   );
-  const shareDecimals = BigInt(metaVault.underlyingDecimals) + 6n;
   const morphoBlueContract = getMorphoContractOnContext(ctx, config.morphoBlue);
   const [supply, marketsLength, sharesToAssets] = await Promise.all([
     metaVaultContract.totalSupply(),
     metaVaultContract.withdrawQueueLength(),
-    metaVaultContract.convertToShares(10n ** shareDecimals),
+    metaVaultContract.convertToAssets(10n ** metaVault.vaultDecimals),
   ]);
 
-  const currentRate = sharesToAssets.scaleDown(shareDecimals);
-  const supplyScaled = supply.scaleDown(metaVault.underlyingDecimals);
+  const currentRate = sharesToAssets.scaleDown(metaVault.underlyingDecimals);
+  const supplyScaled = supply.scaleDown(metaVault.vaultDecimals);
   if (marketsLength === 0n) {
     return;
   }
@@ -224,14 +223,12 @@ export async function logOneAddressVault(
 
   const now = BigInt(ctx.timestamp.getTime() / 1000);
   const metaVaultContract = getMetaMorphoContractOnContext(ctx, vaultAddress);
-  const shareDecimals = BigInt(vault.underlyingDecimals) + 6n;
-  const morphoBlueContract = getMorphoContractOnContext(ctx, config.morphoBlue);
 
   const [userBalance, totalSupply, sharesToAssets, marketsLength] =
     await Promise.all([
       metaVaultContract.balanceOf(address),
       metaVaultContract.totalSupply(),
-      metaVaultContract.convertToShares(10n ** shareDecimals),
+      metaVaultContract.convertToAssets(10n ** vault.vaultDecimals),
       metaVaultContract.withdrawQueueLength(),
     ]);
 
@@ -239,7 +236,7 @@ export async function logOneAddressVault(
     return;
   }
 
-  const currentRate = sharesToAssets.scaleDown(shareDecimals);
+  const currentRate = sharesToAssets.scaleDown(vault.underlyingDecimals);
   const totalSupplyScaled = totalSupply.scaleDown(vault.vaultDecimals);
   const userBalanceScaled = userBalance.scaleDown(vault.vaultDecimals);
 
