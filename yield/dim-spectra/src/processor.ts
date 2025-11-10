@@ -100,9 +100,7 @@ async function logRates(
   const tokenContract = getERC20ContractOnContext(ctx, token.address);
   const [supply, { rate, apr }] = await Promise.all([
     tokenContract.totalSupply(),
-    // getUsdExchangeRate(ctx, token),
     getPTRateApr(ctx, lpToken, underlyingToken, assetToken, expiry),
-    // Promise.resolve(BigDecimal(0)), // Temporarily disabling APR calculation
   ]);
 
   const balancePromises = addys
@@ -123,7 +121,6 @@ async function logRates(
     },
   ].filter((item) => item.apr !== 0);
   const aprTotal = sumAprOutputArray(aprBreakdown);
-  // const rate = usdPrice.div(underlyingPrice);
 
   const vaultName = config.protocol + " " + token.symbol;
   const protocolId =
@@ -190,7 +187,7 @@ async function getPTRateApr(
   );
   const ptRate = (await ptIbtRate).scaleDown(18).times(underlyingRate);
 
-  const timeToExpiry = ctx.timestamp.getTime() / 1000 - expiry;
+  const timeToExpiry = expiry - ctx.timestamp.getTime() / 1000;
   const apr = BigDecimal(1)
     .minus(ptRate)
     .times(31536000)
