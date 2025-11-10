@@ -46,11 +46,11 @@ export const pendleConfigs: Record<Id, PendleConfig> = {
     symbol: "hwHLP 18 Dec 2025",
     decimals: 6,
     underlyingSymbol: "hwHLP",
-    // penpie: {
-    //   proxy: "0x6E799758CEE75DAe3d84e09D40dc416eCf713652",
-    //   receiptToken: "0x47b0Dc8Cf6d9E6076Adf56c23BC07526Dca50e23",
-    //   startBlock: 22981908,
-    // },
+    penpie: {
+      proxy: "0x6E799758CEE75DAe3d84e09D40dc416eCf713652",
+      receiptToken: "0x1f59deda980485B55A342C6f947d1273E9D6cdAC",
+      startBlock: 23345224,
+    },
     equilibria: {
       proxy: "0x64627901dAdb46eD7f275fD4FC87d086cfF1e6E3",
       rewardPool: "0x0E903A1f42B25c11b97C56fbE2099530F3011BdC",
