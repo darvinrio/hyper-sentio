@@ -1,6 +1,6 @@
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
-import { EthChainId, EthContext, getProvider } from "@sentio/sdk/eth";
+import { EthContext, getProvider } from "@sentio/sdk/eth";
 import { BigDecimal } from "@sentio/sdk";
 import { estimateBlockNumberAtDate } from "@sentio/sdk/utils";
 import {
@@ -13,8 +13,6 @@ import {
   getERC20ContractOnContext,
 } from "@sentio/sdk/eth/builtin/erc20";
 import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
-import { HYPEREVM_TOKEN_ADDRESSES } from "@swell-network/swentio-utils/dist/shared/constants.js";
-import { getHypeUsdPrice } from "@swell-network/swentio-utils/dist/prices/helpers.js";
 
 const config = configs[deploymentID];
 const vaultType = config.vaultType;
