@@ -101,7 +101,7 @@ async function logRates(
       return;
     }
     const balanceScaled = balance.scaleDown(config.decimals);
-    const usdBalance = balanceScaled.times(usdPrice);
+    const usdBalance = balanceScaled.times(usdPrice).times(rate);
     ctx.eventLogger.emit("yieldBalance", {
       protocol_id: deploymentID,
       vaultType: vaultType,
