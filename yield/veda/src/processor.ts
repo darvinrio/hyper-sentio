@@ -19,12 +19,14 @@ import { getHypeUsdPrice } from "@swell-network/swentio-utils/dist/prices/helper
 const config = configs[deploymentID];
 const vaultType = config.vaultType;
 
-const transferFilters = config.whitelistedAddresses?.flatMap((address) => {
-  return [
-    ERC20Processor.filters.Transfer(null, address),
-    ERC20Processor.filters.Transfer(address),
-  ];
-});
+const transferFilters = config.whitelistedAddresses
+  ? config.whitelistedAddresses.flatMap((address) => {
+      return [
+        ERC20Processor.filters.Transfer(null, address),
+        ERC20Processor.filters.Transfer(address),
+      ];
+    })
+  : [];
 
 ERC20Processor.bind({
   address: config.vaultAddress,
@@ -40,18 +42,7 @@ ERC20Processor.bind({
   if (affectedAddys.length === 0) {
     return;
   }
-  const underlyingPrice =
-    config.underlyingAddress &&
-    config.underlyingAddress === HYPEREVM_TOKEN_ADDRESSES.WHYPE
-      ? await getHypeUsdPrice(ctx)
-      : BigDecimal(1);
-  await logRates(
-    ctx,
-    // token.token,
-    // underlyingPrice,
-    // affectedAddys,
-    event.name,
-  );
+  await logRates(ctx, event.name, affectedAddys);
 }, transferFilters);
 
 VedaAccountantWithRateProvidersProcessor.bind({
