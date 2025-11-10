@@ -40,8 +40,8 @@ import { StexWithdrawModuleProcessor } from "./types/eth/stexwithdrawmodule.js";
 KHypeStakingManagerProcessor.bind({
   address: "0x393D0B87Ed38fc779FD9611144aE649BA6082109",
   network: EthChainId.HYPER_EVM,
-  // startBlock: 7635341,
-  startBlock: 9266543,
+  startBlock: 7635341,
+  // startBlock: 9266543,
 })
   .onEventWithdrawalQueued(async (event, ctx) => {
     const token = khype;
@@ -103,8 +103,8 @@ KHypeStakingManagerProcessor.bind({
 BeHypeWithdrawalsManagerProcessor.bind({
   address: "0x9d0B0877b9f2204CF414Ca7862E4f03506822538",
   network: EthChainId.HYPER_EVM,
-  // startBlock: 12965314,
-  startBlock: 9266543,
+  startBlock: 12965314,
+  // startBlock: 9266543,
 })
   .onEventWithdrawalQueued(async (event, ctx) => {
     const token = behype;
@@ -148,8 +148,8 @@ BeHypeWithdrawalsManagerProcessor.bind({
 StHypeOverseerProcessor.bind({
   address: "0xB96f07367e69e86d6e9C3F29215885104813eeAE",
   network: EthChainId.HYPER_EVM,
-  // startBlock: 25412,
-  startBlock: 9266543,
+  startBlock: 25412,
+  // startBlock: 9266543,
 })
   .onEventBurn_(async (event, ctx) => {
     const token = wsthype;
@@ -195,8 +195,8 @@ StHypeOverseerProcessor.bind({
 MHypeWithdrawalsManagerProcessor.bind({
   address: "0xdc57890aA92fcdb6df03edf77dde5ec6307cE80A",
   network: EthChainId.HYPER_EVM,
-  // startBlock: 457571,
-  startBlock: 9266543,
+  startBlock: 457571,
+  // startBlock: 9266543,
 })
   .onEventWithdrawalQueued(async (event, ctx) => {
     const token = mhype;
@@ -246,8 +246,8 @@ MHypeWithdrawalsManagerProcessor.bind({
 HyperbeatRedemptionProcessor.bind({
   address: "0x558806a80b42cAB4ED75c74bfB178EDc9087AA32",
   network: EthChainId.HYPER_EVM,
-  // startBlock: 8727102,
-  startBlock: 9266543,
+  startBlock: 8727102,
+  // startBlock: 9266543,
 })
   .onEventRedeemRequest(async (event, ctx) => {
     const token = liqhype;
@@ -289,8 +289,8 @@ HyperbeatRedemptionProcessor.bind({
 StexWithdrawModuleProcessor.bind({
   address: "0x69e487aA3132708d08a979b2d07c5119Bb77F698",
   network: EthChainId.HYPER_EVM,
-  // startBlock: 2258106,
-  startBlock: 9266543,
+  startBlock: 2258106,
+  // startBlock: 9266543,
 })
   .onEventLPWithdrawalRequestCreated(async (event, ctx) => {
     const token = wsthype;
@@ -341,8 +341,8 @@ StexWithdrawModuleProcessor.bind({
 StexWithdrawModuleProcessor.bind({
   address: "0xd939975c3b24f5Cc8F5cd794204378a5A34e55aa",
   network: EthChainId.HYPER_EVM,
-  // startBlock: 2258106,
-  startBlock: 9266543,
+  startBlock: 2258106,
+  // startBlock: 9266543,
 })
   .onEventLPWithdrawalRequestCreated(async (event, ctx) => {
     const token = khype;
