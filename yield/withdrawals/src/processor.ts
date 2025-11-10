@@ -28,6 +28,7 @@ import {
 import {
   createWithdrawal,
   createWithdrawalId,
+  createZeroWithdrawal,
   handleWithdrawalCompletion,
   logAll,
   logOne,
@@ -324,8 +325,16 @@ StexWithdrawModuleProcessor.bind({
     if (withdrawal.length === 0) {
       return;
     }
-    await logOne(ctx, withdrawal[0], event.name);
-    await ctx.store.delete(Withdrawal, withdrawal[0].id as string);
+    const withdrawal_ = withdrawal[0];
+    const newWithdrawal = createZeroWithdrawal(
+      withdrawal_.id as string,
+      withdrawal_.requestId,
+      withdrawal_.account,
+      withdrawal_.vault,
+      withdrawal_.symbol,
+    );
+    await logOne(ctx, newWithdrawal, event.name);
+    await ctx.store.delete(Withdrawal, withdrawal_.id as string);
   });
 
 // khype first
@@ -368,6 +377,14 @@ StexWithdrawModuleProcessor.bind({
     if (withdrawal.length === 0) {
       return;
     }
-    await logOne(ctx, withdrawal[0], event.name);
-    await ctx.store.delete(Withdrawal, withdrawal[0].id as string);
+    const withdrawal_ = withdrawal[0];
+    const newWithdrawal = createZeroWithdrawal(
+      withdrawal_.id as string,
+      withdrawal_.requestId,
+      withdrawal_.account,
+      withdrawal_.vault,
+      withdrawal_.symbol,
+    );
+    await logOne(ctx, newWithdrawal, event.name);
+    await ctx.store.delete(Withdrawal, withdrawal_.id as string);
   });
