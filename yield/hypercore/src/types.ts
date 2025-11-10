@@ -16,6 +16,7 @@ export type Id =
   | "hbusdt_spot1_999c"
   | "hbusdt_spot2_999c"
   | "hbhype_spot_999c"
+  | "hbhype_stake_999c"
   | "hbusdc_spot_999c"
   | "lsthype_short_999c";
 

@@ -211,7 +211,7 @@ async function logRates(
     lastUpdatedAt: Number(now),
     lastApr: underlyingApr,
     lastRate: rate,
-    supply: supply,
+    supply: supply.scaleDown(token.decimals),
     usdSupply: usdSupply,
     aprBreakdown: JSON.stringify(aprBreakdown),
     aprTotal: JSON.stringify(aprTotal),

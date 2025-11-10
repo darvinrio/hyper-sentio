@@ -13,6 +13,7 @@ import { getFeedAggregatorPrice } from "../../prices/utils.js";
 interface MidasMTokenFeedConfig {
   feed: string;
   decimals: number;
+  chainId?: EthChainId;
 }
 export class FeedAggregationStrategy implements TokenAPRStrategy {
   private readonly tokenToFeedConfig = new Map<string, MidasMTokenFeedConfig>([
@@ -63,6 +64,7 @@ export class FeedAggregationStrategy implements TokenAPRStrategy {
       {
         feed: MTOKEN_FEEDS.RLP,
         decimals: 6,
+        chainId: EthChainId.ETHEREUM,
       },
     ],
   ]);
@@ -81,24 +83,22 @@ export class FeedAggregationStrategy implements TokenAPRStrategy {
       throw new Error(`Configuration not found for token: ${token}`);
     }
     const FEED = config.feed;
+    const FEED_CHAIN = config.chainId || EthChainId.HYPER_EVM;
 
     const now = ctx.timestamp;
     const time7DaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-    const blockNow = await getChainBlockAtTimestamp(ctx, EthChainId.HYPER_EVM);
+    const blockNow = await getChainBlockAtTimestamp(ctx, FEED_CHAIN);
     const block7dayAgo = await getChainBlockAtTimestamp(
       ctx,
-      EthChainId.HYPER_EVM,
+      FEED_CHAIN,
       time7DaysAgo,
     );
 
     const [rateNowRaw, rate7DaysAgoRaw] = await Promise.all([
-      getFeedAggregatorPrice(ctx, FEED, EthChainId.HYPER_EVM, ctx.timestamp),
-      getFeedAggregatorPrice(
-        ctx,
-        FEED,
-        EthChainId.HYPER_EVM,
-        time7DaysAgo,
-      ).catch(() => BigDecimal(1)),
+      getFeedAggregatorPrice(ctx, FEED, FEED_CHAIN, ctx.timestamp),
+      getFeedAggregatorPrice(ctx, FEED, FEED_CHAIN, time7DaysAgo).catch(() =>
+        BigDecimal(1),
+      ),
     ]);
 
     const rateNow = rateNowRaw;

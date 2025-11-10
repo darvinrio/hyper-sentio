@@ -25,6 +25,9 @@ export const configs: Record<Id, HyperCoreConfig> = {
   hbhype_spot_999c: {
     address: "0x37B9De93bbe9747c7fc48913417A9AADe1E59FA2",
   },
+  hbhype_stake_999c: {
+    address: "0x323b85a9e2032b84D32bC7c4aC1b8E332347B347", // sus stake
+  },
   hbusdc_spot_999c: {
     address: "0xBBB2f471a72D4ea4B2C92B65859A503526BB3622",
   },
