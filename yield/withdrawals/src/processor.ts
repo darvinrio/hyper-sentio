@@ -1,115 +1,38 @@
-import { EthChainId, EthContext } from "@sentio/sdk/eth";
+import { EthChainId } from "@sentio/sdk/eth";
 import { KHypeStakingManagerProcessor } from "./types/eth/khypestakingmanager.js";
-import { Withdrawal } from "./schema/schema.js";
-import { getHypeUsdPrice } from "@swell-network/swentio-utils/dist/prices/helpers.js";
-import { HYPER_EVM_TOKENS } from "@swell-network/swentio-utils/dist/shared/tokens.js";
-import { BigDecimal } from "@sentio/sdk";
 import { StHypeOverseerProcessor } from "./types/eth/sthypeoverseer.js";
 import { BeHypeWithdrawalsManagerProcessor } from "./types/eth/behypewithdrawalsmanager.js";
-import { HYPEREVM_TRACK_VAULTS } from "@swell-network/swentio-utils/dist/shared/constants.js";
 import { MHypeWithdrawalsManagerProcessor } from "./types/eth/mhypewithdrawalsmanager.js";
-
-// CONSTANTS
-const vaultType = "Withdrawal";
-const khype = HYPER_EVM_TOKENS.KHYPE;
-const wsthype = HYPER_EVM_TOKENS.WSTHYPE;
-const behype = HYPER_EVM_TOKENS.BEHYPE;
-const mhype = HYPER_EVM_TOKENS.MHYPE;
-const DECIMALS = 18;
-
-// Helper function to create filters
-const whitelistedAddresses = HYPEREVM_TRACK_VAULTS;
-function createFilters<T>(filterFactory: (addr: string) => T): T[] {
-  return whitelistedAddresses.map(filterFactory);
-}
-
-const kHypeWithdrawalQueuedFilters = createFilters((addr) =>
-  KHypeStakingManagerProcessor.filters.WithdrawalQueued(null, addr),
-);
-const kHypeWithdrawalCancelledFilters = createFilters((addr) =>
-  KHypeStakingManagerProcessor.filters.WithdrawalCancelled(addr),
-);
-const kHypeWithdrawalConfirmedFilters = createFilters((addr) =>
-  KHypeStakingManagerProcessor.filters.WithdrawalConfirmed(addr),
-);
-const beHypeWithdrawalQueuedFilters = createFilters((addr) =>
-  BeHypeWithdrawalsManagerProcessor.filters.WithdrawalQueued(addr),
-);
-const beHypeWithdrawalClaimedFilters = createFilters((addr) =>
-  BeHypeWithdrawalsManagerProcessor.filters.WithdrawalClaimed(addr),
-);
-const stHypeBurnFilters = createFilters((addr) =>
-  StHypeOverseerProcessor.filters.Burn_(addr),
-);
-const stHypeRedeemFilters = createFilters((addr) =>
-  StHypeOverseerProcessor.filters.Redeem(addr, null, null),
-);
-const mHypeWithdrawalQueuedFilters = createFilters((addr) =>
-  MHypeWithdrawalsManagerProcessor.filters.WithdrawalQueued(addr),
-);
-const mHypeWithdrawalClaimedFilters = createFilters((addr) =>
-  MHypeWithdrawalsManagerProcessor.filters.WithdrawalClaimed(addr),
-);
-
-// Helper function to create withdrawal ID
-function createWithdrawalId(user: string, symbol: string, id: string): string {
-  return `${user}_${symbol.toLowerCase()}_${id}`;
-}
-
-// Helper function to create withdrawal object
-function createWithdrawal(
-  id: string,
-  user: string,
-  tokenAddress: string,
-  amount: bigint,
-  symbol: string,
-): Withdrawal {
-  return new Withdrawal({
-    id,
-    account: user,
-    vault: tokenAddress,
-    amountTarget: amount,
-    symbol,
-  });
-}
-
-// Helper function to create zero withdrawal for deletion
-function createZeroWithdrawal(
-  id: string,
-  user: string,
-  tokenAddress: string,
-  symbol: string,
-  existingWithdrawal?: Withdrawal | null,
-): Withdrawal {
-  return new Withdrawal({
-    id,
-    account: existingWithdrawal?.account || user,
-    vault: tokenAddress,
-    amountTarget: BigInt(0),
-    symbol,
-  });
-}
-
-// Helper function to handle withdrawal completion (cancellation/confirmation/claim)
-async function handleWithdrawalCompletion(
-  ctx: EthContext,
-  id: string,
-  user: string,
-  tokenAddress: string,
-  symbol: string,
-  eventName: string,
-): Promise<void> {
-  const existingWithdrawal = await ctx.store.get(Withdrawal, id);
-  const newWithdrawal = createZeroWithdrawal(
-    id,
-    user,
-    tokenAddress,
-    symbol,
-    existingWithdrawal,
-  );
-  await logOne(ctx, newWithdrawal, eventName);
-  await ctx.store.delete(Withdrawal, id);
-}
+import { HyperbeatRedemptionProcessor } from "./types/eth/hyperbeatredemption.js";
+import {
+  beHypeWithdrawalClaimedFilters,
+  beHypeWithdrawalQueuedFilters,
+  kHypeWithdrawalCancelledFilters,
+  kHypeWithdrawalConfirmedFilters,
+  kHypeWithdrawalQueuedFilters,
+  liqHypeRedeemRequestFilters,
+  mHypeWithdrawalClaimedFilters,
+  mHypeWithdrawalQueuedFilters,
+  stHypeBurnFilters,
+  stHypeRedeemFilters,
+} from "./filters.js";
+import {
+  behype,
+  DECIMALS,
+  khype,
+  liqhype,
+  mhype,
+  wsthype,
+} from "./constants.js";
+import {
+  createWithdrawal,
+  createWithdrawalId,
+  handleWithdrawalCompletion,
+  logAll,
+  logOne,
+} from "./handlers.js";
+import { Withdrawal } from "./schema/schema.js";
+import { getHypeExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
 
 KHypeStakingManagerProcessor.bind({
   address: "0x393D0B87Ed38fc779FD9611144aE649BA6082109",
@@ -127,6 +50,7 @@ KHypeStakingManagerProcessor.bind({
     );
     const withdrawal = createWithdrawal(
       id,
+      withdrawalId,
       user,
       token.address,
       hypeAmount,
@@ -146,6 +70,7 @@ KHypeStakingManagerProcessor.bind({
     await handleWithdrawalCompletion(
       ctx,
       id,
+      withdrawalId,
       user,
       token.address,
       token.symbol ?? "",
@@ -163,6 +88,7 @@ KHypeStakingManagerProcessor.bind({
     await handleWithdrawalCompletion(
       ctx,
       id,
+      withdrawalId,
       user,
       token.address,
       token.symbol ?? "",
@@ -186,6 +112,7 @@ BeHypeWithdrawalsManagerProcessor.bind({
     );
     const withdrawal = createWithdrawal(
       id,
+      withdrawalId,
       user,
       token.address,
       hypeAmount,
@@ -205,6 +132,7 @@ BeHypeWithdrawalsManagerProcessor.bind({
     await handleWithdrawalCompletion(
       ctx,
       id,
+      withdrawalId,
       user,
       token.address,
       token.symbol ?? "",
@@ -227,6 +155,7 @@ StHypeOverseerProcessor.bind({
     );
     const withdrawal = createWithdrawal(
       id,
+      burnId,
       recipient,
       token.address,
       amount,
@@ -242,6 +171,7 @@ StHypeOverseerProcessor.bind({
     await handleWithdrawalCompletion(
       ctx,
       id,
+      burnId,
       user,
       token.address,
       token.symbol ?? "",
@@ -278,6 +208,7 @@ MHypeWithdrawalsManagerProcessor.bind({
     );
     const withdrawal = createWithdrawal(
       id,
+      requestId,
       owner,
       token.address,
       hyperpieAmount,
@@ -297,6 +228,7 @@ MHypeWithdrawalsManagerProcessor.bind({
     await handleWithdrawalCompletion(
       ctx,
       id,
+      requestId,
       owner,
       token.address,
       token.symbol ?? "",
@@ -304,65 +236,43 @@ MHypeWithdrawalsManagerProcessor.bind({
     );
   }, mHypeWithdrawalClaimedFilters);
 
-// Helper function to create event log data
-function createEventLogData(
-  withdrawal: Withdrawal,
-  triggerEvent: string,
-  hypeUsdPrice: BigDecimal,
-  timestamp: number,
-) {
-  const balance = withdrawal.amountTarget;
-  const balanceScaled = Number(balance) / 10 ** DECIMALS;
-  const usdBalance = hypeUsdPrice.times(balanceScaled);
-  const protocolId = `withdrawal_${withdrawal.symbol.toLowerCase()}_999`;
-  const vaultName = `unstaking ${withdrawal.symbol}`;
-
-  return {
-    protocol_id: protocolId,
-    vaultType: vaultType,
-    vaultName: vaultName,
-    vaultAddress: withdrawal.vault,
-    eventName: triggerEvent,
-    account: withdrawal.account,
-    balance: balanceScaled,
-    balanceUsd: usdBalance,
-    lastUpdatedAt: timestamp,
-    lastApr: BigDecimal(0),
-    lastRate: BigDecimal(1),
-    aprBreakdown: JSON.stringify([]),
-    aprTotal: JSON.stringify([]),
-    withdrawalId: withdrawal.id,
-  };
-}
-
-async function logOne(
-  ctx: EthContext,
-  withdrawal: Withdrawal,
-  triggerEvent: string,
-) {
-  const hypeUsdPrice = await getHypeUsdPrice(ctx);
-  const now = Number(BigInt(ctx.timestamp.getTime() / 1000));
-  const eventData = createEventLogData(
-    withdrawal,
-    triggerEvent,
-    hypeUsdPrice,
-    now,
-  );
-  ctx.eventLogger.emit("yieldBalance", eventData);
-}
-
-async function logAll(ctx: EthContext, triggerEvent: string) {
-  const hypeUsdPrice = await getHypeUsdPrice(ctx);
-  const withdrawals = await ctx.store.list(Withdrawal);
-  const now = Number(BigInt(ctx.timestamp.getTime() / 1000));
-
-  for (const withdrawal of withdrawals) {
-    const eventData = createEventLogData(
-      withdrawal,
-      triggerEvent,
-      hypeUsdPrice,
-      now,
+HyperbeatRedemptionProcessor.bind({
+  address: "0x558806a80b42cAB4ED75c74bfB178EDc9087AA32",
+  network: EthChainId.HYPER_EVM,
+  startBlock: 8727102,
+})
+  .onEventRedeemRequest(async (event, ctx) => {
+    const token = liqhype;
+    const { user, requestId, tokenOut, amountMTokenIn, feeAmount } = event.args;
+    const hypeRate = await getHypeExchangeRate(ctx, token);
+    const hypeAmount = amountMTokenIn.scaleDown(DECIMALS).times(hypeRate);
+    const id = createWithdrawalId(
+      user,
+      token.symbol ?? "",
+      requestId.toString(),
     );
-    ctx.eventLogger.emit("yieldBalance", eventData);
-  }
-}
+    const withdrawal = createWithdrawal(
+      id,
+      requestId,
+      user,
+      token.address,
+      amountMTokenIn,
+      token.symbol ?? "",
+    );
+    await logOne(ctx, withdrawal, event.name);
+    await ctx.store.upsert(withdrawal);
+  }, liqHypeRedeemRequestFilters)
+  .onEventSafeApproveRequest(async (event, ctx) => {
+    const token = liqhype;
+    const { newMTokenRate, requestId } = event.args;
+    const withdrawal = await ctx.store.list(Withdrawal, [
+      { field: "symbol", op: "=", value: token.symbol ?? "" },
+      { field: "requestId", op: "=", value: requestId },
+    ]);
+
+    if (withdrawal.length === 0) {
+      return;
+    }
+    await logOne(ctx, withdrawal[0], event.name);
+    await ctx.store.delete(Withdrawal, withdrawal[0].id as string);
+  });
