@@ -2,6 +2,7 @@ import { EthChainId } from "@sentio/sdk/eth";
 import { Id, VaultConfig } from "./types.js";
 import {
   HYPEREVM_TOKEN_ADDRESSES,
+  HYPEREVM_TRACK_VAULTS,
   MAINNET_TOKEN_ADDRESSES,
 } from "@swell-network/swentio-utils/dist/shared/constants.js";
 
@@ -66,7 +67,7 @@ export const configs: Record<Id, VaultConfig> = {
     underlyingAddress: HYPEREVM_TOKEN_ADDRESSES.WHYPE,
     startBlock: 8486,
   },
-  khype_earn_999: {
+  kinetiq_vkhype_999: {
     network: EthChainId.HYPER_EVM,
     vaultName: "Kinetiq Earn",
     vaultType: "Veda",
@@ -74,6 +75,7 @@ export const configs: Record<Id, VaultConfig> = {
     decimals: 18,
     accountantAddress: "0x74392Fa56405081d5C7D93882856c245387Cece2",
     underlyingAddress: HYPEREVM_TOKEN_ADDRESSES.WHYPE,
+    whitelistedAddresses: HYPEREVM_TRACK_VAULTS,
     startBlock: 8152399,
   },
 };

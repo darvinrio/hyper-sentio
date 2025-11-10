@@ -8,6 +8,7 @@ export interface VaultConfig {
   vaultAddress: string;
   accountantAddress: string;
   underlyingAddress: string;
+  whitelistedAddresses?: string[];
   startBlock: number;
 }
 
@@ -18,7 +19,7 @@ export type Id =
   | "swell_earneth_1"
   | "swell_earnbtc_1"
   | "looping_lhype_999"
-  | "khype_earn_999";
+  | "kinetiq_vkhype_999";
 
 // additions here will require additons in processor.ts -> L52
 // `const accountantContract =`
