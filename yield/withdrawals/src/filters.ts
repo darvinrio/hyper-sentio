@@ -6,7 +6,7 @@ import { MHypeWithdrawalsManagerProcessor } from "./types/eth/mhypewithdrawalsma
 import { HyperbeatRedemptionProcessor } from "./types/eth/hyperbeatredemption.js";
 
 // Helper function to create filters
-const whitelistedAddresses = HYPEREVM_TRACK_VAULTS;
+export const whitelistedAddresses = HYPEREVM_TRACK_VAULTS;
 function createFilters<T>(filterFactory: (addr: string) => T): T[] {
   return whitelistedAddresses.map(filterFactory);
 }
