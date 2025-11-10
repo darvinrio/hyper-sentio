@@ -137,4 +137,23 @@ export class FeedAggregatorStrategy implements TokenOracleStrategy {
     }
     throw new Error(`Unsupported Feed denom: ${denom}`);
   }
+
+  async getHypeExchangeRate(
+    ctx: EthContext,
+    token: string,
+  ): Promise<BigDecimal> {
+    const {
+      oracle,
+      denom,
+      chainId = ctx.chainId,
+    } = this.tokenToFeed.get(token)!;
+    const price = await getFeedAggregatorPrice(ctx, oracle, chainId);
+
+    if (denom === "USD") {
+      const hypeUsd = await getHypeUsdPrice(ctx);
+      return price.div(hypeUsd);
+    }
+    if (denom === "HYPE") return price;
+    throw new Error(`Unsupported Feed denom: ${denom}`);
+  }
 }
