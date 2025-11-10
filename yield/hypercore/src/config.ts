@@ -34,4 +34,7 @@ export const configs: Record<Id, HyperCoreConfig> = {
   lsthype_short_999c: {
     address: "0xA66B5862FD471A1b1EeC8710071f3d085F79d5e4", //perp and spot usdc spot usdt0 sus
   },
+  lsthype_spot_999c: {
+    address: "0xFbCE30C40D7AC30484c719FE3857C8eFb6D08659",
+  },
 };

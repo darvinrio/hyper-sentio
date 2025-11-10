@@ -18,7 +18,8 @@ export type Id =
   | "hbhype_spot_999c"
   | "hbhype_stake_999c"
   | "hbusdc_spot_999c"
-  | "lsthype_short_999c";
+  | "lsthype_short_999c"
+  | "lsthype_spot_999c";
 
 export interface HyperCoreConfig {
   address: string;
