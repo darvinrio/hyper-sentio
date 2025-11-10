@@ -1,6 +1,6 @@
 import { configs } from "./config.js";
 import { deploymentID } from "./deployment.js";
-import { EthChainId, EthContext, getProvider } from "@sentio/sdk/eth";
+import { EthContext, getProvider } from "@sentio/sdk/eth";
 import { BigDecimal } from "@sentio/sdk";
 import { estimateBlockNumberAtDate } from "@sentio/sdk/utils";
 import {
@@ -8,11 +8,40 @@ import {
   VedaAccountantWithRateProvidersProcessor,
 } from "./types/eth/vedaaccountantwithrateproviders.js";
 import { getNucleusAccountantWithRateProvidersContract } from "./types/eth/nucleusaccountantwithrateproviders.js";
-import { getERC20ContractOnContext } from "@sentio/sdk/eth/builtin/erc20";
+import {
+  ERC20Processor,
+  getERC20ContractOnContext,
+} from "@sentio/sdk/eth/builtin/erc20";
 import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
 
 const config = configs[deploymentID];
 const vaultType = config.vaultType;
+
+const transferFilters = config.whitelistedAddresses
+  ? config.whitelistedAddresses.flatMap((address) => {
+      return [
+        ERC20Processor.filters.Transfer(null, address),
+        ERC20Processor.filters.Transfer(address),
+      ];
+    })
+  : [];
+
+ERC20Processor.bind({
+  address: config.vaultAddress,
+  network: config.network,
+  startBlock: config.startBlock,
+}).onEventTransfer(async (event, ctx) => {
+  // Filter for whitelisted addresses only
+  const affectedAddys = [event.args.from, event.args.to].filter((addy) =>
+    config.whitelistedAddresses
+      ? config.whitelistedAddresses.includes(addy)
+      : false,
+  );
+  if (affectedAddys.length === 0) {
+    return;
+  }
+  await logRates(ctx, event.name, affectedAddys);
+}, transferFilters);
 
 VedaAccountantWithRateProvidersProcessor.bind({
   address: config.accountantAddress,
@@ -30,12 +59,28 @@ VedaAccountantWithRateProvidersProcessor.bind({
     4 * 60,
   );
 
-async function logRates(ctx: EthContext, eventName: string) {
+async function logRates(
+  ctx: EthContext,
+  eventName: string,
+  addys: string[] = config.whitelistedAddresses ?? [],
+) {
   const { lastUpdateTimestamp, currentIndex, annualizedApr } =
     await getAccountantRates(ctx, config.accountantAddress, config.decimals);
-  const { supply, usdSupply } = await getSupply(ctx, eventName);
+
+  const tokenContract = getERC20ContractOnContext(ctx, config.vaultAddress);
+  const supply = (await tokenContract.totalSupply()).scaleDown(config.decimals);
+  const usdPrice = await getUsdExchangeRate(ctx, config.underlyingAddress);
+  const rate = currentIndex.scaleDown(config.decimals);
+  const usdSupply = supply.times(rate).times(usdPrice);
+  const balancePromises = addys
+    ? addys.map((address) => {
+        return tokenContract.balanceOf(address);
+      })
+    : [];
+  const balances = await Promise.all(balancePromises);
 
   ctx.eventLogger.emit("yieldAPR", {
+    protocol_id: deploymentID,
     vaultType: vaultType,
     vaultName: config.vaultName,
     vaultAddress: config.vaultAddress,
@@ -43,9 +88,33 @@ async function logRates(ctx: EthContext, eventName: string) {
     eventName: eventName,
     lastUpdatedAt: Number(lastUpdateTimestamp),
     lastApr: annualizedApr,
-    lastRate: currentIndex.scaleDown(config.decimals),
+    lastRate: rate,
     supply: supply,
     usdSupply: usdSupply,
+    aprBreakdown: JSON.stringify([]),
+    aprTotal: JSON.stringify([]),
+  });
+  balances.map((balance, index) => {
+    if (balance === 0n && eventName === "TimeInterval") {
+      return;
+    }
+    const balanceScaled = balance.scaleDown(config.decimals);
+    const usdBalance = balanceScaled.times(usdPrice).times(rate);
+    ctx.eventLogger.emit("yieldBalance", {
+      protocol_id: deploymentID,
+      vaultType: vaultType,
+      vaultName: config.vaultName,
+      vaultAddress: config.vaultAddress,
+      eventName: eventName,
+      account: addys?.[index] || "unknown",
+      balance: balanceScaled,
+      balanceUsd: usdBalance,
+      lastUpdatedAt: Number(lastUpdateTimestamp),
+      lastApr: annualizedApr,
+      lastRate: rate,
+      aprBreakdown: JSON.stringify([]),
+      aprTotal: JSON.stringify([]),
+    });
   });
 }
 
@@ -71,11 +140,11 @@ async function getAccountantRates(
   const lastUpdateTimestamp = currentStatus.lastUpdateTimestamp;
   const currentIndex = currentStatus.exchangeRate;
 
-  const ethProvider = getProvider(EthChainId.ETHEREUM);
+  const ethProvider = getProvider(ctx.chainId);
   const lastUpdateBlock = await estimateBlockNumberAtDate(
     ethProvider,
     new Date(Number(lastUpdateTimestamp) * 1000),
-    21089577,
+    // 21089577,
   );
   if (!lastUpdateBlock) {
     throw new Error("undefined lastUpdateBlock in getAccountantRates");
@@ -129,16 +198,5 @@ async function getAccountantRates(
     lastUpdateTimestamp,
     currentIndex,
     annualizedApr,
-  };
-}
-
-async function getSupply(ctx: EthContext, eventName: string) {
-  const vault = getERC20ContractOnContext(ctx, config.vaultAddress);
-  const supply = (await vault.totalSupply()).scaleDown(config.decimals);
-  const price = await getUsdExchangeRate(ctx, config.underlyingAddress);
-
-  return {
-    supply: supply,
-    usdSupply: supply.times(price),
   };
 }
