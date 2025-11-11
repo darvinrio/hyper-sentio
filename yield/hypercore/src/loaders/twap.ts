@@ -130,6 +130,68 @@ function parseTwap(ctx: EthContext, twap: TWAPApiResponse): TWAP | null {
 }
 
 /**
+ * Break down a TWAP into 30-minute components if duration exceeds 15 minutes
+ */
+function breakDownTwap(twap: TWAP, endTime: number): TWAP[] {
+  // Only break down for activated, terminated, and error status
+  if (
+    ![TwapStatus.FINISHED, TwapStatus.TERMINATED, TwapStatus.ERROR].includes(
+      twap.status,
+    )
+  ) {
+    return [twap];
+  }
+
+  // Only break down if duration exceeds 15 minutes
+  if (twap.minutes <= 15) {
+    return [twap];
+  }
+
+  const components: TWAP[] = [];
+  const startTime = twap.timestamp;
+  const totalDurationMs = endTime - startTime;
+  const componentDurationMs = 30 * 60 * 1000; // 30 minutes in milliseconds
+  const numComponents = Math.ceil(totalDurationMs / componentDurationMs);
+
+  // Calculate executed amounts per component proportionally
+  const executedSzPerComponent = twap.executedSz / numComponents;
+  const executedNtlPerComponent = twap.executedNtl / numComponents;
+
+  for (let i = 0; i < numComponents; i++) {
+    const componentStartTime = startTime + i * componentDurationMs;
+    const componentEndTime = Math.min(
+      startTime + (i + 1) * componentDurationMs,
+      endTime,
+    );
+    const actualDurationMs = componentEndTime - componentStartTime;
+    const actualDurationMinutes = actualDurationMs / (60 * 1000);
+
+    // Adjust executed amounts for the final component if it's shorter
+    let componentExecutedSz = executedSzPerComponent;
+    let componentExecutedNtl = executedNtlPerComponent;
+
+    if (i === numComponents - 1) {
+      // Last component gets any remaining amounts due to rounding
+      componentExecutedSz =
+        twap.executedSz - executedSzPerComponent * (numComponents - 1);
+      componentExecutedNtl =
+        twap.executedNtl - executedNtlPerComponent * (numComponents - 1);
+    }
+
+    components.push({
+      ...twap,
+      time: componentStartTime,
+      timestamp: componentStartTime,
+      minutes: actualDurationMinutes,
+      executedSz: componentExecutedSz,
+      executedNtl: componentExecutedNtl,
+    });
+  }
+
+  return components;
+}
+
+/**
  * Fetch TWAP history and parse to TypeScript types
  */
 export async function getTwapHistory(
@@ -150,17 +212,19 @@ export async function getTwapHistory(
     return [];
   }
 
-  const parsedTwaps: TWAP[] = [];
+  const allTwaps: TWAP[] = [];
 
-  for (const twap of rawTwaps) {
-    const parsed = parseTwap(ctx, twap);
+  for (const rawTwap of rawTwaps) {
+    const parsed = parseTwap(ctx, rawTwap);
     if (parsed) {
-      parsedTwaps.push(parsed);
+      // Break down TWAP into components if needed
+      // Convert outer time from seconds to milliseconds to match state.timestamp
+      const endTime = Number(rawTwap.time) * 1000;
+      const components = breakDownTwap(parsed, endTime);
+      allTwaps.push(...components);
     }
   }
 
-  console.log(
-    `Parsed ${parsedTwaps.length} TWAP records for address ${address}`,
-  );
-  return parsedTwaps;
+  console.log(`Parsed ${allTwaps.length} TWAP records for address ${address}`);
+  return allTwaps;
 }

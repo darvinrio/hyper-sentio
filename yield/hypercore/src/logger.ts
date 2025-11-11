@@ -66,7 +66,7 @@ export async function logPositions(
       // aprTotal: JSON.stringify([]),
       // debug
       currentTime: currentTime,
-      currentTimestamp: new Date(currentTime).toISOString(),
+      // currentTimestamp: new Date(currentTime).toISOString(),
       update: JSON.stringify(update),
     });
     spotNonUsdcValue += balanceUsd;
@@ -90,7 +90,7 @@ export async function logPositions(
     // aprTotal: JSON.stringify([]),
     // debug
     currentTime: currentTime,
-    currentTimestamp: new Date(currentTime).toISOString(),
+    // currentTimestamp: new Date(currentTime).toISOString(),
     update: JSON.stringify(update),
   });
   ctx.eventLogger.emit("yieldBalance", {
@@ -109,7 +109,7 @@ export async function logPositions(
     // aprTotal: JSON.stringify([]),
     // debug
     currentTime: currentTime,
-    currentTimestamp: new Date(currentTime).toISOString(),
+    // currentTimestamp: new Date(currentTime).toISOString(),
     update: JSON.stringify(update),
   });
   for (const perpPos of currentPerpState) {
@@ -132,7 +132,7 @@ export async function logPositions(
       // aprTotal: JSON.stringify([]),
       // debug
       currentTime: currentTime,
-      currentTimestamp: new Date(currentTime).toISOString(),
+      // currentTimestamp: new Date(currentTime).toISOString(),
       update: JSON.stringify(update),
     });
     if (roundToDecimals(perpPos.size) === 0) {
@@ -159,7 +159,7 @@ export async function logPositions(
       // aprTotal: JSON.stringify([]),
       // debug
       currentTime: currentTime,
-      currentTimestamp: new Date(currentTime).toISOString(),
+      // currentTimestamp: new Date(currentTime).toISOString(),
       update: JSON.stringify(update),
     });
     spotNonUsdcValue += balanceUsd;
@@ -184,7 +184,7 @@ export async function logPositions(
       // aprTotal: JSON.stringify([]),
       // debug
       currentTime: currentTime,
-      currentTimestamp: new Date(currentTime).toISOString(),
+      // currentTimestamp: new Date(currentTime).toISOString(),
       update: JSON.stringify(update),
     });
     spotNonUsdcValue += vaultPos.balance;
@@ -213,7 +213,7 @@ export async function logPositions(
     // aprTotal: JSON.stringify([]),
     // debug
     currentTime: currentTime,
-    currentTimestamp: new Date(currentTime).toISOString(),
+    // currentTimestamp: new Date(currentTime).toISOString(),
     update: JSON.stringify(update),
   });
 
