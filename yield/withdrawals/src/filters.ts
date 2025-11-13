@@ -4,6 +4,7 @@ import { BeHypeWithdrawalsManagerProcessor } from "./types/eth/behypewithdrawals
 import { StHypeOverseerProcessor } from "./types/eth/sthypeoverseer.js";
 import { MHypeWithdrawalsManagerProcessor } from "./types/eth/mhypewithdrawalsmanager.js";
 import { HyperbeatRedemptionProcessor } from "./types/eth/hyperbeatredemption.js";
+import { BoringOnchainQueueProcessor } from "./types/eth/boringonchainqueue.js";
 
 // Helper function to create filters
 export const whitelistedAddresses = HYPEREVM_TRACK_VAULTS;
@@ -40,4 +41,13 @@ export const mHypeWithdrawalClaimedFilters = createFilters((addr) =>
 );
 export const liqHypeRedeemRequestFilters = createFilters((addr) =>
   HyperbeatRedemptionProcessor.filters.RedeemRequest(null, addr),
+);
+export const vkhypeWithdrawRequestFilters = createFilters((addr) =>
+  BoringOnchainQueueProcessor.filters.OnChainWithdrawRequested(null, addr),
+);
+export const vkhypWithdrawSolvedFilters = createFilters((addr) =>
+  BoringOnchainQueueProcessor.filters.OnChainWithdrawSolved(null, addr),
+);
+export const vkhypeWithdrawCancelledFilters = createFilters((addr) =>
+  BoringOnchainQueueProcessor.filters.OnChainWithdrawCancelled(null, addr),
 );
