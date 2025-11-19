@@ -3,6 +3,9 @@ import { Withdrawal } from "./schema/schema.js";
 import { BigDecimal } from "@sentio/sdk";
 import { getHypeUsdPrice } from "@swell-network/swentio-utils/dist/prices/helpers.js";
 import { DECIMALS, vaultType } from "./constants.js";
+import { HYPEREVM_TOKEN_ADDRESSES } from "@swell-network/swentio-utils/dist/shared/constants.js";
+import { getHypeExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
+import { getAPR } from "@swell-network/swentio-utils/dist/apr/apr.js";
 
 // Helper function to create withdrawal ID
 export function createWithdrawalId(
@@ -21,6 +24,7 @@ export function createWithdrawal(
   tokenAddress: string,
   amount: bigint,
   symbol: string,
+  underlyingTokenAddress: string = HYPEREVM_TOKEN_ADDRESSES.WHYPE,
 ): Withdrawal {
   return new Withdrawal({
     id,
@@ -29,6 +33,7 @@ export function createWithdrawal(
     vault: tokenAddress,
     amountTarget: amount,
     symbol,
+    underlyingToken: underlyingTokenAddress,
   });
 }
 
@@ -40,6 +45,7 @@ export function createZeroWithdrawal(
   tokenAddress: string,
   symbol: string,
   existingWithdrawal?: Withdrawal | null,
+  underlyingTokenAddress: string = HYPEREVM_TOKEN_ADDRESSES.WHYPE,
 ): Withdrawal {
   return new Withdrawal({
     id,
@@ -48,6 +54,8 @@ export function createZeroWithdrawal(
     vault: tokenAddress,
     amountTarget: BigInt(0),
     symbol,
+    underlyingToken:
+      existingWithdrawal?.underlyingToken || underlyingTokenAddress,
   });
 }
 
@@ -80,10 +88,12 @@ export function createEventLogData(
   triggerEvent: string,
   hypeUsdPrice: BigDecimal,
   timestamp: number,
+  rate: BigDecimal,
+  apr: BigDecimal,
 ) {
   const balance = withdrawal.amountTarget;
   const balanceScaled = Number(balance) / 10 ** DECIMALS;
-  const usdBalance = hypeUsdPrice.times(balanceScaled);
+  const usdBalance = hypeUsdPrice.times(balanceScaled).times(rate);
   const protocolId = `withdrawal_${withdrawal.symbol.toLowerCase()}_999`;
   const vaultName = `unstaking ${withdrawal.symbol}`;
 
@@ -97,8 +107,8 @@ export function createEventLogData(
     balance: balanceScaled,
     balanceUsd: usdBalance,
     lastUpdatedAt: timestamp,
-    lastApr: BigDecimal(0),
-    lastRate: BigDecimal(1),
+    lastApr: apr,
+    lastRate: rate,
     aprBreakdown: JSON.stringify([]),
     aprTotal: JSON.stringify([]),
     withdrawalId: withdrawal.id,
@@ -112,11 +122,21 @@ export async function logOne(
 ) {
   const hypeUsdPrice = await getHypeUsdPrice(ctx);
   const now = Number(BigInt(ctx.timestamp.getTime() / 1000));
+  let rate: BigDecimal = BigDecimal(1);
+  let apr: BigDecimal = BigDecimal(0);
+  if (withdrawal.underlyingToken !== HYPEREVM_TOKEN_ADDRESSES.WHYPE) {
+    [rate, apr] = await Promise.all([
+      getHypeExchangeRate(ctx, withdrawal.underlyingToken),
+      getAPR(ctx, withdrawal.underlyingToken, DECIMALS),
+    ]);
+  }
   const eventData = createEventLogData(
     withdrawal,
     triggerEvent,
     hypeUsdPrice,
     now,
+    rate,
+    apr,
   );
   ctx.eventLogger.emit("yieldBalance", eventData);
 }
@@ -127,11 +147,21 @@ export async function logAll(ctx: EthContext, triggerEvent: string) {
   const now = Number(BigInt(ctx.timestamp.getTime() / 1000));
 
   for (const withdrawal of withdrawals) {
+    let rate: BigDecimal = BigDecimal(1);
+    let apr: BigDecimal = BigDecimal(0);
+    if (withdrawal.underlyingToken !== HYPEREVM_TOKEN_ADDRESSES.WHYPE) {
+      [rate, apr] = await Promise.all([
+        getHypeExchangeRate(ctx, withdrawal.underlyingToken),
+        getAPR(ctx, withdrawal.underlyingToken, DECIMALS),
+      ]);
+    }
     const eventData = createEventLogData(
       withdrawal,
       triggerEvent,
       hypeUsdPrice,
       now,
+      rate,
+      apr,
     );
     ctx.eventLogger.emit("yieldBalance", eventData);
   }
