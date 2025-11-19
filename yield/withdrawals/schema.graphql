@@ -1,6 +1,6 @@
 type Withdrawal @entity {
   id: ID!
-  requestId: BigInt!
+  requestId: String!
   account: String!
   vault: String!
   symbol: String!

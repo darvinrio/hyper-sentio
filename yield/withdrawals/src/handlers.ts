@@ -16,7 +16,7 @@ export function createWithdrawalId(
 // Helper function to create withdrawal object
 export function createWithdrawal(
   id: string,
-  requestId: bigint,
+  requestId: bigint | string,
   user: string,
   tokenAddress: string,
   amount: bigint,
@@ -25,7 +25,7 @@ export function createWithdrawal(
   return new Withdrawal({
     id,
     account: user,
-    requestId: requestId,
+    requestId: requestId.toString(),
     vault: tokenAddress,
     amountTarget: amount,
     symbol,
@@ -35,7 +35,7 @@ export function createWithdrawal(
 // Helper function to create zero withdrawal for deletion
 export function createZeroWithdrawal(
   id: string,
-  requestId: bigint,
+  requestId: bigint | string,
   user: string,
   tokenAddress: string,
   symbol: string,
@@ -44,7 +44,7 @@ export function createZeroWithdrawal(
   return new Withdrawal({
     id,
     account: existingWithdrawal?.account || user,
-    requestId: requestId,
+    requestId: requestId.toString(),
     vault: tokenAddress,
     amountTarget: BigInt(0),
     symbol,
@@ -55,7 +55,7 @@ export function createZeroWithdrawal(
 export async function handleWithdrawalCompletion(
   ctx: EthContext,
   id: string,
-  requestId: bigint,
+  requestId: bigint | string,
   user: string,
   tokenAddress: string,
   symbol: string,

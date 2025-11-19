@@ -15,15 +15,21 @@ import {
   mHypeWithdrawalQueuedFilters,
   stHypeBurnFilters,
   stHypeRedeemFilters,
+  vkhypeWithdrawCancelledFilters,
+  vkhypeWithdrawRequestFilters,
+  vkhypWithdrawSolvedFilters,
   whitelistedAddresses,
 } from "./filters.js";
 import {
-  behype,
   DECIMALS,
-  khype,
-  liqhype,
-  mhype,
-  wsthype,
+  BEHYPE_WITHDRAWALS_MANAGER,
+  KHYPE_STAKING_MANAGER,
+  KHYPE_STEX_WITHDRAW_MODULE,
+  LIQHYPE_HYPERBEAT_REDEMPTION,
+  MHYPE_WITHDRAWALS_MANAGER,
+  STHYPE_OVERSEER,
+  STHYPE_STEX_WITHDRAW_MODULE,
+  VKHYPE_BORING_ONCHAIN_QUEUE,
 } from "./constants.js";
 import {
   createWithdrawal,
@@ -36,15 +42,17 @@ import {
 import { Withdrawal } from "./schema/schema.js";
 import { getHypeExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
 import { StexWithdrawModuleProcessor } from "./types/eth/stexwithdrawmodule.js";
+import { BoringOnchainQueueProcessor } from "./types/eth/boringonchainqueue.js";
+import { HYPER_EVM_TOKENS } from "@swell-network/swentio-utils/dist/shared/tokens.js";
 
 KHypeStakingManagerProcessor.bind({
-  address: "0x393D0B87Ed38fc779FD9611144aE649BA6082109",
+  address: KHYPE_STAKING_MANAGER,
   network: EthChainId.HYPER_EVM,
   startBlock: 7635341,
   // startBlock: 9266543,
 })
   .onEventWithdrawalQueued(async (event, ctx) => {
-    const token = khype;
+    const token = HYPER_EVM_TOKENS.KHYPE;
     const { user, kHYPEAmount, hypeAmount, withdrawalId, feeAmount, staking } =
       event.args;
     const id = createWithdrawalId(
@@ -64,7 +72,7 @@ KHypeStakingManagerProcessor.bind({
     await ctx.store.upsert(withdrawal);
   }, kHypeWithdrawalQueuedFilters)
   .onEventWithdrawalCancelled(async (event, ctx) => {
-    const token = khype;
+    const token = HYPER_EVM_TOKENS.KHYPE;
     const { user, withdrawalId, totalCancelled } = event.args;
     const id = createWithdrawalId(
       user,
@@ -82,7 +90,7 @@ KHypeStakingManagerProcessor.bind({
     );
   }, kHypeWithdrawalCancelledFilters)
   .onEventWithdrawalConfirmed(async (event, ctx) => {
-    const token = khype;
+    const token = HYPER_EVM_TOKENS.KHYPE;
     const { user, withdrawalId, amount } = event.args;
     const id = createWithdrawalId(
       user,
@@ -101,13 +109,13 @@ KHypeStakingManagerProcessor.bind({
   }, kHypeWithdrawalConfirmedFilters);
 
 BeHypeWithdrawalsManagerProcessor.bind({
-  address: "0x9d0B0877b9f2204CF414Ca7862E4f03506822538",
+  address: BEHYPE_WITHDRAWALS_MANAGER,
   network: EthChainId.HYPER_EVM,
   startBlock: 12965314,
   // startBlock: 9266543,
 })
   .onEventWithdrawalQueued(async (event, ctx) => {
-    const token = behype;
+    const token = HYPER_EVM_TOKENS.BEHYPE;
     const { user, beHypeAmount, hypeAmount, withdrawalId, queueIndex } =
       event.args;
     const id = createWithdrawalId(
@@ -127,7 +135,7 @@ BeHypeWithdrawalsManagerProcessor.bind({
     await ctx.store.upsert(withdrawal);
   }, beHypeWithdrawalQueuedFilters)
   .onEventWithdrawalClaimed(async (event, ctx) => {
-    const token = behype;
+    const token = HYPER_EVM_TOKENS.BEHYPE;
     const { user, withdrawalId, hypeAmount } = event.args;
     const id = createWithdrawalId(
       user,
@@ -146,13 +154,13 @@ BeHypeWithdrawalsManagerProcessor.bind({
   }, beHypeWithdrawalClaimedFilters);
 
 StHypeOverseerProcessor.bind({
-  address: "0xB96f07367e69e86d6e9C3F29215885104813eeAE",
+  address: STHYPE_OVERSEER,
   network: EthChainId.HYPER_EVM,
   startBlock: 25412,
   // startBlock: 9266543,
 })
   .onEventBurn_(async (event, ctx) => {
-    const token = wsthype;
+    const token = HYPER_EVM_TOKENS.WSTHYPE;
     const { recipient, burnId, amount } = event.args;
     const id = createWithdrawalId(
       recipient,
@@ -171,7 +179,7 @@ StHypeOverseerProcessor.bind({
     await ctx.store.upsert(withdrawal);
   }, stHypeBurnFilters)
   .onEventRedeem(async (event, ctx) => {
-    const token = wsthype;
+    const token = HYPER_EVM_TOKENS.WSTHYPE;
     const { user, burnId, amount } = event.args;
     const id = createWithdrawalId(user, token.symbol ?? "", burnId.toString());
     await handleWithdrawalCompletion(
@@ -193,13 +201,13 @@ StHypeOverseerProcessor.bind({
   );
 
 MHypeWithdrawalsManagerProcessor.bind({
-  address: "0xdc57890aA92fcdb6df03edf77dde5ec6307cE80A",
+  address: MHYPE_WITHDRAWALS_MANAGER,
   network: EthChainId.HYPER_EVM,
   startBlock: 457571,
   // startBlock: 9266543,
 })
   .onEventWithdrawalQueued(async (event, ctx) => {
-    const token = mhype;
+    const token = HYPER_EVM_TOKENS.MHYPE;
     const {
       owner,
       mHYPEAmount,
@@ -225,7 +233,7 @@ MHypeWithdrawalsManagerProcessor.bind({
     await ctx.store.upsert(withdrawal);
   }, mHypeWithdrawalQueuedFilters)
   .onEventWithdrawalClaimed(async (event, ctx) => {
-    const token = mhype;
+    const token = HYPER_EVM_TOKENS.MHYPE;
     const { owner, requestId, hyperpieAmount } = event.args;
     const id = createWithdrawalId(
       owner,
@@ -244,13 +252,13 @@ MHypeWithdrawalsManagerProcessor.bind({
   }, mHypeWithdrawalClaimedFilters);
 
 HyperbeatRedemptionProcessor.bind({
-  address: "0x558806a80b42cAB4ED75c74bfB178EDc9087AA32",
+  address: LIQHYPE_HYPERBEAT_REDEMPTION,
   network: EthChainId.HYPER_EVM,
   startBlock: 8727102,
   // startBlock: 9266543,
 })
   .onEventRedeemRequest(async (event, ctx) => {
-    const token = liqhype;
+    const token = HYPER_EVM_TOKENS.LIQHYPE;
     const { user, requestId, tokenOut, amountMTokenIn, feeAmount } = event.args;
     const hypeRate = await getHypeExchangeRate(ctx, token);
     const hypeAmount = amountMTokenIn.scaleDown(DECIMALS).times(hypeRate);
@@ -271,7 +279,7 @@ HyperbeatRedemptionProcessor.bind({
     await ctx.store.upsert(withdrawal);
   }, liqHypeRedeemRequestFilters)
   .onEventSafeApproveRequest(async (event, ctx) => {
-    const token = liqhype;
+    const token = HYPER_EVM_TOKENS.LIQHYPE;
     const { newMTokenRate, requestId } = event.args;
     const withdrawal = await ctx.store.list(Withdrawal, [
       { field: "symbol", op: "=", value: token.symbol ?? "" },
@@ -295,13 +303,13 @@ HyperbeatRedemptionProcessor.bind({
 
 // sthype first
 StexWithdrawModuleProcessor.bind({
-  address: "0x69e487aA3132708d08a979b2d07c5119Bb77F698",
+  address: STHYPE_STEX_WITHDRAW_MODULE,
   network: EthChainId.HYPER_EVM,
   startBlock: 2258106,
   // startBlock: 9266543,
 })
   .onEventLPWithdrawalRequestCreated(async (event, ctx) => {
-    const token = wsthype;
+    const token = HYPER_EVM_TOKENS.WSTHYPE;
     const { id, amountToken1, recipient } = event.args;
     if (!whitelistedAddresses.includes(recipient)) {
       return;
@@ -323,7 +331,7 @@ StexWithdrawModuleProcessor.bind({
     await ctx.store.upsert(withdrawal);
   })
   .onEventLPWithdrawalRequestClaimed(async (event, ctx) => {
-    const token = wsthype;
+    const token = HYPER_EVM_TOKENS.WSTHYPE;
     const { id } = event.args;
     const withdrawal = await ctx.store.list(Withdrawal, [
       { field: "symbol", op: "=", value: (token.symbol ?? "") + "Val" },
@@ -347,13 +355,13 @@ StexWithdrawModuleProcessor.bind({
 
 // khype first
 StexWithdrawModuleProcessor.bind({
-  address: "0xd939975c3b24f5Cc8F5cd794204378a5A34e55aa",
+  address: KHYPE_STEX_WITHDRAW_MODULE,
   network: EthChainId.HYPER_EVM,
   startBlock: 2258106,
   // startBlock: 9266543,
 })
   .onEventLPWithdrawalRequestCreated(async (event, ctx) => {
-    const token = khype;
+    const token = HYPER_EVM_TOKENS.KHYPE;
     const { id, amountToken1, recipient } = event.args;
     if (!whitelistedAddresses.includes(recipient)) {
       return;
@@ -375,7 +383,7 @@ StexWithdrawModuleProcessor.bind({
     await ctx.store.upsert(withdrawal);
   })
   .onEventLPWithdrawalRequestClaimed(async (event, ctx) => {
-    const token = khype;
+    const token = HYPER_EVM_TOKENS.KHYPE;
     const { id } = event.args;
     const withdrawal = await ctx.store.list(Withdrawal, [
       { field: "symbol", op: "=", value: (token.symbol ?? "") + "Val" },
@@ -396,3 +404,74 @@ StexWithdrawModuleProcessor.bind({
     await logOne(ctx, newWithdrawal, event.name);
     await ctx.store.delete(Withdrawal, withdrawal_.id as string);
   });
+
+BoringOnchainQueueProcessor.bind({
+  address: VKHYPE_BORING_ONCHAIN_QUEUE,
+  network: EthChainId.HYPER_EVM,
+  startBlock: 8152399,
+})
+  .onEventOnChainWithdrawRequested(async (event, ctx) => {
+    const token = HYPER_EVM_TOKENS.VKHYPE;
+    const {
+      requestId,
+      user,
+      assetOut,
+      amountOfAssets,
+      amountOfShares,
+      creationTime,
+      secondsToDeadline,
+      secondsToMaturity,
+      nonce,
+    } = event.args;
+    const id = createWithdrawalId(
+      user,
+      token.symbol ?? "",
+      requestId.toString(),
+    );
+    const withdrawal = createWithdrawal(
+      id,
+      requestId,
+      user,
+      token.address,
+      amountOfShares,
+      token.symbol ?? "",
+    );
+    await logOne(ctx, withdrawal, event.name);
+    await ctx.store.upsert(withdrawal);
+  }, vkhypeWithdrawRequestFilters)
+  .onEventOnChainWithdrawCancelled(async (event, ctx) => {
+    const token = HYPER_EVM_TOKENS.VKHYPE;
+    const { requestId, user, timestamp } = event.args;
+    const id = createWithdrawalId(
+      user,
+      token.symbol ?? "",
+      requestId.toString(),
+    );
+    await handleWithdrawalCompletion(
+      ctx,
+      id,
+      requestId,
+      user,
+      token.address,
+      token.symbol ?? "",
+      event.name,
+    );
+  }, vkhypeWithdrawCancelledFilters)
+  .onEventOnChainWithdrawSolved(async (event, ctx) => {
+    const token = HYPER_EVM_TOKENS.VKHYPE;
+    const { requestId, user, timestamp } = event.args;
+    const id = createWithdrawalId(
+      user,
+      token.symbol ?? "",
+      requestId.toString(),
+    );
+    await handleWithdrawalCompletion(
+      ctx,
+      id,
+      requestId,
+      user,
+      token.address,
+      token.symbol ?? "",
+      event.name,
+    );
+  }, vkhypWithdrawSolvedFilters);
