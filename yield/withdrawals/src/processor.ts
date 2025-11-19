@@ -433,7 +433,7 @@ BoringOnchainQueueProcessor.bind({
       requestId,
       user,
       token.address,
-      amountOfShares,
+      amountOfAssets,
       token.symbol ?? "",
     );
     await logOne(ctx, withdrawal, event.name);
