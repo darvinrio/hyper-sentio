@@ -5,5 +5,6 @@ type Withdrawal @entity {
   vault: String!
   symbol: String!
   amountTarget: BigInt!
+  underlyingToken: String!
   # timestampTarget: BigInt!
 }
