@@ -146,14 +146,37 @@ export async function logAll(ctx: EthContext, triggerEvent: string) {
   const withdrawals = await ctx.store.list(Withdrawal);
   const now = Number(BigInt(ctx.timestamp.getTime() / 1000));
 
+  // Collect unique underlying tokens (excluding WHYPE)
+  const tokenSet = new Set<string>();
+  for (const withdrawal of withdrawals) {
+    if (withdrawal.underlyingToken !== HYPEREVM_TOKEN_ADDRESSES.WHYPE) {
+      tokenSet.add(withdrawal.underlyingToken);
+    }
+  }
+
+  // Fetch exchange rates and APRs for each token in parallel
+  const rateCache = new Map<string, BigDecimal>();
+  const aprCache = new Map<string, BigDecimal>();
+  const tokenList = Array.from(tokenSet);
+  const rateAprResults = await Promise.all(
+    tokenList.map(token =>
+      Promise.all([
+        getHypeExchangeRate(ctx, token),
+        getAPR(ctx, token, DECIMALS),
+      ])
+    )
+  );
+  for (let i = 0; i < tokenList.length; i++) {
+    rateCache.set(tokenList[i], rateAprResults[i][0]);
+    aprCache.set(tokenList[i], rateAprResults[i][1]);
+  }
+
   for (const withdrawal of withdrawals) {
     let rate: BigDecimal = BigDecimal(1);
     let apr: BigDecimal = BigDecimal(0);
     if (withdrawal.underlyingToken !== HYPEREVM_TOKEN_ADDRESSES.WHYPE) {
-      [rate, apr] = await Promise.all([
-        getHypeExchangeRate(ctx, withdrawal.underlyingToken),
-        getAPR(ctx, withdrawal.underlyingToken, DECIMALS),
-      ]);
+      rate = rateCache.get(withdrawal.underlyingToken)!;
+      apr = aprCache.get(withdrawal.underlyingToken)!;
     }
     const eventData = createEventLogData(
       withdrawal,
