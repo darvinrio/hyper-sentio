@@ -25,7 +25,22 @@ export async function getHyperliquidPrice(
   // Fetch historical data if not in store
   // Fetch last 24 hours to populate store
   const endTime = Date.now();
-  const startTime = ctx.timestamp.getTime();
+  const startTime = ctx.timestamp.getTime() - 24 * 60 * 60 * 1000;
+
+  // Insert a dummy point to prevent other processors from fetching the same data
+  await ctx.store.upsert(
+    new HLCandleDataPoint({
+      id: id,
+      hour: contextHour,
+      timestamp: currentTimestamp,
+      open: 0,
+      high: 0,
+      low: 0,
+      close: 0,
+      interval: "1h",
+      symbol: symbol,
+    }),
+  );
 
   const candles = await hlInfoClient.candleSnapshot({
     coin: symbol,
@@ -80,6 +95,16 @@ export async function getHyperliquidPrice(
   const contextData = points.find((p) => p.hour === contextHour);
   if (contextData) {
     return BigDecimal(contextData.close);
+  }
+
+  const prevHourData = points.find((p) => p.hour === contextHour - 1n);
+  if (prevHourData) {
+    ctx.eventLogger.emit("using_prev_hour_data", {
+      symbol: symbol,
+      hour: contextHour,
+      prevHour: contextHour - 1n,
+    });
+    return BigDecimal(prevHourData.close);
   }
 
   // If exact hour missing, maybe return the latest available?
