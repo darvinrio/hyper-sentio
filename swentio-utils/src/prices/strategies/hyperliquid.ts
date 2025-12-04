@@ -17,7 +17,7 @@ export class HLStrategy implements TokenOracleStrategy {
     [
       HYPEREVM_TOKEN_ADDRESSES.HWAVE,
       {
-        id: "HWAVE",
+        id: "@241",
       },
     ],
     // ...add more tokens if needed
