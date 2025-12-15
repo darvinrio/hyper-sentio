@@ -133,7 +133,7 @@ function parseTwap(ctx: EthContext, twap: TWAPApiResponse): TWAP | null {
  * Break down a TWAP into 30-minute components if duration exceeds 15 minutes
  */
 function breakDownTwap(twap: TWAP, endTime: number): TWAP[] {
-  // Only break down for activated, terminated, and error status
+  // Only break down for finished, terminated, and error status
   if (
     ![TwapStatus.FINISHED, TwapStatus.TERMINATED, TwapStatus.ERROR].includes(
       twap.status,
