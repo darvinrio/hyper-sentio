@@ -129,6 +129,8 @@ export async function userLedgerStateUpdate(ctx: EthContext, tx: Tx) {
       }
       break;
 
+    case "send":
+    // same as spotTransfer
     case "spotTransfer":
       const token = tx.delta.token;
       const tokenStd = token in COIN_ID_MAP ? COIN_ID_MAP[token] : token;

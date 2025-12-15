@@ -94,6 +94,32 @@ export interface CStakingTransferTx {
   isDeposit: boolean;
 }
 
+export interface SendTx {
+  type: "send";
+  /** User address */
+  user: string;
+  /** Destination address */
+  destination: string;
+  /** Source DEX (e.g., 'spot') */
+  sourceDex: string;
+  /** Destination DEX (e.g., 'spot') */
+  destinationDex: string;
+  /** Token symbol */
+  token: string;
+  /** Amount transferred */
+  amount: number;
+  /** USDC value of transfer */
+  usdcValue: number;
+  /** Fee amount denominated in feeToken */
+  fee: number;
+  /** Native token fee */
+  nativeTokenFee: number;
+  /** Nonce */
+  nonce: number;
+  /** Fee token symbol */
+  feeToken: string;
+}
+
 export interface AccountActivationGasTx {
   type: "accountActivationGas";
   /** Gas fee for account activation */
@@ -111,7 +137,8 @@ export type LedgerUpdate =
   | AccountClassTransferTx
   | SpotTransferTx
   | CStakingTransferTx
-  | AccountActivationGasTx;
+  | AccountActivationGasTx
+  | SendTx;
 
 export interface Tx {
   /** Timestamp in milliseconds */

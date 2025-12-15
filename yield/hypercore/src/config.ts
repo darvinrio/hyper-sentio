@@ -28,10 +28,16 @@ export const configs: Record<Id, HyperCoreConfig> = {
   hbhype_stake_999c: {
     address: "0x323b85a9e2032b84D32bC7c4aC1b8E332347B347", // sus stake
   },
+  hbhype_stake_2_999c: {
+    address: "0xCCB7E6DaC3ee63e819Dc755b242D258171B3f8dc",
+  },
   hbusdc_spot_999c: {
     address: "0xBBB2f471a72D4ea4B2C92B65859A503526BB3622",
   },
   lsthype_short_999c: {
     address: "0xA66B5862FD471A1b1EeC8710071f3d085F79d5e4", //perp and spot usdc spot usdt0 sus
+  },
+  lsthype_spot_999c: {
+    address: "0xFbCE30C40D7AC30484c719FE3857C8eFb6D08659",
   },
 };
