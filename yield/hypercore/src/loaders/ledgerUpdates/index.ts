@@ -21,6 +21,7 @@ import {
   CStakingTransferTxParser,
   AccountActivationGasTxParser,
 } from "./stakingGasTransactions.js";
+import { SendTxParser } from "./sendTransactions.js";
 import { EthContext } from "@sentio/sdk/eth";
 
 // Register all parsers
@@ -33,6 +34,7 @@ DeltaParserRegistry.register(new AccountClassTransferTxParser());
 DeltaParserRegistry.register(new SpotTransferTxParser());
 DeltaParserRegistry.register(new CStakingTransferTxParser());
 DeltaParserRegistry.register(new AccountActivationGasTxParser());
+DeltaParserRegistry.register(new SendTxParser());
 
 /**
  * Fetch user ledger updates JSON data from the Hyperliquid API
