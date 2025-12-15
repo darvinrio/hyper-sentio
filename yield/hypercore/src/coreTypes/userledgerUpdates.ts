@@ -110,7 +110,7 @@ export interface SendTx {
   amount: number;
   /** USDC value of transfer */
   usdcValue: number;
-  /** Fee amount (in feeToken?) */
+  /** Fee amount denominated in feeToken */
   fee: number;
   /** Native token fee */
   nativeTokenFee: number;
