@@ -132,7 +132,7 @@ function parseTwap(ctx: EthContext, twap: TWAPApiResponse): TWAP | null {
 /**
  * Break down a TWAP into 30-minute components if duration exceeds 15 minutes
  */
-function breakDownTwap(twap: TWAP, endTime: number): TWAP[] {
+function breakDownTwap(ctx: EthContext, twap: TWAP, endTime: number): TWAP[] {
   // Only break down for finished, terminated, and error status
   if (
     ![TwapStatus.FINISHED, TwapStatus.TERMINATED, TwapStatus.ERROR].includes(
@@ -149,9 +149,28 @@ function breakDownTwap(twap: TWAP, endTime: number): TWAP[] {
 
   const components: TWAP[] = [];
   const startTime = twap.timestamp;
+  if (endTime < startTime) {
+    ctx.eventLogger.emit("loader_warning", {
+      loader: "twapHistory",
+      message: `endTime (${endTime}) is less than startTime (${startTime}). Returning original TWAP unchanged.`,
+      severity: LogLevel.WARNING,
+    });
+    return [twap];
+  }
   const totalDurationMs = endTime - startTime;
   const componentDurationMs = 30 * 60 * 1000; // 30 minutes in milliseconds
   const numComponents = Math.ceil(totalDurationMs / componentDurationMs);
+
+  if (numComponents === 0) {
+    ctx.eventLogger.emit("loader_warning", {
+      loader: "twapHistory",
+      message: `numComponents cannot be zero, check duration calculation.`,
+      severity: LogLevel.WARNING,
+    });
+    throw new Error(
+      "numComponents cannot be zero, check duration calculation.",
+    );
+  }
 
   // Calculate executed amounts per component proportionally
   const executedSzPerComponent = twap.executedSz / numComponents;
@@ -220,7 +239,7 @@ export async function getTwapHistory(
       // Break down TWAP into components if needed
       // Convert outer time from seconds to milliseconds to match state.timestamp
       const endTime = Number(rawTwap.time) * 1000;
-      const components = breakDownTwap(parsed, endTime);
+      const components = breakDownTwap(ctx, parsed, endTime);
       allTwaps.push(...components);
     }
   }
