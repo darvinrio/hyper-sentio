@@ -162,11 +162,6 @@ function breakDownTwap(ctx: EthContext, twap: TWAP, endTime: number): TWAP[] {
   const numComponents = Math.ceil(totalDurationMs / componentDurationMs);
 
   if (numComponents === 0) {
-    ctx.eventLogger.emit("loader_warning", {
-      loader: "twapHistory",
-      message: `numComponents cannot be zero, check duration calculation.`,
-      severity: LogLevel.WARNING,
-    });
     throw new Error(
       "numComponents cannot be zero, check duration calculation.",
     );
