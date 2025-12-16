@@ -6,6 +6,8 @@ import {
   HWHLP_INVARIANT,
   HWHYPE_CAMPAIGN,
   HWHYPE_INVARIANT,
+  HWUSD_CAMPAIGN,
+  HWUSD_INVARIANT,
 } from "@swell-network/swentio-utils/dist/shared/points.js";
 import { HYPER_EVM_TOKENS } from "@swell-network/swentio-utils/dist/shared/tokens.js";
 import { isPrjxNFT } from "./prjx.js";
@@ -143,6 +145,31 @@ export const configs: Record<Id, VeloConcentratedConfig> = {
         HWHYPE_CAMPAIGN(),
         HWHYPE_CAMPAIGN({ campaignId: "lp_campaign", multiplier: 2 }),
       ],
+    },
+  },
+  projectx_hwusd_usdt0_200_999: {
+    network: EthChainId.HYPER_EVM,
+    poolAddress: "0xAA9B4DaD571Df8D7441DE39fff3Bd8cadcc6a8d3",
+    startBlock: 18881227,
+    factory: "0xFf7B3e8C00e57ea31477c32A5B52a58Eea47b072",
+    tickSpacing: 4n,
+    kittenFee: 200,
+    fee: FeeAmount.LOW_200,
+    nftManager: "0xeaD19AE861c29bBb2101E834922B2FEee69B9091",
+    nftChecker: "prjx",
+    // hwUSD - 2x
+    token0: {
+      token: HYPER_EVM_TOKENS.HWUSD,
+      points: [
+        HWUSD_INVARIANT,
+        HWUSD_CAMPAIGN(),
+        HWUSD_CAMPAIGN({ campaignId: "lp_campaign" }),
+      ],
+    },
+    // USDT0 - 2x
+    token1: {
+      token: HYPER_EVM_TOKENS.USDT0,
+      points: [HWUSD_CAMPAIGN(), HWUSD_CAMPAIGN({ campaignId: "lp_campaign" })],
     },
   },
 };

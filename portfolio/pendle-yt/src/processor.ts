@@ -117,10 +117,13 @@ async function processAccount(
       multiplier,
     } = point;
 
+    const newEndTimestamp =
+      endTimestamp > config.expiry ? BigInt(config.expiry) : endTimestamp;
+
     const calcStartTimestamp =
       startTimestamp < prevUpdatedAt ? prevUpdatedAt : startTimestamp;
     const calcEndTimestamp =
-      endTimestamp > newUpdatedAt ? newUpdatedAt : endTimestamp;
+      newEndTimestamp > newUpdatedAt ? newUpdatedAt : newEndTimestamp;
     const pointSeconds =
       calcEndTimestamp > calcStartTimestamp
         ? (calcEndTimestamp - calcStartTimestamp) / 1000n
