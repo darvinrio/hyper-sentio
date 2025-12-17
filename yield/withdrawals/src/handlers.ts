@@ -159,12 +159,12 @@ export async function logAll(ctx: EthContext, triggerEvent: string) {
   const aprCache = new Map<string, BigDecimal>();
   const tokenList = Array.from(tokenSet);
   const rateAprResults = await Promise.all(
-    tokenList.map(token =>
+    tokenList.map((token) =>
       Promise.all([
         getHypeExchangeRate(ctx, token),
         getAPR(ctx, token, DECIMALS),
-      ])
-    )
+      ]),
+    ),
   );
   for (let i = 0; i < tokenList.length; i++) {
     rateCache.set(tokenList[i], rateAprResults[i][0]);
