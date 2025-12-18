@@ -30,6 +30,7 @@ import {
   STHYPE_OVERSEER,
   STHYPE_STEX_WITHDRAW_MODULE,
   VKHYPE_BORING_ONCHAIN_QUEUE,
+  HBHYPE_TOKENIZED_ACCOUNT,
 } from "./constants.js";
 import {
   createWithdrawal,
@@ -45,6 +46,7 @@ import { StexWithdrawModuleProcessor } from "./types/eth/stexwithdrawmodule.js";
 import { BoringOnchainQueueProcessor } from "./types/eth/boringonchainqueue.js";
 import { HYPER_EVM_TOKENS } from "@swell-network/swentio-utils/dist/shared/tokens.js";
 import { HYPEREVM_TOKEN_ADDRESSES } from "@swell-network/swentio-utils/dist/shared/constants.js";
+import { HbHypeTokenizedAccountProcessor } from "./types/eth/hbhypetokenizedaccount.js";
 
 KHypeStakingManagerProcessor.bind({
   address: KHYPE_STAKING_MANAGER,
@@ -477,3 +479,52 @@ BoringOnchainQueueProcessor.bind({
       event.name,
     );
   }, vkhypWithdrawSolvedFilters);
+
+// hbHYPE
+HbHypeTokenizedAccountProcessor.bind({
+  address: HBHYPE_TOKENIZED_ACCOUNT,
+  network: EthChainId.HYPER_EVM,
+  startBlock: 2027830,
+})
+  .onEventWithdrawalRequested(async (event, ctx) => {
+    const token = HYPER_EVM_TOKENS.HBHYPE;
+    const { receiverAddr, assets } = event.args;
+
+    const unixTimeInSeconds: bigint = BigInt(ctx.timestamp.getTime()) / 1000n;
+    const uniqueRequestId = `${receiverAddr}-${unixTimeInSeconds}`;
+
+    const id = createWithdrawalId(
+      receiverAddr,
+      token.symbol ?? "",
+      uniqueRequestId,
+    );
+    const withdrawal = createWithdrawal(
+      id,
+      uniqueRequestId,
+      receiverAddr,
+      token.address,
+      assets,
+      token.symbol ?? "",
+    );
+    await logOne(ctx, withdrawal, event.name);
+    await ctx.store.upsert(withdrawal);
+  })
+  .onEventWithdrawalProcessed(async (event, ctx) => {
+    const token = HYPER_EVM_TOKENS.HBHYPE;
+    const { receiverAddr, assetsAmount, requestedOn } = event.args;
+    const uniqueRequestId = `${receiverAddr}-${requestedOn}`;
+    const id = createWithdrawalId(
+      receiverAddr,
+      token.symbol ?? "",
+      uniqueRequestId,
+    );
+    await handleWithdrawalCompletion(
+      ctx,
+      id,
+      uniqueRequestId,
+      receiverAddr,
+      token.address,
+      token.symbol ?? "",
+      event.name,
+    );
+  });
