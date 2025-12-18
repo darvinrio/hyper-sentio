@@ -491,33 +491,37 @@ HbHypeTokenizedAccountProcessor.bind({
     const { receiverAddr, assets } = event.args;
 
     const unixTimeInSeconds: bigint = BigInt(ctx.timestamp.getTime()) / 1000n;
-    const uniqueRequestId = `${receiverAddr}-${unixTimeInSeconds}`;
-
     const id = createWithdrawalId(
       receiverAddr,
       token.symbol ?? "",
-      uniqueRequestId,
+      '',
     );
-    const withdrawal = createWithdrawal(
+    const uniqueRequestId = `${id}_${unixTimeInSeconds}`;
+    
+    // tokenized accounts append withdrawals
+    const existingWithdrawal = await ctx.store.get(Withdrawal, id);
+    const existingWithdrawalAmount = existingWithdrawal?.amountTarget ?? 0n;
+    const newWithdrawalAmount = existingWithdrawalAmount + assets;
+    const newWithdrawal = createWithdrawal(
       id,
       uniqueRequestId,
       receiverAddr,
       token.address,
-      assets,
+      newWithdrawalAmount,
       token.symbol ?? "",
     );
-    await logOne(ctx, withdrawal, event.name);
-    await ctx.store.upsert(withdrawal);
+    await logOne(ctx, newWithdrawal, event.name);
+    await ctx.store.upsert(newWithdrawal);
   })
   .onEventWithdrawalProcessed(async (event, ctx) => {
     const token = HYPER_EVM_TOKENS.HBHYPE;
     const { receiverAddr, assetsAmount, requestedOn } = event.args;
-    const uniqueRequestId = `${receiverAddr}-${requestedOn}`;
     const id = createWithdrawalId(
       receiverAddr,
       token.symbol ?? "",
-      uniqueRequestId,
+      '',
     );
+    const uniqueRequestId = `${id}_${requestedOn}`;
     await handleWithdrawalCompletion(
       ctx,
       id,
