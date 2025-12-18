@@ -11,9 +11,7 @@ import { DeltaParser } from "./base.js";
 /**
  * Parser for internal transfer transactions
  */
-export class InternalTransferTxParser
-  implements DeltaParser<InternalTransferTx>
-{
+export class InternalTransferTxParser implements DeltaParser<InternalTransferTx> {
   canParse(type: string): boolean {
     return type === "internalTransfer";
   }
@@ -36,9 +34,7 @@ export class InternalTransferTxParser
 /**
  * Parser for account class transfer transactions
  */
-export class AccountClassTransferTxParser
-  implements DeltaParser<AccountClassTransferTx>
-{
+export class AccountClassTransferTxParser implements DeltaParser<AccountClassTransferTx> {
   canParse(type: string): boolean {
     return type === "accountClassTransfer";
   }
