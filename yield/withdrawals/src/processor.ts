@@ -519,6 +519,9 @@ HbHypeTokenizedAccountProcessor.bind({
   .onEventWithdrawalRequested(async (event, ctx) => {
     const token = HYPER_EVM_TOKENS.HBHYPE;
     const { receiverAddr, assets } = event.args;
+    if (!whitelistedAddresses.includes(receiverAddr)) {
+      return;
+    }
 
     const unixTimeInSeconds: bigint = BigInt(ctx.timestamp.getTime()) / 1000n;
     const id = createWithdrawalId(receiverAddr, token.symbol ?? "", "");
@@ -542,6 +545,9 @@ HbHypeTokenizedAccountProcessor.bind({
   .onEventWithdrawalProcessed(async (event, ctx) => {
     const token = HYPER_EVM_TOKENS.HBHYPE;
     const { receiverAddr, assetsAmount, requestedOn } = event.args;
+    if (!whitelistedAddresses.includes(receiverAddr)) {
+      return;
+    }
     const id = createWithdrawalId(receiverAddr, token.symbol ?? "", "");
     const uniqueRequestId = `${id}_${requestedOn}`;
     await handleWithdrawalCompletion(
