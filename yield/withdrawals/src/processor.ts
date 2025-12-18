@@ -160,9 +160,39 @@ StHypeOverseerProcessor.bind({
   address: STHYPE_OVERSEER,
   network: EthChainId.HYPER_EVM,
   startBlock: 25412,
+  endBlock: 4349358,
+  // startBlock: 19413720,
+}).onCallRedeem(async (call, ctx) => {
+  const token = HYPER_EVM_TOKENS.WSTHYPE;
+  const burnId = call.args.burnId;
+  const existingWithdrawal = await ctx.store.list(Withdrawal, [
+    { field: "requestId", op: "=", value: burnId },
+  ]);
+  if (existingWithdrawal.length === 0) {
+    return;
+  }
+  await handleWithdrawalCompletion(
+    ctx,
+    existingWithdrawal[0].id as string,
+    burnId,
+    existingWithdrawal[0].account,
+    token.address,
+    token.symbol ?? "",
+    call.name,
+  );
+});
+
+StHypeOverseerProcessor.bind({
+  address: STHYPE_OVERSEER,
+  network: EthChainId.HYPER_EVM,
+  startBlock: 25412,
   // startBlock: 19413720,
 })
   .onEventBurn_(async (event, ctx) => {
+    if (event.args.burnId <= 19388) {
+      // we know that wsthype redeems instantly before these ids
+      return;
+    }
     const token = HYPER_EVM_TOKENS.WSTHYPE;
     const { recipient, burnId, amount } = event.args;
     const id = createWithdrawalId(
@@ -491,13 +521,9 @@ HbHypeTokenizedAccountProcessor.bind({
     const { receiverAddr, assets } = event.args;
 
     const unixTimeInSeconds: bigint = BigInt(ctx.timestamp.getTime()) / 1000n;
-    const id = createWithdrawalId(
-      receiverAddr,
-      token.symbol ?? "",
-      '',
-    );
+    const id = createWithdrawalId(receiverAddr, token.symbol ?? "", "");
     const uniqueRequestId = `${id}_${unixTimeInSeconds}`;
-    
+
     // tokenized accounts append withdrawals
     const existingWithdrawal = await ctx.store.get(Withdrawal, id);
     const existingWithdrawalAmount = existingWithdrawal?.amountTarget ?? 0n;
@@ -516,11 +542,7 @@ HbHypeTokenizedAccountProcessor.bind({
   .onEventWithdrawalProcessed(async (event, ctx) => {
     const token = HYPER_EVM_TOKENS.HBHYPE;
     const { receiverAddr, assetsAmount, requestedOn } = event.args;
-    const id = createWithdrawalId(
-      receiverAddr,
-      token.symbol ?? "",
-      '',
-    );
+    const id = createWithdrawalId(receiverAddr, token.symbol ?? "", "");
     const uniqueRequestId = `${id}_${requestedOn}`;
     await handleWithdrawalCompletion(
       ctx,
