@@ -16,6 +16,9 @@ export const configs: Record<Id, HyperCoreConfig> = {
   // hbusdt_deposit_999c: {
   //   address: "0xD317d8Bf73fCB1758bAA772819163B452D6e2b01",
   // },
+  hbusdt_deposit_999c: {
+    address: "0x5064D3E2906317905f1d59663D5Fa257c15a704a",
+  },
   hbusdt_spot1_999c: {
     address: "0x1C020F03305acD09994C1910D440646E4a5F91B0", // sus
   },
