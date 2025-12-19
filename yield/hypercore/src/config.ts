@@ -13,9 +13,9 @@ export const configs: Record<Id, HyperCoreConfig> = {
   dnpump_spot_999c: {
     address: "0x975b62b498ed8369f781c2bd2e181ee53612a704",
   },
-  // hbusdt_deposit_999c: {
-  //   address: "0xD317d8Bf73fCB1758bAA772819163B452D6e2b01",
-  // },
+  hbusdt_deposit2_999c: {
+    address: "0x93C3d5243913BEcBcC48E921D5390c88A4E1242b",
+  },
   hbusdt_deposit_999c: {
     address: "0x5064D3E2906317905f1d59663D5Fa257c15a704a",
   },

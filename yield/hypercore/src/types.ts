@@ -13,7 +13,7 @@ export type Id =
   | "dnpump_short_999c"
   | "dnpump_spot_999c"
   | "hbusdt_deposit_999c"
-  // | "hbusdt_deposit_999c"
+  | "hbusdt_deposit2_999c"
   | "hbusdt_spot1_999c"
   | "hbusdt_spot2_999c"
   | "hbhype_spot_999c"
