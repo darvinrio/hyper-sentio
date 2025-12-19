@@ -68,6 +68,7 @@ export async function logPositions(
       currentTime: currentTime,
       // currentTimestamp: new Date(currentTime).toISOString(),
       update: JSON.stringify(update),
+      usdRate: usdRate,
     });
     spotNonUsdcValue += balanceUsd;
     if (roundToDecimals(currentStakeState.stakedAmount) === 0) {
@@ -92,6 +93,7 @@ export async function logPositions(
     currentTime: currentTime,
     // currentTimestamp: new Date(currentTime).toISOString(),
     update: JSON.stringify(update),
+    usdRate: 1,
   });
   ctx.eventLogger.emit("yieldBalance", {
     protocol_id: "hypercore_perp_usdc",
@@ -111,6 +113,7 @@ export async function logPositions(
     currentTime: currentTime,
     // currentTimestamp: new Date(currentTime).toISOString(),
     update: JSON.stringify(update),
+    usdRate: 1,
   });
   for (const perpPos of currentPerpState) {
     const now = new Date(currentTime);
@@ -134,6 +137,7 @@ export async function logPositions(
       currentTime: currentTime,
       // currentTimestamp: new Date(currentTime).toISOString(),
       update: JSON.stringify(update),
+      usdRate: usdRate,
     });
     if (roundToDecimals(perpPos.size) === 0) {
       deletePromises.push(ctx.store.delete(PerpPosition, perpPos.id as string));
@@ -161,6 +165,7 @@ export async function logPositions(
       currentTime: currentTime,
       // currentTimestamp: new Date(currentTime).toISOString(),
       update: JSON.stringify(update),
+      usdRate: usdRate,
     });
     spotNonUsdcValue += balanceUsd;
     if (roundToDecimals(spotPos.balance) === 0) {
@@ -186,6 +191,7 @@ export async function logPositions(
       currentTime: currentTime,
       // currentTimestamp: new Date(currentTime).toISOString(),
       update: JSON.stringify(update),
+      usdRate: 1,
     });
     spotNonUsdcValue += vaultPos.balance;
     if (roundToDecimals(vaultPos.balance) === 0) {
@@ -215,6 +221,7 @@ export async function logPositions(
     currentTime: currentTime,
     // currentTimestamp: new Date(currentTime).toISOString(),
     update: JSON.stringify(update),
+    usdRate: 1,
   });
 
   await Promise.all(deletePromises);
