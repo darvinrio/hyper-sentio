@@ -2,80 +2,356 @@
 
 This document provides a comprehensive reference for the functions available in `swentio-utils`.
 
-## 💰 Price Functions (`price`)
+## 💰 Price Functions (`src/prices/price.ts`)
 
-| Function               | Location              | Description                                                  |
-| :--------------------- | :-------------------- | :----------------------------------------------------------- |
-| `getEthExchangeRate()` | `src/prices/price.ts` | Get token price in ETH (supports Token, string, TokenConfig) |
-| `getUsdExchangeRate()` | `src/prices/price.ts` | Get token price in USD (supports Token, string, TokenConfig) |
+### `getEthExchangeRate`
 
-## 💰 Price Helpers (`priceHelpers`)
+Retrieves the ETH exchange rate for a given token.
 
-| Function            | Location                | Description                  |
-| :------------------ | :---------------------- | :--------------------------- |
-| `getEthUsdPrice()`  | `src/prices/helpers.ts` | Get current ETH price in USD |
-| `getBtcUsdPrice()`  | `src/prices/helpers.ts` | Get current BTC price in USD |
-| `getBtcEthPrice()`  | `src/prices/helpers.ts` | Get BTC/ETH exchange rate    |
-| `getHypeUsdPrice()` | `src/prices/helpers.ts` | Get HYPE token price in USD  |
+**Signatures:**
 
-## 💰 Price Utilities (`priceUtils`)
+```typescript
+getEthExchangeRate(ctx: EthContext, token: Token): Promise<BigDecimal>
+getEthExchangeRate(ctx: EthContext, token: string): Promise<BigDecimal>
+getEthExchangeRate(ctx: EthContext, tokenConfig: TokenConfig): Promise<BigDecimal>
+```
 
-| Function                | Location              | Description                                               |
-| :---------------------- | :-------------------- | :-------------------------------------------------------- |
-| `getChainlinkPrice()`   | `src/prices/utils.ts` | Fetch price from Chainlink oracle with historical support |
-| `getRedstonePrice()`    | `src/prices/utils.ts` | Fetch price from Redstone oracle with historical support  |
-| `getSlot0Price()`       | `src/prices/utils.ts` | Get Uniswap V3 spot price from slot0                      |
-| `getCurveOraclePrice()` | `src/prices/utils.ts` | Get oracle price from Curve stable swap pool              |
-| `getRate()`             | `src/prices/utils.ts` | Generic rate provider function (Balancer, EarnAccountant) |
-| `getBalancerRateApr()`  | `src/prices/utils.ts` | Calculate APR from Balancer rate provider                 |
+| Input   | Type                                 | Description                                                                            |
+| :------ | :----------------------------------- | :------------------------------------------------------------------------------------- |
+| `ctx`   | `EthContext`                         | Ethereum context for blockchain interactions.                                          |
+| `token` | `Token` \| `string` \| `TokenConfig` | The token to price. Can be a Uniswap `Token` object, address string, or `TokenConfig`. |
 
-## 📈 APR Functions (`apr`)
+**Returns:** `Promise<BigDecimal>` - The exchange rate in ETH (e.g., 1 Token = X ETH).
 
-| Function   | Location         | Description                                                  |
-| :--------- | :--------------- | :----------------------------------------------------------- |
-| `getAPR()` | `src/apr/apr.ts` | Calculate APR (supports Token, string+decimals, TokenConfig) |
+---
 
-## 📈 APR Utilities (`aprUtils`)
+### `getUsdExchangeRate`
 
-| Function     | Location           | Description                                                |
-| :----------- | :----------------- | :--------------------------------------------------------- |
-| `bigD2Num()` | `src/apr/utils.ts` | Convert BigDecimal to number with specified decimal places |
+Retrieves the USD exchange rate for a given token.
 
-## 📈 APR Helpers (`aprSum`)
+**Signatures:**
 
-| Function              | Location         | Description                                               |
-| :-------------------- | :--------------- | :-------------------------------------------------------- |
-| `sumAprOutputArray()` | `src/apr/sum.ts` | Sum multiple APR outputs (handles SINGLE and RANGE types) |
+```typescript
+getUsdExchangeRate(ctx: EthContext, token: Token): Promise<BigDecimal>
+getUsdExchangeRate(ctx: EthContext, token: string): Promise<BigDecimal>
+getUsdExchangeRate(ctx: EthContext, tokenConfig: TokenConfig): Promise<BigDecimal>
+```
 
-## 📈 APR Metadata (`aprMetadata`)
+| Input   | Type                                 | Description                                   |
+| :------ | :----------------------------------- | :-------------------------------------------- |
+| `ctx`   | `EthContext`                         | Ethereum context for blockchain interactions. |
+| `token` | `Token` \| `string` \| `TokenConfig` | The token to price.                           |
 
-| Function          | Location              | Description                                                          |
-| :---------------- | :-------------------- | :------------------------------------------------------------------- |
-| `getMetadataId()` | `src/apr/metadata.ts` | Get APR metadata ID for tokens (supports Token, string, TokenConfig) |
+**Returns:** `Promise<BigDecimal>` - The exchange rate in USD.
 
-## 🔄 Pendle Utilities (`pendleUtils`)
+---
 
-| Function         | Location              | Description                                              |
-| :--------------- | :-------------------- | :------------------------------------------------------- |
-| `getPTRate()`    | `src/pendle/utils.ts` | Calculate PT (Principal Token) to underlying asset ratio |
-| `getYTPrice()`   | `src/pendle/utils.ts` | Calculate YT (Yield Token) price                         |
-| `getPendleApr()` | `src/pendle/utils.ts` | Fetch historical Pendle market APR data from API         |
+### `getHypeExchangeRate`
 
-## 🛠️ Shared Utilities (`utils`)
+Retrieves the HYPE exchange rate for a given token.
 
-| Function                     | Location              | Description                                            |
-| :--------------------------- | :-------------------- | :----------------------------------------------------- |
-| `getChainBlockAtTimestamp()` | `src/shared/utils.ts` | Get block number for any chain at specific timestamp   |
-| `groupAndSumPoints()`        | `src/shared/utils.ts` | Group and aggregate point outputs by pointId           |
-| `isTokenConfig()`            | `src/shared/utils.ts` | Type guard to check if object is TokenConfig           |
-| `formatUnixTimestamp()`      | `src/shared/utils.ts` | Convert Unix timestamp to 'YYYY-MM-DD HH:mm:ss' format |
-| `getStartOfHourTimestamp()`  | `src/shared/utils.ts` | Get timestamp for beginning of hour                    |
+**Signatures:**
 
-## 🎯 Points System (`points`)
+```typescript
+getHypeExchangeRate(ctx: EthContext, token: Token): Promise<BigDecimal>
+getHypeExchangeRate(ctx: EthContext, token: string): Promise<BigDecimal>
+getHypeExchangeRate(ctx: EthContext, tokenConfig: TokenConfig): Promise<BigDecimal>
+```
 
-| Function/Constant   | Location               | Description                                                |
-| :------------------ | :--------------------- | :--------------------------------------------------------- |
-| `HWHLP_INVARIANT`   | `src/shared/points.ts` | Default Hyperwave HLP point configuration                  |
-| `HWHYPE_INVARIANT`  | `src/shared/points.ts` | Default Hyperwave HYPE point configuration                 |
-| `HWHLP_CAMPAIGN()`  | `src/shared/points.ts` | Create customizable HWHLP campaign (rate: 1/24 per hour)   |
-| `HWHYPE_CAMPAIGN()` | `src/shared/points.ts` | Create customizable HWHYPE campaign (rate: 50/24 per hour) |
+| Input   | Type                                 | Description                                   |
+| :------ | :----------------------------------- | :-------------------------------------------- |
+| `ctx`   | `EthContext`                         | Ethereum context for blockchain interactions. |
+| `token` | `Token` \| `string` \| `TokenConfig` | The token to price.                           |
+
+**Returns:** `Promise<BigDecimal>` - The exchange rate in HYPE.
+
+---
+
+## 💰 Price Helpers (`src/prices/helpers.ts`)
+
+Helper functions for common base asset prices.
+
+### `getEthUsdPrice`
+
+**Signature:** `getEthUsdPrice(ctx: EthContext): Promise<BigDecimal>`
+**Returns:** Current ETH price in USD.
+
+### `getBtcUsdPrice`
+
+**Signature:** `getBtcUsdPrice(ctx: EthContext): Promise<BigDecimal>`
+**Returns:** Current BTC price in USD.
+
+### `getBtcEthPrice`
+
+**Signature:** `getBtcEthPrice(ctx: EthContext): Promise<BigDecimal>`
+**Returns:** Current BTC price in ETH.
+
+### `getHypeUsdPrice`
+
+**Signature:** `getHypeUsdPrice(ctx: EthContext): Promise<BigDecimal>`
+**Returns:** Current HYPE token price in USD.
+
+---
+
+## 💰 Price Utilities (`src/prices/utils.ts`)
+
+Low-level utilities for specific oracle types.
+
+### `getChainlinkPrice`
+
+Fetches price from a Chainlink oracle.
+
+**Signature:**
+
+```typescript
+getChainlinkPrice(
+  ctx: EthContext,
+  oracleAddress: string,
+  deployedChainId: EthChainId = EthChainId.ETHEREUM,
+  targetTimestamp: Date = ctx.timestamp
+): Promise<BigDecimal>
+```
+
+| Input             | Type         | Description                                       |
+| :---------------- | :----------- | :------------------------------------------------ |
+| `oracleAddress`   | `string`     | Address of the Chainlink oracle.                  |
+| `deployedChainId` | `EthChainId` | Chain ID where oracle is deployed (default: ETH). |
+| `targetTimestamp` | `Date`       | Time to fetch price for (default: now).           |
+
+**Returns:** `Promise<BigDecimal>` - Normalized price from oracle.
+
+### `getRedstonePrice`
+
+Fetches price from a Redstone oracle.
+
+**Signature:**
+
+```typescript
+getRedstonePrice(
+  ctx: EthContext,
+  oracleAddress: string,
+  deployedChainId: EthChainId = EthChainId.ETHEREUM,
+  targetTimestamp: Date = ctx.timestamp
+): Promise<BigDecimal>
+```
+
+**Returns:** `Promise<BigDecimal>` - Normalized price from oracle.
+
+### `getSlot0Price`
+
+Fetches spot price from Uniswap V3 pool `slot0`.
+
+**Signature:**
+
+```typescript
+getSlot0Price(
+  poolAddress: string,
+  token0: Token,
+  token1: Token,
+  ctx: EthContext,
+  deployedChainId: EthChainId = EthChainId.ETHEREUM,
+  targetTimestamp: Date = ctx.timestamp
+): Promise<Price<Token, Token>>
+```
+
+**Returns:** `Promise<Price>` - Uniswap SDK Price object (token0/token1).
+
+### `getCurveOraclePrice`
+
+Fetches price from Curve StableSwap oracle.
+
+**Signature:**
+
+```typescript
+getCurveOraclePrice(
+  ctx: EthContext,
+  poolAddress: string,
+  deployedChainId: EthChainId = EthChainId.ETHEREUM,
+  targetTimestamp: Date = ctx.timestamp
+): Promise<BigInt>
+```
+
+**Returns:** `Promise<BigInt>` - Raw oracle price (usually 18 decimals).
+
+### `getRate`
+
+Generic fetcher for contracts with `getRate()`.
+
+**Signature:**
+
+```typescript
+getRate(
+  ctx: EthContext,
+  rateProvider: string,
+  decimals: number = 18,
+  deployedChainId: EthChainId = EthChainId.ETHEREUM,
+  targetTimestamp: Date = ctx.timestamp
+): Promise<BigDecimal>
+```
+
+**Returns:** `Promise<BigDecimal>` - Scaled rate.
+
+### `getBalancerRateApr`
+
+Calculates APR from a rate provider (current rate vs 7 days ago).
+
+**Signature:**
+
+```typescript
+getBalancerRateApr(
+  ctx: EthContext,
+  rateProvider: string,
+  decimals: number = 18,
+  oldRateProvider: string = rateProvider,
+  deployedChainId: EthChainId = EthChainId.ETHEREUM,
+  targetTimestamp: Date = ctx.timestamp
+): Promise<BigDecimal>
+```
+
+**Returns:** `Promise<BigDecimal>` - Annualized percentage rate (e.g., 5.0 for 5%).
+
+### `getERC4626Price`
+
+Fetches share price of an ERC4626 vault (`convertToAssets`).
+
+**Signature:**
+
+```typescript
+getERC4626Price(
+  ctx: EthContext,
+  vaultAddress: string,
+  deployedChainId: EthChainId = EthChainId.ETHEREUM,
+  targetTimestamp: Date = ctx.timestamp,
+  decimalsOverride?: bigint
+): Promise<BigDecimal>
+```
+
+**Returns:** `Promise<BigDecimal>` - Asset price per share.
+
+---
+
+## 📈 APR Functions (`src/apr/apr.ts`)
+
+### `getAPR`
+
+Calculates Annual Percentage Rate for a token.
+
+**Signatures:**
+
+```typescript
+getAPR(ctx: EthContext, token: Token): Promise<BigDecimal>
+getAPR(ctx: EthContext, token: string, decimals: number): Promise<BigDecimal>
+getAPR(ctx: EthContext, tokenConfig: TokenConfig): Promise<BigDecimal>
+```
+
+| Input      | Type                | Description                          |
+| :--------- | :------------------ | :----------------------------------- |
+| `ctx`      | `EthContext`        | Ethereum context.                    |
+| `token`    | `Token` \| `string` | Token to calculate APR for.          |
+| `decimals` | `number`            | Required if token is string address. |
+
+**Returns:** `Promise<BigDecimal>` - APR as a percentage (e.g., 5.0 = 5%).
+
+---
+
+## 📈 APR Utilities
+
+### `bigD2Num` (`src/apr/utils.ts`)
+
+**Signature:** `bigD2Num(n: BigDecimal, d: number = 4): number`
+**Description:** Converts BigDecimal to number with `d` decimal places.
+
+### `sumAprOutputArray` (`src/apr/sum.ts`)
+
+**Signature:** `sumAprOutputArray(aprOutputs: AprOutput[]): TotalAprOutput`
+**Description:** Sums multiple APR components (handles ranges and single values).
+
+### `getMetadataId` (`src/apr/metadata.ts`)
+
+**Signature:** `getMetadataId(ctx, token): AprMetaDataId`
+**Description:** specialized ID lookup for APR reporting.
+
+---
+
+## 🔄 Pendle Utilities (`src/pendle/utils.ts`)
+
+### `getPTRate`
+
+**Signature:** `getPTRate(ctx: EthContext, market: string): Promise<BigDecimal>`
+**Description:** Calculates PT price relative to underlying asset based on implied rate.
+
+### `getPendlePtApy`
+
+**Signature:** `getPendlePtApy(ctx: EthContext, market: string, expiry?: bigint): Promise<BigDecimal>`
+**Returns:** Implied APY for the PT.
+
+### `getYTPrice`
+
+**Signature:** `getYTPrice(ctx: EthContext, pendleConfig: PendleConfig): Promise<BigDecimal>`
+**Returns:** Calculated YT price (1 - PT Price).
+
+### `getPendleApr`
+
+**Signature:** `getPendleApr(ctx: EthContext, pendleConfig: PendleConfig, triggerEvent: string): Promise<MarketDataPoint>`
+**Description:** Fetches historical or realtime APR data for a Pendle market.
+
+---
+
+## 🛠️ Shared Utilities (`src/shared/utils.ts`)
+
+### `getChainBlockAtTimestamp`
+
+Finds block number for any chain at a timestamp.
+
+**Signature:**
+
+```typescript
+getChainBlockAtTimestamp(
+  ctx: EthContext,
+  targetChainId: EthChainId,
+  targetTimestamp: Date = ctx.timestamp,
+  startBlock: number = 0,
+  timestampTolerance: number = ...
+): Promise<number>
+```
+
+**Returns:** `Promise<number>` - Block number.
+
+### `formatUnixTimestamp`
+
+**Signature:** `formatUnixTimestamp(unixTimestamp: bigint): string`
+**Returns:** 'YYYY-MM-DD HH:mm:ss' formatted string.
+
+### `getStartOfHourTimestamp`
+
+**Signature:** `getStartOfHourTimestamp(unixTimestamp: bigint): bigint`
+**Returns:** Timestamp for the top of the hour.
+
+### `groupAndSumPoints`
+
+**Signature:** `groupAndSumPoints(points: PointOutput[]): GroupedPoints[]`
+**Description:** Aggregates point outputs by Point ID.
+
+---
+
+## 🎯 Points (`src/shared/points.ts`)
+
+Campaign creators for points.
+
+### `HWHLP_CAMPAIGN` / `HWHYPE_CAMPAIGN` / `HWUSD_CAMPAIGN`
+
+Creates a campaign configuration.
+
+**Signature:**
+
+```typescript
+CAMPAIGN(options: {
+  multiplier?: number;
+  campaignId?: string;
+  pointId?: string;
+  startTimestamp?: bigint;
+  endTimestamp?: bigint;
+} = {})
+```
+
+**Returns:** `PointInfo` object for `TokenConfig`.
