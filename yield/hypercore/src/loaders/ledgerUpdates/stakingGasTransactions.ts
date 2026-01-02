@@ -10,9 +10,7 @@ import { DeltaParser } from "./base.js";
 /**
  * Parser for staking transfer transactions
  */
-export class CStakingTransferTxParser
-  implements DeltaParser<CStakingTransferTx>
-{
+export class CStakingTransferTxParser implements DeltaParser<CStakingTransferTx> {
   canParse(type: string): boolean {
     return type === "cStakingTransfer";
   }
@@ -34,9 +32,7 @@ export class CStakingTransferTxParser
 /**
  * Parser for account activation gas transactions
  */
-export class AccountActivationGasTxParser
-  implements DeltaParser<AccountActivationGasTx>
-{
+export class AccountActivationGasTxParser implements DeltaParser<AccountActivationGasTx> {
   canParse(type: string): boolean {
     return type === "accountActivationGas";
   }

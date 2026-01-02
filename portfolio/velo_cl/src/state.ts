@@ -51,18 +51,22 @@ export async function updatePoolState(
     })
     .filter((item) => item.apr !== 0);
 
+  const swapEvents = ["Swap", "SwapWithFees"];
   const newState = new ProtocolState({
     id: "latest",
-    liquidity:
-      triggerEvent === "Swap" ? liquidityDelta : prevLiquidity + liquidityDelta,
+    liquidity: swapEvents.includes(triggerEvent)
+      ? liquidityDelta
+      : prevLiquidity + liquidityDelta,
     balance0: prevBalance0.plus(
       amount0Delta.scaleDown(config.token0.token.decimals),
     ),
     balance1: prevBalance1.plus(
       amount1Delta.scaleDown(config.token1.token.decimals),
     ),
-    activeTick: triggerEvent === "Swap" ? newActiveTick : activeTick,
-    sqrtPriceX96: triggerEvent === "Swap" ? newsqrtPriceX96 : sqrtPriceX96,
+    activeTick: swapEvents.includes(triggerEvent) ? newActiveTick : activeTick,
+    sqrtPriceX96: swapEvents.includes(triggerEvent)
+      ? newsqrtPriceX96
+      : sqrtPriceX96,
     token0Price: tokenPrices[0],
     token1Price: tokenPrices[1],
   });
