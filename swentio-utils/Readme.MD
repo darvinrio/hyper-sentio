@@ -20,14 +20,14 @@ import { price, apr, constants, utils } from "@swell-network/swentio-utils";
 // Get token price
 const usdPrice = await price.getUsdExchangeRate(
   ctx,
-  constants.MAINNET_TOKEN_ADDRESSES.RSWETH
+  constants.MAINNET_TOKEN_ADDRESSES.RSWETH,
 );
 
 // Calculate APR
 const aprValue = await apr.getAPR(
   ctx,
   constants.MAINNET_TOKEN_ADDRESSES.RSWETH,
-  18
+  18,
 );
 ```
 
