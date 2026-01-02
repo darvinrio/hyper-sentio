@@ -22,7 +22,7 @@ TokenizedAccountProcessor.bind({
 
 async function logRate(
   event: DepositEvent | WithdrawalRequestedEvent,
-  ctx: TokenizedAccountContext,
+  ctx: TokenizedAccountContext
 ) {
   const { shares, assets } = event.args;
   const rate = assets

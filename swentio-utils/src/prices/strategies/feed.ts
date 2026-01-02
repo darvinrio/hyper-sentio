@@ -89,7 +89,7 @@ export class FeedAggregatorStrategy implements TokenOracleStrategy {
 
   async getEthExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     const {
       oracle,
@@ -113,7 +113,7 @@ export class FeedAggregatorStrategy implements TokenOracleStrategy {
 
   async getUsdExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     const {
       oracle,
@@ -140,7 +140,7 @@ export class FeedAggregatorStrategy implements TokenOracleStrategy {
 
   async getHypeExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     const {
       oracle,

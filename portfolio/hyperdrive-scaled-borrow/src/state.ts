@@ -18,17 +18,17 @@ const config = configs[deploymentID];
 export async function getProtocolState(
   ctx: EthContext,
   accounts: Account[],
-  triggerEvent: string,
+  triggerEvent: string
 ): Promise<ERC20State> {
   const currentTimestamp = ctx.timestamp.getTime();
 
   const marketLens = getIMarketLensContractOnContext(ctx, config.marketLens);
   const marketInfo = await marketLens.getMarketQuery(config.marketId);
   const totalBorrow = marketInfo.totalLiabilities.scaleDown(
-    config.debtUnderlying.decimals,
+    config.debtUnderlying.decimals
   );
   const totalSupply = marketInfo.totalAssets.scaleDown(
-    config.debtUnderlying.decimals,
+    config.debtUnderlying.decimals
   );
   const totalCash = totalSupply.minus(totalBorrow);
 
@@ -38,7 +38,7 @@ export async function getProtocolState(
   const pointEarningBorrows = accounts.reduce(
     (sum, account) =>
       sum.plus(account.borrowBalance.times(account.borrowScalingFactor)),
-    BigDecimal(0),
+    BigDecimal(0)
   );
   const pointEarningSupply = pointEarningBorrows.plus(totalCash);
   const supplyRatio = totalSupply.eq(0)

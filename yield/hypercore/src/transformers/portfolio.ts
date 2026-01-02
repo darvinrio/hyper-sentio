@@ -4,7 +4,7 @@ import { PortfolioPosition } from "../schema/schema.js";
 
 export async function portfolioSnapshotUpdate(
   ctx: EthContext,
-  snapshot: PortfolioSnapshot,
+  snapshot: PortfolioSnapshot
 ) {
   const newPortfolioPosition = new PortfolioPosition({
     id: "LATEST",

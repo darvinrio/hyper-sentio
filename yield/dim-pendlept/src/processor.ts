@@ -49,7 +49,7 @@ CommonDeployProcessor.bind({
       : underlyingInfo.assetAddress;
     if (!assets.includes(underlying)) {
       console.warn(
-        `Underlying asset ${underlying} not in whitelisted assets, skipping market ${market}`,
+        `Underlying asset ${underlying} not in whitelisted assets, skipping market ${market}`
       );
       return;
     }
@@ -73,7 +73,7 @@ CommonDeployProcessor.bind({
       ctx,
       market,
       undefined,
-      "Deployment",
+      "Deployment"
     );
     const ptApy = await getPendlePtApy(ctx, market, expiry);
     const { id, baseApy, impliedApy, maxApy, underlyingApy } = poolAprs;
@@ -113,14 +113,14 @@ CommonDeployProcessor.bind({
         address: market,
         startBlock: ctx.blockNumber,
       },
-      ctx,
+      ctx
     );
     ptTemplate.bind(
       {
         address: PT,
         startBlock: ctx.blockNumber,
       },
-      ctx,
+      ctx
     );
     ctx.eventLogger.emit("new_market", {
       market: market,
@@ -140,7 +140,7 @@ CommonDeployProcessor.bind({
         config.whitelistedAssets.map(async (asset) => {
           const price = await getUsdExchangeRate(ctx, asset.address);
           underlyingPricesMap.set(asset.address, price);
-        }),
+        })
       );
 
       // Update market prices
@@ -150,12 +150,12 @@ CommonDeployProcessor.bind({
             ctx,
             market.LP,
             market.minApiTimestamp,
-            "TimeInterval",
+            "TimeInterval"
           );
           const [lpSupply, _] = await getPendleLpRate(
             ctx,
             market,
-            market.ptToUnderlyingRate.toNumber(),
+            market.ptToUnderlyingRate.toNumber()
           );
           const ptApy = await getPendlePtApy(ctx, market.LP, market.expiry);
           const ptSupply = (
@@ -193,7 +193,7 @@ CommonDeployProcessor.bind({
           logMarketInfo(ctx, newMarketInfo, "TimeInterval");
           logPTInfo(ctx, newMarketInfo, "TimeInterval");
           return newMarketInfo;
-        }),
+        })
       );
 
       await ctx.store.upsert(newMarkets);
@@ -206,12 +206,12 @@ CommonDeployProcessor.bind({
       for (const position of positions) {
         // Find the market this position belongs to
         const market = markets.find(
-          (m) => m.LP === position.token || m.PT === position.token,
+          (m) => m.LP === position.token || m.PT === position.token
         );
 
         if (!market) {
           console.warn(
-            `No market found for position token ${position.token}, skipping.`,
+            `No market found for position token ${position.token}, skipping.`
           );
           continue;
         }
@@ -252,5 +252,5 @@ CommonDeployProcessor.bind({
       }
     },
     4 * 60,
-    4 * 60,
+    4 * 60
   ); // every 4 hours

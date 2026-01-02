@@ -76,7 +76,7 @@ export class FeedAggregationStrategy implements TokenAPRStrategy {
   async calculateAPR(
     ctx: EthContext,
     token: string,
-    decimals: number,
+    decimals: number
   ): Promise<BigDecimal> {
     const config = this.tokenToFeedConfig.get(token);
     if (!config) {
@@ -91,13 +91,13 @@ export class FeedAggregationStrategy implements TokenAPRStrategy {
     const block7dayAgo = await getChainBlockAtTimestamp(
       ctx,
       FEED_CHAIN,
-      time7DaysAgo,
+      time7DaysAgo
     );
 
     const [rateNowRaw, rate7DaysAgoRaw] = await Promise.all([
       getFeedAggregatorPrice(ctx, FEED, FEED_CHAIN, ctx.timestamp),
       getFeedAggregatorPrice(ctx, FEED, FEED_CHAIN, time7DaysAgo).catch(() =>
-        BigDecimal(1),
+        BigDecimal(1)
       ),
     ]);
 

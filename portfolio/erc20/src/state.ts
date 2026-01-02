@@ -11,7 +11,7 @@ const config = configs[deploymentID];
 
 export async function getProtocolState(
   ctx: EthContext,
-  triggerEvent: string = "Transfer",
+  triggerEvent: string = "Transfer"
 ): Promise<ERC20State> {
   const [
     supply,
@@ -24,7 +24,7 @@ export async function getProtocolState(
     // oracle.getEthExchangeRate(ctx, config.underlyingAddress),
     getAaveLendingPoolContractOnContext(
       ctx,
-      config.lendingPool,
+      config.lendingPool
     ).getReserveDataExtended(config.underlyingAddress),
   ]);
   const protocolState = {

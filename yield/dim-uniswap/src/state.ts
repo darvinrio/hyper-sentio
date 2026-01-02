@@ -26,7 +26,7 @@ export async function updatePoolState(
   amount1Delta: bigint,
   newActiveTick: bigint,
   newsqrtPriceX96: bigint,
-  triggerEvent: string,
+  triggerEvent: string
 ): Promise<[ProtocolState, ProtocolState]> {
   const prevState = await getCurrentState(ctx);
   const [prevBalance0, prevBalance1, prevLiquidity, activeTick, sqrtPriceX96] =
@@ -54,10 +54,10 @@ export async function updatePoolState(
     .filter((item) => item.apr !== 0);
 
   const newBalance0 = prevBalance0.plus(
-    amount0Delta.scaleDown(config.token0.decimals),
+    amount0Delta.scaleDown(config.token0.decimals)
   );
   const newBalance1 = prevBalance1.plus(
-    amount1Delta.scaleDown(config.token1.decimals),
+    amount1Delta.scaleDown(config.token1.decimals)
   );
 
   const tokenBalances = [newBalance0, newBalance1];
@@ -120,8 +120,8 @@ export async function updatePoolState(
       tickToPrice(
         config.token0,
         config.token1,
-        Number(newState.activeTick),
-      ).toSignificant(6),
+        Number(newState.activeTick)
+      ).toSignificant(6)
     ),
     prevActiveTick: prevState.activeTick,
     prevSqrtPriceX96: prevState.sqrtPriceX96,
@@ -129,8 +129,8 @@ export async function updatePoolState(
       tickToPrice(
         config.token0,
         config.token1,
-        Number(prevState.activeTick),
-      ).toSignificant(6),
+        Number(prevState.activeTick)
+      ).toSignificant(6)
     ),
   });
 
@@ -177,7 +177,7 @@ async function get24HourFees(ctx: EthContext): Promise<BigDecimal> {
 }
 
 export async function getTokenExchangeRates(
-  ctx: EthContext,
+  ctx: EthContext
 ): Promise<[BigDecimal, BigDecimal]> {
   const tokenPrices = await Promise.all([
     getUsdExchangeRate(ctx, config.token0.address),
@@ -187,7 +187,7 @@ export async function getTokenExchangeRates(
 }
 
 async function getTokenAprs(
-  ctx: EthContext,
+  ctx: EthContext
 ): Promise<[BigDecimal, BigDecimal]> {
   const tokenAprs = await Promise.all([
     getAPR(ctx, config.token0),

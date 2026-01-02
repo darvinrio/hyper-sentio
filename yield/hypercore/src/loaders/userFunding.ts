@@ -28,14 +28,14 @@ interface UserFundingApiResponse {
 export async function getUserFundingJson(
   ctx: EthContext,
   address: string,
-  options: ApiRequestOptions = {},
+  options: ApiRequestOptions = {}
 ): Promise<UserFundingApiResponse[]> {
   return await HyperliquidApiClient.loadData<UserFundingApiResponse>(
     ctx,
     "userFunding",
     address,
     {},
-    options,
+    options
   );
 }
 
@@ -44,7 +44,7 @@ export async function getUserFundingJson(
  */
 function parseUserFunding(
   ctx: EthContext,
-  funding: UserFundingApiResponse,
+  funding: UserFundingApiResponse
 ): UserFunding | null {
   try {
     const delta = funding.delta;
@@ -88,7 +88,7 @@ function parseUserFunding(
 export async function getUserFunding(
   ctx: EthContext,
   address: string,
-  options: ApiRequestOptions = {},
+  options: ApiRequestOptions = {}
 ): Promise<UserFunding[]> {
   const rawFunding = await getUserFundingJson(ctx, address, options);
 
@@ -113,7 +113,7 @@ export async function getUserFunding(
   }
 
   console.log(
-    `Parsed ${parsedFunding.length} user funding records for address ${address}`,
+    `Parsed ${parsedFunding.length} user funding records for address ${address}`
   );
   return parsedFunding;
 }

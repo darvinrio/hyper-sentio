@@ -61,7 +61,7 @@ KHypeStakingManagerProcessor.bind({
     const id = createWithdrawalId(
       user,
       token.symbol ?? "",
-      withdrawalId.toString(),
+      withdrawalId.toString()
     );
     const withdrawal = createWithdrawal(
       id,
@@ -69,7 +69,7 @@ KHypeStakingManagerProcessor.bind({
       user,
       token.address,
       hypeAmount,
-      token.symbol ?? "",
+      token.symbol ?? ""
     );
     await logOne(ctx, withdrawal, event.name);
     await ctx.store.upsert(withdrawal);
@@ -80,7 +80,7 @@ KHypeStakingManagerProcessor.bind({
     const id = createWithdrawalId(
       user,
       token.symbol ?? "",
-      withdrawalId.toString(),
+      withdrawalId.toString()
     );
     await handleWithdrawalCompletion(
       ctx,
@@ -89,7 +89,7 @@ KHypeStakingManagerProcessor.bind({
       user,
       token.address,
       token.symbol ?? "",
-      event.name,
+      event.name
     );
   }, kHypeWithdrawalCancelledFilters)
   .onEventWithdrawalConfirmed(async (event, ctx) => {
@@ -98,7 +98,7 @@ KHypeStakingManagerProcessor.bind({
     const id = createWithdrawalId(
       user,
       token.symbol ?? "",
-      withdrawalId.toString(),
+      withdrawalId.toString()
     );
     await handleWithdrawalCompletion(
       ctx,
@@ -107,7 +107,7 @@ KHypeStakingManagerProcessor.bind({
       user,
       token.address,
       token.symbol ?? "",
-      event.name,
+      event.name
     );
   }, kHypeWithdrawalConfirmedFilters);
 
@@ -124,7 +124,7 @@ BeHypeWithdrawalsManagerProcessor.bind({
     const id = createWithdrawalId(
       user,
       token.symbol ?? "",
-      withdrawalId.toString(),
+      withdrawalId.toString()
     );
     const withdrawal = createWithdrawal(
       id,
@@ -132,7 +132,7 @@ BeHypeWithdrawalsManagerProcessor.bind({
       user,
       token.address,
       hypeAmount,
-      token.symbol ?? "",
+      token.symbol ?? ""
     );
     await logOne(ctx, withdrawal, event.name);
     await ctx.store.upsert(withdrawal);
@@ -143,7 +143,7 @@ BeHypeWithdrawalsManagerProcessor.bind({
     const id = createWithdrawalId(
       user,
       token.symbol ?? "",
-      withdrawalId.toString(),
+      withdrawalId.toString()
     );
     await handleWithdrawalCompletion(
       ctx,
@@ -152,7 +152,7 @@ BeHypeWithdrawalsManagerProcessor.bind({
       user,
       token.address,
       token.symbol ?? "",
-      event.name,
+      event.name
     );
   }, beHypeWithdrawalClaimedFilters);
 
@@ -178,7 +178,7 @@ StHypeOverseerProcessor.bind({
     existingWithdrawal[0].account,
     token.address,
     token.symbol ?? "",
-    call.name,
+    call.name
   );
 });
 
@@ -198,7 +198,7 @@ StHypeOverseerProcessor.bind({
     const id = createWithdrawalId(
       recipient,
       token.symbol ?? "",
-      burnId.toString(),
+      burnId.toString()
     );
     const withdrawal = createWithdrawal(
       id,
@@ -206,7 +206,7 @@ StHypeOverseerProcessor.bind({
       recipient,
       token.address,
       amount,
-      token.symbol ?? "",
+      token.symbol ?? ""
     );
     await logOne(ctx, withdrawal, event.name);
     await ctx.store.upsert(withdrawal);
@@ -222,7 +222,7 @@ StHypeOverseerProcessor.bind({
       user,
       token.address,
       token.symbol ?? "",
-      event.name,
+      event.name
     );
   }, stHypeRedeemFilters)
   .onTimeInterval(
@@ -230,7 +230,7 @@ StHypeOverseerProcessor.bind({
       await logAll(ctx, "TimeInterval");
     },
     30, // 30 mins post back fill
-    4 * 60,
+    4 * 60
   );
 
 MHypeWithdrawalsManagerProcessor.bind({
@@ -252,7 +252,7 @@ MHypeWithdrawalsManagerProcessor.bind({
     const id = createWithdrawalId(
       owner,
       token.symbol ?? "",
-      requestId.toString(),
+      requestId.toString()
     );
     const withdrawal = createWithdrawal(
       id,
@@ -260,7 +260,7 @@ MHypeWithdrawalsManagerProcessor.bind({
       owner,
       token.address,
       hyperpieAmount,
-      token.symbol ?? "",
+      token.symbol ?? ""
     );
     await logOne(ctx, withdrawal, event.name);
     await ctx.store.upsert(withdrawal);
@@ -271,7 +271,7 @@ MHypeWithdrawalsManagerProcessor.bind({
     const id = createWithdrawalId(
       owner,
       token.symbol ?? "",
-      requestId.toString(),
+      requestId.toString()
     );
     await handleWithdrawalCompletion(
       ctx,
@@ -280,7 +280,7 @@ MHypeWithdrawalsManagerProcessor.bind({
       owner,
       token.address,
       token.symbol ?? "",
-      event.name,
+      event.name
     );
   }, mHypeWithdrawalClaimedFilters);
 
@@ -298,7 +298,7 @@ HyperbeatRedemptionProcessor.bind({
     const id = createWithdrawalId(
       user,
       token.symbol ?? "",
-      requestId.toString(),
+      requestId.toString()
     );
     const withdrawal = createWithdrawal(
       id,
@@ -306,7 +306,7 @@ HyperbeatRedemptionProcessor.bind({
       user,
       token.address,
       amountMTokenIn,
-      token.symbol ?? "",
+      token.symbol ?? ""
     );
     await logOne(ctx, withdrawal, event.name);
     await ctx.store.upsert(withdrawal);
@@ -328,7 +328,7 @@ HyperbeatRedemptionProcessor.bind({
       withdrawal_.requestId,
       withdrawal_.account,
       withdrawal_.vault,
-      withdrawal_.symbol,
+      withdrawal_.symbol
     );
     await logOne(ctx, newWithdrawal, event.name);
     await ctx.store.delete(Withdrawal, withdrawal_.id as string);
@@ -350,7 +350,7 @@ StexWithdrawModuleProcessor.bind({
     const wId = createWithdrawalId(
       recipient,
       (token.symbol ?? "") + "Val",
-      id.toString(),
+      id.toString()
     );
     const withdrawal = createWithdrawal(
       wId.toString(),
@@ -358,7 +358,7 @@ StexWithdrawModuleProcessor.bind({
       recipient,
       token.address,
       amountToken1,
-      (token.symbol ?? "") + "Val",
+      (token.symbol ?? "") + "Val"
     );
     await logOne(ctx, withdrawal, event.name);
     await ctx.store.upsert(withdrawal);
@@ -380,7 +380,7 @@ StexWithdrawModuleProcessor.bind({
       withdrawal_.requestId,
       withdrawal_.account,
       withdrawal_.vault,
-      withdrawal_.symbol,
+      withdrawal_.symbol
     );
     await logOne(ctx, newWithdrawal, event.name);
     await ctx.store.delete(Withdrawal, withdrawal_.id as string);
@@ -402,7 +402,7 @@ StexWithdrawModuleProcessor.bind({
     const wId = createWithdrawalId(
       recipient,
       (token.symbol ?? "") + "Val",
-      id.toString(),
+      id.toString()
     );
     const withdrawal = createWithdrawal(
       wId.toString(),
@@ -410,7 +410,7 @@ StexWithdrawModuleProcessor.bind({
       recipient,
       token.address,
       amountToken1,
-      (token.symbol ?? "") + "Val",
+      (token.symbol ?? "") + "Val"
     );
     await logOne(ctx, withdrawal, event.name);
     await ctx.store.upsert(withdrawal);
@@ -432,7 +432,7 @@ StexWithdrawModuleProcessor.bind({
       withdrawal_.requestId,
       withdrawal_.account,
       withdrawal_.vault,
-      withdrawal_.symbol,
+      withdrawal_.symbol
     );
     await logOne(ctx, newWithdrawal, event.name);
     await ctx.store.delete(Withdrawal, withdrawal_.id as string);
@@ -459,7 +459,7 @@ BoringOnchainQueueProcessor.bind({
     const id = createWithdrawalId(
       user,
       token.symbol ?? "",
-      requestId.toString(),
+      requestId.toString()
     );
     const withdrawal = createWithdrawal(
       id,
@@ -468,7 +468,7 @@ BoringOnchainQueueProcessor.bind({
       token.address,
       amountOfAssets,
       token.symbol ?? "",
-      HYPEREVM_TOKEN_ADDRESSES.KHYPE,
+      HYPEREVM_TOKEN_ADDRESSES.KHYPE
     );
     await logOne(ctx, withdrawal, event.name);
     await ctx.store.upsert(withdrawal);
@@ -479,7 +479,7 @@ BoringOnchainQueueProcessor.bind({
     const id = createWithdrawalId(
       user,
       token.symbol ?? "",
-      requestId.toString(),
+      requestId.toString()
     );
     await handleWithdrawalCompletion(
       ctx,
@@ -488,7 +488,7 @@ BoringOnchainQueueProcessor.bind({
       user,
       token.address,
       token.symbol ?? "",
-      event.name,
+      event.name
     );
   }, vkhypeWithdrawCancelledFilters)
   .onEventOnChainWithdrawSolved(async (event, ctx) => {
@@ -497,7 +497,7 @@ BoringOnchainQueueProcessor.bind({
     const id = createWithdrawalId(
       user,
       token.symbol ?? "",
-      requestId.toString(),
+      requestId.toString()
     );
     await handleWithdrawalCompletion(
       ctx,
@@ -506,7 +506,7 @@ BoringOnchainQueueProcessor.bind({
       user,
       token.address,
       token.symbol ?? "",
-      event.name,
+      event.name
     );
   }, vkhypWithdrawSolvedFilters);
 
@@ -537,7 +537,7 @@ HbHypeTokenizedAccountProcessor.bind({
       receiverAddr,
       token.address,
       newWithdrawalAmount,
-      token.symbol ?? "",
+      token.symbol ?? ""
     );
     await logOne(ctx, newWithdrawal, event.name);
     await ctx.store.upsert(newWithdrawal);
@@ -557,6 +557,6 @@ HbHypeTokenizedAccountProcessor.bind({
       receiverAddr,
       token.address,
       token.symbol ?? "",
-      event.name,
+      event.name
     );
   });

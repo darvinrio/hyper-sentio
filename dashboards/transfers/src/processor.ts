@@ -5,11 +5,11 @@ import { EthChainId } from "@sentio/sdk/eth";
 const filters = [
   ERC20Processor.filters.Transfer(
     "0x0000000000000000000000000000000000000000",
-    null,
+    null
   ),
   ERC20Processor.filters.Transfer(
     null,
-    "0x0000000000000000000000000000000000000000",
+    "0x0000000000000000000000000000000000000000"
   ),
 ];
 

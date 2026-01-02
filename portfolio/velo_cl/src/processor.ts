@@ -57,7 +57,7 @@ CLPoolProcessor.bind({
       amount1,
       0n,
       0n,
-      "PoolMint",
+      "PoolMint"
     );
     if (owner === config.nftManager) {
       return;
@@ -90,7 +90,7 @@ CLPoolProcessor.bind({
       -amount1,
       0n,
       0n,
-      "PoolCollect",
+      "PoolCollect"
     );
     if (owner === config.nftManager) {
       return;
@@ -108,7 +108,7 @@ CLPoolProcessor.bind({
       amount1,
       tick,
       sqrtPriceX96,
-      "Swap",
+      "Swap"
     );
     await logSwap(ctx, newState, event.args);
     await updateSome(ctx, "Swap", tick, prevState.activeTick);
@@ -122,7 +122,7 @@ CLPoolProcessor.bind({
       -amount1,
       0n,
       0n,
-      "PoolCollectFees",
+      "PoolCollectFees"
     );
   })
   .onTimeInterval(
@@ -134,12 +134,12 @@ CLPoolProcessor.bind({
         0n,
         0n,
         0n,
-        "TimeInterval",
+        "TimeInterval"
       );
       await updateAll(ctx, "TimeInterval");
     },
     4 * 60,
-    4 * 60,
+    4 * 60
   );
 
 NFTManagerProcessor.bind({
@@ -161,7 +161,7 @@ NFTManagerProcessor.bind({
       tokenId.toString(),
       liquidity,
       currentState,
-      "NFTIncreaseLiquidity",
+      "NFTIncreaseLiquidity"
     );
   })
   .onEventDecreaseLiquidity(async (event, ctx) => {
@@ -178,7 +178,7 @@ NFTManagerProcessor.bind({
       tokenId.toString(),
       -liquidity,
       currentState,
-      "NFTDecreaseLiquidity",
+      "NFTDecreaseLiquidity"
     );
   })
   .onEventCollect(async (event, ctx) => {
@@ -199,7 +199,7 @@ async function updateSome(
   ctx: EthContext,
   triggerEvent: string,
   activeTick: bigint,
-  prevActiveTick: bigint,
+  prevActiveTick: bigint
 ) {
   const upperActive = prevActiveTick > activeTick ? prevActiveTick : activeTick;
   const lowerActive = prevActiveTick > activeTick ? activeTick : prevActiveTick;
@@ -211,7 +211,7 @@ async function updateSome(
   let newPositions: PositionState[] = [];
   positions.map((position) => {
     newPositions.push(
-      updatePosition(ctx, position, 0n, currentState, triggerEvent),
+      updatePosition(ctx, position, 0n, currentState, triggerEvent)
     );
   });
   await ctx.store.upsert(newPositions);
@@ -223,7 +223,7 @@ async function updateAll(ctx: EthContext, triggerEvent: string) {
   let newPositions: PositionState[] = [];
   positions.map((position) => {
     newPositions.push(
-      updatePosition(ctx, position, 0n, currentState, triggerEvent),
+      updatePosition(ctx, position, 0n, currentState, triggerEvent)
     );
   });
   await ctx.store.upsert(newPositions);
@@ -234,7 +234,7 @@ async function updateOne(
   id: string,
   liquidityDelta: bigint,
   currentState: ProtocolState,
-  triggerEvent: string,
+  triggerEvent: string
 ) {
   let position = await ctx.store.get(PositionState, id);
   let owner: string;
@@ -296,7 +296,7 @@ async function updateOne(
     position,
     liquidityDelta,
     currentState,
-    triggerEvent,
+    triggerEvent
   );
 
   if (newPosition.balance0.eq(0) && newPosition.balance1.eq(0)) {
@@ -311,7 +311,7 @@ function updatePosition(
   position: PositionState,
   liquidityDelta: bigint,
   currentState: ProtocolState,
-  triggerEvent: string,
+  triggerEvent: string
 ) {
   const newLiquidity = position.liquidity + liquidityDelta;
   const pool = new Pool(
@@ -320,7 +320,7 @@ function updatePosition(
     Number(config.fee),
     currentState.sqrtPriceX96.toString(),
     currentState.liquidity.toString(),
-    Number(currentState.activeTick),
+    Number(currentState.activeTick)
   );
   const sdkPosition = new Position({
     pool: pool,
@@ -351,7 +351,7 @@ function processAccount(
   oldAccount: PositionState,
   newAccount: PositionState,
   currentState: ProtocolState,
-  triggerEvent: string,
+  triggerEvent: string
 ) {
   const prevUpdatedAt = oldAccount.updatedAt;
   const newUpdatedAt = newAccount.updatedAt;
@@ -404,7 +404,7 @@ function processAccount(
           calcEndTimestamp,
         };
       });
-    },
+    }
   );
 
   // const newBalanceUSD = newAccount.balance0.plus(newAccount.balance1);

@@ -24,7 +24,7 @@ const config = configs[deploymentID].config;
 
 export async function getProtocolState(
   ctx: EthContext,
-  triggerEvent: string = "Transfer",
+  triggerEvent: string = "Transfer"
 ): Promise<PoolState> {
   const underlyingUsdPrice = await getUsdExchangeRate(ctx, config.UNDERLYING);
   const pendleMarket = getPendleMarketV3ContractOnContext(ctx, config.LP);
@@ -47,7 +47,7 @@ export async function getProtocolState(
         ? Promise.resolve(0n)
         : getERC20ContractOnContext(
             ctx,
-            config.penpie.receiptToken,
+            config.penpie.receiptToken
           ).totalSupply()
       : Promise.resolve(0n),
     // EQB
@@ -62,7 +62,7 @@ export async function getProtocolState(
         ? Promise.resolve(0n)
         : getERC20ContractOnContext(
             ctx,
-            config.equilibria.rewardPool,
+            config.equilibria.rewardPool
           ).totalSupply()
       : Promise.resolve(0n),
   ];
@@ -129,10 +129,10 @@ export async function getProtocolState(
   const syScaledUnderlyingApy = syUsd.div(usdTvl).times(underlyingApy);
   const ptScaledImpliedApy = ptUsd.div(usdTvl).times(impliedApy);
   const baseLpRewardApy = BigDecimal(maxApy).minus(
-    syScaledUnderlyingApy.plus(ptScaledImpliedApy),
+    syScaledUnderlyingApy.plus(ptScaledImpliedApy)
   );
   const maxLpRewardApy = BigDecimal(maxApy).minus(
-    syScaledUnderlyingApy.plus(ptScaledImpliedApy),
+    syScaledUnderlyingApy.plus(ptScaledImpliedApy)
   );
   const aprComponents = {
     syScaledUnderlyingApy,
@@ -201,7 +201,7 @@ export async function getProtocolState(
         type: PositionType.PNP,
         balance: penpieBalance,
       },
-    ],
+    ]
   );
   return poolState;
 }
@@ -218,7 +218,7 @@ function logOthers(
     baseLpRewardApy: BigDecimal;
     maxLpRewardApy: BigDecimal;
   },
-  balanceMap: { type: PositionType; balance: BigDecimal }[],
+  balanceMap: { type: PositionType; balance: BigDecimal }[]
 ) {
   balanceMap.map((subProtocol) => {
     const balance = subProtocol.balance;
@@ -228,7 +228,7 @@ function logOthers(
     let usdTvl = BigDecimal(0);
     const balanceBreakdown = poolState.supplyBreakdown.map((tokenBalance) => {
       usdTvl = usdTvl.plus(
-        tokenBalance.usd.times(balance).div(poolState.supply),
+        tokenBalance.usd.times(balance).div(poolState.supply)
       );
       return {
         token: tokenBalance.token,

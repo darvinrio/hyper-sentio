@@ -16,7 +16,7 @@ const config = configs[deploymentID];
 
 export async function getProtocolState(
   ctx: EthContext,
-  triggerEvent: string = "Transfer",
+  triggerEvent: string = "Transfer"
 ): Promise<ERC20State> {
   const currentTimestamp = ctx.timestamp.getTime();
 

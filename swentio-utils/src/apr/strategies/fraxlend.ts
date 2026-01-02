@@ -19,7 +19,7 @@ export class FraxLendStrategy implements TokenAPRStrategy {
   async calculateAPR(
     ctx: EthContext,
     token: string,
-    decimals: number,
+    decimals: number
   ): Promise<BigDecimal> {
     // const ethBlock = await getChainBlockAtTimestamp(ctx, EthChainId.ETHEREUM);
 

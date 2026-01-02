@@ -26,7 +26,7 @@ export class SWETHStrategy implements TokenAPRStrategy {
   async calculateAPR(
     ctx: EthContext,
     token: string,
-    decimals: number,
+    decimals: number
   ): Promise<BigDecimal> {
     // Get the current block for the main chain
     const ethBlock = await getChainBlockAtTimestamp(ctx, EthChainId.ETHEREUM);
@@ -52,7 +52,7 @@ export class SWETHStrategy implements TokenAPRStrategy {
     const oldBlock = await getChainBlockAtTimestamp(
       ctx,
       EthChainId.ETHEREUM,
-      new Date(Number(lastTimestamp) * 1000),
+      new Date(Number(lastTimestamp) * 1000)
     );
 
     // Fetch historical rates using the calculated oldBlock

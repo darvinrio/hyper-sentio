@@ -26,11 +26,11 @@ interface HypurrfiApiResponse {
 
 async function fetchHypurrfiPointsFromHyperfolio(
   ctx: EthContext,
-  address: string,
+  address: string
 ): Promise<PartnerPointsInfo> {
   const hyperfolioPoints = await fetchHyperfolioPoints(ctx, address);
   const hyperfolioHypurrfiPoints = hyperfolioPoints.points.find(
-    (point) => point.name === "Hypurrfi",
+    (point) => point.name === "Hypurrfi"
   );
 
   const hypurrfiPoints = hyperfolioHypurrfiPoints
@@ -45,7 +45,7 @@ async function fetchHypurrfiPointsFromHyperfolio(
 
 export async function fetchHypurrfiPoints(
   ctx: EthContext,
-  address: string,
+  address: string
 ): Promise<PartnerPointsInfo> {
   try {
     const response = await axios.get<HypurrfiApiResponse>(
@@ -57,7 +57,7 @@ export async function fetchHypurrfiPoints(
           "user-agent":
             "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36",
         },
-      },
+      }
     );
 
     const hypurrfiPoints = response.data.results?.[0]?.total_amount || 0;

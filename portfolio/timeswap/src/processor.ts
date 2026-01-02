@@ -20,11 +20,11 @@ const config = configs[deploymentID];
 
 const timeswapToPoolFilter = ERC20Processor.filters.Transfer(
   null,
-  config.optionPairAddress,
+  config.optionPairAddress
 );
 const timeswapFromPoolFilter = ERC20Processor.filters.Transfer(
   config.optionPairAddress,
-  null,
+  null
 );
 const timeswapPoolFilters = [timeswapToPoolFilter, timeswapFromPoolFilter];
 
@@ -47,7 +47,7 @@ ERC20Processor.bind({
       await updateAll(ctx, "TimeInterval");
     },
     4 * 60,
-    4 * 60,
+    4 * 60
   );
 
 ERC20Processor.bind({
@@ -89,7 +89,7 @@ async function updateOne(
   address: string,
   // positionType: PositionType,
   // deltaAmount: bigint,
-  triggerEvent: string,
+  triggerEvent: string
 ) {
   if (isProtocolAddress(address)) {
     return;
@@ -128,7 +128,7 @@ function processTimeswapPosition(
   ctx: EthContext,
   oldTimeswapPosition: TimeswapPositionState,
   newTimeswapPosition: TimeswapPositionState,
-  triggerEvent: string,
+  triggerEvent: string
 ) {
   Object.values(PositionType).map((positionType) => {
     const address = oldTimeswapPosition.id as string;
@@ -160,7 +160,7 @@ function processPosition(
   // poolState: FraxlendState,
   oldPosition: PositionState,
   newPosition: PositionState,
-  triggerEvent: string,
+  triggerEvent: string
 ) {
   const prevUpdatedAt = oldPosition.updatedAt;
   const newUpdatedAt = newPosition.updatedAt;
@@ -215,12 +215,12 @@ function processPosition(
           calcEndTimestamp,
         };
       });
-    },
+    }
   );
 
   const newBalanceUSD = newPosition.balance.times(
     // positionTypeToTokenRate(oldPosition.type, poolState),
-    1,
+    1
   );
   const balanceBreakdown: BalanceOutput[] = [];
 
@@ -259,7 +259,7 @@ function positionTypeToTokenConfig(positionType: PositionType): TokenConfig {
 
 function positionTypeToBalance(
   timeswapUserState: TimeswapPositionState,
-  positionType: PositionType,
+  positionType: PositionType
 ): BigDecimal {
   switch (positionType) {
     case PositionType.Collateral:
@@ -268,7 +268,7 @@ function positionTypeToBalance(
       return timeswapUserState.supplyBalance;
     case PositionType.Borrow:
       return timeswapUserState.collateralBalance.times(
-        config.strike.zeroToOne.scaleDown(config.token1.token.decimals),
+        config.strike.zeroToOne.scaleDown(config.token1.token.decimals)
       );
     case PositionType.Liquidity:
       return timeswapUserState.liquidityBalance;

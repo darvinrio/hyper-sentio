@@ -15,7 +15,7 @@ import { ERC20State } from "./types.js";
 
 const config = configs[deploymentID];
 const pointEarningCollateralAddresses = config.pointEarningCollaterals.map(
-  (a) => a.token.address,
+  (a) => a.token.address
 );
 
 IMarketProcessor.bind({
@@ -57,13 +57,13 @@ IMarketProcessor.bind({
       await updateAll(ctx, "TimeInterval");
     },
     4 * 60,
-    4 * 60,
+    4 * 60
   );
 
 async function updateAll(
   ctx: IMarketContext,
   triggerEvent: string,
-  address?: string,
+  address?: string
 ) {
   const oldAccounts = await ctx.store.list(Account);
   if (address) {
@@ -74,7 +74,7 @@ async function updateAll(
         id: address,
         updatedAt: BigInt(ctx.timestamp.getTime()),
         collateralBalances: pointEarningCollateralAddresses.map(() =>
-          BigDecimal(0),
+          BigDecimal(0)
         ),
         supplyBalance: BigDecimal(0),
         borrowBalance: BigDecimal(0),
@@ -104,7 +104,7 @@ async function updateAll(
         oldAP.position,
         newAP.position,
         oldAP.points,
-        triggerEvent,
+        triggerEvent
       );
     });
   });
@@ -114,7 +114,7 @@ async function updateAll(
 
 function accountToPositions(
   ctx: IMarketContext,
-  account: Account,
+  account: Account
 ): { position: PositionState; points: PointInfo[] }[] {
   // const collateralAccountsAndPoints = config.pointEarningCollaterals.map(
   //   (col, i) => {
@@ -168,7 +168,7 @@ function processPosition(
   oldPosition: PositionState,
   newPosition: PositionState,
   pointsInfo: PointInfo[],
-  triggerEvent: string,
+  triggerEvent: string
 ) {
   const prevUpdatedAt = oldPosition.updatedAt;
   const newUpdatedAt = newPosition.updatedAt;
@@ -226,7 +226,7 @@ function processPosition(
           calcEndTimestamp,
         };
       });
-    },
+    }
   );
 
   const newBalanceUSD = newPosition.balance

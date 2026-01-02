@@ -33,7 +33,7 @@ interface UserFillApiResponse {
 export async function getUserFillsJson(
   ctx: EthContext,
   address: string,
-  options: ApiRequestOptions & { aggregateByTime?: boolean } = {},
+  options: ApiRequestOptions & { aggregateByTime?: boolean } = {}
 ): Promise<UserFillApiResponse[]> {
   const { aggregateByTime = true, ...apiOptions } = options;
 
@@ -42,7 +42,7 @@ export async function getUserFillsJson(
     "userFills",
     address,
     { aggregateByTime },
-    apiOptions,
+    apiOptions
   );
 }
 
@@ -51,14 +51,14 @@ export async function getUserFillsJson(
  */
 function parseUserFill(
   ctx: EthContext,
-  fill: UserFillApiResponse,
+  fill: UserFillApiResponse
 ): UserFill | null {
   try {
     // Validate required OrderSide
     const side = fill.side?.toLowerCase();
     if (side !== "b" && side !== "a") {
       console.warn(
-        `Invalid order side: ${fill.side} in fill ${JSON.stringify(fill)}`,
+        `Invalid order side: ${fill.side} in fill ${JSON.stringify(fill)}`
       );
       ctx.eventLogger.emit("loader_warning", {
         loader: "userFills",
@@ -116,7 +116,7 @@ function parseUserFill(
 export async function getUserFills(
   ctx: EthContext,
   address: string,
-  options: ApiRequestOptions & { aggregateByTime?: boolean } = {},
+  options: ApiRequestOptions & { aggregateByTime?: boolean } = {}
 ): Promise<UserFill[]> {
   const rawFills = await getUserFillsJson(ctx, address, options);
 

@@ -33,7 +33,7 @@ export const ptTemplate = new ERC20ProcessorTemplate().onEventTransfer(
     ]);
     if (marketInfo.length === 0) {
       console.warn(
-        `Market info not found for address ${token}, skipping transfer processing.`,
+        `Market info not found for address ${token}, skipping transfer processing.`
       );
       return;
     }
@@ -55,14 +55,14 @@ export const ptTemplate = new ERC20ProcessorTemplate().onEventTransfer(
     }
     await ctx.store.upsert(newStates);
   },
-  transferFilters,
+  transferFilters
 );
 
 export async function logPTInfo(
   ctx: EthContext,
   marketInfo: PendleMarketInfo,
   triggerEvent: string,
-  ptSupplyOverride?: BigDecimal,
+  ptSupplyOverride?: BigDecimal
 ) {
   const protocolId = `pendlept_${marketInfo.name.toLowerCase()}`;
   const vaultName = `Pendle PT ${marketInfo.name.replaceAll("_", " ")}`;
@@ -99,7 +99,7 @@ export function logOneAddress(
   ctx: EthContext,
   position: PositionState,
   marketInfo: PendleMarketInfo,
-  triggerEvent: string,
+  triggerEvent: string
 ) {
   const token = position.token;
 

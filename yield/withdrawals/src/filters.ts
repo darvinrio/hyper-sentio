@@ -13,41 +13,41 @@ function createFilters<T>(filterFactory: (addr: string) => T): T[] {
 }
 
 export const kHypeWithdrawalQueuedFilters = createFilters((addr) =>
-  KHypeStakingManagerProcessor.filters.WithdrawalQueued(null, addr),
+  KHypeStakingManagerProcessor.filters.WithdrawalQueued(null, addr)
 );
 export const kHypeWithdrawalCancelledFilters = createFilters((addr) =>
-  KHypeStakingManagerProcessor.filters.WithdrawalCancelled(addr),
+  KHypeStakingManagerProcessor.filters.WithdrawalCancelled(addr)
 );
 export const kHypeWithdrawalConfirmedFilters = createFilters((addr) =>
-  KHypeStakingManagerProcessor.filters.WithdrawalConfirmed(addr),
+  KHypeStakingManagerProcessor.filters.WithdrawalConfirmed(addr)
 );
 export const beHypeWithdrawalQueuedFilters = createFilters((addr) =>
-  BeHypeWithdrawalsManagerProcessor.filters.WithdrawalQueued(addr),
+  BeHypeWithdrawalsManagerProcessor.filters.WithdrawalQueued(addr)
 );
 export const beHypeWithdrawalClaimedFilters = createFilters((addr) =>
-  BeHypeWithdrawalsManagerProcessor.filters.WithdrawalClaimed(addr),
+  BeHypeWithdrawalsManagerProcessor.filters.WithdrawalClaimed(addr)
 );
 export const stHypeBurnFilters = createFilters((addr) =>
-  StHypeOverseerProcessor.filters.Burn_(addr),
+  StHypeOverseerProcessor.filters.Burn_(addr)
 );
 export const stHypeRedeemFilters = createFilters((addr) =>
-  StHypeOverseerProcessor.filters.Redeem(addr, null, null),
+  StHypeOverseerProcessor.filters.Redeem(addr, null, null)
 );
 export const mHypeWithdrawalQueuedFilters = createFilters((addr) =>
-  MHypeWithdrawalsManagerProcessor.filters.WithdrawalQueued(addr),
+  MHypeWithdrawalsManagerProcessor.filters.WithdrawalQueued(addr)
 );
 export const mHypeWithdrawalClaimedFilters = createFilters((addr) =>
-  MHypeWithdrawalsManagerProcessor.filters.WithdrawalClaimed(addr),
+  MHypeWithdrawalsManagerProcessor.filters.WithdrawalClaimed(addr)
 );
 export const liqHypeRedeemRequestFilters = createFilters((addr) =>
-  HyperbeatRedemptionProcessor.filters.RedeemRequest(null, addr),
+  HyperbeatRedemptionProcessor.filters.RedeemRequest(null, addr)
 );
 export const vkhypeWithdrawRequestFilters = createFilters((addr) =>
-  BoringOnchainQueueProcessor.filters.OnChainWithdrawRequested(null, addr),
+  BoringOnchainQueueProcessor.filters.OnChainWithdrawRequested(null, addr)
 );
 export const vkhypWithdrawSolvedFilters = createFilters((addr) =>
-  BoringOnchainQueueProcessor.filters.OnChainWithdrawSolved(null, addr),
+  BoringOnchainQueueProcessor.filters.OnChainWithdrawSolved(null, addr)
 );
 export const vkhypeWithdrawCancelledFilters = createFilters((addr) =>
-  BoringOnchainQueueProcessor.filters.OnChainWithdrawCancelled(null, addr),
+  BoringOnchainQueueProcessor.filters.OnChainWithdrawCancelled(null, addr)
 );

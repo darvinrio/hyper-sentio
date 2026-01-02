@@ -28,25 +28,25 @@ const config = configs[deploymentID];
 const assets = config.whitelistedAssets.map((asset) => asset.address);
 
 const morphoBorrowFilter = config.whitelistedAddresses?.map((addr) =>
-  MorphoProcessor.filters.Borrow(null, null, addr),
+  MorphoProcessor.filters.Borrow(null, null, addr)
 );
 const morphoSupplyFilter = config.whitelistedAddresses?.map((addr) =>
-  MorphoProcessor.filters.Supply(null, null, addr),
+  MorphoProcessor.filters.Supply(null, null, addr)
 );
 const morphoWithdrawFilter = config.whitelistedAddresses?.map((addr) =>
-  MorphoProcessor.filters.Withdraw(null, null, addr),
+  MorphoProcessor.filters.Withdraw(null, null, addr)
 );
 const morphoRepayFilter = config.whitelistedAddresses?.map((addr) =>
-  MorphoProcessor.filters.Repay(null, null, addr),
+  MorphoProcessor.filters.Repay(null, null, addr)
 );
 const morphoSupplyCollateralFilter = config.whitelistedAddresses?.map((addr) =>
-  MorphoProcessor.filters.SupplyCollateral(null, null, addr),
+  MorphoProcessor.filters.SupplyCollateral(null, null, addr)
 );
 const morphoWithdrawCollateralFilter = config.whitelistedAddresses?.map(
-  (addr) => MorphoProcessor.filters.WithdrawCollateral(null, null, addr),
+  (addr) => MorphoProcessor.filters.WithdrawCollateral(null, null, addr)
 );
 const morphoLiquidateFilter = config.whitelistedAddresses?.map((addr) =>
-  MorphoProcessor.filters.Liquidate(null, null, addr),
+  MorphoProcessor.filters.Liquidate(null, null, addr)
 );
 
 MorphoProcessor.bind({
@@ -58,7 +58,7 @@ MorphoProcessor.bind({
     const marketId = event.args.id;
     const marketParams = event.args.marketParams;
     const loanAsset = config.whitelistedAssets.find(
-      (token) => token.address === marketParams.loanToken,
+      (token) => token.address === marketParams.loanToken
     );
     if (!loanAsset) {
       ctx.eventLogger.emit("ignored_market", {
@@ -96,10 +96,10 @@ MorphoProcessor.bind({
       getAPR(
         ctx,
         marketParams.collateralToken,
-        Number(collateralDecimals),
+        Number(collateralDecimals)
       ).catch(() => BigDecimal(0)),
       getAPR(ctx, marketParams.loanToken, Number(loanDecimals)).catch(() =>
-        BigDecimal(0),
+        BigDecimal(0)
       ),
     ]);
     const morphoState = new MorphoState({
@@ -139,7 +139,7 @@ MorphoProcessor.bind({
       ctx,
       event.name,
       event.args.id,
-      event.args.onBehalf,
+      event.args.onBehalf
     );
   }, morphoBorrowFilter)
   .onEventSupply(async (event, ctx) => {
@@ -148,7 +148,7 @@ MorphoProcessor.bind({
       ctx,
       event.name,
       event.args.id,
-      event.args.onBehalf,
+      event.args.onBehalf
     );
   }, morphoSupplyFilter)
   .onEventWithdraw(async (event, ctx) => {
@@ -157,7 +157,7 @@ MorphoProcessor.bind({
       ctx,
       event.name,
       event.args.id,
-      event.args.onBehalf,
+      event.args.onBehalf
     );
   }, morphoWithdrawFilter)
   .onEventRepay(async (event, ctx) => {
@@ -166,7 +166,7 @@ MorphoProcessor.bind({
       ctx,
       event.name,
       event.args.id,
-      event.args.onBehalf,
+      event.args.onBehalf
     );
   }, morphoRepayFilter)
   .onEventSupplyCollateral(async (event, ctx) => {
@@ -175,7 +175,7 @@ MorphoProcessor.bind({
       ctx,
       event.name,
       event.args.id,
-      event.args.onBehalf,
+      event.args.onBehalf
     );
   }, morphoSupplyCollateralFilter)
   .onEventWithdrawCollateral(async (event, ctx) => {
@@ -184,7 +184,7 @@ MorphoProcessor.bind({
       ctx,
       event.name,
       event.args.id,
-      event.args.onBehalf,
+      event.args.onBehalf
     );
   }, morphoWithdrawCollateralFilter)
   .onEventLiquidate(async (event, ctx) => {
@@ -193,7 +193,7 @@ MorphoProcessor.bind({
       ctx,
       event.name,
       event.args.id,
-      event.args.borrower,
+      event.args.borrower
     );
   }, morphoLiquidateFilter)
   .onTimeInterval(
@@ -203,17 +203,17 @@ MorphoProcessor.bind({
       await logAllAddressMarkets(
         ctx,
         "TimeInterval",
-        config.whitelistedAddresses ?? [],
+        config.whitelistedAddresses ?? []
       );
       await logAllVaultRates(ctx, "TimeInterval");
       await logAllAddressesAllVaults(
         ctx,
         "TimeInterval",
-        config.whitelistedAddresses ?? [],
+        config.whitelistedAddresses ?? []
       );
     },
     4 * 60,
-    4 * 60,
+    4 * 60
   );
 
 const transferFilters = config.whitelistedAddresses?.flatMap((addr) => [
@@ -225,17 +225,17 @@ const metaMorphoTemplate = new MetaMorphoProcessorTemplate()
     await logVaultRates(
       ctx,
       event.name,
-      checksumAddress(ctx.address as `0x${string}`),
+      checksumAddress(ctx.address as `0x${string}`)
     );
   })
   .onEventTransfer(async (event, ctx) => {
     await logVaultRates(
       ctx,
       event.name,
-      checksumAddress(ctx.address as `0x${string}`),
+      checksumAddress(ctx.address as `0x${string}`)
     );
     const updateAddresses = [event.args.from, event.args.to].filter((addr) =>
-      config.whitelistedAddresses?.includes(addr as `0x${string}`),
+      config.whitelistedAddresses?.includes(addr as `0x${string}`)
     );
     await Promise.all(
       updateAddresses.map(async (addr) => {
@@ -243,9 +243,9 @@ const metaMorphoTemplate = new MetaMorphoProcessorTemplate()
           ctx,
           event.name,
           checksumAddress(ctx.address as `0x${string}`),
-          addr,
+          addr
         );
-      }),
+      })
     );
   }, transferFilters);
 
@@ -287,7 +287,7 @@ MetaMorphoFactoryProcessor.bind({
         address: metaMorpho,
         startBlock: metaStartingBlock,
       },
-      ctx,
+      ctx
     );
   } else {
     ctx.eventLogger.emit("ignored_vault", {

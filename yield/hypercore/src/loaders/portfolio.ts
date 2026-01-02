@@ -34,7 +34,7 @@ interface PortfolioApiResponse {
 export async function getPortfolioJson(
   ctx: EthContext,
   address: string,
-  options: ApiRequestOptions = {},
+  options: ApiRequestOptions = {}
 ): Promise<PortfolioApiResponse> {
   const response = await HyperliquidApiClient.loadData<
     [string, PortfolioTimeSeriesData]
@@ -56,7 +56,7 @@ export async function getPortfolioJson(
  */
 function stitchPortfolioSnapshots(
   timeSeriesData: { [key: string]: PortfolioTimeSeriesData },
-  timeframes: string[],
+  timeframes: string[]
 ): PortfolioSnapshot[] {
   const snapshotMap = new Map<
     number,
@@ -116,7 +116,7 @@ function stitchPortfolioSnapshots(
 export async function getPortfolio(
   ctx: EthContext,
   address: string,
-  options: ApiRequestOptions = {},
+  options: ApiRequestOptions = {}
 ): Promise<PortfolioSnapshot[]> {
   const rawPortfolio = await getPortfolioJson(ctx, address, options);
 
@@ -139,7 +139,7 @@ export async function getPortfolio(
   ]);
 
   console.log(
-    `Parsed ${spotSnapshots.length} portfolio snapshots for address ${address}`,
+    `Parsed ${spotSnapshots.length} portfolio snapshots for address ${address}`
   );
   return spotSnapshots;
 }
@@ -150,7 +150,7 @@ export async function getPortfolio(
 export async function getPerpPortfolio(
   ctx: EthContext,
   address: string,
-  options: ApiRequestOptions = {},
+  options: ApiRequestOptions = {}
 ): Promise<PerpPortfolioSnapshot[]> {
   const rawPortfolio = await getPortfolioJson(ctx, address, options);
 
@@ -217,7 +217,7 @@ export async function getPerpPortfolio(
   perpSnapshots.sort((a, b) => a.timestamp - b.timestamp);
 
   console.log(
-    `Parsed ${perpSnapshots.length} perp portfolio snapshots for address ${address}`,
+    `Parsed ${perpSnapshots.length} perp portfolio snapshots for address ${address}`
   );
   return perpSnapshots;
 }

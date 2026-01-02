@@ -159,7 +159,7 @@ export class BalancerRateOracleStrategy implements TokenOracleStrategy {
    */
   async getEthExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     const mapping = this.tokenToMapping.get(token);
     if (!mapping)
@@ -170,7 +170,7 @@ export class BalancerRateOracleStrategy implements TokenOracleStrategy {
       ctx,
       mapping.rateProvider,
       mapping.decimals ?? 18,
-      mapping.deployedChainId ?? ctx.chainId, // explicit for clarity
+      mapping.deployedChainId ?? ctx.chainId // explicit for clarity
     );
 
     // 2) Convert as necessary
@@ -193,7 +193,7 @@ export class BalancerRateOracleStrategy implements TokenOracleStrategy {
    */
   async getUsdExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     const mapping = this.tokenToMapping.get(token);
     if (!mapping)
@@ -204,7 +204,7 @@ export class BalancerRateOracleStrategy implements TokenOracleStrategy {
       ctx,
       mapping.rateProvider,
       mapping.decimals ?? 18,
-      mapping.deployedChainId ?? ctx.chainId, // explicit for clarity
+      mapping.deployedChainId ?? ctx.chainId // explicit for clarity
     ).catch((err) => {
       ctx.eventLogger.emit("balancer_rate_error", {
         error: JSON.stringify(err.message),
