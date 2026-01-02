@@ -13,6 +13,18 @@ export const configs: Record<Id, HyperCoreConfig> = {
   dnpump_spot_999c: {
     address: "0x975b62b498ed8369f781c2bd2e181ee53612a704",
   },
+  dnhype_spot_new_999c: {
+    address: "0x08f2120e49F29073F886e95EE55Ffc59311fC32B",
+  },
+  dnhype_short_new_999c: {
+    address: "0xdD627cD314fFEdA5a105570BDF652e031B344AAa",
+  },
+  dnpump_short_new_999c: {
+    address: "0x059aFba094A3Ba2B35006121C10ebF7EB2Eeaa34",
+  },
+  dnpump_spot_new_999c: {
+    address: "0x74d021E8Dd710bEA25DF1a742E712d3Fef513400",
+  },
   hbusdt_deposit2_999c: {
     address: "0x93C3d5243913BEcBcC48E921D5390c88A4E1242b",
   },
