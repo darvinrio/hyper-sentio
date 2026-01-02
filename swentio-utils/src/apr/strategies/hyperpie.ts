@@ -18,7 +18,7 @@ export class HyperpieStrategy implements TokenAPRStrategy {
   async calculateAPR(
     ctx: EthContext,
     token: string,
-    decimals: number,
+    decimals: number
   ): Promise<BigDecimal> {
     const mHYPE_START_BLOCK = 457571;
     if (ctx.blockNumber <= mHYPE_START_BLOCK) {
@@ -30,7 +30,7 @@ export class HyperpieStrategy implements TokenAPRStrategy {
     const block7dayAgo = await getChainBlockAtTimestamp(
       ctx,
       EthChainId.HYPER_EVM,
-      time7DaysAgo,
+      time7DaysAgo
     );
 
     const mhypeContract = getMHYPEContract(EthChainId.HYPER_EVM, token);

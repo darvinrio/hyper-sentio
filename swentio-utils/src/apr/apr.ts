@@ -25,7 +25,7 @@ const tokenRegistry = new TokenRegistry();
  */
 export async function getAPR(
   ctx: EthContext,
-  token: Token,
+  token: Token
 ): Promise<BigDecimal>;
 
 /**
@@ -46,7 +46,7 @@ export async function getAPR(
 export async function getAPR(
   ctx: EthContext,
   token: string,
-  decimals: number,
+  decimals: number
 ): Promise<BigDecimal>;
 
 /**
@@ -68,7 +68,7 @@ export async function getAPR(
  */
 export async function getAPR(
   ctx: EthContext,
-  tokenConfig: TokenConfig,
+  tokenConfig: TokenConfig
 ): Promise<BigDecimal>;
 
 /**
@@ -80,7 +80,7 @@ export async function getAPR(
 export async function getAPR(
   ctx: EthContext,
   tokenOrToken: string | Token | TokenConfig,
-  decimals?: number,
+  decimals?: number
 ): Promise<BigDecimal> {
   // Determine which signature was used and extract token/decimals
   if (typeof tokenOrToken === "string") {
@@ -93,7 +93,7 @@ export async function getAPR(
     return await _getAPR(
       ctx,
       tokenOrToken.token.address,
-      tokenOrToken.token.decimals,
+      tokenOrToken.token.decimals
     );
   }
   throw new Error("Invalid token parameter type");
@@ -115,7 +115,7 @@ export async function getAPR(
 async function _getAPR(
   ctx: EthContext,
   token: string,
-  decimals: number,
+  decimals: number
 ): Promise<BigDecimal> {
   try {
     const strategy = tokenRegistry.getStrategy(ctx, token);

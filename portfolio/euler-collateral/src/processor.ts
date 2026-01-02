@@ -35,7 +35,7 @@ ERC20Processor.bind({
       await updateAllAccounts(ctx, "TimeInterval");
     },
     4 * 60,
-    4 * 60,
+    4 * 60
   );
 
 async function updateAllAccounts(ctx: EthContext, triggerEvent: string) {
@@ -52,7 +52,7 @@ async function updateAllAccounts(ctx: EthContext, triggerEvent: string) {
     });
     newAccounts.push(newAccount);
     accountUpdatePromises.push(
-      processAccount(ctx, protocolState, account, newAccount, triggerEvent),
+      processAccount(ctx, protocolState, account, newAccount, triggerEvent)
     );
   });
   await Promise.all([...accountUpdatePromises, ctx.store.upsert(newAccounts)]);
@@ -61,7 +61,7 @@ async function updateAllAccounts(ctx: EthContext, triggerEvent: string) {
 async function processTransfer(
   ctx: EthContext,
   protocolState: ERC20State,
-  address: string,
+  address: string
 ) {
   if (isNullAddress(address)) {
     return;
@@ -78,7 +78,7 @@ async function processTransfer(
   }
   const newBalance = await getERC20ContractOnContext(
     ctx,
-    config.vaultAddress,
+    config.vaultAddress
   ).balanceOf(address);
   const newAccount = new Account({
     id: account.id,
@@ -100,7 +100,7 @@ async function processAccount(
   protocolState: ERC20State,
   oldAccount: Account,
   newAccount: Account,
-  triggerEvent: string,
+  triggerEvent: string
 ) {
   const prevUpdatedAt = oldAccount.updatedAt;
   const prevBalance = oldAccount.balance.scaleDown(config.vaultDecimals);
@@ -158,7 +158,7 @@ async function processAccount(
   ctx.eventLogger.emit("account_snapshot", {
     sub_protocol_id: findSubAccountId(
       oldAccount.owner as string,
-      oldAccount.id as string,
+      oldAccount.id as string
     ).toString(),
     id: oldAccount.id,
     account: oldAccount.owner,

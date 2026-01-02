@@ -23,12 +23,12 @@ export class SUSDEStrategy implements TokenAPRStrategy {
   async calculateAPR(
     ctx: EthContext,
     token: string,
-    decimals: number,
+    decimals: number
   ): Promise<BigDecimal> {
     const ethBlock = await getChainBlockAtTimestamp(ctx, EthChainId.ETHEREUM);
     const susde = getSUSDEContract(
       EthChainId.ETHEREUM,
-      MAINNET_TOKEN_ADDRESSES.SUSDE,
+      MAINNET_TOKEN_ADDRESSES.SUSDE
     );
 
     const [rewardsReceived, totalAssets] = await Promise.all([

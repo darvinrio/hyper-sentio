@@ -41,13 +41,13 @@ ERC4626Processor.bind({
       await logRate(ctx, "TimeInterval");
     },
     4 * 60,
-    4 * 60,
+    4 * 60
   );
 
 async function logRate(
   ctx: ERC4626Context,
   triggerEvent: string,
-  rateOverride?: BigDecimal,
+  rateOverride?: BigDecimal
 ) {
   const now = BigInt(ctx.timestamp.getTime()) / 1000n;
   const decimals = config.underlying.decimals;
@@ -124,8 +124,8 @@ async function logRate(
           aprBreakdown: aprBreakdown,
           aprTotal: aprTotal,
         },
-        triggerEvent,
-      ),
+        triggerEvent
+      )
     );
   }
   await Promise.all(promises);
@@ -134,7 +134,7 @@ async function logRate(
 async function logBalances(
   ctx: ERC4626Context,
   state: ERC4626State,
-  triggerEvent: string,
+  triggerEvent: string
 ): Promise<void> {
   const multiCall = getMultiCallContractOnContext(ctx, MULTICALL);
   const allCalls: Promise<Multicall3.ResultStructOutput[]>[] = [];
@@ -144,7 +144,7 @@ async function logBalances(
       target: config.vault,
       callData: ctx.contract.rawContract.interface.encodeFunctionData(
         "balanceOf",
-        [address],
+        [address]
       ),
     };
   });
@@ -168,7 +168,7 @@ async function logBalances(
     if (call.success) {
       const decoded = ctx.contract.rawContract.interface.decodeFunctionResult(
         "balanceOf",
-        call.returnData,
+        call.returnData
       );
       return {
         address: config.whitelistedAddresses![idx],

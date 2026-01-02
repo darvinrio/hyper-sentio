@@ -6,7 +6,7 @@ function mulDiv(
   a: bigint,
   b: bigint,
   denominator: bigint,
-  roundUp: boolean,
+  roundUp: boolean
 ): bigint {
   const product = a * b;
   const result = product / denominator;
@@ -31,7 +31,7 @@ function convertStrike(
   amount: bigint,
   strike: bigint,
   zeroToOne: boolean = true,
-  roundUp: boolean = true,
+  roundUp: boolean = true
 ): bigint {
   const Q128 = 1n << 128n; // Equivalent to uint256(1) << 128 in Solidity
 

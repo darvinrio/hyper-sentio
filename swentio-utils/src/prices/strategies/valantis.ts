@@ -48,7 +48,7 @@ export class ValantisOracleStrategy implements TokenOracleStrategy {
 
   async getEthExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     const usdRate = await this.getUsdExchangeRate(ctx, token);
     const ethUsd = await getEthUsdPrice(ctx);
@@ -57,7 +57,7 @@ export class ValantisOracleStrategy implements TokenOracleStrategy {
 
   async getUsdExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     const valantisLens = getValantisLensContractOnContext(ctx, VALANTIS_LENS);
     const [token1Balance, tokenSupply, hypeUsdPrice] = await Promise.all([

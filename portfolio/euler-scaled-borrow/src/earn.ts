@@ -14,7 +14,7 @@ const config = configs[deploymentID];
 export async function updateOneEarnSupply(
   ctx: EthContext,
   protocolState: ERC20State,
-  address: string,
+  address: string
 ) {
   if (isNullAddress(address)) {
     return;
@@ -35,7 +35,7 @@ export async function updateOneEarnSupply(
   }
   const newBalance = await getERC20ContractOnContext(
     ctx,
-    earnVaultAddress,
+    earnVaultAddress
   ).balanceOf(address);
   const shareRatio = await getEarnShareRatio(ctx);
   const newAccount = new AccountEarnSupply({
@@ -61,14 +61,14 @@ export async function updateOneEarnSupply(
     protocolState,
     supplyAccount,
     newSupplyAccount,
-    "Transfer",
+    "Transfer"
   );
 }
 
 export async function updateAllEarnSupply(
   ctx: EthContext,
   protocolState: ERC20State,
-  triggerEvent: string,
+  triggerEvent: string
 ) {
   const earnVaultAddress = checksumAddress(ctx.address as `0x${string}`);
   const accounts = await ctx.store.list(AccountEarnSupply, [
@@ -98,8 +98,8 @@ export async function updateAllEarnSupply(
         protocolState,
         supplyAccount,
         newSupplyAccount,
-        triggerEvent,
-      ),
+        triggerEvent
+      )
     );
   });
   await Promise.all([...accountUpdatePromises, ctx.store.upsert(newAccounts)]);
@@ -110,15 +110,15 @@ async function getEarnShareRatio(ctx: EthContext): Promise<BigDecimal> {
   const [vaultTotalSupplyRaw, vaultLendingRaw] = await Promise.all([
     getERC20ContractOnContext(ctx, earnVaultAddress).totalSupply(),
     getERC20ContractOnContext(ctx, config.debtVaultAddress).balanceOf(
-      earnVaultAddress,
+      earnVaultAddress
     ),
   ]);
 
   const vaultTotalSupply = vaultTotalSupplyRaw.scaleDown(
-    config.debtUnderlying.decimals,
+    config.debtUnderlying.decimals
   );
   const vaultLending = vaultLendingRaw.scaleDown(
-    config.debtUnderlying.decimals,
+    config.debtUnderlying.decimals
   );
   const shareRatio = vaultTotalSupply.eq(0)
     ? BigDecimal(0)
@@ -132,7 +132,7 @@ async function getEarnShareRatio(ctx: EthContext): Promise<BigDecimal> {
 }
 
 async function convertToSupplyAccount(
-  accounts: AccountEarnSupply[],
+  accounts: AccountEarnSupply[]
 ): Promise<AccountSupply[]> {
   const accountSupplys = accounts.map((a) => {
     const balanceScaled = BigInt(
@@ -141,7 +141,7 @@ async function convertToSupplyAccount(
         .times(a.ratio)
         .times(10 ** config.debtUnderlying.decimals)
         .decimalPlaces(0, BigDecimal.ROUND_DOWN)
-        .toString(),
+        .toString()
     );
 
     return new AccountSupply({

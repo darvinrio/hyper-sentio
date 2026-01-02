@@ -38,14 +38,14 @@ interface HistoricalOrderApiResponse {
 export async function getHistoricalOrdersJson(
   ctx: EthContext,
   address: string,
-  options: ApiRequestOptions = {},
+  options: ApiRequestOptions = {}
 ): Promise<HistoricalOrderApiResponse[]> {
   return await HyperliquidApiClient.loadData<HistoricalOrderApiResponse>(
     ctx,
     "historicalOrders",
     address,
     {},
-    options,
+    options
   );
 }
 
@@ -54,13 +54,13 @@ export async function getHistoricalOrdersJson(
  */
 function parseHistoricalOrder(
   ctx: EthContext,
-  orderResponse: HistoricalOrderApiResponse,
+  orderResponse: HistoricalOrderApiResponse
 ): HistoricalOrder | null {
   try {
     // Validate required OrderSide
     if (!orderResponse.order?.side) {
       console.warn(
-        `Missing order side in order ${JSON.stringify(orderResponse)}`,
+        `Missing order side in order ${JSON.stringify(orderResponse)}`
       );
       ctx.eventLogger.emit("loader_warning", {
         loader: "historicalOrders",
@@ -73,7 +73,7 @@ function parseHistoricalOrder(
     const side = orderResponse.order.side.toLowerCase();
     if (side !== "b" && side !== "a") {
       console.warn(
-        `Invalid order side: ${orderResponse.order.side} (normalized: ${side}) in order ${JSON.stringify(orderResponse)}`,
+        `Invalid order side: ${orderResponse.order.side} (normalized: ${side}) in order ${JSON.stringify(orderResponse)}`
       );
       ctx.eventLogger.emit("loader_warning", {
         loader: "historicalOrders",
@@ -133,7 +133,7 @@ function parseHistoricalOrder(
 export async function getHistoricalOrders(
   ctx: EthContext,
   address: string,
-  options: ApiRequestOptions = {},
+  options: ApiRequestOptions = {}
 ): Promise<HistoricalOrder[]> {
   const rawOrders = await getHistoricalOrdersJson(ctx, address, options);
 
@@ -158,7 +158,7 @@ export async function getHistoricalOrders(
   }
 
   console.log(
-    `Parsed ${parsedOrders.length} historical orders for address ${address}`,
+    `Parsed ${parsedOrders.length} historical orders for address ${address}`
   );
   return parsedOrders;
 }

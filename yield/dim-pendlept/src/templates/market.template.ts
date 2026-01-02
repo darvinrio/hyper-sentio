@@ -34,7 +34,7 @@ export const marketTemplate = new PendleMarketV3ProcessorTemplate()
     const marketInfo = await ctx.store.get(PendleMarketInfo, token);
     if (!marketInfo) {
       console.warn(
-        `Market info not found for address ${token}, skipping transfer processing.`,
+        `Market info not found for address ${token}, skipping transfer processing.`
       );
       return;
     }
@@ -58,7 +58,7 @@ export const marketTemplate = new PendleMarketV3ProcessorTemplate()
     const marketInfo = await ctx.store.get(PendleMarketInfo, marketAddress);
     if (!marketInfo) {
       console.warn(
-        `Market info not found for address ${marketAddress}, skipping event processing.`,
+        `Market info not found for address ${marketAddress}, skipping event processing.`
       );
       return;
     }
@@ -77,14 +77,14 @@ export const marketTemplate = new PendleMarketV3ProcessorTemplate()
     const [supply, lpToUnderlyingRate] = await getPendleLpRate(
       ctx,
       marketInfo,
-      ptToUnderlyingRate,
+      ptToUnderlyingRate
     );
 
     const [poolAprs, minApiTimestamp] = await getPendleAprInternal(
       ctx,
       marketInfo.LP,
       marketInfo.minApiTimestamp,
-      "TimeInterval",
+      "TimeInterval"
     );
     const { id, baseApy, impliedApy, maxApy, underlyingApy } = poolAprs;
     const ptApy =
@@ -123,7 +123,7 @@ export const marketTemplate = new PendleMarketV3ProcessorTemplate()
 export async function logMarketInfo(
   ctx: EthContext,
   marketInfo: PendleMarketInfo,
-  triggerEvent: string,
+  triggerEvent: string
 ) {
   const protocolId = `pendlelp_${marketInfo.name.toLowerCase()}`;
   const vaultName = `Pendle LP ${marketInfo.name.replaceAll("_", " ")}`;
@@ -158,7 +158,7 @@ export async function logMarketInfo(
 export async function getPendleLpRate(
   ctx: EthContext,
   marketInfo: PendleMarketInfo,
-  ptToUnderlying: number,
+  ptToUnderlying: number
 ): Promise<[BigDecimal, BigDecimal]> {
   const pendleMarket = getPendleMarketV3ContractOnContext(ctx, marketInfo.LP);
   const promises = [
@@ -193,7 +193,7 @@ export function logOneAddress(
   ctx: EthContext,
   position: PositionState,
   marketInfo: PendleMarketInfo,
-  triggerEvent: string,
+  triggerEvent: string
 ) {
   const token = position.token;
   const protocolId = `pendlelp_${marketInfo.name.toLowerCase()}`;

@@ -122,7 +122,7 @@ async function getTwapRates(ctx: EthContext) {
       target: Pendle_PY_LP_Oracle,
       callData: oracle.rawContract.interface.encodeFunctionData(
         "getPtToSyRate",
-        [config.LP, d.duration],
+        [config.LP, d.duration]
       ),
     };
   });
@@ -142,7 +142,7 @@ async function getTwapRates(ctx: EthContext) {
         acc[cur.name] = BigDecimal(0);
         return acc;
       },
-      {} as { [key: string]: BigDecimal },
+      {} as { [key: string]: BigDecimal }
     );
   }
   // const rates: {[key: string]: BigDecimal} = {}
@@ -151,7 +151,7 @@ async function getTwapRates(ctx: EthContext) {
     if (call.success) {
       const decoded = oracle.rawContract.interface.decodeFunctionResult(
         "getPtToSyRate",
-        call.returnData,
+        call.returnData
       );
       return {
         duration: durations[idx].name,

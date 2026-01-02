@@ -5,7 +5,7 @@ import { EthContext } from "@sentio/sdk/eth";
 export async function getEulerVaultApy(
   ctx: EthContext,
   vault: string,
-  lens: string = "0x079FA5cdE9c9647D26E79F3520Fbdf9dbCC0E45e",
+  lens: string = "0x079FA5cdE9c9647D26E79F3520Fbdf9dbCC0E45e"
 ): Promise<BigDecimal> {
   const eulerLens = getEulerLensContractOnContext(ctx, lens);
   const vaultInfo = await eulerLens.getVaultInfoFull(vault);

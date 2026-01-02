@@ -41,7 +41,7 @@ config.whitelistedTokens.map((token) => {
     const affectedAddys = [event.args.from, event.args.to].filter((addy) =>
       config.whitelistedAddresses
         ? config.whitelistedAddresses.includes(addy)
-        : false,
+        : false
     );
     if (affectedAddys.length === 0) {
       return;
@@ -57,7 +57,7 @@ config.whitelistedTokens.map((token) => {
       token.token,
       underlyingPrice,
       affectedAddys,
-      event.name,
+      event.name
     );
   }, transferFilters);
 });
@@ -80,7 +80,7 @@ WHYPEProcessor.bind({
     const affectedAddys = [event.args.dst].filter((addy) =>
       config.whitelistedAddresses
         ? config.whitelistedAddresses.includes(addy)
-        : false,
+        : false
     );
     if (affectedAddys.length === 0) {
       return;
@@ -91,7 +91,7 @@ WHYPEProcessor.bind({
       HYPER_EVM_TOKENS.WHYPE,
       hypeUsdPrice,
       affectedAddys,
-      event.name,
+      event.name
     );
   }, depositFilter)
   .onEventWithdrawal(async (event, ctx) => {
@@ -99,7 +99,7 @@ WHYPEProcessor.bind({
     const affectedAddys = [event.args.src].filter((addy) =>
       config.whitelistedAddresses
         ? config.whitelistedAddresses.includes(addy)
-        : false,
+        : false
     );
     if (affectedAddys.length === 0) {
       return;
@@ -110,7 +110,7 @@ WHYPEProcessor.bind({
       HYPER_EVM_TOKENS.WHYPE,
       hypeUsdPrice,
       affectedAddys,
-      event.name,
+      event.name
     );
   }, withdrawFilter)
   .onEventTransfer(async (event, ctx) => {
@@ -118,7 +118,7 @@ WHYPEProcessor.bind({
     const affectedAddys = [event.args.src, event.args.dst].filter((addy) =>
       config.whitelistedAddresses
         ? config.whitelistedAddresses.includes(addy)
-        : false,
+        : false
     );
     if (affectedAddys.length === 0) {
       return;
@@ -129,14 +129,14 @@ WHYPEProcessor.bind({
       HYPER_EVM_TOKENS.WHYPE,
       hypeUsdPrice,
       affectedAddys,
-      event.name,
+      event.name
     );
   }, transferFilters)
   .onTimeInterval(
     async (_, ctx) => {
       const hypeUsdPrice = await getHypeUsdPrice(ctx);
       const activeTokens = config.whitelistedTokens.filter(
-        (token) => ctx.blockNumber >= token.startBlock,
+        (token) => ctx.blockNumber >= token.startBlock
       );
       const logPromises = activeTokens.map((token) => {
         const underlyingPrice =
@@ -149,13 +149,13 @@ WHYPEProcessor.bind({
           token.token,
           underlyingPrice,
           config.whitelistedAddresses || [],
-          "TimeInterval",
+          "TimeInterval"
         );
       });
       await Promise.all(logPromises);
     },
     4 * 60,
-    4 * 60,
+    4 * 60
   );
 
 async function logRates(
@@ -163,7 +163,7 @@ async function logRates(
   token: Token,
   underlyingPrice: BigDecimal,
   addys: string[],
-  eventName: string,
+  eventName: string
 ) {
   const now = BigInt(ctx.timestamp.getTime() / 1000);
   const tokenContract = getERC20ContractOnContext(ctx, token.address);

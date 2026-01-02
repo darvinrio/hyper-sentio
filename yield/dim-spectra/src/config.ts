@@ -16,7 +16,7 @@ export const configs: Record<Id, VaultConfig> = {
           999,
           "0xE850283fE71d3a4758b4AFfAfC6372C3f0DE12EF",
           18,
-          "swPT-liqHYPE",
+          "swPT-liqHYPE"
         ),
         lpToken: "0x4edc00fa2018d85C87d7dC26AaE72bb3DC41E58f",
         assetToken: HYPER_EVM_TOKENS.LIQHYPE,

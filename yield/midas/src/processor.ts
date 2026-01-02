@@ -58,13 +58,13 @@ FeedAggregatorProcessor.bind({
       await logApr(ctx, "TimeInterval");
     },
     4 * 60,
-    4 * 60,
+    4 * 60
   );
 
 async function updateAddresses(
   ctx: EthContext,
   addys: string[],
-  eventName: string,
+  eventName: string
 ) {
   let lastState = await ctx.store.get(AprState, "lastUpdate");
   const { supply, usdPrice, usdSupply } = await getSupply(ctx, eventName);
@@ -100,7 +100,7 @@ async function updateAddresses(
 async function updateApr(
   ctx: EthContext,
   newData: AnswerUpdatedEventObject,
-  eventName: string,
+  eventName: string
 ) {
   let lastState = await ctx.store.get(AprState, "lastUpdate");
   const { supply, usdPrice, usdSupply } = await getSupply(ctx, eventName);
@@ -167,7 +167,7 @@ async function updateApr(
     config.whitelistedAddresses ?? [],
     usdPrice,
     rate,
-    lastState.apr,
+    lastState.apr
   );
 }
 
@@ -206,7 +206,7 @@ async function logApr(ctx: EthContext, eventName: string) {
     config.whitelistedAddresses ?? [],
     usdPrice,
     rate,
-    lastState.apr,
+    lastState.apr
   );
 }
 
@@ -228,7 +228,7 @@ async function logBalances(
   addys: string[],
   usdPrice: BigDecimal,
   rate: BigDecimal,
-  underlyingApr: BigDecimal,
+  underlyingApr: BigDecimal
 ) {
   const now = BigInt(ctx.timestamp.getTime() / 1000);
   const tokenContract = getERC20ContractOnContext(ctx, config.vaultAddress);

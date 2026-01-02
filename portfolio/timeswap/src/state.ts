@@ -30,23 +30,23 @@ const config = configs[deploymentID];
 export async function getUserState(
   ctx: EthContext,
   address: string,
-  triggerEvent: string = "Transfer",
+  triggerEvent: string = "Transfer"
 ): Promise<TimeswapPositionState> {
   const v2Token = getTimeswapV2TokenContractOnContext(
     ctx,
-    config.v2TimeswapTokenAddress,
+    config.v2TimeswapTokenAddress
   );
   const v2LpToken = getTimeswapV2TokenContractOnContext(
     ctx,
-    config.v2TimeswapLPTokenAddress,
+    config.v2TimeswapLPTokenAddress
   );
   const v2LiquidityToken = getTimeswapV2LiquidityTokenContractOnContext(
     ctx,
-    config.v2TimeswapLiquidityTokenAddress,
+    config.v2TimeswapLiquidityTokenAddress
   );
 
   const createTimeswapV2TokenPosition = (
-    position: number,
+    position: number
   ): TimeswapV2TokenPositionStruct => ({
     token0: config.token0.token.address,
     token1: config.token1.token.address,
@@ -83,16 +83,16 @@ export async function getUserState(
 
 export async function getProtocolState(
   ctx: EthContext,
-  triggerEvent: string = "Transfer",
+  triggerEvent: string = "Transfer"
 ) {
   const currentTimestamp = ctx.timestamp.getTime();
   const v2Option = getTimeswapV2OptionContractOnContext(
     ctx,
-    config.optionPairAddress,
+    config.optionPairAddress
   );
   const v2Pool = getTimeswapV2PoolContractOnContext(
     ctx,
-    config.poolPairAddress,
+    config.poolPairAddress
   );
 
   const [collateral, some, supply, sqrtInterestRate, lpLiq] = await Promise.all(
@@ -105,9 +105,9 @@ export async function getProtocolState(
         config.strike.rate,
         config.maturity,
         config.v2TimeswapLPTokenAddress,
-        2,
+        2
       ),
-    ],
+    ]
   );
   const [token0Price, token1Price] = await Promise.all([
     getUsdExchangeRate(ctx, config.token0),
@@ -123,7 +123,7 @@ export async function getProtocolState(
   const totalSupply = supply.scaleDown(config.token1.token.decimals);
   const liqudityTvl = lpLiq.scaleDown(config.token1.token.decimals);
   const totalBorrow = totalCollateral.times(
-    config.strike.zeroToOne.scaleDown(config.token1.token.decimals),
+    config.strike.zeroToOne.scaleDown(config.token1.token.decimals)
   );
   const totalCollateralUsd = totalCollateral.times(token0Price);
   const totalSupplyUsd = totalSupply.times(token1Price);

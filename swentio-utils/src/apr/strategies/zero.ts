@@ -88,7 +88,7 @@ export class ZEROAprStrategy implements TokenAPRStrategy {
   async calculateAPR(
     ctx: EthContext,
     token: string,
-    decimals: number,
+    decimals: number
   ): Promise<BigDecimal> {
     return BigDecimal(0);
   }

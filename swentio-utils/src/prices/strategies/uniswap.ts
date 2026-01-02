@@ -98,7 +98,7 @@ export class UniswapOracleStrategy implements TokenOracleStrategy {
 
   async getEthExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     const { poolAddress, token0, token1, baseAsset, deployedChainId } =
       this.tokenToPool.get(token)!;
@@ -107,7 +107,7 @@ export class UniswapOracleStrategy implements TokenOracleStrategy {
       token0,
       token1,
       ctx,
-      deployedChainId,
+      deployedChainId
     );
 
     // If direct in ETH, return price as is
@@ -123,7 +123,7 @@ export class UniswapOracleStrategy implements TokenOracleStrategy {
 
   async getUsdExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     const { poolAddress, token0, token1, baseAsset, deployedChainId } =
       this.tokenToPool.get(token)!;
@@ -132,7 +132,7 @@ export class UniswapOracleStrategy implements TokenOracleStrategy {
       token0,
       token1,
       ctx,
-      deployedChainId,
+      deployedChainId
     );
 
     // If direct in USD, return price as is

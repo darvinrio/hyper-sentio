@@ -24,10 +24,10 @@ const tokens = config.tokens;
 
 export async function getProtocolState(
   ctx: EthContext,
-  triggerEvent: string = "Transfer",
+  triggerEvent: string = "Transfer"
 ): Promise<PoolState> {
   const tokenPrices: BigDecimal[] = await Promise.all(
-    tokens.map((token) => getUsdExchangeRate(ctx, token)),
+    tokens.map((token) => getUsdExchangeRate(ctx, token))
   );
   const pool = getStablePoolContractOnContext(ctx, config.poolAddress);
   const vault = getVault3ExtensionContractOnContext(ctx, config.vaultAddress);
@@ -38,7 +38,7 @@ export async function getProtocolState(
     config.aura && config.gauge
       ? getIncentivesGaugeContractOnContext(
           ctx,
-          config.gauge?.address,
+          config.gauge?.address
         ).balanceOf(config.aura.voterProxy)
       : 0n,
   ];
@@ -66,14 +66,14 @@ export async function getProtocolState(
         native: tokenBalance,
         usd,
       };
-    }),
+    })
   );
 
   const [aprs, exchangeRate, rateLastUpdatedAt] = await getBalancerAprs(
     ctx,
     triggerEvent,
     supplyBreakdown,
-    usdTvl,
+    usdTvl
   );
   const totalApr = sumAprOutputArray(aprs);
   const poolState = {
@@ -118,7 +118,7 @@ function logOthers(
   triggerEvent: string,
   exchangeRate: BigDecimal,
   rateLastUpdatedAt: BigInt,
-  balanceMap: { type: PositionType; balance: BigDecimal }[],
+  balanceMap: { type: PositionType; balance: BigDecimal }[]
 ) {
   balanceMap.map((subProtocol) => {
     const balance = subProtocol.balance;
@@ -128,7 +128,7 @@ function logOthers(
     let usdTvl = BigDecimal(0);
     const balanceBreakdown = poolState.supplyBreakdown.map((tokenBalance) => {
       usdTvl = usdTvl.plus(
-        tokenBalance.usd.times(balance).div(poolState.supply),
+        tokenBalance.usd.times(balance).div(poolState.supply)
       );
       return {
         token: tokenBalance.token,
@@ -160,7 +160,7 @@ function scaleApr(
   apr: BigDecimal,
   usd: BigDecimal,
   usdTvl: BigDecimal,
-  symbol: string,
+  symbol: string
 ): SingleAprOutput {
   return {
     aprType: "SINGLE",
@@ -173,7 +173,7 @@ export async function getBalancerAprs(
   ctx: EthContext,
   triggerEvent: string,
   balanceBreakdown: BalanceOutput[],
-  usdTvl: BigDecimal,
+  usdTvl: BigDecimal
 ): Promise<[AprOutput[], BigDecimal, bigint]> {
   const SECONDS_IN_4H = 4 * 60 * 60;
   const nowSec = BigInt(ctx.timestamp.getTime()) / 1000n;
@@ -193,12 +193,7 @@ export async function getBalancerAprs(
   // Previous token APRs (scaled)
   const prevTokenAprsScaled: SingleAprOutput[] = (prevAprState?.tokenAprs || [])
     .map((apr, i) =>
-      scaleApr(
-        apr,
-        balanceBreakdown[i].usd,
-        usdTvl,
-        balanceBreakdown[i].symbol,
-      ),
+      scaleApr(apr, balanceBreakdown[i].usd, usdTvl, balanceBreakdown[i].symbol)
     )
     .filter((item) => item.apr !== 0);
 
@@ -220,16 +215,11 @@ export async function getBalancerAprs(
 
   // Fresh token APRs
   const tokenAprs = await Promise.all(
-    tokens.map((token) => getAPR(ctx, token)),
+    tokens.map((token) => getAPR(ctx, token))
   );
   const tokenAprsScaled: SingleAprOutput[] = tokenAprs
     .map((apr, i) =>
-      scaleApr(
-        apr,
-        balanceBreakdown[i].usd,
-        usdTvl,
-        balanceBreakdown[i].symbol,
-      ),
+      scaleApr(apr, balanceBreakdown[i].usd, usdTvl, balanceBreakdown[i].symbol)
     )
     .filter((item) => item.apr !== 0);
 

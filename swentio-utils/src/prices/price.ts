@@ -34,7 +34,7 @@ function getTokenAddress(input: string | Token | TokenConfig): string {
  */
 export async function getEthExchangeRate(
   ctx: EthContext,
-  token: Token,
+  token: Token
 ): Promise<BigDecimal>;
 
 /**
@@ -50,7 +50,7 @@ export async function getEthExchangeRate(
  */
 export async function getEthExchangeRate(
   ctx: EthContext,
-  token: string,
+  token: string
 ): Promise<BigDecimal>;
 
 /**
@@ -66,7 +66,7 @@ export async function getEthExchangeRate(
  */
 export async function getEthExchangeRate(
   ctx: EthContext,
-  tokenConfig: TokenConfig,
+  tokenConfig: TokenConfig
 ): Promise<BigDecimal>;
 
 /**
@@ -78,7 +78,7 @@ export async function getEthExchangeRate(
  */
 export async function getEthExchangeRate(
   ctx: EthContext,
-  tokenOrConfig: string | Token | TokenConfig,
+  tokenOrConfig: string | Token | TokenConfig
 ): Promise<BigDecimal> {
   const tokenAddress = getTokenAddress(tokenOrConfig);
   const strategies = oracleRegistry.getStrategies(tokenAddress);
@@ -90,7 +90,7 @@ export async function getEthExchangeRate(
     throw new FallthroughError(
       ctx,
       `No oracle strategy found for token: ${tokenAddress}`,
-      "getEthExchangeRate",
+      "getEthExchangeRate"
     );
   }
 
@@ -118,7 +118,7 @@ export async function getEthExchangeRate(
     new FallthroughError(
       ctx,
       `Unsupported token for ETH price: ${tokenAddress}`,
-      "getEthExchangeRate",
+      "getEthExchangeRate"
     )
   );
 }
@@ -136,7 +136,7 @@ export async function getEthExchangeRate(
  */
 export async function getUsdExchangeRate(
   ctx: EthContext,
-  token: Token,
+  token: Token
 ): Promise<BigDecimal>;
 
 /**
@@ -152,7 +152,7 @@ export async function getUsdExchangeRate(
  */
 export async function getUsdExchangeRate(
   ctx: EthContext,
-  token: string,
+  token: string
 ): Promise<BigDecimal>;
 
 /**
@@ -168,7 +168,7 @@ export async function getUsdExchangeRate(
  */
 export async function getUsdExchangeRate(
   ctx: EthContext,
-  tokenConfig: TokenConfig,
+  tokenConfig: TokenConfig
 ): Promise<BigDecimal>;
 
 /**
@@ -180,7 +180,7 @@ export async function getUsdExchangeRate(
  */
 export async function getUsdExchangeRate(
   ctx: EthContext,
-  tokenOrConfig: string | Token | TokenConfig,
+  tokenOrConfig: string | Token | TokenConfig
 ): Promise<BigDecimal> {
   const tokenAddress = getTokenAddress(tokenOrConfig);
   const strategies = oracleRegistry.getStrategies(tokenAddress);
@@ -192,7 +192,7 @@ export async function getUsdExchangeRate(
     throw new FallthroughError(
       ctx,
       `No oracle strategy found for token: ${tokenAddress}`,
-      "getUsdExchangeRate",
+      "getUsdExchangeRate"
     );
   }
 
@@ -220,7 +220,7 @@ export async function getUsdExchangeRate(
     new FallthroughError(
       ctx,
       `Unsupported token for USD price: ${tokenAddress}`,
-      "getUsdExchangeRate",
+      "getUsdExchangeRate"
     )
   );
 }
@@ -238,7 +238,7 @@ export async function getUsdExchangeRate(
  */
 export async function getHypeExchangeRate(
   ctx: EthContext,
-  token: Token,
+  token: Token
 ): Promise<BigDecimal>;
 
 /**
@@ -254,7 +254,7 @@ export async function getHypeExchangeRate(
  */
 export async function getHypeExchangeRate(
   ctx: EthContext,
-  token: string,
+  token: string
 ): Promise<BigDecimal>;
 
 /**
@@ -270,7 +270,7 @@ export async function getHypeExchangeRate(
  */
 export async function getHypeExchangeRate(
   ctx: EthContext,
-  tokenConfig: TokenConfig,
+  tokenConfig: TokenConfig
 ): Promise<BigDecimal>;
 
 /**
@@ -282,7 +282,7 @@ export async function getHypeExchangeRate(
  */
 export async function getHypeExchangeRate(
   ctx: EthContext,
-  tokenOrConfig: string | Token | TokenConfig,
+  tokenOrConfig: string | Token | TokenConfig
 ): Promise<BigDecimal> {
   const tokenAddress = getTokenAddress(tokenOrConfig);
   const strategies = oracleRegistry.getStrategies(tokenAddress);
@@ -294,7 +294,7 @@ export async function getHypeExchangeRate(
     throw new FallthroughError(
       ctx,
       `No oracle strategy found for token: ${tokenAddress}`,
-      "getHypeExchangeRate",
+      "getHypeExchangeRate"
     );
   }
 
@@ -328,7 +328,7 @@ export async function getHypeExchangeRate(
     new FallthroughError(
       ctx,
       `Unsupported token for HYPE price: ${tokenAddress}`,
-      "getHypeExchangeRate",
+      "getHypeExchangeRate"
     )
   );
 }

@@ -21,7 +21,7 @@ const config = configs[deploymentID];
 export async function getProtocolState(
   ctx: MorphoContext,
   collateralDelta: bigint,
-  triggerEvent: string = "Transfer",
+  triggerEvent: string = "Transfer"
 ): Promise<MorphoState> {
   const currentTimestamp = ctx.timestamp.getTime();
 
@@ -43,7 +43,7 @@ export async function getProtocolState(
   ] = [marketParams, marketState];
 
   const totalBorrow = BigInt(totalBorrowAssets).scaleDown(
-    config.loan.token.decimals,
+    config.loan.token.decimals
   );
   const borrowBreakdown: BalanceOutput[] = [
     {
@@ -54,7 +54,7 @@ export async function getProtocolState(
     },
   ];
   const totalSupply = BigInt(totalSupplyAssets).scaleDown(
-    config.loan.token.decimals,
+    config.loan.token.decimals
   );
   const supplyBreakdown: BalanceOutput[] = [
     {
@@ -66,10 +66,10 @@ export async function getProtocolState(
   ];
 
   const borrowShares = BigInt(totalBorrowShares).scaleDown(
-    config.loan.token.decimals + 6,
+    config.loan.token.decimals + 6
   );
   const supplyShares = BigInt(totalSupplyShares).scaleDown(
-    config.loan.token.decimals + 6,
+    config.loan.token.decimals + 6
   );
 
   const loanToSharesRatio = totalBorrow.div(borrowShares);
@@ -83,7 +83,7 @@ export async function getProtocolState(
     const borrowRate = !isNullAddress(irm)
       ? await getAdaptiveCurveIrmContractOnContext(ctx, irm).borrowRateView(
           [...marketParams] as any,
-          [...marketState] as any,
+          [...marketState] as any
         )
       : 0n;
     borrowAPY = wTaylorCompounded(borrowRate, BigInt(365 * 24 * 60 * 60))
@@ -150,7 +150,7 @@ export async function getProtocolState(
   }
   const oldtotalCollateral = oldMorphoState.collateralBalance;
   const newtotalCollateral = oldtotalCollateral.plus(
-    collateralDelta.scaleDown(config.collateral.token.decimals),
+    collateralDelta.scaleDown(config.collateral.token.decimals)
   );
   const collateralBreakdown: BalanceOutput[] = [
     {

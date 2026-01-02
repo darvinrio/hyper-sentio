@@ -34,7 +34,7 @@ export const MAINNET_TOKENS: Record<MainnetTokens, Token> = {
     1,
     PENDLE_PTS.HWHLP_25_SEP_2025_1,
     6,
-    "PT-HWHLP",
+    "PT-HWHLP"
   ),
 };
 
@@ -120,37 +120,37 @@ export const HYPER_EVM_TOKENS: Record<HyperEvmTokens, Token> = {
     999,
     HYPEREVM_TOKEN_ADDRESSES.KHYPE_AMM_LP,
     18,
-    "KHYPE_AMM_LP",
+    "KHYPE_AMM_LP"
   ),
   WSTHYPE_AMM_LP: new Token(
     999,
     HYPEREVM_TOKEN_ADDRESSES.WSTHYPE_AMM_LP,
     18,
-    "WSTHYPE_AMM_LP",
+    "WSTHYPE_AMM_LP"
   ),
   PT_HWHLP_18_DEC_2025_999: new Token(
     999,
     PENDLE_PTS.HWHLP_18_DEC_2025_999,
     6,
-    "PT-HWHLP",
+    "PT-HWHLP"
   ),
   PT_HWHYPE_18_DEC_2025_999: new Token(
     999,
     PENDLE_PTS.HWHYPE_18_DEC_2025_999,
     18,
-    "PT-hwHYPE",
+    "PT-hwHYPE"
   ),
   PT_KHYPE_13_NOV_2025_999: new Token(
     999,
     PENDLE_PTS.KHYPE_13_NOV_2025_999,
     18,
-    "PT-kHYPE",
+    "PT-kHYPE"
   ),
   PT_VKHYPE_13_NOV_2025_999: new Token(
     999,
     PENDLE_PTS.VKHYPE_13_NOV_2025_999,
     18,
-    "PT-vkHYPE",
+    "PT-vkHYPE"
   ),
 };
 

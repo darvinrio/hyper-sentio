@@ -21,7 +21,7 @@ const config = configs[deploymentID];
 
 export async function getProtocolState(
   ctx: EthContext,
-  triggerEvent: string = "Transfer",
+  triggerEvent: string = "Transfer"
 ): Promise<ERC20State> {
   const currentTimestamp = ctx.timestamp.getTime();
   const { morphoBlueAddress, marketId } = config;
@@ -46,10 +46,10 @@ export async function getProtocolState(
   ] = [marketParams, marketState];
 
   const supplySharesScaled = BigInt(totalSupplyShares).scaleDown(
-    loanDecimals + 6,
+    loanDecimals + 6
   );
   const borrowSharesScaled = BigInt(totalBorrowShares).scaleDown(
-    loanDecimals + 6,
+    loanDecimals + 6
   );
   const totalSupply = BigInt(totalSupplyAssets).scaleDown(loanDecimals);
   const supplyToSharesRatio = totalSupply.div(supplySharesScaled);
@@ -62,7 +62,7 @@ export async function getProtocolState(
     const borrowRate = !isNullAddress(irm)
       ? await getAdaptiveCurveIrmContractOnContext(ctx, irm).borrowRateView(
           [...marketParams] as any,
-          [...marketState] as any,
+          [...marketState] as any
         )
       : 0n;
     borrowAPY = wTaylorCompounded(borrowRate, BigInt(365 * 24 * 60 * 60))
@@ -81,7 +81,7 @@ export async function getProtocolState(
   // VAULT position
   const { supplyShares, borrowShares, collateral } = await morphoBlue.position(
     marketId,
-    config.tokenAddress,
+    config.tokenAddress
   );
   const supplyBalance = supplyShares
     .scaleDown(loanDecimals + 6)
@@ -134,7 +134,7 @@ export async function getProtocolState(
   if (config.gauge && ctx.blockNumber >= config.gauge.startBlock) {
     const gaugeBalanceRaw = await getERC20ContractOnContext(
       ctx,
-      config.tokenAddress,
+      config.tokenAddress
     ).balanceOf(config.gauge.address);
     const gaugeBalance = gaugeBalanceRaw.scaleDown(config.decimals);
     const gaugeBalanceUsd = gaugeBalance.times(underlyingPrice);
@@ -153,10 +153,10 @@ export async function getProtocolState(
           .rewardRate(reward.address)
           .then((rewardRateRaw) => {
             return rewardRateRaw.scaleDown(18);
-          }),
+          })
     );
     const pricePromises = config.gauge.rewardTokens.map(
-      async (reward) => await getUsdExchangeRate(ctx, reward),
+      async (reward) => await getUsdExchangeRate(ctx, reward)
     );
     const [rewardRates, rewardPrices] = await Promise.all([
       Promise.all(aprPromises),

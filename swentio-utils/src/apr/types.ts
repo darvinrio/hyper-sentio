@@ -79,6 +79,6 @@ export interface TokenAPRStrategy {
   calculateAPR(
     ctx: EthContext,
     token: string,
-    decimals: number,
+    decimals: number
   ): Promise<BigDecimal>;
 }

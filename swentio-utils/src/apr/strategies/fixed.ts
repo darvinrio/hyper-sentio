@@ -35,14 +35,14 @@ export class FixedAPRStrategy implements TokenAPRStrategy {
   async calculateAPR(
     ctx: EthContext,
     token: string,
-    decimals: number,
+    decimals: number
   ): Promise<BigDecimal> {
     const fixedConfig = this.tokenToFixed.get(token);
     if (!fixedConfig) {
       throw new FallthroughError(
         ctx,
         `No fixed APR configured for token: ${token}`,
-        "fixed rate calculateAPR",
+        "fixed rate calculateAPR"
       );
     }
     return BigDecimal(fixedConfig.value);

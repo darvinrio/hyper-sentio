@@ -15,7 +15,7 @@ export class KHypeStrategy implements TokenAPRStrategy {
   async calculateAPR(
     ctx: EthContext,
     token: string,
-    decimals: number,
+    decimals: number
   ): Promise<BigDecimal> {
     const kHYPE_START_BLOCK = 7635524;
     if (ctx.blockNumber <= kHYPE_START_BLOCK) {
@@ -29,13 +29,13 @@ export class KHypeStrategy implements TokenAPRStrategy {
       ctx,
       EthChainId.HYPER_EVM,
       time7DaysAgo,
-      RATE_START_BLOCK,
+      RATE_START_BLOCK
     );
 
     const STAKING_ACCOUNTANT = "0x9209648Ec9D448EF57116B73A2f081835643dc7A";
     const stakingAccountant = getKHypeStakingAccountantContract(
       EthChainId.HYPER_EVM,
-      STAKING_ACCOUNTANT,
+      STAKING_ACCOUNTANT
     );
 
     const [khypeRateNow, khypeRate7DaysAgo] = await Promise.all([
