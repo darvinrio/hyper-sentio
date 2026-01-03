@@ -42,7 +42,7 @@ class ExplorerApiClient {
   static async makeRequest<T>(
     ctx: EthContext,
     payload: Record<string, any>,
-    options: ApiRequestOptions & { ctx?: EthContext } = {},
+    options: ApiRequestOptions & { ctx?: EthContext } = {}
   ): Promise<{ success: boolean; data?: T; error?: string }> {
     const { timeout = 10000 } = options;
 
@@ -87,7 +87,7 @@ class ExplorerApiClient {
 export async function getUserExplorerJson(
   ctx: EthContext,
   address: string,
-  options: ApiRequestOptions & { filtered?: boolean } = {},
+  options: ApiRequestOptions & { filtered?: boolean } = {}
 ): Promise<ExplorerApiResponse> {
   const { filtered = true, ...apiOptions } = options;
 
@@ -99,12 +99,12 @@ export async function getUserExplorerJson(
   const response = await ExplorerApiClient.makeRequest<ExplorerApiResponse>(
     ctx,
     payload,
-    apiOptions,
+    apiOptions
   );
 
   if (!response.success) {
     throw new Error(
-      `Failed to fetch user details for ${address}: ${response.error}`,
+      `Failed to fetch user details for ${address}: ${response.error}`
     );
   }
 
@@ -114,7 +114,7 @@ export async function getUserExplorerJson(
   if (filtered) {
     const filteredTxTypes = ["evmRawTx"];
     result.txs = result.txs.filter(
-      (tx) => !filteredTxTypes.includes(tx.action?.type || ""),
+      (tx) => !filteredTxTypes.includes(tx.action?.type || "")
     );
   }
 
@@ -162,7 +162,7 @@ function parseUpdateLeverage(ctx: EthContext, tx: any): UpdateLeverage | null {
 export async function getUserExplorer(
   ctx: EthContext,
   address: string,
-  options: ApiRequestOptions & { filtered?: boolean } = {},
+  options: ApiRequestOptions & { filtered?: boolean } = {}
 ): Promise<UpdateLeverage[]> {
   const explorerData = await getUserExplorerJson(ctx, address, options);
 
@@ -192,7 +192,7 @@ export async function getUserExplorer(
   }
 
   console.log(
-    `Parsed ${parsedUpdates.length} update leverage transactions for address ${address}`,
+    `Parsed ${parsedUpdates.length} update leverage transactions for address ${address}`
   );
   return parsedUpdates;
 }

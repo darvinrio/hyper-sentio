@@ -25,11 +25,11 @@ interface HyperlendApiResponse {
 
 async function fetchHyperlendPointsFromHyperfolio(
   ctx: EthContext,
-  address: string,
+  address: string
 ): Promise<PartnerPointsInfo> {
   const hyperfolioPoints = await fetchHyperfolioPoints(ctx, address);
   const hyperfolioHyperlendPoints = hyperfolioPoints.points.find(
-    (point) => point.name === "Hyperlend",
+    (point) => point.name === "Hyperlend"
   );
 
   const hyperlendPoints = hyperfolioHyperlendPoints
@@ -44,11 +44,11 @@ async function fetchHyperlendPointsFromHyperfolio(
 
 export async function fetchHyperlendPoints(
   ctx: EthContext,
-  address: string,
+  address: string
 ): Promise<PartnerPointsInfo> {
   try {
     const response = await fetch(
-      `https://api.hyperlend.finance/privatePoints/rewards?addresses=${address}&apiKey=${HYPERLEND_APIKEY}`,
+      `https://api.hyperlend.finance/privatePoints/rewards?addresses=${address}&apiKey=${HYPERLEND_APIKEY}`
     );
     const data: HyperlendApiResponse = await response.json();
 

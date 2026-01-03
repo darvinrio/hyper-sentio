@@ -36,7 +36,7 @@ config.whitelistedTokens.map((token) => {
       const affectedAddys = [event.args.from, event.args.to].filter((addy) =>
         config.whitelistedAddresses
           ? config.whitelistedAddresses.includes(addy)
-          : false,
+          : false
       );
       if (affectedAddys.length === 0) {
         return;
@@ -52,14 +52,14 @@ config.whitelistedTokens.map((token) => {
         token.token,
         underlyingPrice,
         affectedAddys,
-        event.name,
+        event.name
       );
     }, transferFilters)
     .onTimeInterval(
       async (_, ctx) => {
         const hypeUsdPrice = await getHypeUsdPrice(ctx);
         const activeTokens = config.whitelistedTokens.filter(
-          (token) => ctx.blockNumber >= token.startBlock,
+          (token) => ctx.blockNumber >= token.startBlock
         );
         const logPromises = activeTokens.map((token) => {
           const underlyingPrice =
@@ -72,13 +72,13 @@ config.whitelistedTokens.map((token) => {
             token.token,
             underlyingPrice,
             config.whitelistedAddresses || [],
-            "TimeInterval",
+            "TimeInterval"
           );
         });
         await Promise.all(logPromises);
       },
       4 * 60,
-      4 * 60,
+      4 * 60
     );
 });
 
@@ -87,10 +87,10 @@ async function logRates(
   token: Token,
   underlyingPrice: BigDecimal,
   addys: string[],
-  eventName: string,
+  eventName: string
 ) {
   const tokenConfig = config.whitelistedTokens.find(
-    (t) => t.token.address === token.address,
+    (t) => t.token.address === token.address
   );
   if (!tokenConfig) {
     return;
@@ -175,7 +175,7 @@ async function getPTRateApr(
   Lp: string,
   underlying: Token,
   asset: Token,
-  expiry: number,
+  expiry: number
 ) {
   if (ctx.timestamp.getTime() / 1000 >= expiry) {
     return { rate: BigDecimal(1), apr: BigDecimal(0) };
@@ -183,7 +183,7 @@ async function getPTRateApr(
   const pool = getCurveLPContractOnContext(ctx, Lp);
   const ptIbtRate = pool.get_dy(1, 0, BigInt(10 ** 18));
   const underlyingRate = (await getUsdExchangeRate(ctx, asset)).div(
-    await getUsdExchangeRate(ctx, underlying),
+    await getUsdExchangeRate(ctx, underlying)
   );
   const ptRate = (await ptIbtRate).scaleDown(18).times(underlyingRate);
 

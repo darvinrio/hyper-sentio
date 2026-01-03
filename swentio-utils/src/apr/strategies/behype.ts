@@ -15,7 +15,7 @@ export class BeHypeStrategy implements TokenAPRStrategy {
   async calculateAPR(
     ctx: EthContext,
     token: string,
-    decimals: number,
+    decimals: number
   ): Promise<BigDecimal> {
     const behYPE_START_BLOCK = 12965192;
     if (ctx.blockNumber <= behYPE_START_BLOCK) {
@@ -29,13 +29,13 @@ export class BeHypeStrategy implements TokenAPRStrategy {
       ctx,
       EthChainId.HYPER_EVM,
       time7DaysAgo,
-      RATE_START_BLOCK,
+      RATE_START_BLOCK
     );
 
     const STAKING_CORE = "0xCeaD893b162D38e714D82d06a7fe0b0dc3c38E0b";
     const stakingCore = getBeHypeStakingCoreContract(
       EthChainId.HYPER_EVM,
-      STAKING_CORE,
+      STAKING_CORE
     );
 
     const [beHypeRateNow, beHypeRate7DaysAgo] = await Promise.all([

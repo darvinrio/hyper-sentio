@@ -90,7 +90,7 @@ export class ChainlinkOracleStrategy implements TokenOracleStrategy {
 
   async getEthExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     const {
       oracle,
@@ -115,7 +115,7 @@ export class ChainlinkOracleStrategy implements TokenOracleStrategy {
 
   async getUsdExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     const {
       oracle,

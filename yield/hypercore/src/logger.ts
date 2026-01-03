@@ -24,7 +24,7 @@ function roundToDecimals(value: number, decimals: number = 4): number {
 export async function logPositions(
   ctx: EthContext,
   eventName: string,
-  update: Updates,
+  update: Updates
 ) {
   const currentTime = update.time;
 
@@ -196,7 +196,7 @@ export async function logPositions(
     spotNonUsdcValue += vaultPos.balance;
     if (roundToDecimals(vaultPos.balance) === 0) {
       deletePromises.push(
-        ctx.store.delete(VaultPosition, vaultPos.id as string),
+        ctx.store.delete(VaultPosition, vaultPos.id as string)
       );
     }
   }

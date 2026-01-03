@@ -18,7 +18,7 @@ export class M0Strategy implements TokenOracleStrategy {
 
   async getEthExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     const usdRate = await this.getUsdExchangeRate(ctx, token);
     const ethUsd = await getEthUsdPrice(ctx);
@@ -27,7 +27,7 @@ export class M0Strategy implements TokenOracleStrategy {
 
   async getUsdExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     const M = getMContractOnContext(ctx, this.M_DEPLOYMENT);
     const index = await M.latestIndex();

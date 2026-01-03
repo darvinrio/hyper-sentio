@@ -15,7 +15,7 @@ export function getTimeIntervals(
   ctx: EthContext,
   startTime: number,
   endTime: number,
-  intervalHours: number = 4,
+  intervalHours: number = 4
 ): TimeInterval[] {
   const intervals: TimeInterval[] = [];
   const intervalMs = intervalHours * 60 * 60 * 1000; // Convert hours to milliseconds
@@ -49,7 +49,7 @@ export function generateTimeIntervalsFromUpdates(
   ctx: EthContext,
   allUpdates: Updates[],
   isInitialLoad: boolean,
-  intervalHours: number = 4,
+  intervalHours: number = 4
 ): TimeInterval[] {
   const currentTime = Date.now();
   const finalInterval: TimeInterval = {

@@ -72,7 +72,7 @@ async function loadUserData(ctx: EthContext, address: string) {
       address,
       {
         timeout: 15000,
-      },
+      }
     );
     console.log(`Loaded ${historicalOrders.length} historical orders`);
     if (historicalOrders.length > 0) {
@@ -166,7 +166,7 @@ async function loadUserData(ctx: EthContext, address: string) {
 async function loadUserDataWithErrorHandling(
   ctx: EthContext,
   address: string,
-  options?: { startTime?: number },
+  options?: { startTime?: number }
 ) {
   const results = {
     // userFills: [] as UserFill[],

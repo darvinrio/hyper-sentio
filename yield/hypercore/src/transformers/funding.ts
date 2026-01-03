@@ -8,7 +8,7 @@ import { DEFAULT_LEVERAGE } from "../constants/leverage.js";
 
 export async function userFundingStateUpdate(
   ctx: EthContext,
-  funding: UserFunding,
+  funding: UserFunding
 ) {
   const currentPerpState = await fundingUpdate(ctx, funding);
   const time = funding.time;

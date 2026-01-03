@@ -11,16 +11,16 @@ interface PointsData {
 
 export async function fetchKinetiqPoints(
   ctx: EthContext,
-  address: string,
+  address: string
 ): Promise<PartnerPointsInfo> {
   try {
     const response = await axios.get<PointsData[]>(
-      `https://kinetiq.xyz/api/points/${address}?chainId=999`,
+      `https://kinetiq.xyz/api/points/${address}?chainId=999`
     );
 
     const totalPoints = response.data.reduce(
       (acc, curr) => acc + curr.points,
-      0,
+      0
     );
 
     return {

@@ -37,7 +37,7 @@ export class CurveOracleStrategy implements TokenOracleStrategy {
 
   async getEthExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     const {
       poolAddress,
@@ -48,7 +48,7 @@ export class CurveOracleStrategy implements TokenOracleStrategy {
     const priceRaw = await getCurveOraclePrice(
       ctx,
       poolAddress,
-      deployedChainId,
+      deployedChainId
     );
 
     const price = priceRaw.scaleDown(decimals);
@@ -64,7 +64,7 @@ export class CurveOracleStrategy implements TokenOracleStrategy {
 
   async getUsdExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     const {
       poolAddress,
@@ -75,7 +75,7 @@ export class CurveOracleStrategy implements TokenOracleStrategy {
     const priceRaw = await getCurveOraclePrice(
       ctx,
       poolAddress,
-      deployedChainId,
+      deployedChainId
     );
 
     const price = priceRaw.scaleDown(decimals);

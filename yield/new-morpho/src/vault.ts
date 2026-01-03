@@ -24,7 +24,7 @@ async function getVaultPositions(
   vault: MetaVault,
   vaultAddress: string,
   metaVaultContract: ReturnType<typeof getMetaMorphoContractOnContext>,
-  marketsLength: bigint,
+  marketsLength: bigint
 ): Promise<{ positions: Position[]; totalUsdSupply: BigDecimal }> {
   const morphoBlueContract = getMorphoContractOnContext(ctx, config.morphoBlue);
   const marketsDetails = await ctx.store.list(MorphoState, [
@@ -53,7 +53,7 @@ async function getVaultPositions(
       }
       const { supplyShares } = await morphoBlueContract.position(
         marketId,
-        vaultAddress,
+        vaultAddress
       );
       const supplyBalance = supplyShares
         .scaleDown(vault.underlyingDecimals + 6n)
@@ -66,7 +66,7 @@ async function getVaultPositions(
         supplyBalance: supplyBalance,
         usdBalance: usdSupply,
       };
-    }),
+    })
   );
 
   return { positions, totalUsdSupply };
@@ -74,7 +74,7 @@ async function getVaultPositions(
 
 function calculateAprBreakdown(
   positions: Position[],
-  totalUsdSupply: BigDecimal,
+  totalUsdSupply: BigDecimal
 ): AprOutput[] {
   return positions.map((position) => {
     const scaledApr = totalUsdSupply.eq(0)
@@ -97,7 +97,7 @@ function getProtocolId(vaultName: string, chainId: number | string): string {
 export async function logVaultRates(
   ctx: EthContext,
   eventName: string,
-  vaultAddress: string = ctx.address,
+  vaultAddress: string = ctx.address
 ): Promise<void> {
   const now = BigInt(ctx.timestamp.getTime() / 1000);
   const metaVault = await ctx.store.get(MetaVault, vaultAddress);
@@ -113,7 +113,7 @@ export async function logVaultRates(
   const metaVaultName = metaVault.vaultName;
   const metaVaultContract = getMetaMorphoContractOnContext(
     ctx,
-    metaVaultAddress,
+    metaVaultAddress
   );
   const morphoBlueContract = getMorphoContractOnContext(ctx, config.morphoBlue);
   const [supply, marketsLength, sharesToAssets] = await Promise.all([
@@ -133,7 +133,7 @@ export async function logVaultRates(
     metaVault,
     metaVaultAddress,
     metaVaultContract,
-    marketsLength,
+    marketsLength
   );
 
   if (positions.length === 0) {
@@ -160,7 +160,7 @@ export async function logVaultRates(
     const marketProtocolId = `${protocolId}_market_${position.marketId.slice(0, 8)}`;
     const positionAprBreakdown = calculateAprBreakdown(
       [position],
-      position.usdBalance,
+      position.usdBalance
     );
     const positionAprTotal = sumAprOutputArray(positionAprBreakdown);
 
@@ -210,7 +210,7 @@ export async function logOneAddressVault(
   eventName: string,
   vaultAddress: string,
   address: string,
-  metaVault?: MetaVault,
+  metaVault?: MetaVault
 ) {
   const vault = metaVault ?? (await ctx.store.get(MetaVault, vaultAddress));
   if (!vault) {
@@ -250,7 +250,7 @@ export async function logOneAddressVault(
         vault,
         vaultAddress,
         metaVaultContract,
-        marketsLength,
+        marketsLength
       );
     totalUsdSupply = vaultTotalUsdSupply;
     aprBreakdown = calculateAprBreakdown(positions, totalUsdSupply);
@@ -285,7 +285,7 @@ export async function logAllAddressesVault(
   ctx: EthContext,
   eventName: string,
   vaultAddress: string,
-  addresses: string[],
+  addresses: string[]
 ) {
   const vault = await ctx.store.get(MetaVault, vaultAddress);
   if (!vault) {
@@ -314,7 +314,7 @@ export async function logAllAddressesVault(
 export async function logAllAddressesAllVaults(
   ctx: EthContext,
   eventName: string,
-  addresses: string[],
+  addresses: string[]
 ) {
   const vaults = await ctx.store.list(MetaVault);
 
@@ -343,6 +343,6 @@ export async function logAllVaultRates(ctx: EthContext, eventName: string) {
   await Promise.all(
     vaultState.map(async (vault) => {
       await logVaultRates(ctx, eventName, vault.id as string);
-    }),
+    })
   );
 }

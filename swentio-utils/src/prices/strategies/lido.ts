@@ -23,20 +23,20 @@ export class LidoOracleStrategy implements TokenOracleStrategy {
 
   async getEthExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     const ethBlock = await getChainBlockAtTimestamp(ctx, EthChainId.ETHEREUM);
     return (
       await getWstETHContract(
         EthChainId.ETHEREUM,
-        MAINNET_TOKEN_ADDRESSES.WSTETH,
+        MAINNET_TOKEN_ADDRESSES.WSTETH
       ).stEthPerToken({ blockTag: ethBlock })
     ).scaleDown(18);
   }
 
   async getUsdExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     const ethRate = await this.getEthExchangeRate(ctx, token);
     const ethUsd = await getEthUsdPrice(ctx);

@@ -16,17 +16,17 @@ export class M0Strategy implements TokenAPRStrategy {
   async calculateAPR(
     ctx: EthContext,
     token: string,
-    decimals: number,
+    decimals: number
   ): Promise<BigDecimal> {
     const ethBlock = await getChainBlockAtTimestamp(
       ctx,
       EthChainId.ETHEREUM,
       ctx.timestamp,
-      21746305,
+      21746305
     );
     const earnerRateProvider = getM0EarnerRateContract(
       EthChainId.ETHEREUM,
-      "0x6b198067E22d3A4e5aB8CeCda41a6Da56DBf5F59",
+      "0x6b198067E22d3A4e5aB8CeCda41a6Da56DBf5F59"
     );
     const [currentRate, scaling] = await Promise.all([
       earnerRateProvider.rate({ blockTag: ethBlock }),

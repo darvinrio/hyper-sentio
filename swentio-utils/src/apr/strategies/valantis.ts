@@ -21,7 +21,7 @@ export class ValantisStrategy implements TokenAPRStrategy {
   async calculateAPR(
     ctx: EthContext,
     token: string,
-    decimals: number,
+    decimals: number
   ): Promise<BigDecimal> {
     const RATE_START_BLOCK = 1437868;
     const now = ctx.timestamp;
@@ -31,7 +31,7 @@ export class ValantisStrategy implements TokenAPRStrategy {
       ctx,
       EthChainId.HYPER_EVM,
       time7DaysAgo,
-      RATE_START_BLOCK,
+      RATE_START_BLOCK
     );
     const valantisLens = getValantisLensContractOnContext(ctx, VALANTIS_LENS);
     const valantisLp = getERC20ContractOnContext(ctx, token);

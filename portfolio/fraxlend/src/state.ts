@@ -21,7 +21,7 @@ import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/pri
 function formatBalance(
   tokenCfg: TokenConfig,
   amount: BigDecimal,
-  price?: BigDecimal,
+  price?: BigDecimal
 ): BalanceOutput {
   return {
     token: tokenCfg.token.address,
@@ -41,7 +41,7 @@ function aprEntry(apr: BigDecimal, aprMetadata: AprMetaDataId): AprOutput {
 
 export async function getProtocolState(
   ctx: EthContext,
-  triggerEvent = "Transfer",
+  triggerEvent = "Transfer"
 ): Promise<FraxlendState> {
   const config = configs[deploymentID];
   const pool = getFraxLendPairContractOnContext(ctx, config.poolAddress);
@@ -61,19 +61,19 @@ export async function getProtocolState(
 
   // Scale down for human readability
   const totalCollateral = _totalCollateral.scaleDown(
-    config.collateral.token.decimals,
+    config.collateral.token.decimals
   );
   const totalSupplyAmount = _totalAssetAmount.scaleDown(
-    config.supply.token.decimals,
+    config.supply.token.decimals
   );
   const totalBorrowAmount = _totalBorrowAmount.scaleDown(
-    config.borrowable.token.decimals,
+    config.borrowable.token.decimals
   );
   const totalBorrowShares = _totalBorrowShares.scaleDown(
-    config.borrowable.token.decimals,
+    config.borrowable.token.decimals
   );
   const totalAssetShares = _totalAssetShares.scaleDown(
-    config.supply.token.decimals,
+    config.supply.token.decimals
   );
 
   const supplyExchangeRate = totalSupplyAmount.div(totalAssetShares);
@@ -97,7 +97,7 @@ export async function getProtocolState(
     .div(supplyToBorrowRatio);
 
   const [collateralAPR, borrowableAPR] = await Promise.all(
-    [config.collateral, config.borrowable].map((token) => getAPR(ctx, token)),
+    [config.collateral, config.borrowable].map((token) => getAPR(ctx, token))
   );
 
   const [borrowablePrice, collateralPrice] = await Promise.all([
@@ -110,7 +110,7 @@ export async function getProtocolState(
   const collateralAprBreakdown: AprOutput[] = [
     aprEntry(
       collateralAPR,
-      getMetadataId(ctx, config.collateral.token.address),
+      getMetadataId(ctx, config.collateral.token.address)
     ),
   ];
   const supplyAprBreakdown: AprOutput[] = [
@@ -121,7 +121,7 @@ export async function getProtocolState(
     aprEntry(borrowApr.negated(), AprMetaDataId.hypurr_borrow),
     aprEntry(
       borrowableAPR.negated(),
-      getMetadataId(ctx, config.borrowable.token.address),
+      getMetadataId(ctx, config.borrowable.token.address)
     ),
   ];
 
@@ -180,7 +180,7 @@ export async function getProtocolState(
       aprTotal: JSON.stringify(p.aprTotal),
       aprBreakdown: JSON.stringify(p.aprBreakdown),
       rateLastUpdatedAt: BigInt(lastTimestamp),
-    }),
+    })
   );
 
   // Return summary

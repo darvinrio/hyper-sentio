@@ -11,7 +11,7 @@ import { DEFAULT_RATE } from "../constants/rate.js";
 export async function updateState(
   ctx: EthContext,
   stateUpdate: StateUpdate,
-  eventName: string,
+  eventName: string
 ) {
   ctx.eventLogger.emit("state_update", {
     time: String(stateUpdate.time),

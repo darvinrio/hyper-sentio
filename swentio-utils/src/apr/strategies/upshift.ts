@@ -15,7 +15,7 @@ export class UpshiftRedeemStrategy implements TokenAPRStrategy {
   async calculateAPR(
     ctx: EthContext,
     token: string,
-    decimals: number,
+    decimals: number
   ): Promise<BigDecimal> {
     const START_BLOCK = 2027830;
     const CALC_START_BLOCK = 1027830;
@@ -29,12 +29,12 @@ export class UpshiftRedeemStrategy implements TokenAPRStrategy {
       ctx,
       EthChainId.HYPER_EVM,
       time7DaysAgo,
-      CALC_START_BLOCK,
+      CALC_START_BLOCK
     );
 
     const tokenizedAccount = getUpshiftTokenizedAccountContract(
       EthChainId.HYPER_EVM,
-      token,
+      token
     );
 
     const [rateNowRaw, rate7DaysAgoRaw] = await Promise.all([

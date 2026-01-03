@@ -13,7 +13,7 @@ const config = configs[deploymentID];
 export async function updateAllAccountsSupply(
   ctx: EthContext,
   protocolState: ERC20State,
-  triggerEvent: string,
+  triggerEvent: string
 ) {
   const accounts = await ctx.store.list(AccountSupply);
   let newAccounts: AccountSupply[] = [];
@@ -32,8 +32,8 @@ export async function updateAllAccountsSupply(
         protocolState,
         account,
         newAccount,
-        triggerEvent,
-      ),
+        triggerEvent
+      )
     );
   });
   await Promise.all([...accountUpdatePromises, ctx.store.upsert(newAccounts)]);
@@ -42,7 +42,7 @@ export async function updateAllAccountsSupply(
 export async function updateOneSupply(
   ctx: EthContext,
   protocolState: ERC20State,
-  address: string,
+  address: string
 ) {
   if (isNullAddress(address)) {
     return;
@@ -59,7 +59,7 @@ export async function updateOneSupply(
   }
   const newBalance = await getERC20ContractOnContext(
     ctx,
-    config.debtVaultAddress,
+    config.debtVaultAddress
   ).balanceOf(address);
   const newAccount = new AccountSupply({
     id: account.id,
@@ -78,7 +78,7 @@ export async function updateOneSupply(
     protocolState,
     account,
     newAccount,
-    "Transfer",
+    "Transfer"
   );
 }
 
@@ -87,16 +87,16 @@ export async function processSupplyAccount(
   protocolState: ERC20State,
   oldAccount: AccountSupply,
   newAccount: AccountSupply,
-  triggerEvent: string,
+  triggerEvent: string
 ) {
   const prevUpdatedAt = oldAccount.updatedAt;
   const prevBalance = oldAccount.balance.scaleDown(
-    config.debtUnderlying.decimals,
+    config.debtUnderlying.decimals
   );
 
   const newUpdatedAt = newAccount.updatedAt;
   const newBalance = newAccount.balance.scaleDown(
-    config.debtUnderlying.decimals,
+    config.debtUnderlying.decimals
   );
 
   const deltaSeconds = (newUpdatedAt - prevUpdatedAt) / 1000n;
@@ -150,7 +150,7 @@ export async function processSupplyAccount(
     sub_protocol_id: PositionType.Supply,
     subAccountId: findSubAccountId(
       oldAccount.owner as string,
-      oldAccount.id as string,
+      oldAccount.id as string
     ).toString(),
     id: oldAccount.id,
     account: oldAccount.owner,

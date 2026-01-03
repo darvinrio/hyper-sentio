@@ -44,12 +44,12 @@ export async function getChainlinkPrice(
   ctx: EthContext,
   oracleAddress: string,
   deployedChainId: EthChainId = EthChainId.ETHEREUM,
-  targetTimestamp: Date = ctx.timestamp,
+  targetTimestamp: Date = ctx.timestamp
 ): Promise<BigDecimal> {
   const block = await getChainBlockAtTimestamp(
     ctx,
     deployedChainId,
-    targetTimestamp,
+    targetTimestamp
   );
   const oracle = getChainlinkOracleContract(deployedChainId, oracleAddress);
   const [priceRaw, priceDecimals] = await Promise.all([
@@ -93,16 +93,16 @@ export async function getRedstonePrice(
   ctx: EthContext,
   oracleAddress: string,
   deployedChainId: EthChainId = EthChainId.ETHEREUM,
-  targetTimestamp: Date = ctx.timestamp,
+  targetTimestamp: Date = ctx.timestamp
 ): Promise<BigDecimal> {
   const block = await getChainBlockAtTimestamp(
     ctx,
     deployedChainId,
-    targetTimestamp,
+    targetTimestamp
   );
   const redstoneOracle = getRedstoneOraclePriceFeedContract(
     deployedChainId,
-    oracleAddress,
+    oracleAddress
   );
   const [priceRaw, decimals] = await Promise.all([
     redstoneOracle.latestAnswer({
@@ -155,12 +155,12 @@ export async function getSlot0Price(
   token1: Token,
   ctx: EthContext,
   deployedChainId: EthChainId = EthChainId.ETHEREUM,
-  targetTimestamp: Date = ctx.timestamp,
+  targetTimestamp: Date = ctx.timestamp
 ): Promise<Price<Token, Token>> {
   const block = await getChainBlockAtTimestamp(
     ctx,
     deployedChainId,
-    targetTimestamp,
+    targetTimestamp
   );
   const uniV3Pool = getUniswapV3PoolContract(deployedChainId, poolAddress);
   const slot0 = await uniV3Pool.slot0({
@@ -201,12 +201,12 @@ export async function getCurveOraclePrice(
   ctx: EthContext,
   poolAddress: string,
   deployedChainId: EthChainId = EthChainId.ETHEREUM,
-  targetTimestamp: Date = ctx.timestamp,
+  targetTimestamp: Date = ctx.timestamp
 ): Promise<BigInt> {
   const block = await getChainBlockAtTimestamp(
     ctx,
     deployedChainId,
-    targetTimestamp,
+    targetTimestamp
   );
   const pool = getCurveStableSwapContract(deployedChainId, poolAddress);
   const oraclePrice = await pool.price_oracle({
@@ -247,16 +247,16 @@ export async function getRate(
   rateProvider: string,
   decimals: number = 18,
   deployedChainId: EthChainId = EthChainId.ETHEREUM,
-  targetTimestamp: Date = ctx.timestamp,
+  targetTimestamp: Date = ctx.timestamp
 ): Promise<BigDecimal> {
   const block = await getChainBlockAtTimestamp(
     ctx,
     deployedChainId,
-    targetTimestamp,
+    targetTimestamp
   );
   const rateProviderContract = getBalancerRateProviderContract(
     deployedChainId,
-    rateProvider,
+    rateProvider
   );
   const rate = await rateProviderContract.getRate({
     blockTag: block,
@@ -284,13 +284,13 @@ export async function getBalancerRateApr(
   decimals: number = 18,
   oldRateProvider: string = rateProvider,
   deployedChainId: EthChainId = EthChainId.ETHEREUM,
-  targetTimestamp: Date = ctx.timestamp,
+  targetTimestamp: Date = ctx.timestamp
 ): Promise<BigDecimal> {
   // Current block ("now")
   const blockNow = await getChainBlockAtTimestamp(
     ctx,
     deployedChainId,
-    targetTimestamp,
+    targetTimestamp
   );
 
   // Seven days (50400 Ethereum blocks) ago
@@ -303,7 +303,7 @@ export async function getBalancerRateApr(
       // Try primary provider at this block
       return await getBalancerRateProviderContract(
         deployedChainId,
-        rateProvider,
+        rateProvider
       ).getRate({ blockTag });
     } catch {
       if (oldRateProvider && oldRateProvider !== rateProvider) {
@@ -311,7 +311,7 @@ export async function getBalancerRateApr(
           // Try old/fallback provider at this block
           return await getBalancerRateProviderContract(
             deployedChainId,
-            oldRateProvider,
+            oldRateProvider
           ).getRate({ blockTag });
         } catch {
           return 0n;
@@ -355,16 +355,16 @@ export async function getFeedAggregatorPrice(
   ctx: EthContext,
   oracleAddress: string,
   deployedChainId: EthChainId = EthChainId.ETHEREUM,
-  targetTimestamp: Date = ctx.timestamp,
+  targetTimestamp: Date = ctx.timestamp
 ): Promise<BigDecimal> {
   const block = await getChainBlockAtTimestamp(
     ctx,
     deployedChainId,
-    targetTimestamp,
+    targetTimestamp
   );
   const feedAggregator = getAggregatorFeedContract(
     deployedChainId,
-    oracleAddress,
+    oracleAddress
   );
   const [latestRound, decimals] = await Promise.all([
     feedAggregator.latestRoundData({
@@ -409,12 +409,12 @@ export async function getERC4626Price(
   vaultAddress: string,
   deployedChainId: EthChainId = EthChainId.ETHEREUM,
   targetTimestamp: Date = ctx.timestamp,
-  decimalsOverride?: bigint,
+  decimalsOverride?: bigint
 ): Promise<BigDecimal> {
   const block = await getChainBlockAtTimestamp(
     ctx,
     deployedChainId,
-    targetTimestamp,
+    targetTimestamp
   );
   const vault = getERC4626Contract(deployedChainId, vaultAddress);
   const erc20Vault = getERC20Contract(deployedChainId, vaultAddress);

@@ -24,13 +24,13 @@ AaveLendingPoolProcessor.bind({
 }).onTimeInterval(
   async (_, ctx) => {
     const activeTokens = config.whitelistedAtokens.filter(
-      (aToken) => ctx.blockNumber >= aToken.startBlock,
+      (aToken) => ctx.blockNumber >= aToken.startBlock
     );
     const logPromises = activeTokens.map((aToken) => logRates(ctx, aToken));
     await Promise.all(logPromises);
   },
   30, // 30 mins post back fill
-  4 * 60,
+  4 * 60
 );
 
 async function logRates(ctx: EthContext, aToken: AToken) {
@@ -39,7 +39,7 @@ async function logRates(ctx: EthContext, aToken: AToken) {
   const aTokenContract = getERC20ContractOnContext(ctx, aToken.aToken);
   const lendingPoolContract = getAaveLendingPoolContractOnContext(
     ctx,
-    config.lendingPool,
+    config.lendingPool
   );
   const [supply, usdPrice, reserveData, underlyingApr] = await Promise.all([
     aTokenContract.totalSupply(),

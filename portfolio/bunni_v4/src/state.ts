@@ -28,11 +28,11 @@ const tokens = config.tokens;
 
 export async function getProtocolState(
   ctx: EthContext,
-  triggerEvent: string = "Transfer",
+  triggerEvent: string = "Transfer"
 ): Promise<PoolState> {
   const tokens = config.tokens;
   const tokenPrices: BigDecimal[] = await Promise.all(
-    tokens.map((token) => getUsdExchangeRate(ctx, token)),
+    tokens.map((token) => getUsdExchangeRate(ctx, token))
   );
   const bunniHub = getBunniHubContractOnContext(ctx, config.bunniHub);
   const bunniToken = getBunniTokenContractOnContext(ctx, config.bunniToken);
@@ -42,7 +42,7 @@ export async function getProtocolState(
   const bunniPoolState = await bunniHub.poolState(config.poolId);
   const bunniMaster = getBunniMasterContractOnContext(ctx, config.bunniMaster);
   const recurPoolState = await bunniMaster.recurPoolStates(
-    config.recurPoolKeyId ?? "",
+    config.recurPoolKeyId ?? ""
   );
 
   const balances = bunniPoolBalances;
@@ -63,7 +63,7 @@ export async function getProtocolState(
         native: tokenBalance,
         usd,
       };
-    }),
+    })
   );
 
   // const [aprs, exchangeRate, rateLastUpdatedAt] = await getBunniAprs(
@@ -76,7 +76,7 @@ export async function getProtocolState(
     recurPoolState,
     supplyBreakdown,
     supply,
-    usdTvl,
+    usdTvl
   );
   const exchangeRate = BigDecimal(1);
   const rateLastUpdatedAt = BigInt(ctx.timestamp.getTime());
@@ -90,7 +90,7 @@ export async function getProtocolState(
   };
   // non staked apr doesn't include obunni apr
   const totalApr = sumAprOutputArray(
-    aprs.filter((apr) => apr.aprMetadata != AprMetaDataId.obunni),
+    aprs.filter((apr) => apr.aprMetadata != AprMetaDataId.obunni)
   );
   ctx.eventLogger.emit("protocol_state", {
     triggerEvent,
@@ -109,13 +109,13 @@ export async function getProtocolState(
   });
 
   const stakedSupply = recurPoolState.totalSupply.scaleDown(
-    config.bunniDecimals,
+    config.bunniDecimals
   );
 
   let stakedUsd = BigDecimal(0);
   const stakedBreakdown = poolState.supplyBreakdown.map((tokenBalance) => {
     stakedUsd = stakedUsd.plus(
-      tokenBalance.usd.times(stakedSupply).div(poolState.supply),
+      tokenBalance.usd.times(stakedSupply).div(poolState.supply)
     );
     return {
       token: tokenBalance.token,
@@ -150,7 +150,7 @@ async function getBunniAprs(
   recurPoolState: RecurPoolState,
   supplyBreakdown: BalanceOutput[],
   totalSupply: BigDecimal,
-  usdTvl: BigDecimal,
+  usdTvl: BigDecimal
 ): Promise<AprOutput[]> {
   const rehypothecations = config.tokens.map((token) => token.hypothecation);
   const rehypothecationAprs = await Promise.all(
@@ -164,7 +164,7 @@ async function getBunniAprs(
 
       console.error("Bad Hypothecation params");
       throw new Error("Bad Hypothecation params");
-    }),
+    })
   );
   const rehypothecationBalances = [
     bunniPoolState.reserve0.scaleDown(bunniPoolState.vault0Decimals),
@@ -192,7 +192,7 @@ async function getBunniAprs(
     .filter((item) => item.apr !== 0);
 
   const tokenAprs = await Promise.all(
-    tokens.map((token) => getAPR(ctx, token)),
+    tokens.map((token) => getAPR(ctx, token))
   );
   const tokenAprsScaled: AprOutput[] = tokenAprs
     .map((apr, i) => {
@@ -211,7 +211,7 @@ async function getBunniAprs(
   const bunniPrice = await getOBunniPrice(ctx);
   const rewardRate = recurPoolState.rewardRate.scaleDown(24);
   const stakedSupply = recurPoolState.totalSupply.scaleDown(
-    config.bunniDecimals,
+    config.bunniDecimals
   );
   const rewardApr = rewardRate
     .times(bunniPrice)

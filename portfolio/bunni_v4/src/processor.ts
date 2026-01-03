@@ -35,7 +35,7 @@ BunniTokenProcessor.bind({
       await updateAll(ctx, "TimeInterval");
     },
     4 * 60,
-    4 * 60,
+    4 * 60
   );
 
 BunniMasterProcessor.bind({
@@ -56,7 +56,7 @@ BunniMasterProcessor.bind({
       PositionType.LP,
       PositionType.GAUGE,
       sender,
-      event.name,
+      event.name
     );
   })
   .onEventExitRecurPool(async (event, ctx) => {
@@ -72,7 +72,7 @@ BunniMasterProcessor.bind({
       PositionType.GAUGE,
       PositionType.LP,
       sender,
-      event.name,
+      event.name
     );
   })
   .onEventClaimRecurPoolReward(async (event, ctx) => {
@@ -102,7 +102,7 @@ async function updateAll(ctx: EthContext, triggerEvent: string) {
   let newPositions: PositionState[] = [];
   positions.map(async (position) => {
     const newBalanceBreakdown = poolState.supplyBreakdown.map((tokenBalance) =>
-      tokenBalance.native.times(position.balance).div(poolState.supply),
+      tokenBalance.native.times(position.balance).div(poolState.supply)
     );
     const newposition = new PositionState({
       id: position.id,
@@ -123,7 +123,7 @@ async function updateOne(
   poolState: PoolState,
   address: string,
   deltaAmount: bigint,
-  triggerEvent: string,
+  triggerEvent: string
 ) {
   if (isProtocolAddress(address)) {
     return;
@@ -138,16 +138,16 @@ async function updateOne(
       updatedAt: BigInt(ctx.timestamp.getTime()),
       balance: BigDecimal(0),
       tokenBalances: poolState.supplyBreakdown.map((tokenBalance) =>
-        BigDecimal(0),
+        BigDecimal(0)
       ),
     });
   }
 
   const balance = position.balance.plus(
-    deltaAmount.scaleDown(config.bunniDecimals),
+    deltaAmount.scaleDown(config.bunniDecimals)
   );
   const newBalanceBreakdown = poolState.supplyBreakdown.map((tokenBalance) =>
-    tokenBalance.native.times(balance).div(poolState.supply),
+    tokenBalance.native.times(balance).div(poolState.supply)
   );
 
   const newPosition = new PositionState({
@@ -172,7 +172,7 @@ async function flipOne(
   fromPositionType: PositionType,
   toPositionType: PositionType,
   address: string,
-  triggerEvent: string,
+  triggerEvent: string
 ) {
   const positions = await ctx.store.list(PositionState, [
     { field: "type", op: "=", value: fromPositionType },
@@ -180,7 +180,7 @@ async function flipOne(
   ]);
   if (positions.length > 1) {
     throw new Error(
-      `Position size more that 1; Positions: ${JSON.stringify(positions)}`,
+      `Position size more that 1; Positions: ${JSON.stringify(positions)}`
     ); // -> should be impossible
   }
   if (!positions[0]) {
@@ -194,7 +194,7 @@ async function flipOne(
     updatedAt: BigInt(ctx.timestamp.getTime()),
     balance: BigDecimal(0),
     tokenBalances: poolState.supplyBreakdown.map((tokenBalance) =>
-      BigDecimal(0),
+      BigDecimal(0)
     ),
   });
 
@@ -205,7 +205,7 @@ async function flipOne(
     updatedAt: BigInt(ctx.timestamp.getTime()),
     balance: BigDecimal(0),
     tokenBalances: poolState.supplyBreakdown.map((tokenBalance) =>
-      BigDecimal(0),
+      BigDecimal(0)
     ),
   });
 
@@ -216,7 +216,7 @@ async function flipOne(
     updatedAt: BigInt(ctx.timestamp.getTime()),
     balance: fromPosition.balance,
     tokenBalances: poolState.supplyBreakdown.map((tokenBalance) =>
-      tokenBalance.native.times(fromPosition.balance).div(poolState.supply),
+      tokenBalance.native.times(fromPosition.balance).div(poolState.supply)
     ),
   });
 
@@ -232,7 +232,7 @@ function processPosition(
   poolState: PoolState,
   oldPosition: PositionState,
   newPosition: PositionState,
-  triggerEvent: string,
+  triggerEvent: string
 ) {
   const prevUpdatedAt = oldPosition.updatedAt;
   const newUpdatedAt = newPosition.updatedAt;
@@ -285,13 +285,13 @@ function processPosition(
           calcEndTimestamp,
         };
       });
-    },
+    }
   );
 
   let newBalanceUSD = BigDecimal(0);
   const balanceBreakdown = poolState.supplyBreakdown.map((tokenBalance) => {
     newBalanceUSD = newBalanceUSD.plus(
-      tokenBalance.usd.times(newPosition.balance).div(poolState.supply),
+      tokenBalance.usd.times(newPosition.balance).div(poolState.supply)
     );
     return {
       token: tokenBalance.token,

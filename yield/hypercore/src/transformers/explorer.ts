@@ -6,7 +6,7 @@ import { DEFAULT_RATE } from "../constants/rate.js";
 
 export async function leverageUpdate(
   ctx: EthContext,
-  leverageUpdate: UpdateLeverage,
+  leverageUpdate: UpdateLeverage
 ) {
   const token = String(leverageUpdate.asset);
   const tokenStd = token in COIN_ID_MAP ? COIN_ID_MAP[token] : token;

@@ -4,7 +4,7 @@ import { DelegatorRewards } from "../coreTypes/delegatorRewards.js";
 
 export async function userStakeRewardStateUpdate(
   ctx: EthContext,
-  reward: DelegatorRewards,
+  reward: DelegatorRewards
 ) {
   const time = reward.time;
   const amount = reward.totalAmount;

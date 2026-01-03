@@ -14,7 +14,7 @@ function getTokenSwapData(
   token: Token,
   price: BigDecimal,
   decimals: number,
-  { amountIn, amountOut, tokenIn, tokenOut, swapFeeAmount }: SwapEventObject,
+  { amountIn, amountOut, tokenIn, tokenOut, swapFeeAmount }: SwapEventObject
 ) {
   let amountInAdj = BigDecimal(0),
     amountOutAdj = BigDecimal(0),
@@ -38,15 +38,15 @@ function getTokenSwapData(
 export async function logSwap(
   ctx: EthContext,
   currentState: PoolState,
-  swapData: SwapEventObject,
+  swapData: SwapEventObject
 ) {
   const tokenData = tokens.map((t, i) =>
     getTokenSwapData(
       t.token,
       currentState.usdPrices[i],
       t.token.decimals,
-      swapData,
-    ),
+      swapData
+    )
   );
 
   type TokenBigDecimalKeys =
@@ -62,7 +62,7 @@ export async function logSwap(
   // Find in/out token objects
   const swapInToken = tokens.find((t) => t.token.address === swapData.tokenIn);
   const swapOutToken = tokens.find(
-    (t) => t.token.address === swapData.tokenOut,
+    (t) => t.token.address === swapData.tokenOut
   );
 
   ctx.eventLogger.emit("swap", {

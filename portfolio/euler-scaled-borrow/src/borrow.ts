@@ -17,7 +17,7 @@ const config = configs[deploymentID];
 
 export async function updateAllAccountsBorrow(
   ctx: EthContext,
-  triggerEvent: string,
+  triggerEvent: string
 ) {
   const accounts = await ctx.store.list(AccountBorrow);
   let newAccounts: AccountBorrow[] = [];
@@ -34,7 +34,7 @@ export async function updateAllAccountsBorrow(
     });
     newAccounts.push(newAccount);
     accountUpdatePromises.push(
-      processAccount(ctx, protocolState, account, newAccount, triggerEvent),
+      processAccount(ctx, protocolState, account, newAccount, triggerEvent)
     );
   });
   await Promise.all([...accountUpdatePromises, ctx.store.upsert(newAccounts)]);
@@ -43,7 +43,7 @@ export async function updateAllAccountsBorrow(
 export async function updateOneBorrow(
   ctx: EthContext,
   address: string,
-  triggerEvent: string,
+  triggerEvent: string
 ) {
   let account = await ctx.store.get(AccountBorrow, address);
   if (!account) {
@@ -76,7 +76,7 @@ export async function updateOneBorrow(
     ctx,
     triggerEvent,
     account.scaledBalance,
-    scaledBalance,
+    scaledBalance
   );
   await processAccount(ctx, protocolState, account, newAccount, "Transfer");
   return protocolState;
@@ -87,7 +87,7 @@ async function processAccount(
   protocolState: ERC20State,
   oldAccount: AccountBorrow,
   newAccount: AccountBorrow,
-  triggerEvent: string,
+  triggerEvent: string
 ) {
   const prevUpdatedAt = oldAccount.updatedAt;
   const prevBalance = oldAccount.scaledBalance;
@@ -146,7 +146,7 @@ async function processAccount(
     sub_protocol_id: PositionType.Borrow,
     subAccountId: findSubAccountId(
       oldAccount.owner as string,
-      oldAccount.id as string,
+      oldAccount.id as string
     ).toString(),
     id: oldAccount.id,
     account: oldAccount.owner,
@@ -161,10 +161,10 @@ async function processAccount(
     newBalanceUSD,
     // debug
     prevDebtBalance: oldAccount.debtBalance.scaleDown(
-      config.debtUnderlying.decimals,
+      config.debtUnderlying.decimals
     ),
     newDebtBalance: newAccount.debtBalance.scaleDown(
-      config.debtUnderlying.decimals,
+      config.debtUnderlying.decimals
     ),
     prevScaledBalance: oldAccount.scaledBalance,
     newScaledBalance: newAccount.scaledBalance,
