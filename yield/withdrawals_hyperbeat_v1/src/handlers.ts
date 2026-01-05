@@ -9,6 +9,7 @@ import {
 import { getAPR } from "@swell-network/swentio-utils/dist/apr/apr.js";
 import { vaultType } from "./config.js";
 import { RedemptionVaultConfig } from "./types.js";
+import { getFeedAggregatorContractOnContext } from "./types/eth/feedaggregator.js";
 
 // Helper function to create withdrawal ID
 export function createWithdrawalId(
@@ -25,7 +26,7 @@ export function createWithdrawal(
   requestId: bigint | string,
   user: string,
   tokenAddress: string,
-  amount: bigint,
+  amount: BigDecimal,
   symbol: string,
   underlyingTokenAddress: string = HYPEREVM_TOKEN_ADDRESSES.WHYPE
 ): Withdrawal {
@@ -55,7 +56,7 @@ export function createZeroWithdrawal(
     account: existingWithdrawal?.account || user,
     requestId: requestId.toString(),
     vault: tokenAddress,
-    amountTarget: BigInt(0),
+    amountTarget: BigDecimal(0),
     symbol,
     underlyingToken:
       existingWithdrawal?.underlyingToken || underlyingTokenAddress,
@@ -97,8 +98,7 @@ export function createEventLogData(
   apr: BigDecimal
 ) {
   const balance = withdrawal.amountTarget;
-  const balanceScaled = Number(balance) / 10 ** vault.vaultUnderlying.decimals;
-  const usdBalance = underlyingUsdPrice.times(balanceScaled).times(rate);
+  const usdBalance = underlyingUsdPrice.times(balance).times(rate);
   const protocolId = `withdrawal_${withdrawal.symbol.toLowerCase()}_999`;
   const vaultName = `unstaking ${withdrawal.symbol}`;
 
@@ -109,7 +109,7 @@ export function createEventLogData(
     vaultAddress: withdrawal.vault,
     eventName: triggerEvent,
     account: withdrawal.account,
-    balance: balanceScaled,
+    balance: balance,
     balanceUsd: usdBalance,
     lastUpdatedAt: timestamp,
     lastApr: apr,
@@ -178,4 +178,13 @@ export async function logAll(
     );
     ctx.eventLogger.emit("yieldBalance", eventData);
   }
+}
+
+export async function getMidasExchangeRate(
+  ctx: EthContext,
+  vault: RedemptionVaultConfig
+) {
+  const midasFeed = getFeedAggregatorContractOnContext(ctx, vault.oracle);
+  const latestRoundData = await midasFeed.latestRoundData();
+  return latestRoundData.answer.scaleDown(vault.oracleDecimals);
 }

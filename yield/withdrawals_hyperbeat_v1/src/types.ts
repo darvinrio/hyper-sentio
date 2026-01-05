@@ -6,6 +6,8 @@ export interface RedemptionVaultConfig {
   startBlock: number;
   vaultUnderlying: Token;
   redemptionVault: string;
+  oracle: string;
+  oracleDecimals: number;
 }
 
 export interface RedemptionBatchConfig {

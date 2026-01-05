@@ -1,9 +1,9 @@
 import { HyperbeatRedemptionProcessor } from "./types/eth/hyperbeatredemption.js";
-import { getHypeExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
 import {
   createWithdrawal,
   createWithdrawalId,
   createZeroWithdrawal,
+  getMidasExchangeRate,
   logOne,
 } from "./handlers.js";
 import { HyperbeatRedeemRequestFilters } from "./filter.js";
@@ -22,10 +22,10 @@ for (const vault of config.redemptionVaults) {
       const token = vault.vaultToken;
       const { user, requestId, tokenOut, amountMTokenIn, feeAmount } =
         event.args;
-      const hypeRate = await getHypeExchangeRate(ctx, token);
-      const hypeAmount = amountMTokenIn
+      const midasRate = await getMidasExchangeRate(ctx, vault);
+      const midasAmount = amountMTokenIn
         .scaleDown(vault.vaultUnderlying.decimals)
-        .times(hypeRate);
+        .times(midasRate);
       const id = createWithdrawalId(
         user,
         token.symbol ?? "",
@@ -36,7 +36,7 @@ for (const vault of config.redemptionVaults) {
         requestId,
         user,
         token.address,
-        amountMTokenIn,
+        midasAmount,
         token.symbol ?? ""
       );
       await logOne(ctx, vault, withdrawal, event.name);
