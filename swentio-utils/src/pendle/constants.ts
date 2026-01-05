@@ -5,7 +5,9 @@ export type Id =
   | "pendle_hwhlp_20260925_1"
   | "pendle_hwhlp_20251218_1"
   | "pendle_hwhlp_20261218_999"
+  | "pendle_hwhlp_20260626_999"
   | "pendle_hwhype_20251218_999"
+  | "pendle_hwhype_20250626_999"
   | "pendle_khype_20251113_999"
   | "pendle_vkhype_20251113_999";
 
@@ -82,6 +84,30 @@ export const pendleConfigs: Record<Id, PendleConfig> = {
     },
     minApiTimestamp: 1754400000n,
   },
+  pendle_hwhlp_20260626_999: {
+    network: EthChainId.HYPER_EVM,
+    SY: "0xc3bc221de037908Fd24c79602b731df848b12157",
+    PT: "0xF4ebA6A95B6865E269dB44D0840eE34D8fb339E0",
+    LP: "0xB339FaD3c2A53D286c80F3AC848DB80EDCA473D0",
+    YT: "0x7a2C73B4Dd114Ada21674312160Ab27a10Ce9E4C",
+    UNDERLYING: "0x9FD7466f987Fd4C45a5BBDe22ED8aba5BC8D72d1",
+    startBlock: 10380094,
+    expiry: 1782345600 * 1000,
+    symbol: "hwHLP 26 Jun 2026",
+    decimals: 6,
+    underlyingSymbol: "hwHLP",
+    // penpie: {
+    //   proxy: "0xDAe38aE946F95206d9b687d7d53b2856379A21c0",
+    //   receiptToken: "0x6ab4dc53754f0a26681407601d045676cf888d58",
+    //   startBlock: 11100527,
+    // },
+    // equilibria: {
+    //   proxy: "0x18C61629E6CBAdB85c29ba7993f251b3EbE2B356",
+    //   rewardPool: "0xeB82e09470809a6C5a7fa346933E9190651B8929",
+    //   startBlock: 10733917,
+    // },
+    minApiTimestamp: 1754400000n,
+  },
   pendle_hwhype_20251218_999: {
     network: EthChainId.HYPER_EVM,
     SY: "0x66616297801127ea586A7A87ce9715d374C57f7e",
@@ -104,6 +130,30 @@ export const pendleConfigs: Record<Id, PendleConfig> = {
       rewardPool: "0x862FF6E1C03906CF26aC83e9Ec6D5112Dd9d40e7",
       startBlock: 11724373,
     },
+    minApiTimestamp: 1755568800n,
+  },
+  pendle_hwhype_20250626_999: {
+    network: EthChainId.HYPER_EVM,
+    SY: "0x66616297801127ea586A7A87ce9715d374C57f7e",
+    PT: "0x9802937C75E2b04bC1FfD5de32678c70F6d255b3",
+    LP: "0x689c1e47619d03B4E86C18494f95E6E37a881dE3",
+    YT: "0xdDC729cD89C0449F60Adb009De19e7238aE6C377",
+    UNDERLYING: "0x4DE03cA1F02591B717495cfA19913aD56a2f5858",
+    startBlock: 11469088,
+    expiry: 1782345600 * 1000,
+    symbol: "hwHYPE 26 Jun 2025",
+    decimals: 18,
+    underlyingSymbol: "hwHYPE",
+    // penpie: {
+    //   proxy: "0xDAe38aE946F95206d9b687d7d53b2856379A21c0",
+    //   receiptToken: "0x0ca438E1eAaeDbdaE86E52f61001EdC203cd9afE",
+    //   startBlock: 11783970,
+    // },
+    // equilibria: {
+    //   proxy: "0x18C61629E6CBAdB85c29ba7993f251b3EbE2B356",
+    //   rewardPool: "0x862FF6E1C03906CF26aC83e9Ec6D5112Dd9d40e7",
+    //   startBlock: 11724373,
+    // },
     minApiTimestamp: 1755568800n,
   },
   // others
