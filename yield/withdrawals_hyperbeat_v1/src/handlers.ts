@@ -2,10 +2,7 @@ import { EthContext } from "@sentio/sdk/eth";
 import { Withdrawal } from "./schema/schema.js";
 import { BigDecimal } from "@sentio/sdk";
 import { HYPEREVM_TOKEN_ADDRESSES } from "@swell-network/swentio-utils/dist/shared/constants.js";
-import {
-  getHypeExchangeRate,
-  getUsdExchangeRate,
-} from "@swell-network/swentio-utils/dist/prices/price.js";
+import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
 import { getAPR } from "@swell-network/swentio-utils/dist/apr/apr.js";
 import { vaultType } from "./config.js";
 import { RedemptionVaultConfig } from "./types.js";
@@ -132,7 +129,7 @@ export async function logOne(
   );
   const now = Number(BigInt(ctx.timestamp.getTime() / 1000));
   const [rate, apr] = await Promise.all([
-    getHypeExchangeRate(ctx, withdrawal.underlyingToken),
+    getMidasExchangeRate(ctx, vault),
     getAPR(ctx, withdrawal.underlyingToken, vault.vaultUnderlying.decimals),
   ]);
   const eventData = createEventLogData(
@@ -162,7 +159,7 @@ export async function logAll(
   const now = Number(BigInt(ctx.timestamp.getTime() / 1000));
 
   const [rate, apr] = await Promise.all([
-    getHypeExchangeRate(ctx, vault.vaultUnderlying.address),
+    getMidasExchangeRate(ctx, vault),
     getAPR(ctx, vault.vaultUnderlying.address, vault.vaultUnderlying.decimals),
   ]);
 
