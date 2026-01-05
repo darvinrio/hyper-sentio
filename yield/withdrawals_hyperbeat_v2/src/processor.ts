@@ -1,53 +1,70 @@
-import { HyperbeatRedemptionProcessor } from "./types/eth/hyperbeatredemption.js";
-import { getHypeExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
 import {
   createWithdrawal,
   createWithdrawalId,
   createZeroWithdrawal,
+  logAll,
   logOne,
 } from "./handlers.js";
-import { HyperbeatRedeemRequestFilters } from "./filter.js";
-import { HYPER_EVM_TOKENS } from "@swell-network/swentio-utils/dist/shared/tokens.js";
 import { Withdrawal } from "./schema/schema.js";
 import { config } from "./config.js";
+import { HyperbeatWithdrawalQueueProcessor } from "./types/eth/hyperbeatwithdrawalqueue.js";
+import { HYPEREVM_TRACK_VAULTS } from "@swell-network/swentio-utils/dist/shared/constants.js";
 
 for (const vault of config.redemptionVaults) {
-  HyperbeatRedemptionProcessor.bind({
+  HyperbeatWithdrawalQueueProcessor.bind({
     address: vault.redemptionVault,
     network: config.network,
     startBlock: vault.startBlock,
     // startBlock: 19413720,
   })
-    .onEventRedeemRequest(async (event, ctx) => {
+    .onEventWithdrawalRequestCreated(async (event, ctx) => {
       const token = vault.vaultToken;
-      const { user, requestId, tokenOut, amountMTokenIn, feeAmount } =
-        event.args;
-      const hypeRate = await getHypeExchangeRate(ctx, token);
-      const hypeAmount = amountMTokenIn
-        .scaleDown(vault.vaultUnderlying.decimals)
-        .times(hypeRate);
+      const {
+        withdrawalRequestId,
+        nonce,
+        initiator,
+        user,
+        amount,
+        createdAt,
+        exchangeRate,
+        baseAssetAmount,
+        minAssetOut,
+        deadline,
+      } = event.args;
+      if (!HYPEREVM_TRACK_VAULTS.includes(user)) {
+        return;
+      }
+      const adjAmount = baseAssetAmount.scaleDown(
+        vault.vaultUnderlying.decimals
+      );
       const id = createWithdrawalId(
         user,
         token.symbol ?? "",
-        requestId.toString()
+        withdrawalRequestId.toString()
       );
       const withdrawal = createWithdrawal(
         id,
-        requestId,
+        withdrawalRequestId,
         user,
         token.address,
-        amountMTokenIn,
+        adjAmount,
         token.symbol ?? ""
       );
       await logOne(ctx, vault, withdrawal, event.name);
       await ctx.store.upsert(withdrawal);
-    }, HyperbeatRedeemRequestFilters)
-    .onEventSafeApproveRequest(async (event, ctx) => {
-      const token = HYPER_EVM_TOKENS.LIQHYPE;
-      const { newMTokenRate, requestId } = event.args;
+    })
+    .onEventWithdrawalRequestProcessed(async (event, ctx) => {
+      const token = vault.vaultToken;
+      const {
+        withdrawalRequestId,
+        user,
+        amount,
+        baseAssetAmount,
+        exchangeRate,
+      } = event.args;
       const withdrawal = await ctx.store.list(Withdrawal, [
         { field: "symbol", op: "=", value: token.symbol ?? "" },
-        { field: "requestId", op: "=", value: requestId },
+        { field: "requestId", op: "=", value: withdrawalRequestId },
       ]);
 
       if (withdrawal.length === 0) {
@@ -63,5 +80,8 @@ for (const vault of config.redemptionVaults) {
       );
       await logOne(ctx, vault, newWithdrawal, event.name);
       await ctx.store.delete(Withdrawal, withdrawal_.id as string);
-    });
+    })
+    .onTimeInterval(async (_, ctx) => {
+      await logAll(ctx, vault, "TimeInterval");
+    }, 4 * 60);
 }

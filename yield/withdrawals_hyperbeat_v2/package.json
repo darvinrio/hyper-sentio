@@ -1,6 +1,6 @@
 {
   "private": true,
-  "name": "withdrawals_hyperbeat_v1",
+  "name": "withdrawals_hyperbeat_v2",
   "version": "1.0.0",
   "type": "module",
   "scripts": {
