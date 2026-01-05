@@ -39,9 +39,6 @@ export const mHypeWithdrawalQueuedFilters = createFilters((addr) =>
 export const mHypeWithdrawalClaimedFilters = createFilters((addr) =>
   MHypeWithdrawalsManagerProcessor.filters.WithdrawalClaimed(addr)
 );
-export const liqHypeRedeemRequestFilters = createFilters((addr) =>
-  HyperbeatRedemptionProcessor.filters.RedeemRequest(null, addr)
-);
 export const vkhypeWithdrawRequestFilters = createFilters((addr) =>
   BoringOnchainQueueProcessor.filters.OnChainWithdrawRequested(null, addr)
 );

@@ -10,7 +10,6 @@ import {
   kHypeWithdrawalCancelledFilters,
   kHypeWithdrawalConfirmedFilters,
   kHypeWithdrawalQueuedFilters,
-  liqHypeRedeemRequestFilters,
   mHypeWithdrawalClaimedFilters,
   mHypeWithdrawalQueuedFilters,
   stHypeBurnFilters,
@@ -283,56 +282,6 @@ MHypeWithdrawalsManagerProcessor.bind({
       event.name
     );
   }, mHypeWithdrawalClaimedFilters);
-
-HyperbeatRedemptionProcessor.bind({
-  address: LIQHYPE_HYPERBEAT_REDEMPTION,
-  network: EthChainId.HYPER_EVM,
-  startBlock: 8727102,
-  // startBlock: 19413720,
-})
-  .onEventRedeemRequest(async (event, ctx) => {
-    const token = HYPER_EVM_TOKENS.LIQHYPE;
-    const { user, requestId, tokenOut, amountMTokenIn, feeAmount } = event.args;
-    const hypeRate = await getHypeExchangeRate(ctx, token);
-    const hypeAmount = amountMTokenIn.scaleDown(DECIMALS).times(hypeRate);
-    const id = createWithdrawalId(
-      user,
-      token.symbol ?? "",
-      requestId.toString()
-    );
-    const withdrawal = createWithdrawal(
-      id,
-      requestId,
-      user,
-      token.address,
-      amountMTokenIn,
-      token.symbol ?? ""
-    );
-    await logOne(ctx, withdrawal, event.name);
-    await ctx.store.upsert(withdrawal);
-  }, liqHypeRedeemRequestFilters)
-  .onEventSafeApproveRequest(async (event, ctx) => {
-    const token = HYPER_EVM_TOKENS.LIQHYPE;
-    const { newMTokenRate, requestId } = event.args;
-    const withdrawal = await ctx.store.list(Withdrawal, [
-      { field: "symbol", op: "=", value: token.symbol ?? "" },
-      { field: "requestId", op: "=", value: requestId },
-    ]);
-
-    if (withdrawal.length === 0) {
-      return;
-    }
-    const withdrawal_ = withdrawal[0];
-    const newWithdrawal = createZeroWithdrawal(
-      withdrawal_.id as string,
-      withdrawal_.requestId,
-      withdrawal_.account,
-      withdrawal_.vault,
-      withdrawal_.symbol
-    );
-    await logOne(ctx, newWithdrawal, event.name);
-    await ctx.store.delete(Withdrawal, withdrawal_.id as string);
-  });
 
 // sthype first
 StexWithdrawModuleProcessor.bind({

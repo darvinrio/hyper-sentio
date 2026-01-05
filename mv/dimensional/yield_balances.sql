@@ -37,7 +37,7 @@ vault_addys as (
         -- hbusdc vaults
         ('hyperbeat_usdc_999', '0xBBB2f471a72D4ea4B2C92B65859A503526BB3622', 'usdc'), -- hbusdc_spot_999c
         ('hyperbeat_usdc_999', '0xb25416121196C1e54Dd64F3481a5Bad3Ab2DFB2B', 'usdc'), -- deposit
-        ('hyperbeat_usdc_999', '0x9321D8117E73B0c79035F0E87DEbCFd8dbb1D75A', 'usdc'), -- withdrawal
+        -- ('hyperbeat_usdc_999', '0x9321D8117E73B0c79035F0E87DEbCFd8dbb1D75A', 'usdc'), -- withdrawal
 
         -- new hbUSDC
         ('hyperbeat_usdc_999', '0x10024239474120CE410DD7ce203793c81d438Be3', 'usdc'), -- withdrawals
@@ -68,6 +68,13 @@ vault_addys as (
         ('valantis_khype_amm_lp_999', '0x88B214eC94276B825E641820D5C97a9042F9Dd60', 'hype') -- khype amm
     )
 ), 
+withdrawals as (
+    select * from `swell_network_dim_withdrawals.yieldBalance`
+    union all
+    select * from `swell_network_hyperbeat_withdrawals_v1.yieldBalance`
+    union all
+    select * from `swell_network_hyperbeat_withdrawals_v2.yieldBalance`
+),
 aave_union_all as (
     select 
         case when eventName = 'TimeInterval' then subtractMinutes(timestamp, 2) else timestamp end as timestamp_,
@@ -124,7 +131,7 @@ aave_union_all as (
         balanceUsd as balance_usd,
         lastRate as last_rate,
         lastApr as last_apr
-    from `swell_network_dim_withdrawals.yieldBalance`
+    from withdrawals
     where account in (select address from vault_addys)
 ),
 aave_data as (
