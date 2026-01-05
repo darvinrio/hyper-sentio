@@ -3,7 +3,6 @@ import { Withdrawal } from "./schema/schema.js";
 import { BigDecimal } from "@sentio/sdk";
 import { HYPEREVM_TOKEN_ADDRESSES } from "@swell-network/swentio-utils/dist/shared/constants.js";
 import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
-import { getAPR } from "@swell-network/swentio-utils/dist/apr/apr.js";
 import { vaultType } from "./config.js";
 import { RedemptionVaultConfig } from "./types.js";
 import { getFeedAggregatorContractOnContext } from "./types/eth/feedaggregator.js";
@@ -87,15 +86,12 @@ export async function handleWithdrawalCompletion(
 // Helper function to create event log data
 export function createEventLogData(
   withdrawal: Withdrawal,
-  vault: RedemptionVaultConfig,
   triggerEvent: string,
   underlyingUsdPrice: BigDecimal,
-  timestamp: number,
-  rate: BigDecimal,
-  apr: BigDecimal
+  timestamp: number
 ) {
   const balance = withdrawal.amountTarget;
-  const usdBalance = underlyingUsdPrice.times(balance).times(rate);
+  const usdBalance = underlyingUsdPrice.times(balance);
   const protocolId = `withdrawal_${withdrawal.symbol.toLowerCase()}_999`;
   const vaultName = `unstaking ${withdrawal.symbol}`;
 
@@ -109,8 +105,8 @@ export function createEventLogData(
     balance: balance,
     balanceUsd: usdBalance,
     lastUpdatedAt: timestamp,
-    lastApr: apr,
-    lastRate: rate,
+    lastApr: 0,
+    lastRate: 1,
     aprBreakdown: JSON.stringify([]),
     aprTotal: JSON.stringify([]),
     withdrawalId: withdrawal.id,
@@ -128,18 +124,11 @@ export async function logOne(
     vault.vaultUnderlying.address
   );
   const now = Number(BigInt(ctx.timestamp.getTime() / 1000));
-  const [rate, apr] = await Promise.all([
-    getMidasExchangeRate(ctx, vault),
-    getAPR(ctx, withdrawal.underlyingToken, vault.vaultUnderlying.decimals),
-  ]);
   const eventData = createEventLogData(
     withdrawal,
-    vault,
     triggerEvent,
     underlyingUsdPrice,
-    now,
-    rate,
-    apr
+    now
   );
   ctx.eventLogger.emit("yieldBalance", eventData);
 }
@@ -158,20 +147,12 @@ export async function logAll(
   ]);
   const now = Number(BigInt(ctx.timestamp.getTime() / 1000));
 
-  const [rate, apr] = await Promise.all([
-    getMidasExchangeRate(ctx, vault),
-    getAPR(ctx, vault.vaultUnderlying.address, vault.vaultUnderlying.decimals),
-  ]);
-
   for (const withdrawal of withdrawals) {
     const eventData = createEventLogData(
       withdrawal,
-      vault,
       triggerEvent,
       underlyingUsdPrice,
-      now,
-      rate,
-      apr
+      now
     );
     ctx.eventLogger.emit("yieldBalance", eventData);
   }

@@ -4,10 +4,10 @@ import {
   createWithdrawalId,
   createZeroWithdrawal,
   getMidasExchangeRate,
+  logAll,
   logOne,
 } from "./handlers.js";
 import { HyperbeatRedeemRequestFilters } from "./filter.js";
-import { HYPER_EVM_TOKENS } from "@swell-network/swentio-utils/dist/shared/tokens.js";
 import { Withdrawal } from "./schema/schema.js";
 import { config } from "./config.js";
 
@@ -43,7 +43,7 @@ for (const vault of config.redemptionVaults) {
       await ctx.store.upsert(withdrawal);
     }, HyperbeatRedeemRequestFilters)
     .onEventSafeApproveRequest(async (event, ctx) => {
-      const token = HYPER_EVM_TOKENS.LIQHYPE;
+      const token = vault.vaultToken;
       const { newMTokenRate, requestId } = event.args;
       const withdrawal = await ctx.store.list(Withdrawal, [
         { field: "symbol", op: "=", value: token.symbol ?? "" },
@@ -63,5 +63,8 @@ for (const vault of config.redemptionVaults) {
       );
       await logOne(ctx, vault, newWithdrawal, event.name);
       await ctx.store.delete(Withdrawal, withdrawal_.id as string);
-    });
+    })
+    .onTimeInterval(async (_, ctx) => {
+      await logAll(ctx, vault, "TimeInterval");
+    }, 4 * 60);
 }
