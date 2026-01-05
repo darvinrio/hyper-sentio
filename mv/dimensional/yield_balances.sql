@@ -73,7 +73,7 @@ withdrawals as (
     union all
     select * from `swell_network_hyperbeat_withdrawals_v1.yieldBalance`
     union all
-    select * from `swell_network_hyperbeat_withdrawals_v1.yieldBalance`
+    select * from `swell_network_hyperbeat_withdrawals_v2.yieldBalance`
 ),
 aave_union_all as (
     select 
