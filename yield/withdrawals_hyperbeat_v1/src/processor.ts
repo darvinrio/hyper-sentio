@@ -24,7 +24,7 @@ for (const vault of config.redemptionVaults) {
         event.args;
       const midasRate = await getMidasExchangeRate(ctx, vault);
       const midasAmount = amountMTokenIn
-        .scaleDown(vault.vaultUnderlying.decimals)
+        .scaleDown(vault.vaultToken.decimals)
         .times(midasRate);
       const id = createWithdrawalId(
         user,
