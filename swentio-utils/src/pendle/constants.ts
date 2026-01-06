@@ -3,6 +3,7 @@ import { PendleConfig } from "./types.js";
 
 export type Id =
   | "pendle_hwhlp_20260925_1"
+  | "pendle_hwhlp_20250626_1"
   | "pendle_hwhlp_20251218_1"
   | "pendle_hwhlp_20261218_999"
   | "pendle_hwhlp_20260626_999"
@@ -60,6 +61,30 @@ export const pendleConfigs: Record<Id, PendleConfig> = {
     },
     minApiTimestamp: 1757001600n,
   },
+  pendle_hwhlp_20250626_1: {
+    network: EthChainId.ETHEREUM,
+    SY: "0x86F6817C22a14393550B135710eA58F311E457Ed",
+    PT: "0xA91751e6f7FBA8A6A4f5A7803Fabb85BCA78b0d6",
+    LP: "0x4B4f0d16bFb4dDf24748A0e058d29552dB985fd8",
+    YT: "0x9843672811CFabec5640e49b1E508E3454058c55",
+    UNDERLYING: "0x9FD7466f987Fd4C45a5BBDe22ED8aba5BC8D72d1",
+    startBlock: 23291050,
+    expiry: 1782345600 * 1000,
+    symbol: "hwHLP 26 Jun 2025",
+    decimals: 6,
+    underlyingSymbol: "hwHLP",
+    // penpie: {
+    //   proxy: "0x6E799758CEE75DAe3d84e09D40dc416eCf713652",
+    //   receiptToken: "0x1f59deda980485B55A342C6f947d1273E9D6cdAC",
+    //   startBlock: 23345224,
+    // },
+    // equilibria: {
+    //   proxy: "0x64627901dAdb46eD7f275fD4FC87d086cfF1e6E3",
+    //   rewardPool: "0x0E903A1f42B25c11b97C56fbE2099530F3011BdC",
+    //   startBlock: 23332294,
+    // },
+    minApiTimestamp: 1767708000n,
+  },
   pendle_hwhlp_20261218_999: {
     network: EthChainId.HYPER_EVM,
     SY: "0xc3bc221de037908Fd24c79602b731df848b12157",
@@ -106,7 +131,7 @@ export const pendleConfigs: Record<Id, PendleConfig> = {
     //   rewardPool: "0xeB82e09470809a6C5a7fa346933E9190651B8929",
     //   startBlock: 10733917,
     // },
-    minApiTimestamp: 1754400000n,
+    minApiTimestamp: 1767607200n,
   },
   pendle_hwhype_20251218_999: {
     network: EthChainId.HYPER_EVM,
@@ -154,7 +179,7 @@ export const pendleConfigs: Record<Id, PendleConfig> = {
     //   rewardPool: "0x862FF6E1C03906CF26aC83e9Ec6D5112Dd9d40e7",
     //   startBlock: 11724373,
     // },
-    minApiTimestamp: 1755568800n,
+    minApiTimestamp: 1767607200n,
   },
   // others
   pendle_khype_20251113_999: {
