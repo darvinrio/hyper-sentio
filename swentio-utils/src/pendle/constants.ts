@@ -3,7 +3,7 @@ import { PendleConfig } from "./types.js";
 
 export type Id =
   | "pendle_hwhlp_20260925_1"
-  | "pendle_hwhlp_20250626_1"
+  | "pendle_hwhlp_20260626_1"
   | "pendle_hwhlp_20251218_1"
   | "pendle_hwhlp_20261218_999"
   | "pendle_hwhlp_20260626_999"
@@ -61,7 +61,7 @@ export const pendleConfigs: Record<Id, PendleConfig> = {
     },
     minApiTimestamp: 1757001600n,
   },
-  pendle_hwhlp_20250626_1: {
+  pendle_hwhlp_20260626_1: {
     network: EthChainId.ETHEREUM,
     SY: "0x86F6817C22a14393550B135710eA58F311E457Ed",
     PT: "0xA91751e6f7FBA8A6A4f5A7803Fabb85BCA78b0d6",
@@ -70,7 +70,7 @@ export const pendleConfigs: Record<Id, PendleConfig> = {
     UNDERLYING: "0x9FD7466f987Fd4C45a5BBDe22ED8aba5BC8D72d1",
     startBlock: 23291050,
     expiry: 1782345600 * 1000,
-    symbol: "hwHLP 26 Jun 2025",
+    symbol: "hwHLP 26 Jun 2026",
     decimals: 6,
     underlyingSymbol: "hwHLP",
     // penpie: {
