@@ -63,7 +63,7 @@ export const configs: Record<Id, PendleLPConfig> = {
     ],
   },
   pendlelp_hwhype_20260626_999: {
-    config: pendleConfigs.pendle_hwhype_20250626_999,
+    config: pendleConfigs.pendle_hwhype_20260626_999,
     // points are only defined for SY component
     points: [
       HWHYPE_INVARIANT,

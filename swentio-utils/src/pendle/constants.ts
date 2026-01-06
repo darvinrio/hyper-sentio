@@ -8,7 +8,7 @@ export type Id =
   | "pendle_hwhlp_20261218_999"
   | "pendle_hwhlp_20260626_999"
   | "pendle_hwhype_20251218_999"
-  | "pendle_hwhype_20250626_999"
+  | "pendle_hwhype_20260626_999"
   | "pendle_khype_20251113_999"
   | "pendle_vkhype_20251113_999";
 
@@ -157,7 +157,7 @@ export const pendleConfigs: Record<Id, PendleConfig> = {
     },
     minApiTimestamp: 1755568800n,
   },
-  pendle_hwhype_20250626_999: {
+  pendle_hwhype_20260626_999: {
     network: EthChainId.HYPER_EVM,
     SY: "0x66616297801127ea586A7A87ce9715d374C57f7e",
     PT: "0x9802937C75E2b04bC1FfD5de32678c70F6d255b3",
