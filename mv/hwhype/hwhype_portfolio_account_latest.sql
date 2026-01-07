@@ -14,10 +14,10 @@ pendle_lp as (
     from `swell_network_pendlelp_hwhype_20260626_999.account_snapshot`
 ),
 erc_data as (
-    -- select *,
-    --     'pendlesy_hwhype_999' as protocol_id
-    -- from `swell_network_pendlesy_hwhype_999.account_snapshot`
-    -- union all
+    select *,
+        'pendlesy_hwhype_999' as protocol_id
+    from `swell_network_pendlesy_hwhype_999.account_snapshot`
+    union all
     select *,
         'pendlept_hwhype_20261218_999' as protocol_id
     from `swell_network_pendlept_hwhype_20261218_999.account_snapshot`
