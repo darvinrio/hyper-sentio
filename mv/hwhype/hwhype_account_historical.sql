@@ -8,12 +8,16 @@ pendle_lp as (
     select *,
         'pendlelp_hwhype_20261218_999' as protocol_id
     from `swell_network_pendlelp_hwhype_20261218_999.account_snapshot`
+    union all
+    select *,
+        'pendlelp_hwhype_20260626_999' as protocol_id
+    from `swell_network_pendlelp_hwhype_20260626_999.account_snapshot`
 ),
 erc_data as (
-    select *,
-        'pendlesy_hwhype_999' as protocol_id
-    from `swell_network_pendlesy_hwhype_999.account_snapshot`
-    union all
+    -- select *,
+    --     'pendlesy_hwhype_999' as protocol_id
+    -- from `swell_network_pendlesy_hwhype_999.account_snapshot`
+    -- union all
     select *,
         'pendlept_hwhype_20261218_999' as protocol_id
     from `swell_network_pendlept_hwhype_20261218_999.account_snapshot`
@@ -21,6 +25,19 @@ erc_data as (
     select *,
         'pendleyt_hwhype_20261218_999' as protocol_id
     from `swell_network_pendleyt_hwhype_20261218_999.account_snapshot`
+    union all
+    select *,
+        'pendlept_hwhype_20260626_999' as protocol_id
+    from `swell_network_pendlept_hwhype_20260626_999.account_snapshot`
+    union all
+    select *,
+        'pendleyt_hwhype_20260626_999' as protocol_id
+    from `swell_network_pendleyt_hwhype_20260626_999.account_snapshot`
+),
+kitten_data as (
+    select *,
+        'upheaval_hwhype_khype_500_999' as protocol_id
+    from `swell_network_upheaval_hwhype_khype_500_999.account_snapshot`
 ),
 raw_data as (
     select 
@@ -41,8 +58,8 @@ raw_data as (
         protocol_id,
         '' as sub_protocol_id,
         timestamp,
-        block_number,
-        log_index,
+        toUInt64(meta.block_number) as block_number,
+        toInt32(meta.log_index) as log_index,
         account,
         points,
         newBalanceUSD,
@@ -61,8 +78,8 @@ raw_data as (
         protocol_id,
         sub_protocol_id,
         timestamp,
-        block_number,
-        log_index,
+        toUInt64(meta.block_number) as block_number,
+        toInt32(meta.log_index) as log_index,
         account,
         points,
         newBalanceUSD,
@@ -70,6 +87,20 @@ raw_data as (
         newBalanceBreakDown,
         arrayJoin(JSONExtractArrayRaw(points)) as points_flat
     from pendle_lp
+    union all
+    select 
+        protocol_id,
+        id as sub_protocol_id,
+        timestamp,
+        toUInt64(meta.block_number) as block_number,
+        toInt32(meta.log_index) as log_index,
+        account,
+        points,
+        newBalanceUSD,
+        0 as newBalance,
+        newBalanceBreakDown,
+        arrayJoin(JSONExtractArrayRaw(points)) as points_flat
+    from kitten_data
 ),
 point_wise_aggr as (
     select
@@ -81,7 +112,8 @@ point_wise_aggr as (
         -- JSONExtractString(points_flat, 'pointId') as point_id,
         case when JSONExtractString(points_flat, 'pointId') = 'wave' then
             case 
-                when date >= toDateTime('2025-08-29 00:00:00') then 'wave_s1' 
+                when timestamp >= toDateTime('2025-11-21 00:15:00') then 'wave_s3'
+                when timestamp >= toDateTime('2025-08-29 00:15:00') then 'wave_s2' 
             else 'wave' end
         else JSONExtractString(points_flat, 'pointId') end as point_id,
         sum(toDecimal128(JSONExtractString(points_flat, 'totalPointsEarned'),18)) as points,
