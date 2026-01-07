@@ -460,22 +460,22 @@ erc_data as (
         'pendlept_hwhlp_20260925_1' as protocol_id,
         '' as sub_protocol_id,
         max(timestamp) as last_update_timestamp,
-        argMax(supply, (block_number, log_index)) as last_updated_total_supply,
-        argMax(exchangeRate, (block_number, log_index)) as last_updated_exchange_rate,
-        argMax(supplyUsd, (block_number, log_index)) as last_updated_supply_usd,
-        argMax(supplyBreakdown, (block_number, log_index)) as supply_breakdown,
-        argMax(fromUnixTimestamp(toUInt128(rateLastUpdatedAt/1000)), (block_number, log_index)) as last_rate_update_timestamp,
+        argMax(supply, (meta.block_number, meta.log_index)) as last_updated_total_supply,
+        argMax(exchangeRate, (meta.block_number, meta.log_index)) as last_updated_exchange_rate,
+        argMax(supplyUsd, (meta.block_number, meta.log_index)) as last_updated_supply_usd,
+        argMax(supplyBreakdown, (meta.block_number, meta.log_index)) as supply_breakdown,
+        argMax(fromUnixTimestamp(toUInt128(rateLastUpdatedAt/1000)), (meta.block_number, meta.log_index)) as last_rate_update_timestamp,
         toJSONString([map(
             'apr', 
             toString(
                 argMax(
                     JSONExtractFloat(aprTotal, 'apr'), 
-                    (block_number, log_index)
+                    (meta.block_number, meta.log_index)
                 )
             )
         )]) as last_updated_apr,
-        argMax(aprTotal, (block_number, log_index)) as apr_total,
-        argMax(aprBreakdown, (block_number, log_index)) as apr_breakdown
+        argMax(aprTotal, (meta.block_number, meta.log_index)) as apr_total,
+        argMax(aprBreakdown, (meta.block_number, meta.log_index)) as apr_breakdown
     from `swell_network_pendlept_hwhlp_20260925_1.protocol_state`
     group by 1,2
 
@@ -484,22 +484,22 @@ erc_data as (
         'pendleyt_hwhlp_20260925_1' as protocol_id,
         '' as sub_protocol_id,
         max(timestamp) as last_update_timestamp,
-        argMax(supply, (block_number, log_index)) as last_updated_total_supply,
-        argMax(exchangeRate, (block_number, log_index)) as last_updated_exchange_rate,
-        argMax(supplyUsd, (block_number, log_index)) as last_updated_supply_usd,
-        argMax(supplyBreakdown, (block_number, log_index)) as supply_breakdown,
-        argMax(fromUnixTimestamp(toUInt128(rateLastUpdatedAt/1000)), (block_number, log_index)) as last_rate_update_timestamp,
+        argMax(supply, (meta.block_number, meta.log_index)) as last_updated_total_supply,
+        argMax(exchangeRate, (meta.block_number, meta.log_index)) as last_updated_exchange_rate,
+        argMax(supplyUsd, (meta.block_number, meta.log_index)) as last_updated_supply_usd,
+        argMax(supplyBreakdown, (meta.block_number, meta.log_index)) as supply_breakdown,
+        argMax(fromUnixTimestamp(toUInt128(rateLastUpdatedAt/1000)), (meta.block_number, meta.log_index)) as last_rate_update_timestamp,
         toJSONString([map(
             'apr', 
             toString(
                 argMax(
                     JSONExtractFloat(apr, 'apr'), 
-                    (block_number, log_index)
+                    (meta.block_number, meta.log_index)
                 )
             )
         )]) as last_updated_apr,
-        argMax(apr, (block_number, log_index)) as apr_total,
-        argMax(aprBreakdown, (block_number, log_index)) as apr_breakdown
+        argMax(apr, (meta.block_number, meta.log_index)) as apr_total,
+        argMax(aprBreakdown, (meta.block_number, meta.log_index)) as apr_breakdown
     from `swell_network_pendleyt_hwhlp_20260925_1.protocol_state`
     group by 1,2
 
@@ -508,22 +508,22 @@ erc_data as (
         'pendlept_hwhlp_20251218_1' as protocol_id,
         '' as sub_protocol_id,
         max(timestamp) as last_update_timestamp,
-        argMax(supply, (block_number, log_index)) as last_updated_total_supply,
-        argMax(exchangeRate, (block_number, log_index)) as last_updated_exchange_rate,
-        argMax(supplyUsd, (block_number, log_index)) as last_updated_supply_usd,
-        argMax(supplyBreakdown, (block_number, log_index)) as supply_breakdown,
-        argMax(fromUnixTimestamp(toUInt128(rateLastUpdatedAt/1000)), (block_number, log_index)) as last_rate_update_timestamp,
+        argMax(supply, (meta.block_number, meta.log_index)) as last_updated_total_supply,
+        argMax(exchangeRate, (meta.block_number, meta.log_index)) as last_updated_exchange_rate,
+        argMax(supplyUsd, (meta.block_number, meta.log_index)) as last_updated_supply_usd,
+        argMax(supplyBreakdown, (meta.block_number, meta.log_index)) as supply_breakdown,
+        argMax(fromUnixTimestamp(toUInt128(rateLastUpdatedAt/1000)), (meta.block_number, meta.log_index)) as last_rate_update_timestamp,
         toJSONString([map(
             'apr', 
             toString(
                 argMax(
                     JSONExtractFloat(aprTotal, 'apr'), 
-                    (block_number, log_index)
+                    (meta.block_number, meta.log_index)
                 )
             )
         )]) as last_updated_apr,
-        argMax(aprTotal, (block_number, log_index)) as apr_total,
-        argMax(aprBreakdown, (block_number, log_index)) as apr_breakdown
+        argMax(aprTotal, (meta.block_number, meta.log_index)) as apr_total,
+        argMax(aprBreakdown, (meta.block_number, meta.log_index)) as apr_breakdown
     from `swell_network_pendlept_hwhlp_20251218_1.protocol_state`
     group by 1,2
 
@@ -532,22 +532,22 @@ erc_data as (
         'pendleyt_hwhlp_20251218_1' as protocol_id,
         '' as sub_protocol_id,
         max(timestamp) as last_update_timestamp,
-        argMax(supply, (block_number, log_index)) as last_updated_total_supply,
-        argMax(exchangeRate, (block_number, log_index)) as last_updated_exchange_rate,
-        argMax(supplyUsd, (block_number, log_index)) as last_updated_supply_usd,
-        argMax(supplyBreakdown, (block_number, log_index)) as supply_breakdown,
-        argMax(fromUnixTimestamp(toUInt128(rateLastUpdatedAt/1000)), (block_number, log_index)) as last_rate_update_timestamp,
+        argMax(supply, (meta.block_number, meta.log_index)) as last_updated_total_supply,
+        argMax(exchangeRate, (meta.block_number, meta.log_index)) as last_updated_exchange_rate,
+        argMax(supplyUsd, (meta.block_number, meta.log_index)) as last_updated_supply_usd,
+        argMax(supplyBreakdown, (meta.block_number, meta.log_index)) as supply_breakdown,
+        argMax(fromUnixTimestamp(toUInt128(rateLastUpdatedAt/1000)), (meta.block_number, meta.log_index)) as last_rate_update_timestamp,
         toJSONString([map(
             'apr', 
             toString(
                 argMax(
                     JSONExtractFloat(apr, 'apr'), 
-                    (block_number, log_index)
+                    (meta.block_number, meta.log_index)
                 )
             )
         )]) as last_updated_apr,
-        argMax(apr, (block_number, log_index)) as apr_total,
-        argMax(aprBreakdown, (block_number, log_index)) as apr_breakdown
+        argMax(apr, (meta.block_number, meta.log_index)) as apr_total,
+        argMax(aprBreakdown, (meta.block_number, meta.log_index)) as apr_breakdown
     from `swell_network_pendleyt_hwhlp_20251218_1.protocol_state`
     group by 1,2
 
@@ -557,22 +557,22 @@ erc_data as (
         'pendlept_hwhlp_20261218_999' as protocol_id,
         '' as sub_protocol_id,
         max(timestamp) as last_update_timestamp,
-        argMax(supply, (block_number, log_index)) as last_updated_total_supply,
-        argMax(exchangeRate, (block_number, log_index)) as last_updated_exchange_rate,
-        argMax(supplyUsd, (block_number, log_index)) as last_updated_supply_usd,
-        argMax(supplyBreakdown, (block_number, log_index)) as supply_breakdown,
-        argMax(fromUnixTimestamp(toUInt128(rateLastUpdatedAt/1000)), (block_number, log_index)) as last_rate_update_timestamp,
+        argMax(supply, (meta.block_number, meta.log_index)) as last_updated_total_supply,
+        argMax(exchangeRate, (meta.block_number, meta.log_index)) as last_updated_exchange_rate,
+        argMax(supplyUsd, (meta.block_number, meta.log_index)) as last_updated_supply_usd,
+        argMax(supplyBreakdown, (meta.block_number, meta.log_index)) as supply_breakdown,
+        argMax(fromUnixTimestamp(toUInt128(rateLastUpdatedAt/1000)), (meta.block_number, meta.log_index)) as last_rate_update_timestamp,
         toJSONString([map(
             'apr', 
             toString(
                 argMax(
                     JSONExtractFloat(aprTotal, 'apr'), 
-                    (block_number, log_index)
+                    (meta.block_number, meta.log_index)
                 )
             )
         )]) as last_updated_apr,
-        argMax(aprTotal, (block_number, log_index)) as apr_total,
-        argMax(aprBreakdown, (block_number, log_index)) as apr_breakdown
+        argMax(aprTotal, (meta.block_number, meta.log_index)) as apr_total,
+        argMax(aprBreakdown, (meta.block_number, meta.log_index)) as apr_breakdown
     from `swell_network_pendlept_hwhlp_20261218_999.protocol_state`
     group by 1,2
 
@@ -581,24 +581,123 @@ erc_data as (
         'pendleyt_hwhlp_20261218_999' as protocol_id,
         '' as sub_protocol_id,
         max(timestamp) as last_update_timestamp,
-        argMax(supply, (block_number, log_index)) as last_updated_total_supply,
-        argMax(exchangeRate, (block_number, log_index)) as last_updated_exchange_rate,
-        argMax(supplyUsd, (block_number, log_index)) as last_updated_supply_usd,
-        argMax(supplyBreakdown, (block_number, log_index)) as supply_breakdown,
-        argMax(fromUnixTimestamp(toUInt128(rateLastUpdatedAt/1000)), (block_number, log_index)) as last_rate_update_timestamp,
+        argMax(supply, (meta.block_number, meta.log_index)) as last_updated_total_supply,
+        argMax(exchangeRate, (meta.block_number, meta.log_index)) as last_updated_exchange_rate,
+        argMax(supplyUsd, (meta.block_number, meta.log_index)) as last_updated_supply_usd,
+        argMax(supplyBreakdown, (meta.block_number, meta.log_index)) as supply_breakdown,
+        argMax(fromUnixTimestamp(toUInt128(rateLastUpdatedAt/1000)), (meta.block_number, meta.log_index)) as last_rate_update_timestamp,
         toJSONString([map(
             'apr', 
             toString(
                 argMax(
                     JSONExtractFloat(apr, 'apr'), 
-                    (block_number, log_index)
+                    (meta.block_number, meta.log_index)
                 )
             )
         )]) as last_updated_apr,
-        argMax(apr, (block_number, log_index)) as apr_total,
-        argMax(aprBreakdown, (block_number, log_index)) as apr_breakdown
+        argMax(apr, (meta.block_number, meta.log_index)) as apr_total,
+        argMax(aprBreakdown, (meta.block_number, meta.log_index)) as apr_breakdown
     from `swell_network_pendleyt_hwhlp_20261218_999.protocol_state`
     group by 1,2
+
+
+    union all
+    select 
+        'pendlept_hwhlp_20260626_999' as protocol_id,
+        '' as sub_protocol_id,
+        max(timestamp) as last_update_timestamp,
+        argMax(supply, (meta.block_number, meta.log_index)) as last_updated_total_supply,
+        argMax(exchangeRate, (meta.block_number, meta.log_index)) as last_updated_exchange_rate,
+        argMax(supplyUsd, (meta.block_number, meta.log_index)) as last_updated_supply_usd,
+        argMax(supplyBreakdown, (meta.block_number, meta.log_index)) as supply_breakdown,
+        argMax(fromUnixTimestamp(toUInt128(rateLastUpdatedAt/1000)), (meta.block_number, meta.log_index)) as last_rate_update_timestamp,
+        toJSONString([map(
+            'apr', 
+            toString(
+                argMax(
+                    JSONExtractFloat(aprTotal, 'apr'), 
+                    (meta.block_number, meta.log_index)
+                )
+            )
+        )]) as last_updated_apr,
+        argMax(aprTotal, (meta.block_number, meta.log_index)) as apr_total,
+        argMax(aprBreakdown, (meta.block_number, meta.log_index)) as apr_breakdown
+    from `swell_network_pendlept_hwhlp_20260626_999.protocol_state`
+    group by 1,2
+
+    union all
+    select 
+        'pendleyt_hwhlp_20260626_999' as protocol_id,
+        '' as sub_protocol_id,
+        max(timestamp) as last_update_timestamp,
+        argMax(supply, (meta.block_number, meta.log_index)) as last_updated_total_supply,
+        argMax(exchangeRate, (meta.block_number, meta.log_index)) as last_updated_exchange_rate,
+        argMax(supplyUsd, (meta.block_number, meta.log_index)) as last_updated_supply_usd,
+        argMax(supplyBreakdown, (meta.block_number, meta.log_index)) as supply_breakdown,
+        argMax(fromUnixTimestamp(toUInt128(rateLastUpdatedAt/1000)), (meta.block_number, meta.log_index)) as last_rate_update_timestamp,
+        toJSONString([map(
+            'apr', 
+            toString(
+                argMax(
+                    JSONExtractFloat(apr, 'apr'), 
+                    (meta.block_number, meta.log_index)
+                )
+            )
+        )]) as last_updated_apr,
+        argMax(apr, (meta.block_number, meta.log_index)) as apr_total,
+        argMax(aprBreakdown, (meta.block_number, meta.log_index)) as apr_breakdown
+    from `swell_network_pendleyt_hwhlp_20260626_999.protocol_state`
+    group by 1,2
+
+
+    union all
+    select 
+        'pendlept_hwhlp_20260626_1' as protocol_id,
+        '' as sub_protocol_id,
+        max(timestamp) as last_update_timestamp,
+        argMax(supply, (meta.block_number, meta.log_index)) as last_updated_total_supply,
+        argMax(exchangeRate, (meta.block_number, meta.log_index)) as last_updated_exchange_rate,
+        argMax(supplyUsd, (meta.block_number, meta.log_index)) as last_updated_supply_usd,
+        argMax(supplyBreakdown, (meta.block_number, meta.log_index)) as supply_breakdown,
+        argMax(fromUnixTimestamp(toUInt128(rateLastUpdatedAt/1000)), (meta.block_number, meta.log_index)) as last_rate_update_timestamp,
+        toJSONString([map(
+            'apr', 
+            toString(
+                argMax(
+                    JSONExtractFloat(aprTotal, 'apr'), 
+                    (meta.block_number, meta.log_index)
+                )
+            )
+        )]) as last_updated_apr,
+        argMax(aprTotal, (meta.block_number, meta.log_index)) as apr_total,
+        argMax(aprBreakdown, (meta.block_number, meta.log_index)) as apr_breakdown
+    from `swell_network_pendlept_hwhlp_20260626_1.protocol_state`
+    group by 1,2
+
+    union all
+    select 
+        'pendleyt_hwhlp_20260626_1' as protocol_id,
+        '' as sub_protocol_id,
+        max(timestamp) as last_update_timestamp,
+        argMax(supply, (meta.block_number, meta.log_index)) as last_updated_total_supply,
+        argMax(exchangeRate, (meta.block_number, meta.log_index)) as last_updated_exchange_rate,
+        argMax(supplyUsd, (meta.block_number, meta.log_index)) as last_updated_supply_usd,
+        argMax(supplyBreakdown, (meta.block_number, meta.log_index)) as supply_breakdown,
+        argMax(fromUnixTimestamp(toUInt128(rateLastUpdatedAt/1000)), (meta.block_number, meta.log_index)) as last_rate_update_timestamp,
+        toJSONString([map(
+            'apr', 
+            toString(
+                argMax(
+                    JSONExtractFloat(apr, 'apr'), 
+                    (meta.block_number, meta.log_index)
+                )
+            )
+        )]) as last_updated_apr,
+        argMax(apr, (meta.block_number, meta.log_index)) as apr_total,
+        argMax(aprBreakdown, (meta.block_number, meta.log_index)) as apr_breakdown
+    from `swell_network_pendleyt_hwhlp_20260626_1.protocol_state`
+    group by 1,2
+
 
     union all
     select 
@@ -749,11 +848,11 @@ pendle_lp_data as (
         'pendlelp_hwhlp_20260925_1' as protocol_id,
         sub_protocol_id,
         max(timestamp) as last_update_timestamp,
-        argMax(supply, (block_number, log_index)) as last_updated_total_supply,
-        argMax(exchangeRate, (block_number, log_index)) as last_updated_exchange_rate,
-        argMax(supplyUsd, (block_number, log_index)) as last_updated_supply_usd,
-        argMax(supplyBreakdown, (block_number, log_index)) as supply_breakdown,
-        argMax(fromUnixTimestamp(toUInt128(rateLastUpdatedAt/1000)), (block_number, log_index)) as last_rate_update_timestamp,
+        argMax(supply, (meta.block_number, meta.log_index)) as last_updated_total_supply,
+        argMax(exchangeRate, (meta.block_number, meta.log_index)) as last_updated_exchange_rate,
+        argMax(supplyUsd, (meta.block_number, meta.log_index)) as last_updated_supply_usd,
+        argMax(supplyBreakdown, (meta.block_number, meta.log_index)) as supply_breakdown,
+        argMax(fromUnixTimestamp(toUInt128(rateLastUpdatedAt/1000)), (meta.block_number, meta.log_index)) as last_rate_update_timestamp,
         toJSONString([map(
             'apr', 
                 case when sub_protocol_id = 'LP'
@@ -761,19 +860,19 @@ pendle_lp_data as (
                 toString(
                     argMax(
                         JSONExtractArrayRaw(apr, 'apr')[1], 
-                        (block_number, log_index)
+                        (meta.block_number, meta.log_index)
                     ))
                 else
                 toString(
                     argMax(
                         JSONExtractFloat(apr, 'apr'), 
-                        (block_number, log_index)
+                        (meta.block_number, meta.log_index)
                     ))
                 end
             )
         ]) as last_updated_apr,
-        argMax(apr, (block_number, log_index)) as apr_total,
-        argMax(aprBreakdown, (block_number, log_index)) as apr_breakdown
+        argMax(apr, (meta.block_number, meta.log_index)) as apr_total,
+        argMax(aprBreakdown, (meta.block_number, meta.log_index)) as apr_breakdown
     from `swell_network_pendlelp_hwhlp_20260925_1.protocol_state`
     group by 1,2
 
@@ -782,11 +881,11 @@ pendle_lp_data as (
         'pendlelp_hwhlp_20251218_1' as protocol_id,
         sub_protocol_id,
         max(timestamp) as last_update_timestamp,
-        argMax(supply, (block_number, log_index)) as last_updated_total_supply,
-        argMax(exchangeRate, (block_number, log_index)) as last_updated_exchange_rate,
-        argMax(supplyUsd, (block_number, log_index)) as last_updated_supply_usd,
-        argMax(supplyBreakdown, (block_number, log_index)) as supply_breakdown,
-        argMax(fromUnixTimestamp(toUInt128(rateLastUpdatedAt/1000)), (block_number, log_index)) as last_rate_update_timestamp,
+        argMax(supply, (meta.block_number, meta.log_index)) as last_updated_total_supply,
+        argMax(exchangeRate, (meta.block_number, meta.log_index)) as last_updated_exchange_rate,
+        argMax(supplyUsd, (meta.block_number, meta.log_index)) as last_updated_supply_usd,
+        argMax(supplyBreakdown, (meta.block_number, meta.log_index)) as supply_breakdown,
+        argMax(fromUnixTimestamp(toUInt128(rateLastUpdatedAt/1000)), (meta.block_number, meta.log_index)) as last_rate_update_timestamp,
         toJSONString([map(
             'apr', 
                 case when sub_protocol_id = 'LP'
@@ -794,19 +893,19 @@ pendle_lp_data as (
                 toString(
                     argMax(
                         JSONExtractArrayRaw(apr, 'apr')[1], 
-                        (block_number, log_index)
+                        (meta.block_number, meta.log_index)
                     ))
                 else
                 toString(
                     argMax(
                         JSONExtractFloat(apr, 'apr'), 
-                        (block_number, log_index)
+                        (meta.block_number, meta.log_index)
                     ))
                 end
             )
         ]) as last_updated_apr,
-        argMax(apr, (block_number, log_index)) as apr_total,
-        argMax(aprBreakdown, (block_number, log_index)) as apr_breakdown
+        argMax(apr, (meta.block_number, meta.log_index)) as apr_total,
+        argMax(aprBreakdown, (meta.block_number, meta.log_index)) as apr_breakdown
     from `swell_network_pendlelp_hwhlp_20251218_1.protocol_state`
     group by 1,2
 
@@ -815,11 +914,11 @@ pendle_lp_data as (
         'pendlelp_hwhlp_20261218_999' as protocol_id,
         sub_protocol_id,
         max(timestamp) as last_update_timestamp,
-        argMax(supply, (block_number, log_index)) as last_updated_total_supply,
-        argMax(exchangeRate, (block_number, log_index)) as last_updated_exchange_rate,
-        argMax(supplyUsd, (block_number, log_index)) as last_updated_supply_usd,
-        argMax(supplyBreakdown, (block_number, log_index)) as supply_breakdown,
-        argMax(fromUnixTimestamp(toUInt128(rateLastUpdatedAt/1000)), (block_number, log_index)) as last_rate_update_timestamp,
+        argMax(supply, (meta.block_number, meta.log_index)) as last_updated_total_supply,
+        argMax(exchangeRate, (meta.block_number, meta.log_index)) as last_updated_exchange_rate,
+        argMax(supplyUsd, (meta.block_number, meta.log_index)) as last_updated_supply_usd,
+        argMax(supplyBreakdown, (meta.block_number, meta.log_index)) as supply_breakdown,
+        argMax(fromUnixTimestamp(toUInt128(rateLastUpdatedAt/1000)), (meta.block_number, meta.log_index)) as last_rate_update_timestamp,
         toJSONString([map(
             'apr', 
                 case when sub_protocol_id = 'LP'
@@ -827,20 +926,86 @@ pendle_lp_data as (
                 toString(
                     argMax(
                         JSONExtractArrayRaw(apr, 'apr')[1], 
-                        (block_number, log_index)
+                        (meta.block_number, meta.log_index)
                     ))
                 else
                 toString(
                     argMax(
                         JSONExtractFloat(apr, 'apr'), 
-                        (block_number, log_index)
+                        (meta.block_number, meta.log_index)
                     ))
                 end
             )
         ]) as last_updated_apr,
-        argMax(apr, (block_number, log_index)) as apr_total,
-        argMax(aprBreakdown, (block_number, log_index)) as apr_breakdown
+        argMax(apr, (meta.block_number, meta.log_index)) as apr_total,
+        argMax(aprBreakdown, (meta.block_number, meta.log_index)) as apr_breakdown
     from `swell_network_pendlelp_hwhlp_20261218_999.protocol_state`
+    group by 1,2
+
+    union all
+    select 
+        'pendlelp_hwhlp_20260626_999' as protocol_id,
+        sub_protocol_id,
+        max(timestamp) as last_update_timestamp,
+        argMax(supply, (meta.block_number, meta.log_index)) as last_updated_total_supply,
+        argMax(exchangeRate, (meta.block_number, meta.log_index)) as last_updated_exchange_rate,
+        argMax(supplyUsd, (meta.block_number, meta.log_index)) as last_updated_supply_usd,
+        argMax(supplyBreakdown, (meta.block_number, meta.log_index)) as supply_breakdown,
+        argMax(fromUnixTimestamp(toUInt128(rateLastUpdatedAt/1000)), (meta.block_number, meta.log_index)) as last_rate_update_timestamp,
+        toJSONString([map(
+            'apr', 
+                case when sub_protocol_id = 'LP'
+                then
+                toString(
+                    argMax(
+                        JSONExtractArrayRaw(apr, 'apr')[1], 
+                        (meta.block_number, meta.log_index)
+                    ))
+                else
+                toString(
+                    argMax(
+                        JSONExtractFloat(apr, 'apr'), 
+                        (meta.block_number, meta.log_index)
+                    ))
+                end
+            )
+        ]) as last_updated_apr,
+        argMax(apr, (meta.block_number, meta.log_index)) as apr_total,
+        argMax(aprBreakdown, (meta.block_number, meta.log_index)) as apr_breakdown
+    from `swell_network_pendlelp_hwhlp_20260626_999.protocol_state`
+    group by 1,2
+
+    union all
+    select 
+        'pendlelp_hwhlp_20260626_1' as protocol_id,
+        sub_protocol_id,
+        max(timestamp) as last_update_timestamp,
+        argMax(supply, (meta.block_number, meta.log_index)) as last_updated_total_supply,
+        argMax(exchangeRate, (meta.block_number, meta.log_index)) as last_updated_exchange_rate,
+        argMax(supplyUsd, (meta.block_number, meta.log_index)) as last_updated_supply_usd,
+        argMax(supplyBreakdown, (meta.block_number, meta.log_index)) as supply_breakdown,
+        argMax(fromUnixTimestamp(toUInt128(rateLastUpdatedAt/1000)), (meta.block_number, meta.log_index)) as last_rate_update_timestamp,
+        toJSONString([map(
+            'apr', 
+                case when sub_protocol_id = 'LP'
+                then
+                toString(
+                    argMax(
+                        JSONExtractArrayRaw(apr, 'apr')[1], 
+                        (meta.block_number, meta.log_index)
+                    ))
+                else
+                toString(
+                    argMax(
+                        JSONExtractFloat(apr, 'apr'), 
+                        (meta.block_number, meta.log_index)
+                    ))
+                end
+            )
+        ]) as last_updated_apr,
+        argMax(apr, (meta.block_number, meta.log_index)) as apr_total,
+        argMax(aprBreakdown, (meta.block_number, meta.log_index)) as apr_breakdown
+    from `swell_network_pendlelp_hwhlp_20260626_1.protocol_state`
     group by 1,2
 ),
 curve_data as (

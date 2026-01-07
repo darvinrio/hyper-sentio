@@ -91,16 +91,18 @@ erc_data as (
     select *,
         'hystable_vault_usdt0_999' as protocol_id
     from `swell_network_hystable_vault_usdt0_999.account_snapshot`
-    union all
     -- NOW moved to erc_gauge
+    -- union all
     -- select *,
     --     'hystable_vault_ush_999' as protocol_id
     -- from `swell_network_hystable_vault_ush_999.account_snapshot`
     -- union all
-    select *,
-        'pendlesy_hwhlp_1' as protocol_id
-    from `swell_network_pendlesy_hwhlp_1.account_snapshot`
-    union all
+),
+pendle_erc_data as (
+    -- select *,
+    --     'pendlesy_hwhlp_1' as protocol_id
+    -- from `swell_network_pendlesy_hwhlp_1.account_snapshot`
+    -- union all
     select *,
         'pendlept_hwhlp_20260925_1' as protocol_id
     from `swell_network_pendlept_hwhlp_20260925_1.account_snapshot`
@@ -118,9 +120,25 @@ erc_data as (
     from `swell_network_pendleyt_hwhlp_20251218_1.account_snapshot`
     union all
     select *,
-        'pendlesy_hwhlp_999' as protocol_id
-    from `swell_network_pendlesy_hwhlp_999.account_snapshot`
+        'pendlept_hwhlp_20260626_1' as protocol_id
+    from `swell_network_pendlept_hwhlp_20260626_1.account_snapshot`
     union all
+    select *,
+        'pendleyt_hwhlp_20260626_1' as protocol_id
+    from `swell_network_pendleyt_hwhlp_20260626_1.account_snapshot`
+    union all
+    select *,
+        'pendlept_hwhlp_20260626_999' as protocol_id
+    from `swell_network_pendlept_hwhlp_20260626_999.account_snapshot`
+    union all
+    select *,
+        'pendleyt_hwhlp_20260626_999' as protocol_id
+    from `swell_network_pendleyt_hwhlp_20260626_999.account_snapshot`
+    union all
+    -- select *,
+    --     'pendlesy_hwhlp_999' as protocol_id
+    -- from `swell_network_pendlesy_hwhlp_999.account_snapshot`
+    -- union all
     select *,
         'pendlept_hwhlp_20261218_999' as protocol_id
     from `swell_network_pendlept_hwhlp_20261218_999.account_snapshot`
@@ -172,8 +190,16 @@ pendle_lp as (
     from `swell_network_pendlelp_hwhlp_20251218_1.account_snapshot`
     union all
     select *,
+        'pendlelp_hwhlp_20260626_1' as protocol_id
+    from `swell_network_pendlelp_hwhlp_20260626_1.account_snapshot`
+    union all
+    select *,
         'pendlelp_hwhlp_20261218_999' as protocol_id
     from `swell_network_pendlelp_hwhlp_20261218_999.account_snapshot`
+    union all
+    select *,
+        'pendlelp_hwhlp_20260626_999' as protocol_id
+    from `swell_network_pendlelp_hwhlp_20260626_999.account_snapshot`
 ),
 raw_data as (
     select 
@@ -209,6 +235,26 @@ raw_data as (
             end
         )) as points_flat
     from erc_data
+    union all
+    select 
+        protocol_id,
+        '' as sub_protocol_id,
+        timestamp,
+        toUInt64(meta.block_number) as block_number,
+        toInt32(meta.log_index) as log_index,
+        account,
+        points,
+        newBalanceUSD,
+        newBalance,
+        toJSONString([]) as newBalanceBreakDown,
+        -- handling scenario where pt gets no points
+        arrayJoin(JSONExtractArrayRaw(
+            case when points = '[]' 
+                then '[{"pointId":"waves","totalPointsEarned":"0"}]'
+                else points
+            end
+        )) as points_flat
+    from pendle_erc_data
     union all
     select 
         protocol_id,
@@ -338,8 +384,8 @@ raw_data as (
         protocol_id,
         sub_protocol_id,
         timestamp,
-        block_number,
-        log_index,
+        toUInt64(meta.block_number) as block_number,
+        toInt32(meta.log_index) as log_index,
         account,
         points,
         newBalanceUSD,
@@ -370,6 +416,7 @@ point_wise_aggr as (
         -- JSONExtractString(points_flat, 'pointId') as point_id,
         case when JSONExtractString(points_flat, 'pointId') = 'wave' then
             case 
+                when timestamp >= toDateTime('2025-11-21 00:15:00') then 'wave_s3'
                 when timestamp >= toDateTime('2025-08-29 00:15:00') then 'wave_s2' 
             else 'wave' end
         else JSONExtractString(points_flat, 'pointId') end as point_id,
