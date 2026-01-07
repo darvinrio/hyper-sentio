@@ -166,7 +166,7 @@ export const pendleConfigs: Record<Id, PendleConfig> = {
     UNDERLYING: "0x4DE03cA1F02591B717495cfA19913aD56a2f5858",
     startBlock: 11469088,
     expiry: 1782345600 * 1000,
-    symbol: "hwHYPE 26 Jun 2025",
+    symbol: "hwHYPE 26 Jun 2026",
     decimals: 18,
     underlyingSymbol: "hwHYPE",
     // penpie: {
