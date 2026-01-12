@@ -111,7 +111,7 @@ export class FixedRateOracleStrategy implements TokenOracleStrategy {
 
   async getEthExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     const config = this.tokenToFixed.get(token);
     if (!config) throw new Error("Not a fixed-rate token");
@@ -137,13 +137,13 @@ export class FixedRateOracleStrategy implements TokenOracleStrategy {
     throw new FallthroughError(
       ctx,
       "Fixed rate rule not active",
-      "getEthExchangeRate",
+      "getEthExchangeRate"
     );
   }
 
   async getUsdExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     const config = this.tokenToFixed.get(token);
     if (!config) throw new Error("Not a fixed-rate token");
@@ -169,7 +169,7 @@ export class FixedRateOracleStrategy implements TokenOracleStrategy {
     throw new FallthroughError(
       ctx,
       "Fixed rate rule not active",
-      "getEthExchangeRate",
+      "getEthExchangeRate"
     );
   }
 }

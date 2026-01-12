@@ -47,7 +47,7 @@ interface MerklUserReward {
 }
 
 export async function getMerklUserRewards(
-  userAddress: string,
+  userAddress: string
 ): Promise<MerklUserReward[]> {
   const options = {
     method: "GET",

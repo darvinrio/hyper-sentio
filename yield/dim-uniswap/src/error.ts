@@ -4,7 +4,7 @@ import { EthContext } from "@sentio/sdk/eth";
 export class MissingStateError extends Error {
   constructor(ctx: EthContext) {
     super(
-      `State not found at block:${ctx.blockNumber} at tx:${ctx.transactionHash}`,
+      `State not found at block:${ctx.blockNumber} at tx:${ctx.transactionHash}`
     );
     this.name = "MissingStateError";
     Object.setPrototypeOf(this, MissingStateError.prototype);

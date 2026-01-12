@@ -69,7 +69,7 @@ async function handleRouted(event: RoutedEvent, ctx: EthContext) {
       .catch(() =>
         inputToken === "0x2222222222222222222222222222222222222222"
           ? "HYPE"
-          : "unknown",
+          : "unknown"
       ),
     outputERC20.decimals().catch(() => 18),
     outputERC20.symbol().catch(() => "unknown"),

@@ -18,7 +18,7 @@ export class StHypeStrategy implements TokenAPRStrategy {
   async calculateAPR(
     ctx: EthContext,
     token: string,
-    decimals: number,
+    decimals: number
   ): Promise<BigDecimal> {
     const START_BLOCK = 25412;
     if (ctx.blockNumber <= START_BLOCK) {
@@ -32,7 +32,7 @@ export class StHypeStrategy implements TokenAPRStrategy {
       ctx,
       EthChainId.HYPER_EVM,
       time7DaysAgo,
-      CALC_START_BLOCK,
+      CALC_START_BLOCK
     );
 
     const STHYPE_ADDRESS = "0xfFaa4a3D97fE9107Cef8a3F48c069F577Ff76cC1";

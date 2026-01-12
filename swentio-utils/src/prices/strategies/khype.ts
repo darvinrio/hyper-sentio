@@ -16,7 +16,7 @@ export class KHypeRateStrategy implements TokenOracleStrategy {
 
   async getEthExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     const usdRate = await this.getUsdExchangeRate(ctx, token);
     const ethUsd = await getEthUsdPrice(ctx);
@@ -25,7 +25,7 @@ export class KHypeRateStrategy implements TokenOracleStrategy {
 
   async getUsdExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     const [khypeRate, hypeUsdPrice] = await Promise.all([
       this.getHypeExchangeRate(ctx, token),
@@ -36,12 +36,12 @@ export class KHypeRateStrategy implements TokenOracleStrategy {
 
   async getHypeExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     const STAKING_ACCOUNTANT = "0x9209648Ec9D448EF57116B73A2f081835643dc7A";
     const stakingAccountant = getKHypeStakingAccountantContractOnContext(
       ctx,
-      STAKING_ACCOUNTANT,
+      STAKING_ACCOUNTANT
     );
     const khypeRate = await stakingAccountant.kHYPEToHYPE(10n ** 18n);
     return khypeRate.scaleDown(18);

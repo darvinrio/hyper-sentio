@@ -22,28 +22,28 @@ const assets = config.whitelistedAssets.map((asset) => asset.address);
 const whitelistedAddresses = config.whitelistedAddresses || [];
 
 const addCollateralFilters = whitelistedAddresses.map((addr) =>
-  FraxLendPairProcessor.filters.AddCollateral(null, addr),
+  FraxLendPairProcessor.filters.AddCollateral(null, addr)
 );
 const borrowAssetFilters = whitelistedAddresses.map((addr) =>
-  FraxLendPairProcessor.filters.BorrowAsset(addr),
+  FraxLendPairProcessor.filters.BorrowAsset(addr)
 );
 const depositFilters = whitelistedAddresses.map((addr) =>
-  FraxLendPairProcessor.filters.Deposit(null, addr),
+  FraxLendPairProcessor.filters.Deposit(null, addr)
 );
 const repayAssetFilters = whitelistedAddresses.map((addr) =>
-  FraxLendPairProcessor.filters.RepayAsset(null, addr),
+  FraxLendPairProcessor.filters.RepayAsset(null, addr)
 );
 const repayAssetWithCollateralFilters = whitelistedAddresses.map((addr) =>
-  FraxLendPairProcessor.filters.RepayAssetWithCollateral(addr),
+  FraxLendPairProcessor.filters.RepayAssetWithCollateral(addr)
 );
 const liquidateFilters = whitelistedAddresses.map((addr) =>
-  FraxLendPairProcessor.filters.Liquidate(addr),
+  FraxLendPairProcessor.filters.Liquidate(addr)
 );
 const withdrawFilters = whitelistedAddresses.map((addr) =>
-  FraxLendPairProcessor.filters.Withdraw(null, null, addr),
+  FraxLendPairProcessor.filters.Withdraw(null, null, addr)
 );
 const removeCollateralFilters = whitelistedAddresses.map((addr) =>
-  FraxLendPairProcessor.filters.RemoveCollateral(null, null, null, addr),
+  FraxLendPairProcessor.filters.RemoveCollateral(null, null, null, addr)
 );
 const transferFilters = whitelistedAddresses.flatMap((addr) => [
   FraxLendPairProcessor.filters.Transfer(addr, null, null),
@@ -103,7 +103,7 @@ const fraxlendPairTemplate = new FraxLendPairProcessorTemplate()
   .onEventTransfer(async (event, ctx) => {
     if (ctx.blockNumber < config.startBlock) return;
     const updateAddresses = [event.args.from, event.args.to].filter((addr) =>
-      whitelistedAddresses.includes(addr),
+      whitelistedAddresses.includes(addr)
     );
     if (updateAddresses.length === 0) return;
     const pair = checksumAddress(ctx.address as `0x${string}`);
@@ -111,7 +111,7 @@ const fraxlendPairTemplate = new FraxLendPairProcessorTemplate()
     await Promise.all(
       updateAddresses.map(async (addr) => {
         await logOneAddress(ctx, pair, addr, event.name);
-      }),
+      })
     );
   }, transferFilters)
   .onEventWithdraw(async (event, ctx) => {
@@ -174,7 +174,7 @@ FraxLendPairDeployerProcessor.bind({
 
     const [collateralApr, underlyingApr] = await Promise.all([
       getAPR(ctx, collateral, Number(collateralDecimals)).catch(() =>
-        BigDecimal(0),
+        BigDecimal(0)
       ),
       getAPR(ctx, asset, Number(loanDecimals)).catch(() => BigDecimal(0)),
     ]);
@@ -208,7 +208,7 @@ FraxLendPairDeployerProcessor.bind({
         address: address_,
         startBlock: startingBlock,
       },
-      ctx,
+      ctx
     );
     await ctx.store.upsert(fraxlendPairState);
   })
@@ -219,5 +219,5 @@ FraxLendPairDeployerProcessor.bind({
       await logAllAddressMarkets(ctx, "TimeInterval", whitelistedAddresses);
     },
     4 * 60,
-    4 * 60,
+    4 * 60
   );

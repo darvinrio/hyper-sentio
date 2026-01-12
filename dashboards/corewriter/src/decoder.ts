@@ -131,7 +131,7 @@ export function processLog(data: string): ProcessedLog {
       const sizeInHexChars = sizeInBytes * 2;
       if (payload.length < sizeInHexChars) {
         throw new Error(
-          `Insufficient data for field '${field.name}'. Expected ${sizeInBytes} bytes.`,
+          `Insufficient data for field '${field.name}'. Expected ${sizeInBytes} bytes.`
         );
       }
 

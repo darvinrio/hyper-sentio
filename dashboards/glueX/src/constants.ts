@@ -9,11 +9,11 @@ const ADDRESS_TO_SYMBOL = Object.fromEntries(
   Object.entries(HYPEREVM_TOKEN_ADDRESSES).map(([symbol, address]) => [
     address.toLowerCase(),
     symbol,
-  ]),
+  ])
 );
 
 export const getTokenSymbolByAddress = (
-  address: string,
+  address: string
 ): string | undefined => {
   return ADDRESS_TO_SYMBOL[address.toLowerCase()];
 };

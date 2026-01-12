@@ -35,14 +35,14 @@ interface TWAPApiResponse {
 export async function getTwapHistoryJson(
   ctx: EthContext,
   address: string,
-  options: ApiRequestOptions = {},
+  options: ApiRequestOptions = {}
 ): Promise<TWAPApiResponse[]> {
   return await HyperliquidApiClient.loadData<TWAPApiResponse>(
     ctx,
     "twapHistory",
     address,
     {},
-    options,
+    options
   );
 }
 
@@ -65,7 +65,7 @@ function parseTwap(ctx: EthContext, twap: TWAPApiResponse): TWAP | null {
     const side = twap.state.side.toLowerCase();
     if (side !== "b" && side !== "a") {
       console.warn(
-        `Invalid order side: ${twap.state.side} (normalized: ${side}) in TWAP ${JSON.stringify(twap)}`,
+        `Invalid order side: ${twap.state.side} (normalized: ${side}) in TWAP ${JSON.stringify(twap)}`
       );
       ctx.eventLogger.emit("loader_warning", {
         loader: "twapHistory",
@@ -136,7 +136,7 @@ function breakDownTwap(ctx: EthContext, twap: TWAP, endTime: number): TWAP[] {
   // Only break down for finished, terminated, and error status
   if (
     ![TwapStatus.FINISHED, TwapStatus.TERMINATED, TwapStatus.ERROR].includes(
-      twap.status,
+      twap.status
     )
   ) {
     return [twap];
@@ -163,7 +163,7 @@ function breakDownTwap(ctx: EthContext, twap: TWAP, endTime: number): TWAP[] {
 
   if (numComponents === 0) {
     throw new Error(
-      "numComponents cannot be zero, check duration calculation.",
+      "numComponents cannot be zero, check duration calculation."
     );
   }
 
@@ -175,7 +175,7 @@ function breakDownTwap(ctx: EthContext, twap: TWAP, endTime: number): TWAP[] {
     const componentStartTime = startTime + i * componentDurationMs;
     const componentEndTime = Math.min(
       startTime + (i + 1) * componentDurationMs,
-      endTime,
+      endTime
     );
     const actualDurationMs = componentEndTime - componentStartTime;
     const actualDurationMinutes = actualDurationMs / (60 * 1000);
@@ -211,7 +211,7 @@ function breakDownTwap(ctx: EthContext, twap: TWAP, endTime: number): TWAP[] {
 export async function getTwapHistory(
   ctx: EthContext,
   address: string,
-  options: ApiRequestOptions = {},
+  options: ApiRequestOptions = {}
 ): Promise<TWAP[]> {
   const rawTwaps = await getTwapHistoryJson(ctx, address, options);
 

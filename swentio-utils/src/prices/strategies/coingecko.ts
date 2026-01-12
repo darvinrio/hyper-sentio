@@ -35,7 +35,7 @@ export class CoingeckoStrategy implements TokenOracleStrategy {
 
   async getEthExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     const config = this.tokenToCoingecko.get(token);
     if (!config) throw new Error("No Coingecko config for token");
@@ -48,7 +48,7 @@ export class CoingeckoStrategy implements TokenOracleStrategy {
 
   async getUsdExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     const config = this.tokenToCoingecko.get(token);
     if (!config) throw new Error("No Coingecko config for token");

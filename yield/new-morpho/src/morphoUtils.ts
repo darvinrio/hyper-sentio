@@ -25,7 +25,7 @@ export const wTaylorCompounded = (x: bigint, n: bigint): bigint => {
 export const morphoOracle = async (
   ctx: EthContext,
   oracleAddress: string,
-  loanPrice: BigDecimal,
+  loanPrice: BigDecimal
 ) => {
   if (oracleAddress === "0x0000000000000000000000000000000000000000") {
     ctx.eventLogger.emit("MorphoOracleMissing", {
@@ -36,7 +36,7 @@ export const morphoOracle = async (
   }
   const morphoOracleContract = getMorphoChainlinkOracleV2ContractOnContext(
     ctx,
-    oracleAddress,
+    oracleAddress
   );
   const [price, scaleFactor] = await Promise.all([
     morphoOracleContract.price(),

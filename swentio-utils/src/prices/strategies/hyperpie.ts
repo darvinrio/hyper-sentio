@@ -16,7 +16,7 @@ export class HyperpieRateStrategy implements TokenOracleStrategy {
 
   async getEthExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     const usdRate = await this.getUsdExchangeRate(ctx, token);
     const ethUsd = await getEthUsdPrice(ctx);
@@ -25,7 +25,7 @@ export class HyperpieRateStrategy implements TokenOracleStrategy {
 
   async getUsdExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     const [mhypeRate, hypeUsdPrice] = await Promise.all([
       this.getHypeExchangeRate(ctx, token),
@@ -36,7 +36,7 @@ export class HyperpieRateStrategy implements TokenOracleStrategy {
 
   async getHypeExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     const mhypeContract = getMHYPEContractOnContext(ctx, token);
     const mhypeRate = await mhypeContract.exchangeRateToUnderlying();

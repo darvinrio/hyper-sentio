@@ -22,18 +22,18 @@ ERC20Processor.bind({
       ctx,
       underlyingPrice,
       config.whitelistedAddresses,
-      "TimeInterval",
+      "TimeInterval"
     );
   },
   4 * 60,
-  4 * 60,
+  4 * 60
 );
 
 async function logRates(
   ctx: EthContext,
   underlyingPrice: BigDecimal,
   addys: string[],
-  eventName: string,
+  eventName: string
 ) {
   const now = BigInt(ctx.timestamp.getTime() / 1000);
 

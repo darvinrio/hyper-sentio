@@ -31,7 +31,7 @@ async function loadAddressBlacklist(ctx: EthContext) {
         id: protocol.address,
         updatedAt: BigInt(Date.now()),
         reason: protocol.reason,
-      }),
+      })
   );
   await ctx.store.upsert(blackListedAddress);
 }

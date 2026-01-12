@@ -14,7 +14,7 @@ import { BigDecimal } from "@sentio/sdk";
 
 const config = configs[deploymentID];
 const pointEarningCollateralAddresses = config.pointEarningCollaterals.map(
-  (a) => a.token.address,
+  (a) => a.token.address
 );
 
 const MULTICALL = "0xcA11bde05977b3631167028862bE2a173976CA11";
@@ -22,7 +22,7 @@ const BATCH_SIZE = 256;
 
 export async function multicallAllAccountStates(
   ctx: IMarketContext,
-  oldAccounts: Account[],
+  oldAccounts: Account[]
 ): Promise<Account[]> {
   const multiCall = getMultiCallContractOnContext(ctx, MULTICALL);
   const accountLens = getIAccountLensContractOnContext(ctx, config.accountLens);
@@ -37,7 +37,7 @@ export async function multicallAllAccountStates(
         target: config.accountLens,
         callData: accountLens.rawContract.interface.encodeFunctionData(
           "getMarketsQuery",
-          [address, [config.marketId]],
+          [address, [config.marketId]]
         ),
       };
     });
@@ -50,17 +50,17 @@ export async function multicallAllAccountStates(
       if (call.success) {
         const decoded = accountLens.rawContract.interface.decodeFunctionResult(
           "getMarketsQuery",
-          call.returnData,
+          call.returnData
         );
         ctx.eventLogger.emit("debug_account", {
           data: JSON.stringify(
-            decoded[0] as IAccountLens.MarketsQueryStructOutput,
+            decoded[0] as IAccountLens.MarketsQueryStructOutput
           ),
         });
         return decoded[0];
       }
       return null;
-    },
+    }
   );
 
   const newAccounts: Account[] = [];
@@ -76,18 +76,18 @@ export async function multicallAllAccountStates(
 function processAccountInfo(
   ctx: IMarketContext,
   accountInfo: IAccountLens.MarketsQueryStructOutput,
-  accountAddresses: string,
+  accountAddresses: string
 ) {
   const position = accountInfo.markets.find(
-    (m) => m.marketId === config.marketId,
+    (m) => m.marketId === config.marketId
   );
   if (position) {
     const supply = position.assets.scaleDown(config.debtUnderlying.decimals);
     const borrow = position.liabilities.scaleDown(
-      config.debtUnderlying.decimals,
+      config.debtUnderlying.decimals
     );
     const totalCollateral = position.totalValue.scaleDown(
-      config.debtUnderlying.decimals,
+      config.debtUnderlying.decimals
     );
     const pointEarningCollateralValue = position.collateral.reduce((sum, v) => {
       if (pointEarningCollateralAddresses.includes(v.token)) {
@@ -102,15 +102,15 @@ function processAccountInfo(
     const pointEarningCollateralBalances = config.pointEarningCollaterals.map(
       (c) => {
         const collateral = position.collateral.find(
-          (pc) => pc.token === c.token.address,
+          (pc) => pc.token === c.token.address
         );
         if (collateral) {
           return collateral.totalValue.scaleDown(
-            config.debtUnderlying.decimals,
+            config.debtUnderlying.decimals
           );
         }
         return BigDecimal(0);
-      },
+      }
     );
 
     return new Account({
@@ -126,7 +126,7 @@ function processAccountInfo(
       id: accountAddresses,
       updatedAt: BigInt(ctx.timestamp.getTime()),
       collateralBalances: pointEarningCollateralAddresses.map(() =>
-        BigDecimal(0),
+        BigDecimal(0)
       ),
       supplyBalance: BigDecimal(0),
       borrowBalance: BigDecimal(0),

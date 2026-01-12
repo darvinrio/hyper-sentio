@@ -8,7 +8,7 @@ export async function getOBunniPrice(ctx: EthContext): Promise<BigDecimal> {
 
   const oBunniOracle = getBunniHookOracleContractOnContext(
     ctx,
-    oBunniOracleAddress,
+    oBunniOracleAddress
   );
   const priceInEth = await oBunniOracle.getPrice();
   const priceEth = await getEthUsdPrice(ctx);

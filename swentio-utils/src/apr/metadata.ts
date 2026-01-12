@@ -36,7 +36,7 @@ export const AprMetaDataId = {
       acc[key.toLowerCase()] = key.toLowerCase();
       return acc;
     },
-    {} as Record<string, string>,
+    {} as Record<string, string>
   ),
 
   // Manual IDs
@@ -45,7 +45,7 @@ export const AprMetaDataId = {
       acc[key] = key;
       return acc;
     },
-    {} as Record<string, string>,
+    {} as Record<string, string>
   ),
 } as const;
 
@@ -134,7 +134,7 @@ export function getMetadataId(ctx: EthContext, token: string): AprMetaDataId;
  */
 export function getMetadataId(
   ctx: EthContext,
-  tokenConfig: TokenConfig,
+  tokenConfig: TokenConfig
 ): AprMetaDataId;
 
 /**
@@ -145,7 +145,7 @@ export function getMetadataId(
  */
 export function getMetadataId(
   ctx: EthContext,
-  tokenOrToken: string | Token | TokenConfig,
+  tokenOrToken: string | Token | TokenConfig
 ): AprMetaDataId {
   // Determine which signature was used and extract token address
   if (typeof tokenOrToken === "string") {
@@ -186,6 +186,6 @@ function _getMetadataId(ctx: EthContext, token: string): AprMetaDataId {
   throw new FallthroughError(
     ctx,
     `Unsupported token address: ${token}`,
-    "TokenRegistry",
+    "TokenRegistry"
   );
 }

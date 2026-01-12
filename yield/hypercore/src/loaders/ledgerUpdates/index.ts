@@ -42,14 +42,14 @@ DeltaParserRegistry.register(new SendTxParser());
 export async function getUserLedgerUpdatesJson(
   ctx: EthContext,
   address: string,
-  options: ApiRequestOptions = {},
+  options: ApiRequestOptions = {}
 ): Promise<UserLedgerUpdateApiResponse[]> {
   return await HyperliquidApiClient.loadData<UserLedgerUpdateApiResponse>(
     ctx,
     "userNonFundingLedgerUpdates",
     address,
     {},
-    options,
+    options
   );
 }
 
@@ -58,7 +58,7 @@ export async function getUserLedgerUpdatesJson(
  */
 function parseLedgerUpdate(
   ctx: EthContext,
-  update: UserLedgerUpdateApiResponse,
+  update: UserLedgerUpdateApiResponse
 ): Tx | null {
   try {
     const delta = DeltaParserRegistry.parse(ctx, update.delta);
@@ -90,7 +90,7 @@ function parseLedgerUpdate(
 export async function getUserLedgerUpdates(
   ctx: EthContext,
   address: string,
-  options: ApiRequestOptions = {},
+  options: ApiRequestOptions = {}
 ): Promise<Tx[]> {
   const rawUpdates = await getUserLedgerUpdatesJson(ctx, address, options);
 
@@ -115,7 +115,7 @@ export async function getUserLedgerUpdates(
   }
 
   console.log(
-    `Parsed ${parsedUpdates.length} user ledger updates for address ${address}`,
+    `Parsed ${parsedUpdates.length} user ledger updates for address ${address}`
   );
   return parsedUpdates;
 }
@@ -132,7 +132,7 @@ export function getSupportedLedgerUpdateTypes(): string[] {
  */
 export function filterLedgerUpdatesByType<T extends Tx>(
   updates: Tx[],
-  type: string,
+  type: string
 ): T[] {
   return updates.filter((update) => update.delta.type === type) as T[];
 }

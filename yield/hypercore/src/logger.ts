@@ -24,7 +24,7 @@ function roundToDecimals(value: number, decimals: number = 4): number {
 export async function logPositions(
   ctx: EthContext,
   eventName: string,
-  update: Updates,
+  update: Updates
 ) {
   const currentTime = update.time;
 
@@ -84,7 +84,7 @@ export async function logPositions(
     account: address,
     balance: currentState?.spotBalance || 0,
     balanceUsd: currentState?.spotBalance || 0,
-    lastUpdatedAt: currentState?.lastUpdatedAt || 0,
+    lastUpdatedAt: currentState?.lastUpdatedAt || 0n,
     lastApr: 0,
     lastRate: 1,
     // aprBreakdown: JSON.stringify([]),
@@ -104,7 +104,7 @@ export async function logPositions(
     account: address,
     balance: currentState?.perpBalance || 0,
     balanceUsd: currentState?.perpBalance || 0,
-    lastUpdatedAt: currentState?.lastUpdatedAt || 0,
+    lastUpdatedAt: currentState?.lastUpdatedAt || 0n,
     lastApr: 0,
     lastRate: 1,
     // aprBreakdown: JSON.stringify([]),
@@ -196,7 +196,7 @@ export async function logPositions(
     spotNonUsdcValue += vaultPos.balance;
     if (roundToDecimals(vaultPos.balance) === 0) {
       deletePromises.push(
-        ctx.store.delete(VaultPosition, vaultPos.id as string),
+        ctx.store.delete(VaultPosition, vaultPos.id as string)
       );
     }
   }
@@ -212,7 +212,7 @@ export async function logPositions(
     account: address,
     balance: portfolioUsdcValue,
     balanceUsd: portfolioUsdcValue,
-    lastUpdatedAt: currentPortfolio?.lastUpdatedAt || 0,
+    lastUpdatedAt: currentPortfolio?.lastUpdatedAt || 0n,
     lastApr: 0,
     lastRate: 1,
     // aprBreakdown: JSON.stringify([]),

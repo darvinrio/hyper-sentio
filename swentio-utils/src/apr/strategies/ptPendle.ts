@@ -19,7 +19,7 @@ export class PtPendleAprStrategy implements TokenAPRStrategy {
       {
         config: config,
       },
-    ]),
+    ])
   );
 
   canHandle(token: string): boolean {
@@ -29,7 +29,7 @@ export class PtPendleAprStrategy implements TokenAPRStrategy {
   async calculateAPR(
     ctx: EthContext,
     token: string,
-    decimals: number,
+    decimals: number
   ): Promise<BigDecimal> {
     const { config } = this.ptToConfig.get(token)!;
     const apr = await getPendlePtApy(ctx, config.LP);

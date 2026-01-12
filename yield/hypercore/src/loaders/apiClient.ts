@@ -31,7 +31,7 @@ export class HyperliquidApiClient {
   static async makeRequest<T>(
     ctx: EthContext,
     payload: Record<string, any>,
-    options: ApiRequestOptions = {},
+    options: ApiRequestOptions = {}
   ): Promise<ApiResponse<T>> {
     const { timeout = 10000 } = options;
 
@@ -75,7 +75,7 @@ export class HyperliquidApiClient {
     type: string,
     user: string,
     additionalParams: Record<string, any> = {},
-    options: ApiRequestOptions = {},
+    options: ApiRequestOptions = {}
   ): Promise<T[]> {
     const payload = {
       type,

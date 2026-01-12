@@ -16,11 +16,11 @@ interface HyperbeatResponse {
 
 export async function fetchHyperfolioPoints(
   ctx: EthContext,
-  address: string,
+  address: string
 ): Promise<HyperbeatResponse> {
   try {
     const response = await axios.get<HyperbeatResponse>(
-      `https://app.hyperbeat.org/api/hyperfolio/points?address=${address}`,
+      `https://app.hyperbeat.org/api/hyperfolio/points?address=${address}`
     );
     return response.data;
   } catch (error) {

@@ -29,7 +29,7 @@ PendleMarketV3Processor.bind({
         PositionType.LP,
         from,
         0n,
-        "PoolTransfer",
+        "PoolTransfer"
       );
       return;
     }
@@ -46,7 +46,7 @@ PendleMarketV3Processor.bind({
       await updateAll(ctx, "TimeInterval");
     },
     4 * 60,
-    4 * 60,
+    4 * 60
   );
 
 if (config.penpie) {
@@ -64,7 +64,7 @@ if (config.penpie) {
         PositionType.PNP,
         from,
         0n,
-        "PenpieTransfer",
+        "PenpieTransfer"
       );
       return;
     }
@@ -75,7 +75,7 @@ if (config.penpie) {
         PositionType.PNP,
         from,
         -value,
-        "PenpieTransfer",
+        "PenpieTransfer"
       ),
       updateOne(ctx, poolState, PositionType.PNP, to, value, "PenpieTransfer"),
     ]);
@@ -97,7 +97,7 @@ if (config.equilibria) {
         PositionType.EQB,
         _user,
         _amount,
-        "EquilibriaTransfer",
+        "EquilibriaTransfer"
       );
     })
     .onEventWithdrawn(async (event, ctx) => {
@@ -109,7 +109,7 @@ if (config.equilibria) {
         PositionType.EQB,
         _user,
         -_amount,
-        "EquilibriaTransfer",
+        "EquilibriaTransfer"
       );
     });
 }
@@ -120,7 +120,7 @@ async function updateAll(ctx: EthContext, triggerEvent: string) {
   let newPositions: PositionState[] = [];
   positions.map(async (position) => {
     const newBalanceBreakdown = poolState.supplyBreakdown.map((tokenBalance) =>
-      tokenBalance.native.times(position.balance).div(poolState.supply),
+      tokenBalance.native.times(position.balance).div(poolState.supply)
     );
     const newposition = new PositionState({
       id: position.id,
@@ -142,7 +142,7 @@ async function updateOne(
   positionType: PositionType,
   address: string,
   deltaAmount: bigint,
-  triggerEvent: string,
+  triggerEvent: string
 ) {
   if (isProtocolAddress(address)) {
     return;
@@ -157,14 +157,14 @@ async function updateOne(
       updatedAt: BigInt(ctx.timestamp.getTime()),
       balance: BigDecimal(0),
       tokenBalances: poolState.supplyBreakdown.map((tokenBalance) =>
-        BigDecimal(0),
+        BigDecimal(0)
       ),
     });
   }
 
   const balance = position.balance.plus(deltaAmount.scaleDown(config.decimals));
   const newBalanceBreakdown = poolState.supplyBreakdown.map((tokenBalance) =>
-    tokenBalance.native.times(balance).div(poolState.supply),
+    tokenBalance.native.times(balance).div(poolState.supply)
   );
 
   const newPosition = new PositionState({
@@ -188,7 +188,7 @@ function processPosition(
   poolState: PoolState,
   oldPosition: PositionState,
   newPosition: PositionState,
-  triggerEvent: string,
+  triggerEvent: string
 ) {
   const prevUpdatedAt = oldPosition.updatedAt;
   const newUpdatedAt = newPosition.updatedAt;
@@ -244,13 +244,13 @@ function processPosition(
           calcEndTimestamp,
         };
       });
-    },
+    }
   );
 
   let newBalanceUSD = BigDecimal(0);
   const balanceBreakdown = poolState.supplyBreakdown.map((tokenBalance) => {
     newBalanceUSD = newBalanceUSD.plus(
-      tokenBalance.usd.times(newPosition.balance).div(poolState.supply),
+      tokenBalance.usd.times(newPosition.balance).div(poolState.supply)
     );
     return {
       token: tokenBalance.token,

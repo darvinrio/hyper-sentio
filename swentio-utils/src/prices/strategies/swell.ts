@@ -29,7 +29,7 @@ export class SwellEthOracleStrategy implements TokenOracleStrategy {
 
   async getEthExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     const ethBlock = await getChainBlockAtTimestamp(ctx, EthChainId.ETHEREUM);
     const mainnetContract = [
@@ -49,7 +49,7 @@ export class SwellEthOracleStrategy implements TokenOracleStrategy {
   // The USD exchange rate is derived by multiplying the ETH rate by current ETH/USD
   async getUsdExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     const ethRate = await this.getEthExchangeRate(ctx, token);
     const ethUsd = await getEthUsdPrice(ctx);

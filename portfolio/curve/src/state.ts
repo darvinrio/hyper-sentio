@@ -22,10 +22,10 @@ const tokens = config.tokens;
 
 export async function getProtocolState(
   ctx: EthContext,
-  triggerEvent: string = "Transfer",
+  triggerEvent: string = "Transfer"
 ): Promise<PoolState> {
   const tokenPrices: BigDecimal[] = await Promise.all(
-    tokens.map((token) => getUsdExchangeRate(ctx, token.token.address)),
+    tokens.map((token) => getUsdExchangeRate(ctx, token.token.address))
   );
   const pool = getCurveStableSwapNGContractOnContext(ctx, config.poolAddress);
   const promises = [
@@ -34,7 +34,7 @@ export async function getProtocolState(
     config.convex && config.gauge
       ? getLiquidityGaugeV6ContractOnContext(
           ctx,
-          config.gauge?.address,
+          config.gauge?.address
         ).balanceOf(config.convex.voterProxy)
       : 0n,
     ...tokens.map((token, i) => pool.balances(i)),
@@ -61,14 +61,14 @@ export async function getProtocolState(
         native: tokenBalance,
         usd,
       };
-    }),
+    })
   );
 
   const [aprs, exchangeRate, rateLastUpdatedAt] = await getCurveAprs(
     ctx,
     triggerEvent,
     supplyBreakdown,
-    usdTvl,
+    usdTvl
   );
   const totalApr = sumAprOutputArray(aprs);
   const poolState = {
@@ -113,7 +113,7 @@ function logOthers(
   triggerEvent: string,
   exchangeRate: BigDecimal,
   rateLastUpdatedAt: BigInt,
-  balanceMap: { type: PositionType; balance: BigDecimal }[],
+  balanceMap: { type: PositionType; balance: BigDecimal }[]
 ) {
   balanceMap.map((subProtocol) => {
     const balance = subProtocol.balance;
@@ -123,7 +123,7 @@ function logOthers(
     let usdTvl = BigDecimal(0);
     const balanceBreakdown = poolState.supplyBreakdown.map((tokenBalance) => {
       usdTvl = usdTvl.plus(
-        tokenBalance.usd.times(balance).div(poolState.supply),
+        tokenBalance.usd.times(balance).div(poolState.supply)
       );
       return {
         token: tokenBalance.token,
@@ -155,7 +155,7 @@ async function getCurveAprs(
   ctx: EthContext,
   triggerEvent: string,
   balanceBreakdown: BalanceOutput[],
-  usdTvl: BigDecimal,
+  usdTvl: BigDecimal
 ): Promise<[AprOutput[], BigDecimal, BigInt]> {
   const currentTime = BigInt(ctx.timestamp.getTime()) / 1000n; // seconds
   const secondsIn4Hour = 4n * 60n * 60n;
@@ -214,7 +214,7 @@ async function getCurveAprs(
   const newApr = deltaRate.pow(365).minus(1).times(100);
 
   const tokenAprs = await Promise.all(
-    tokens.map((token) => getAPR(ctx, token)),
+    tokens.map((token) => getAPR(ctx, token))
   );
 
   const tokenAprsScaled: AprOutput[] = tokenAprs

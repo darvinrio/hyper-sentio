@@ -29,7 +29,7 @@ FraxLendPairProcessor.bind({
       borrower,
       PositionType.Collateral,
       collateralAmount,
-      event.name,
+      event.name
     );
   })
   .onEventBorrowAsset(async (event, ctx) => {
@@ -41,7 +41,7 @@ FraxLendPairProcessor.bind({
       _borrower,
       PositionType.Borrow,
       _sharesAdded,
-      event.name,
+      event.name
     );
   })
   .onEventDeposit(async (event, ctx) => {
@@ -53,7 +53,7 @@ FraxLendPairProcessor.bind({
       owner,
       PositionType.Supply,
       shares,
-      event.name,
+      event.name
     );
   })
   .onEventRepayAsset(async (event, ctx) => {
@@ -65,7 +65,7 @@ FraxLendPairProcessor.bind({
       borrower,
       PositionType.Borrow,
       -shares,
-      event.name,
+      event.name
     );
   })
   .onEventRepayAssetWithCollateral(async (event, ctx) => {
@@ -83,7 +83,7 @@ FraxLendPairProcessor.bind({
       _borrower,
       PositionType.Borrow,
       -_sharesRepaid,
-      event.name,
+      event.name
     );
     await updateOne(
       ctx,
@@ -91,7 +91,7 @@ FraxLendPairProcessor.bind({
       _borrower,
       PositionType.Collateral,
       -_collateralToSwap,
-      event.name,
+      event.name
     );
   })
   .onEventLiquidate(async (event, ctx) => {
@@ -111,7 +111,7 @@ FraxLendPairProcessor.bind({
       _borrower,
       PositionType.Borrow,
       0n,
-      event.name,
+      event.name
     );
     await updateOne(
       ctx,
@@ -119,7 +119,7 @@ FraxLendPairProcessor.bind({
       _borrower,
       PositionType.Collateral,
       0n,
-      event.name,
+      event.name
     );
   })
   .onEventWithdraw(async (event, ctx) => {
@@ -131,7 +131,7 @@ FraxLendPairProcessor.bind({
       owner,
       PositionType.Supply,
       -shares,
-      event.name,
+      event.name
     );
   })
   .onEventRemoveCollateral(async (event, ctx) => {
@@ -143,7 +143,7 @@ FraxLendPairProcessor.bind({
       _borrower,
       PositionType.Collateral,
       -_collateralAmount,
-      event.name,
+      event.name
     );
   })
   // .onEventLeveragedPosition(async (event, ctx) => {
@@ -162,7 +162,7 @@ FraxLendPairProcessor.bind({
       from,
       PositionType.Supply,
       -value,
-      event.name,
+      event.name
     );
   })
   .onTimeInterval(
@@ -170,7 +170,7 @@ FraxLendPairProcessor.bind({
       await updateAll(ctx, "TimeInterval");
     },
     4 * 60,
-    4 * 60,
+    4 * 60
   );
 
 async function updateAll(ctx: EthContext, triggerEvent: string) {
@@ -197,7 +197,7 @@ async function updateOne(
   address: string,
   positionType: PositionType,
   deltaAmount: bigint,
-  triggerEvent: string,
+  triggerEvent: string
 ) {
   const id = address + "_" + positionType;
   let position = await ctx.store.get(PositionState, id);
@@ -235,7 +235,7 @@ function processPosition(
   poolState: FraxlendState,
   oldPosition: PositionState,
   newPosition: PositionState,
-  triggerEvent: string,
+  triggerEvent: string
 ) {
   const prevUpdatedAt = oldPosition.updatedAt;
   const newUpdatedAt = newPosition.updatedAt;
@@ -289,11 +289,11 @@ function processPosition(
           calcEndTimestamp,
         };
       });
-    },
+    }
   );
 
   const newBalanceUSD = newPosition.balance.times(
-    positionTypeToTokenRate(oldPosition.type, poolState),
+    positionTypeToTokenRate(oldPosition.type, poolState)
   );
   const balanceBreakdown: BalanceOutput[] = [];
 
@@ -330,7 +330,7 @@ function positionTypeToTokenConfig(positionType: PositionType): TokenConfig {
 
 function positionTypeToTokenRate(
   positionType: PositionType,
-  poolState: FraxlendState,
+  poolState: FraxlendState
 ): BigDecimal {
   switch (positionType) {
     case PositionType.Collateral:

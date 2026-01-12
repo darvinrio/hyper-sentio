@@ -37,8 +37,8 @@ competitors as (
         6 as entries_in_day,
         'hyperbeat_lsthype_999' as protocol_id,
 
-        argMax(lastRate, (block_number, log_index)) as last_exchange_rate,
-        argMax(usdSupply, (block_number, log_index)) as last_hyper_supply_usd,
+        argMax(lastRate, (meta.block_number, meta.log_index)) as last_exchange_rate,
+        argMax(usdSupply, (meta.block_number, meta.log_index)) as last_hyper_supply_usd,
         -- argMax(lastApr, (block_number, log_index)) as last_annualized_apr,
 
         last_exchange_rate as rate_close,
@@ -53,8 +53,8 @@ competitors as (
         6 as entries_in_day,
         'hyperbeat_liqhype_999' as protocol_id,
 
-        argMax(lastRate, (block_number, log_index)) as last_exchange_rate,
-        argMax(usdSupply, (block_number, log_index)) as last_hyper_supply_usd,
+        argMax(lastRate, (meta.block_number, meta.log_index)) as last_exchange_rate,
+        argMax(usdSupply, (meta.block_number, meta.log_index)) as last_hyper_supply_usd,
         -- argMax(lastApr, (block_number, log_index)) as last_annualized_apr,
 
         last_exchange_rate as rate_close,
@@ -69,8 +69,8 @@ competitors as (
         6 as entries_in_day,
         'hyperbeat_usdc_999' as protocol_id,
 
-        argMax(lastRate, (block_number, log_index)) as last_exchange_rate,
-        argMax(usdSupply, (block_number, log_index)) as last_hyper_supply_usd,
+        argMax(lastRate, (meta.block_number, meta.log_index)) as last_exchange_rate,
+        argMax(usdSupply, (meta.block_number, meta.log_index)) as last_hyper_supply_usd,
         -- argMax(lastApr, (block_number, log_index)) as last_annualized_apr,
 
         last_exchange_rate as rate_close,
@@ -85,8 +85,8 @@ competitors as (
         6 as entries_in_day,
         'hyperbeat_usdt_999' as protocol_id,
 
-        argMax(lastRate, (block_number, log_index)) as last_exchange_rate,
-        argMax(usdSupply, (block_number, log_index)) as last_hyper_supply_usd,
+        argMax(lastRate, (meta.block_number, meta.log_index)) as last_exchange_rate,
+        argMax(usdSupply, (meta.block_number, meta.log_index)) as last_hyper_supply_usd,
         -- argMax(lastApr, (block_number, log_index)) as last_annualized_apr,
 
         last_exchange_rate as rate_close,
@@ -101,8 +101,8 @@ competitors as (
         6 as entries_in_day,
         'hyperbeat_dnhype_999' as protocol_id,
 
-        argMax(lastRate, (block_number, log_index)) as last_exchange_rate,
-        argMax(usdSupply, (block_number, log_index)) as last_hyper_supply_usd,
+        argMax(lastRate, (meta.block_number, meta.log_index)) as last_exchange_rate,
+        argMax(usdSupply, (meta.block_number, meta.log_index)) as last_hyper_supply_usd,
         -- argMax(lastApr, (block_number, log_index)) as last_annualized_apr,
 
         last_exchange_rate as rate_close,
@@ -117,8 +117,8 @@ competitors as (
         6 as entries_in_day,
         'hyperbeat_dnpump_999' as protocol_id,
 
-        argMax(lastRate, (block_number, log_index)) as last_exchange_rate,
-        argMax(usdSupply, (block_number, log_index)) as last_hyper_supply_usd,
+        argMax(lastRate, (meta.block_number, meta.log_index)) as last_exchange_rate,
+        argMax(usdSupply, (meta.block_number, meta.log_index)) as last_hyper_supply_usd,
         -- argMax(lastApr, (block_number, log_index)) as last_annualized_apr,
 
         last_exchange_rate as rate_close,
@@ -133,8 +133,8 @@ competitors as (
         6 as entries_in_day,
         'hyperbeat_wvlp_999' as protocol_id,
 
-        argMax(lastRate, (block_number, log_index)) as last_exchange_rate,
-        argMax(usdSupply, (block_number, log_index)) as last_hyper_supply_usd,
+        argMax(lastRate, (meta.block_number, meta.log_index)) as last_exchange_rate,
+        argMax(usdSupply, (meta.block_number, meta.log_index)) as last_hyper_supply_usd,
         -- argMax(lastApr, (block_number, log_index)) as last_annualized_apr,
 
         last_exchange_rate as rate_close,
@@ -150,7 +150,7 @@ competitors as (
         'whlp_999' as protocol_id,
 
         argMax(newExchangeRate, (block_number, log_index)) as last_exchange_rate,
-        argMax(supplyUSD, (block_number, log_index)) as last_hyper_supply_usd,
+        argMax(supplyUsd, (block_number, log_index)) as last_hyper_supply_usd,
         -- argMax(annualized_apr, (block_number, log_index)) as last_annualized_apr,
 
         last_exchange_rate as rate_close,

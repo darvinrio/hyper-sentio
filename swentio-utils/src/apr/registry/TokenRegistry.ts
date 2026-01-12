@@ -46,7 +46,7 @@ export class TokenRegistry {
       throw new FallthroughError(
         ctx,
         `Unsupported token: ${token}`,
-        "TokenRegistry",
+        "TokenRegistry"
       );
     }
     return strategy;

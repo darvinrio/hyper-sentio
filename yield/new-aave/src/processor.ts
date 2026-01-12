@@ -28,7 +28,7 @@ import { ERC20Processor } from "@sentio/sdk/eth/builtin";
 const config = configs[deploymentID];
 const vaultType = "Aave";
 const defaultReserves = config.whitelistedAtokens.map(
-  (a) => a.underlying.address,
+  (a) => a.underlying.address
 );
 const defaultAddress = config.whitelistedAddresses || [];
 // const transferFilters = defaultAddress.flatMap((addr) => [
@@ -46,16 +46,16 @@ const repayFilters: RepayEventFilter[] = [];
 defaultReserves.forEach((underlying) => {
   defaultAddress.forEach((address) => {
     supplyFilters.push(
-      AaveLendingPoolProcessor.filters.Supply(underlying, null, address),
+      AaveLendingPoolProcessor.filters.Supply(underlying, null, address)
     );
     withdrawFilters.push(
-      AaveLendingPoolProcessor.filters.Withdraw(underlying, address),
+      AaveLendingPoolProcessor.filters.Withdraw(underlying, address)
     );
     borrowFilters.push(
-      AaveLendingPoolProcessor.filters.Borrow(underlying, null, address),
+      AaveLendingPoolProcessor.filters.Borrow(underlying, null, address)
     );
     repayFilters.push(
-      AaveLendingPoolProcessor.filters.Repay(underlying, address),
+      AaveLendingPoolProcessor.filters.Repay(underlying, address)
     );
   });
 });
@@ -73,7 +73,7 @@ AaveLendingPoolProcessor.bind({
       ctx,
       event.name,
       [event.args.reserve],
-      [event.args.onBehalfOf],
+      [event.args.onBehalfOf]
     );
   }, supplyFilters)
   .onEventWithdraw(async (event, ctx) => {
@@ -84,7 +84,7 @@ AaveLendingPoolProcessor.bind({
       ctx,
       event.name,
       [event.args.reserve],
-      [event.args.onBehalfOf],
+      [event.args.onBehalfOf]
     );
   }, borrowFilters)
   .onEventRepay(async (event, ctx) => {
@@ -98,14 +98,14 @@ AaveLendingPoolProcessor.bind({
       await logRates(ctx, "TimeInterval");
     },
     4 * 60,
-    4 * 60,
+    4 * 60
   );
 
 async function logRates(
   ctx: EthContext,
   eventName: string,
   reserves: string[] = defaultReserves,
-  addresses: string[] = defaultAddress,
+  addresses: string[] = defaultAddress
 ) {
   const now = BigInt(ctx.timestamp.getTime() / 1000);
 
@@ -120,12 +120,12 @@ async function logRates(
         severity: LogLevel.ERROR,
       });
       return [];
-    },
+    }
   );
 
   const reservesData =
     result[0]?.filter((reserve) =>
-      reserves.includes(reserve.underlyingAsset),
+      reserves.includes(reserve.underlyingAsset)
     ) || [];
 
   if (reservesData.length === 0) {
@@ -137,37 +137,37 @@ async function logRates(
       reservesData.map(async (reserve) => [
         reserve.underlyingAsset,
         await getUsdExchangeRate(ctx, reserve.underlyingAsset),
-      ]),
-    ),
+      ])
+    )
   ) as Record<string, BigDecimal>;
   const underlyingAprs = Object.fromEntries(
     await Promise.all(
       reservesData.map(async (reserve) => [
         reserve.underlyingAsset,
         await getAPR(ctx, reserve.underlyingAsset, Number(reserve.decimals)),
-      ]),
-    ),
+      ])
+    )
   ) as Record<string, BigDecimal>;
 
   // add yieldAgainst prices for whitelistedAtokens
   const whitelistDetails = config.whitelistedAtokens.filter((aToken) =>
-    reserves.includes(aToken.underlying.address),
+    reserves.includes(aToken.underlying.address)
   );
   await Promise.all(
     whitelistDetails.map(async (aToken) => {
       if (aToken.yieldAgainst && !(aToken.yieldAgainst.address in usdPrices)) {
         usdPrices[aToken.yieldAgainst.address] = await getUsdExchangeRate(
           ctx,
-          aToken.yieldAgainst.address,
+          aToken.yieldAgainst.address
         );
       }
-    }),
+    })
   );
 
   const usersReservesDataPromises = addresses.map(async (address) => {
     const [userReserveData] = await UIProvider.getUserReservesData(
       config.addressProvider,
-      address,
+      address
     );
     return userReserveData.map((reserve) => ({
       wallet: address,
@@ -200,14 +200,14 @@ async function logRates(
       .scaleDown(decimals)
       .times(borrowSharePrice);
     const supply = totalDebt.plus(
-      reserveData.availableLiquidity.scaleDown(decimals),
+      reserveData.availableLiquidity.scaleDown(decimals)
     );
     const lastUpdatedAt = reserveData.lastUpdateTimestamp;
 
     const usdPrice = usdPrices[reserveData.underlyingAsset];
     const underlyingApr = underlyingAprs[reserveData.underlyingAsset];
     const whitelistDetail = config.whitelistedAtokens.find(
-      (aToken) => aToken.underlying.address === reserveData.underlyingAsset,
+      (aToken) => aToken.underlying.address === reserveData.underlyingAsset
     );
 
     // @TODO:
@@ -293,8 +293,8 @@ async function logRates(
 
     const reserveUserPositions = flatUsersReservesData.filter((userReserve) =>
       userReserve.reserveData.underlyingAsset.includes(
-        reserveData.underlyingAsset,
-      ),
+        reserveData.underlyingAsset
+      )
     );
 
     // log user balances

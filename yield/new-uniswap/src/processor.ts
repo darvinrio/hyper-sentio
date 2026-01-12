@@ -55,7 +55,7 @@ PrjxNFTManagerProcessor.bind({
       ids.map(async (position) => {
         const tokenId = BigInt(position.id as string);
         await logOne(ctx, tokenId, "TimeInterval");
-      }),
+      })
     );
   });
 
@@ -134,7 +134,7 @@ async function logOne(ctx: EthContext, tokenId: bigint, eventName: string) {
     poolState,
     position,
     poolLiquidity,
-    tokenPrices,
+    tokenPrices
   );
 }
 
@@ -146,7 +146,7 @@ async function logAddress(
   poolState: PoolState,
   position: PoolNftPosition,
   poolLiquidity: bigint,
-  tokenPrices: BigDecimal[],
+  tokenPrices: BigDecimal[]
 ) {
   const poolSdk = new Pool(
     config.token0,
@@ -154,7 +154,7 @@ async function logAddress(
     Number(config.fee),
     poolState.sqrtPriceX96.toString(),
     poolLiquidity.toString(),
-    Number(poolState.tick),
+    Number(poolState.tick)
   );
 
   const positionSdk = new Position({
