@@ -100,7 +100,20 @@ CLPoolProcessor.bind({
     const id = owner + "_" + tickLower + "_" + tickUpper;
     await updateOne(ctx, id, 0n, newState, "PoolCollect");
   })
-  // .onEventSwap(async (event, ctx) =>?
+  .onEventSwap(async (event, ctx) => {
+    const { liquidity, amount0, amount1, sqrtPriceX96, tick } = event.args;
+    const [prevState, newState] = await updatePoolState(
+      ctx,
+      liquidity,
+      amount0,
+      amount1,
+      tick,
+      sqrtPriceX96,
+      "Swap"
+    );
+    await logSwap(ctx, newState, event.args);
+    await updateSome(ctx, "Swap", tick, prevState.activeTick);
+  })
   .onEventCollectFees(async (event, ctx) => {
     const { amount0, amount1 } = event.args;
     const [prevState, newState] = await updatePoolState(
