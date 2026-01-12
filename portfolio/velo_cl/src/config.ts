@@ -129,6 +129,7 @@ export const configs: Record<Id, VeloConcentratedConfig> = {
     fee: FeeAmount.LOW,
     nftManager: "0xC8352A2EbA29F4d9BD4221c07D3461BaCc779088",
     nftChecker: "prjx",
+    isPancakeswap: true,
     // hwHYPE - 3x
     token0: {
       token: HYPER_EVM_TOKENS.HWHYPE,
