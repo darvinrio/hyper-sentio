@@ -166,10 +166,10 @@ if (config.isPancakeswap) {
       amount1,
       tick,
       sqrtPriceX96,
-      "Swap"
+      "SwapWithFees"
     );
     await logSwap(ctx, newState, event.args);
-    await updateSome(ctx, "Swap", tick, prevState.activeTick);
+    await updateSome(ctx, "SwapWithFees", tick, prevState.activeTick);
   });
 }
 
