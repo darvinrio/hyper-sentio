@@ -73,16 +73,16 @@ export const pendleConfigs: Record<Id, PendleConfig> = {
     symbol: "hwHLP 26 Jun 2026",
     decimals: 6,
     underlyingSymbol: "hwHLP",
-    // penpie: {
-    //   proxy: "0x6E799758CEE75DAe3d84e09D40dc416eCf713652",
-    //   receiptToken: "0x1f59deda980485B55A342C6f947d1273E9D6cdAC",
-    //   startBlock: 23345224,
-    // },
-    // equilibria: {
-    //   proxy: "0x64627901dAdb46eD7f275fD4FC87d086cfF1e6E3",
-    //   rewardPool: "0x0E903A1f42B25c11b97C56fbE2099530F3011BdC",
-    //   startBlock: 23332294,
-    // },
+    penpie: {
+      proxy: "0x6E799758CEE75DAe3d84e09D40dc416eCf713652",
+      receiptToken: "0xB4872769F94830A43d1f69F4912278E2600C396c",
+      startBlock: 24183000,
+    },
+    equilibria: {
+      proxy: "0x64627901dAdb46eD7f275fD4FC87d086cfF1e6E3",
+      rewardPool: "0x666a18b82c2AAbb3cFB585fcF0Ef518995748E37",
+      startBlock: 24217878,
+    },
     minApiTimestamp: 1767708000n,
   },
   pendle_hwhlp_20261218_999: {
@@ -121,16 +121,16 @@ export const pendleConfigs: Record<Id, PendleConfig> = {
     symbol: "hwHLP 26 Jun 2026",
     decimals: 6,
     underlyingSymbol: "hwHLP",
-    // penpie: {
-    //   proxy: "0xDAe38aE946F95206d9b687d7d53b2856379A21c0",
-    //   receiptToken: "0x6ab4dc53754f0a26681407601d045676cf888d58",
-    //   startBlock: 11100527,
-    // },
-    // equilibria: {
-    //   proxy: "0x18C61629E6CBAdB85c29ba7993f251b3EbE2B356",
-    //   rewardPool: "0xeB82e09470809a6C5a7fa346933E9190651B8929",
-    //   startBlock: 10733917,
-    // },
+    penpie: {
+      proxy: "0xDAe38aE946F95206d9b687d7d53b2856379A21c0",
+      receiptToken: "0x05b238785613437184b7b2D7Aab9e4201e1FF2Af",
+      startBlock: 23930721,
+    },
+    equilibria: {
+      proxy: "0x18C61629E6CBAdB85c29ba7993f251b3EbE2B356",
+      rewardPool: "0x41E305d51e0fC4F1C4E09B920AaeD68d843C926f",
+      startBlock: 24357538,
+    },
     minApiTimestamp: 1767607200n,
   },
   pendle_hwhype_20251218_999: {
@@ -169,16 +169,16 @@ export const pendleConfigs: Record<Id, PendleConfig> = {
     symbol: "hwHYPE 26 Jun 2026",
     decimals: 18,
     underlyingSymbol: "hwHYPE",
-    // penpie: {
-    //   proxy: "0xDAe38aE946F95206d9b687d7d53b2856379A21c0",
-    //   receiptToken: "0x0ca438E1eAaeDbdaE86E52f61001EdC203cd9afE",
-    //   startBlock: 11783970,
-    // },
-    // equilibria: {
-    //   proxy: "0x18C61629E6CBAdB85c29ba7993f251b3EbE2B356",
-    //   rewardPool: "0x862FF6E1C03906CF26aC83e9Ec6D5112Dd9d40e7",
-    //   startBlock: 11724373,
-    // },
+    penpie: {
+      proxy: "0xDAe38aE946F95206d9b687d7d53b2856379A21c0",
+      receiptToken: "0xc0C7b023B6eC90761DA8DA6396670Ef8e690816d",
+      startBlock: 23930782,
+    },
+    equilibria: {
+      proxy: "0x18C61629E6CBAdB85c29ba7993f251b3EbE2B356",
+      rewardPool: "0x8dA6073f7692647a5C54609a0bc81b98Ac936FE2",
+      startBlock: 24357416,
+    },
     minApiTimestamp: 1767607200n,
   },
   // others
