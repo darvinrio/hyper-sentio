@@ -36,7 +36,7 @@ export async function getUserFillsByTimeJson(
   options: ApiRequestOptions & {
     aggregateByTime?: boolean;
     startTime?: number;
-  } = {},
+  } = {}
 ): Promise<UserFillApiResponse[]> {
   const { aggregateByTime = true, startTime = 0, ...apiOptions } = options;
 
@@ -54,7 +54,7 @@ export async function getUserFillsByTimeJson(
         aggregateByTime,
         startTime: currentStartTime,
       },
-      apiOptions,
+      apiOptions
     );
 
     if (!fills || fills.length === 0) {
@@ -66,7 +66,7 @@ export async function getUserFillsByTimeJson(
     // Check if we've hit the backend limit
     if (allFills.length >= 10000) {
       console.warn(
-        `Reached 10000 entries for address ${address}. Backend only stores the last 10000 entries.`,
+        `Reached 10000 entries for address ${address}. Backend only stores the last 10000 entries.`
       );
       ctx.eventLogger.emit("loader_warning", {
         loader: "userFillsByTime",
@@ -90,7 +90,7 @@ export async function getUserFillsByTimeJson(
     // Prevent infinite loop if maxTime doesn't increase
     if (maxTime <= currentStartTime) {
       console.warn(
-        `Pagination stuck at time ${currentStartTime} for address ${address}`,
+        `Pagination stuck at time ${currentStartTime} for address ${address}`
       );
       ctx.eventLogger.emit("loader_warning", {
         loader: "userFillsByTime",
@@ -108,7 +108,7 @@ export async function getUserFillsByTimeJson(
 
   if (iteration >= maxIterations) {
     console.warn(
-      `Reached maximum iterations (${maxIterations}) while paginating user fills for address ${address}`,
+      `Reached maximum iterations (${maxIterations}) while paginating user fills for address ${address}`
     );
     ctx.eventLogger.emit("loader_warning", {
       loader: "userFillsByTime",
@@ -126,14 +126,14 @@ export async function getUserFillsByTimeJson(
  */
 function parseUserFill(
   ctx: EthContext,
-  fill: UserFillApiResponse,
+  fill: UserFillApiResponse
 ): UserFill | null {
   try {
     // Validate required OrderSide
     const side = fill.side?.toLowerCase();
     if (side !== "b" && side !== "a") {
       console.warn(
-        `Invalid order side: ${fill.side} in fill ${JSON.stringify(fill)}`,
+        `Invalid order side: ${fill.side} in fill ${JSON.stringify(fill)}`
       );
       ctx.eventLogger.emit("loader_warning", {
         loader: "userFillsByTime",
@@ -194,7 +194,7 @@ export async function getUserFillsByTime(
   options: ApiRequestOptions & {
     aggregateByTime?: boolean;
     startTime?: number;
-  } = {},
+  } = {}
 ): Promise<UserFill[]> {
   const rawFills = await getUserFillsByTimeJson(ctx, address, options);
 

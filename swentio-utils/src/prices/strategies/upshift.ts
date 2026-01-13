@@ -16,7 +16,7 @@ export class UpshiftRedeemStrategy implements TokenOracleStrategy {
 
   async getEthExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     const usdRate = await this.getUsdExchangeRate(ctx, token);
     const ethUsd = await getEthUsdPrice(ctx);
@@ -25,11 +25,11 @@ export class UpshiftRedeemStrategy implements TokenOracleStrategy {
 
   async getUsdExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     const tokenizedAccount = getUpshiftTokenizedAccountContractOnContext(
       ctx,
-      token,
+      token
     );
     const hypeRate = await tokenizedAccount.previewRedeem(10n ** 18n);
     const hypeUsdPrice = await getHypeUsdPrice(ctx);

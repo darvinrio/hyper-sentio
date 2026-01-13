@@ -21,14 +21,14 @@ interface DelegatorRewardsApiResponse {
 export async function getDelegatorRewardsJson(
   ctx: EthContext,
   address: string,
-  options: ApiRequestOptions = {},
+  options: ApiRequestOptions = {}
 ): Promise<DelegatorRewardsApiResponse[]> {
   return await HyperliquidApiClient.loadData<DelegatorRewardsApiResponse>(
     ctx,
     "delegatorRewards",
     address,
     {},
-    options,
+    options
   );
 }
 
@@ -37,7 +37,7 @@ export async function getDelegatorRewardsJson(
  */
 function parseDelegatorRewards(
   ctx: EthContext,
-  rewards: DelegatorRewardsApiResponse,
+  rewards: DelegatorRewardsApiResponse
 ): DelegatorRewards | null {
   try {
     if (!rewards.time || !rewards.source || !rewards.totalAmount) {
@@ -74,7 +74,7 @@ function parseDelegatorRewards(
 export async function getDelegatorRewards(
   ctx: EthContext,
   address: string,
-  options: ApiRequestOptions = {},
+  options: ApiRequestOptions = {}
 ): Promise<DelegatorRewards[]> {
   const rawRewards = await getDelegatorRewardsJson(ctx, address, options);
 
@@ -99,7 +99,7 @@ export async function getDelegatorRewards(
   }
 
   console.log(
-    `Parsed ${parsedRewards.length} delegator rewards records for address ${address}`,
+    `Parsed ${parsedRewards.length} delegator rewards records for address ${address}`
   );
   return parsedRewards;
 }

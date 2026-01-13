@@ -28,7 +28,7 @@ ERC20Processor.bind({
         PositionType.LP,
         from,
         0n,
-        "PoolTransfer",
+        "PoolTransfer"
       );
       return;
     }
@@ -43,7 +43,7 @@ ERC20Processor.bind({
       await updateAll(ctx, poolState, "TimeInterval");
     },
     4 * 60,
-    4 * 60,
+    4 * 60
   );
 
 if (config.gauge) {
@@ -61,7 +61,7 @@ if (config.gauge) {
         PositionType.GAUGE,
         from,
         0n,
-        "GaugeTransfer",
+        "GaugeTransfer"
       );
       return;
     }
@@ -72,7 +72,7 @@ if (config.gauge) {
         PositionType.GAUGE,
         from,
         -value,
-        "GaugeTransfer",
+        "GaugeTransfer"
       ),
       updateOne(ctx, poolState, PositionType.GAUGE, to, value, "GaugeTransfer"),
     ]);
@@ -94,7 +94,7 @@ if (config.aura) {
         PositionType.AURA,
         from,
         0n,
-        "AuraTransfer",
+        "AuraTransfer"
       );
       return;
     }
@@ -105,7 +105,7 @@ if (config.aura) {
         PositionType.AURA,
         from,
         -value,
-        "AuraTransfer",
+        "AuraTransfer"
       ),
       updateOne(ctx, poolState, PositionType.AURA, to, value, "AuraTransfer"),
     ]);
@@ -126,13 +126,13 @@ Vault3Processor.bind({
 async function updateAll(
   ctx: EthContext,
   poolState: PoolState,
-  triggerEvent: string,
+  triggerEvent: string
 ) {
   const positions = await ctx.store.list(PositionState);
   let newPositions: PositionState[] = [];
   positions.map(async (position) => {
     const newBalanceBreakdown = poolState.supplyBreakdown.map((tokenBalance) =>
-      tokenBalance.native.times(position.balance).div(poolState.supply),
+      tokenBalance.native.times(position.balance).div(poolState.supply)
     );
     const newposition = new PositionState({
       id: position.id,
@@ -154,7 +154,7 @@ async function updateOne(
   positionType: PositionType,
   address: string,
   deltaAmount: bigint,
-  triggerEvent: string,
+  triggerEvent: string
 ) {
   if (isProtocolAddress(address)) {
     return;
@@ -173,10 +173,10 @@ async function updateOne(
   }
 
   const balance = position.balance.plus(
-    deltaAmount.scaleDown(config.poolDecimals),
+    deltaAmount.scaleDown(config.poolDecimals)
   );
   const newBalanceBreakdown = poolState.supplyBreakdown.map((tokenBalance) =>
-    tokenBalance.native.times(balance).div(poolState.supply),
+    tokenBalance.native.times(balance).div(poolState.supply)
   );
 
   const newPosition = new PositionState({
@@ -200,7 +200,7 @@ function processPosition(
   poolState: PoolState,
   oldPosition: PositionState,
   newPosition: PositionState,
-  triggerEvent: string,
+  triggerEvent: string
 ) {
   const prevUpdatedAt = oldPosition.updatedAt;
   const newUpdatedAt = newPosition.updatedAt;
@@ -253,13 +253,13 @@ function processPosition(
           calcEndTimestamp,
         };
       });
-    },
+    }
   );
 
   let newBalanceUSD = BigDecimal(0);
   const balanceBreakdown = poolState.supplyBreakdown.map((tokenBalance) => {
     newBalanceUSD = newBalanceUSD.plus(
-      tokenBalance.usd.times(newPosition.balance).div(poolState.supply),
+      tokenBalance.usd.times(newPosition.balance).div(poolState.supply)
     );
     return {
       token: tokenBalance.token,

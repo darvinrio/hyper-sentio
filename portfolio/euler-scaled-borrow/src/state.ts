@@ -19,7 +19,7 @@ export async function getProtocolState(
   ctx: EthContext,
   triggerEvent: string,
   prevScaledBalance: BigDecimal = BigDecimal(0),
-  newScaledBalance: BigDecimal = BigDecimal(0),
+  newScaledBalance: BigDecimal = BigDecimal(0)
 ): Promise<ERC20State> {
   const currentTimestamp = ctx.timestamp.getTime();
 
@@ -54,13 +54,13 @@ export async function getProtocolState(
   const eulerLens = getEulerLensContractOnContext(ctx, lens);
   const vaultInfo = await eulerLens.getVaultInfoFull(config.debtVaultAddress);
   const vaultBorrows = vaultInfo.totalBorrowed.scaleDown(
-    config.debtUnderlying.decimals,
+    config.debtUnderlying.decimals
   );
   const vaultSupply = vaultInfo.totalShares.scaleDown(
-    config.debtUnderlying.decimals,
+    config.debtUnderlying.decimals
   );
   const vaultCash = vaultInfo.totalCash.scaleDown(
-    config.debtUnderlying.decimals,
+    config.debtUnderlying.decimals
   );
   const pointEarningSupply = pointEarningBorrows.plus(vaultCash);
   const supplyRatio = pointEarningSupply.div(vaultSupply);

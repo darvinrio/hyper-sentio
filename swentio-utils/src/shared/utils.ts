@@ -42,7 +42,7 @@ export async function getChainBlockAtTimestamp(
   startBlock: number = 0,
   timestampTolerance: number = ctx.chainId === EthChainId.ETHEREUM
     ? 12000
-    : 1000, // 1 second in milliseconds
+    : 1000 // 1 second in milliseconds
 ): Promise<number> {
   if (
     ctx.chainId === targetChainId &&
@@ -55,13 +55,13 @@ export async function getChainBlockAtTimestamp(
   const block = await estimateBlockNumberAtDate(
     provider,
     targetTimestamp,
-    startBlock,
+    startBlock
   );
   if (block === undefined) {
     throw new Error(
       `Failed to estimate block number for chain ${targetChainId} at timestamp ${targetTimestamp.toISOString()} ` +
         `(started from block ${startBlock}, with timestampTolerance ${timestampTolerance}). ` +
-        `Current context: chain ${ctx.chainId}, block ${ctx.blockNumber}, tx ${ctx.transactionHash || "none"}`,
+        `Current context: chain ${ctx.chainId}, block ${ctx.blockNumber}, tx ${ctx.transactionHash || "none"}`
     );
   }
   return block;
@@ -76,10 +76,10 @@ export function groupAndSumPoints(points: PointOutput[]): GroupedPoints[] {
     if (groupedMap.has(key)) {
       const existing = groupedMap.get(key)!;
       existing.totalPointsEarned = existing.totalPointsEarned.plus(
-        point.pointsEarned,
+        point.pointsEarned
       );
       existing.totalPointSpeed = existing.totalPointSpeed.plus(
-        point.pointSpeed,
+        point.pointSpeed
       );
     } else {
       groupedMap.set(key, {

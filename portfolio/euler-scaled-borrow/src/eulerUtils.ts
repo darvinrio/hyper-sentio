@@ -14,7 +14,7 @@ import { BigDecimal } from "@sentio/sdk";
  */
 export function findSubAccountId(
   owner: string,
-  subAccount: string,
+  subAccount: string
 ): bigint | string {
   // if address contains _ then return owner
   if (subAccount.includes("_")) {
@@ -41,11 +41,11 @@ export function findSubAccountId(
 
 export async function getOwner(
   ctx: EthContext,
-  address: string,
+  address: string
 ): Promise<string> {
   const owner = await getEVCContractOnContext(
     ctx,
-    "0x0C9a3dd6b8F28529d72d7f9cE918D493519EE383",
+    "0x0C9a3dd6b8F28529d72d7f9cE918D493519EE383"
   ).getAccountOwner(address);
 
   if (isNullAddress(owner)) {
@@ -57,11 +57,11 @@ export async function getOwner(
 export async function getEulerScaledBorrowBalance(
   ctx: EthContext,
   address: string,
-  config: EulerBorrowConfig,
+  config: EulerBorrowConfig
 ): Promise<[BigInt, BigDecimal, BigDecimal]> {
   const accountLens = getEulerAccountLensContractOnContext(
     ctx,
-    config.accountLens,
+    config.accountLens
   );
   const debtToken = getERC20ContractOnContext(ctx, config.debtToken);
   const [debtBalance, accountPosition] = await Promise.all([

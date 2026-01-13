@@ -15,7 +15,7 @@ const config = configs[deploymentID].config;
 
 export async function getProtocolState(
   ctx: EthContext,
-  triggerEvent: string = "Transfer",
+  triggerEvent: string = "Transfer"
 ): Promise<ERC20State> {
   const underlyingUsdPrice = await getUsdExchangeRate(ctx, config.UNDERLYING);
   const currentTimestamp = ctx.timestamp.getTime();
@@ -25,7 +25,7 @@ export async function getProtocolState(
 
   const promisedValues = await Promise.all(promises);
   const [totalSupply] = promisedValues.map((value) =>
-    value.scaleDown(config.decimals),
+    value.scaleDown(config.decimals)
   );
 
   const ptPrice = await getPTRate(ctx, config.LP);

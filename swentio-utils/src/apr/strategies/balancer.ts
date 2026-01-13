@@ -83,7 +83,7 @@ export class BalancerTokenStrategy implements TokenAPRStrategy {
   async calculateAPR(
     ctx: EthContext,
     token: string,
-    decimals: number,
+    decimals: number
   ): Promise<BigDecimal> {
     const config = this.tokenConfig.get(token);
     if (!config) {
@@ -95,7 +95,7 @@ export class BalancerTokenStrategy implements TokenAPRStrategy {
       ctx,
       config.rateProvider,
       decimals,
-      config.oldRateProvider, // This will be undefined for tokens that don't need it
+      config.oldRateProvider // This will be undefined for tokens that don't need it
     );
   }
 }

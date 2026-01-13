@@ -35,7 +35,7 @@ ERC20Processor.bind({
   const affectedAddys = [event.args.from, event.args.to].filter((addy) =>
     config.whitelistedAddresses
       ? config.whitelistedAddresses.includes(addy)
-      : false,
+      : false
   );
   if (affectedAddys.length === 0) {
     return;
@@ -56,13 +56,13 @@ VedaAccountantWithRateProvidersProcessor.bind({
       await logRates(ctx, "TimeInterval");
     },
     4 * 60,
-    4 * 60,
+    4 * 60
   );
 
 async function logRates(
   ctx: EthContext,
   eventName: string,
-  addys: string[] = config.whitelistedAddresses ?? [],
+  addys: string[] = config.whitelistedAddresses ?? []
 ) {
   const { lastUpdateTimestamp, currentIndex, annualizedApr } =
     await getAccountantRates(ctx, config.accountantAddress, config.decimals);
@@ -121,17 +121,17 @@ async function logRates(
 async function getAccountantRates(
   ctx: EthContext,
   accountantAddress: string,
-  decimals: number,
+  decimals: number
 ) {
   const accountantContract =
     vaultType == "Veda"
       ? getVedaAccountantWithRateProvidersContract(
           ctx.chainId,
-          accountantAddress,
+          accountantAddress
         )
       : getNucleusAccountantWithRateProvidersContract(
           ctx.chainId,
-          accountantAddress,
+          accountantAddress
         );
   const currentStatus = await accountantContract.accountantState({
     blockTag: ctx.blockNumber,
@@ -143,7 +143,7 @@ async function getAccountantRates(
   const ethProvider = getProvider(ctx.chainId);
   const lastUpdateBlock = await estimateBlockNumberAtDate(
     ethProvider,
-    new Date(Number(lastUpdateTimestamp) * 1000),
+    new Date(Number(lastUpdateTimestamp) * 1000)
     // 21089577,
   );
   if (!lastUpdateBlock) {

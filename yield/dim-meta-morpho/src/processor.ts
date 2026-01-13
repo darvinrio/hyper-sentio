@@ -31,15 +31,15 @@ MorphoProcessor.bind({
 }).onTimeInterval(
   async (_, ctx) => {
     const activeTokens = config.whitelistedVaults.filter(
-      (metaVault) => ctx.blockNumber >= metaVault.startBlock,
+      (metaVault) => ctx.blockNumber >= metaVault.startBlock
     );
     const logPromises = activeTokens.map((metaVault) =>
-      logRates(ctx, metaVault),
+      logRates(ctx, metaVault)
     );
     await Promise.all(logPromises);
   },
   30, // 30 mins post back fill
-  4 * 60,
+  4 * 60
 );
 
 const transferFilters = config.whitelistedAddresses?.flatMap((v) => [
@@ -54,16 +54,16 @@ const metaMorphoTemplate = new MetaMorphoProcessorTemplate().onEventTransfer(
       config.whitelistedAddresses?.includes(to)
     ) {
       const metaVault = config.whitelistedVaults.find(
-        (v) => v.vault === ctx.address,
+        (v) => v.vault === ctx.address
       );
       if (metaVault) await logRates(ctx, metaVault);
     }
   },
-  transferFilters,
+  transferFilters
 );
 
 const metaMorphoFilters = config.whitelistedVaults.map((v) =>
-  MetaMorphoFactoryProcessor.filters.CreateMetaMorpho(v.vault),
+  MetaMorphoFactoryProcessor.filters.CreateMetaMorpho(v.vault)
 );
 MetaMorphoFactoryProcessor.bind({
   address: config.metaMorphoFactory,
@@ -79,7 +79,7 @@ MetaMorphoFactoryProcessor.bind({
       address: metaMorpho,
       startBlock: ctx.blockNumber,
     },
-    ctx,
+    ctx
   );
 }, metaMorphoFilters);
 
@@ -88,7 +88,7 @@ async function logRates(ctx: EthContext, metaVault: MetaVault) {
   const now = BigInt(ctx.timestamp.getTime() / 1000);
   const metaVaultContract = getMetaMorphoContractOnContext(
     ctx,
-    metaVault.vault,
+    metaVault.vault
   );
   const shareDecimals = 18n + 6n;
   const vaultDecimals = 18n;
@@ -177,11 +177,11 @@ async function getMetaVaultApr(
   ctx: EthContext,
   metaVault: MetaVault,
   underlyingPrice: BigDecimal,
-  usdSupply: BigDecimal,
+  usdSupply: BigDecimal
 ): Promise<AprOutput[]> {
   const metaVaultContract = getMetaMorphoContractOnContext(
     ctx,
-    metaVault.vault,
+    metaVault.vault
   );
   const shareDecimals = BigInt(metaVault.underlying.decimals) + 6n;
   const assetDecimals = BigInt(metaVault.underlying.decimals);
@@ -198,7 +198,7 @@ async function getMetaVaultApr(
         ctx,
         marketId,
         assetDecimals,
-        metaVault,
+        metaVault
       );
       return {
         marketId,
@@ -206,7 +206,7 @@ async function getMetaVaultApr(
         supplyBalance: supplyBalance,
         usdBalance: supplyBalance.times(underlyingPrice),
       };
-    }),
+    })
   );
 
   ctx.eventLogger.emit("morpho_positions", {
@@ -233,7 +233,7 @@ async function getMorphoMarketPosition(
   ctx: EthContext,
   marketId: string,
   assetDecimals: bigint,
-  metaVault?: MetaVault,
+  metaVault?: MetaVault
 ) {
   const shareDecimals = BigInt(assetDecimals) + 6n;
   const morphoBlueContract = getMorphoContractOnContext(ctx, config.morphoBlue);
@@ -270,7 +270,7 @@ async function getMorphoMarketPosition(
     const borrowRate = !isNullAddress(irm)
       ? await getAdaptiveCurveIrmContractOnContext(ctx, irm).borrowRateView(
           [...marketParams] as any,
-          [...marketState] as any,
+          [...marketState] as any
         )
       : 0n;
     borrowAPY = wTaylorCompounded(borrowRate, BigInt(365 * 24 * 60 * 60))

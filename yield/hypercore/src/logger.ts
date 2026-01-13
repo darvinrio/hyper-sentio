@@ -24,7 +24,7 @@ function roundToDecimals(value: number, decimals: number = 4): number {
 export async function logPositions(
   ctx: EthContext,
   eventName: string,
-  update: Updates,
+  update: Updates
 ) {
   const currentTime = update.time;
 
@@ -66,7 +66,9 @@ export async function logPositions(
       // aprTotal: JSON.stringify([]),
       // debug
       currentTime: currentTime,
+      // currentTimestamp: new Date(currentTime).toISOString(),
       update: JSON.stringify(update),
+      usdRate: usdRate,
     });
     spotNonUsdcValue += balanceUsd;
     if (roundToDecimals(currentStakeState.stakedAmount) === 0) {
@@ -82,14 +84,16 @@ export async function logPositions(
     account: address,
     balance: currentState?.spotBalance || 0,
     balanceUsd: currentState?.spotBalance || 0,
-    lastUpdatedAt: currentState?.lastUpdatedAt || 0,
+    lastUpdatedAt: currentState?.lastUpdatedAt || 0n,
     lastApr: 0,
     lastRate: 1,
     // aprBreakdown: JSON.stringify([]),
     // aprTotal: JSON.stringify([]),
     // debug
     currentTime: currentTime,
+    // currentTimestamp: new Date(currentTime).toISOString(),
     update: JSON.stringify(update),
+    usdRate: 1,
   });
   ctx.eventLogger.emit("yieldBalance", {
     protocol_id: "hypercore_perp_usdc",
@@ -100,14 +104,16 @@ export async function logPositions(
     account: address,
     balance: currentState?.perpBalance || 0,
     balanceUsd: currentState?.perpBalance || 0,
-    lastUpdatedAt: currentState?.lastUpdatedAt || 0,
+    lastUpdatedAt: currentState?.lastUpdatedAt || 0n,
     lastApr: 0,
     lastRate: 1,
     // aprBreakdown: JSON.stringify([]),
     // aprTotal: JSON.stringify([]),
     // debug
     currentTime: currentTime,
+    // currentTimestamp: new Date(currentTime).toISOString(),
     update: JSON.stringify(update),
+    usdRate: 1,
   });
   for (const perpPos of currentPerpState) {
     const now = new Date(currentTime);
@@ -129,7 +135,9 @@ export async function logPositions(
       // aprTotal: JSON.stringify([]),
       // debug
       currentTime: currentTime,
+      // currentTimestamp: new Date(currentTime).toISOString(),
       update: JSON.stringify(update),
+      usdRate: usdRate,
     });
     if (roundToDecimals(perpPos.size) === 0) {
       deletePromises.push(ctx.store.delete(PerpPosition, perpPos.id as string));
@@ -155,7 +163,9 @@ export async function logPositions(
       // aprTotal: JSON.stringify([]),
       // debug
       currentTime: currentTime,
+      // currentTimestamp: new Date(currentTime).toISOString(),
       update: JSON.stringify(update),
+      usdRate: usdRate,
     });
     spotNonUsdcValue += balanceUsd;
     if (roundToDecimals(spotPos.balance) === 0) {
@@ -179,12 +189,14 @@ export async function logPositions(
       // aprTotal: JSON.stringify([]),
       // debug
       currentTime: currentTime,
+      // currentTimestamp: new Date(currentTime).toISOString(),
       update: JSON.stringify(update),
+      usdRate: 1,
     });
     spotNonUsdcValue += vaultPos.balance;
     if (roundToDecimals(vaultPos.balance) === 0) {
       deletePromises.push(
-        ctx.store.delete(VaultPosition, vaultPos.id as string),
+        ctx.store.delete(VaultPosition, vaultPos.id as string)
       );
     }
   }
@@ -200,14 +212,16 @@ export async function logPositions(
     account: address,
     balance: portfolioUsdcValue,
     balanceUsd: portfolioUsdcValue,
-    lastUpdatedAt: currentPortfolio?.lastUpdatedAt || 0,
+    lastUpdatedAt: currentPortfolio?.lastUpdatedAt || 0n,
     lastApr: 0,
     lastRate: 1,
     // aprBreakdown: JSON.stringify([]),
     // aprTotal: JSON.stringify([]),
     // debug
     currentTime: currentTime,
+    // currentTimestamp: new Date(currentTime).toISOString(),
     update: JSON.stringify(update),
+    usdRate: 1,
   });
 
   await Promise.all(deletePromises);

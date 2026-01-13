@@ -17,7 +17,7 @@ export async function logOneAddress(
   pair: string,
   account: string,
   eventName: string,
-  pairState?: FraxLendPairState,
+  pairState?: FraxLendPairState
 ) {
   const fraxlendPairContract = getFraxLendPairContractOnContext(ctx, pair);
   if (!pairState) {
@@ -42,7 +42,7 @@ export async function logOneAddress(
     .scaleDown(pairState.loanDecimals)
     .times(pairState.loanToSharesRatio);
   const collateralBalance = userSnapshot._userCollateralBalance.scaleDown(
-    pairState.collateralDecimals,
+    pairState.collateralDecimals
   );
 
   const supplyUsd = supplyBalance.times(pairState.loanUsdPrice);
@@ -117,7 +117,7 @@ export async function logOneAddress(
 export async function logOnePair(
   ctx: EthContext,
   pair: string,
-  eventName: string,
+  eventName: string
 ) {
   const now = BigInt(ctx.timestamp.getTime() / 1000);
   const fraxlendPairContract = getFraxLendPairContractOnContext(ctx, pair);
@@ -131,7 +131,7 @@ export async function logOnePair(
       fraxlendPairContract.exchangeRateInfo(),
       fraxlendPairContract.getPairAccounting(),
       fraxlendPairContract.currentRateInfo(),
-    ],
+    ]
   );
   const {
     _totalAssetAmount,
@@ -144,14 +144,14 @@ export async function logOnePair(
 
   // Scale down for human readability
   const totalCollateral = _totalCollateral.scaleDown(
-    pairState.collateralDecimals,
+    pairState.collateralDecimals
   );
   const totalSupplyAmount = _totalAssetAmount.scaleDown(pairState.loanDecimals);
   const totalBorrowAmount = _totalBorrowAmount.scaleDown(
-    pairState.loanDecimals,
+    pairState.loanDecimals
   );
   const totalBorrowShares = _totalBorrowShares.scaleDown(
-    pairState.loanDecimals,
+    pairState.loanDecimals
   );
   const totalAssetShares = _totalAssetShares.scaleDown(pairState.loanDecimals);
 
@@ -161,20 +161,20 @@ export async function logOnePair(
   const loanUsdPrice = await getUsdExchangeRate(ctx, pairState.loanAsset);
   const collateralUsdPrice = await getUsdExchangeRate(
     ctx,
-    pairState.collateralAsset,
+    pairState.collateralAsset
   ).catch(() =>
-    exchangeRateInfo.lowExchangeRate.scaleDown(pairState.collateralDecimals),
+    exchangeRateInfo.lowExchangeRate.scaleDown(pairState.collateralDecimals)
   );
 
   const underlyingApr = await getAPR(
     ctx,
     pairState.loanAsset,
-    Number(pairState.loanDecimals),
+    Number(pairState.loanDecimals)
   );
   const collateralApr = await getAPR(
     ctx,
     pairState.collateralAsset,
-    Number(pairState.collateralDecimals),
+    Number(pairState.collateralDecimals)
   ).catch(() => BigDecimal(0));
 
   const borrowApr = ratePerSec
@@ -274,14 +274,14 @@ export async function logAllMarketRates(ctx: EthContext, eventName: string) {
   await Promise.all(
     states.map(async (state) => {
       await logOnePair(ctx, state.id as string, eventName);
-    }),
+    })
   );
 }
 
 export async function logAllAddressMarkets(
   ctx: EthContext,
   eventName: string,
-  addresses: string[],
+  addresses: string[]
 ) {
   const states = await ctx.store.list(FraxLendPairState);
 

@@ -13,9 +13,24 @@ export const configs: Record<Id, HyperCoreConfig> = {
   dnpump_spot_999c: {
     address: "0x975b62b498ed8369f781c2bd2e181ee53612a704",
   },
-  // hbusdt_deposit_999c: {
-  //   address: "0xD317d8Bf73fCB1758bAA772819163B452D6e2b01",
-  // },
+  dnhype_spot_new_999c: {
+    address: "0x08f2120e49F29073F886e95EE55Ffc59311fC32B",
+  },
+  dnhype_short_new_999c: {
+    address: "0xdD627cD314fFEdA5a105570BDF652e031B344AAa",
+  },
+  dnpump_short_new_999c: {
+    address: "0x059aFba094A3Ba2B35006121C10ebF7EB2Eeaa34",
+  },
+  dnpump_spot_new_999c: {
+    address: "0x74d021E8Dd710bEA25DF1a742E712d3Fef513400",
+  },
+  hbusdt_deposit2_999c: {
+    address: "0x93C3d5243913BEcBcC48E921D5390c88A4E1242b",
+  },
+  hbusdt_deposit_999c: {
+    address: "0x5064D3E2906317905f1d59663D5Fa257c15a704a",
+  },
   hbusdt_spot1_999c: {
     address: "0x1C020F03305acD09994C1910D440646E4a5F91B0", // sus
   },
@@ -28,10 +43,16 @@ export const configs: Record<Id, HyperCoreConfig> = {
   hbhype_stake_999c: {
     address: "0x323b85a9e2032b84D32bC7c4aC1b8E332347B347", // sus stake
   },
+  hbhype_stake_2_999c: {
+    address: "0xCCB7E6DaC3ee63e819Dc755b242D258171B3f8dc",
+  },
   hbusdc_spot_999c: {
     address: "0xBBB2f471a72D4ea4B2C92B65859A503526BB3622",
   },
   lsthype_short_999c: {
     address: "0xA66B5862FD471A1b1EeC8710071f3d085F79d5e4", //perp and spot usdc spot usdt0 sus
+  },
+  lsthype_spot_999c: {
+    address: "0xFbCE30C40D7AC30484c719FE3857C8eFb6D08659",
   },
 };

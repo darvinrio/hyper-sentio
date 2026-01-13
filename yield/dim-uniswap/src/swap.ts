@@ -10,7 +10,7 @@ const config = configs[deploymentID];
 export async function logSwap(
   ctx: EthContext,
   currentState: ProtocolState,
-  swapData: SwapEventObject,
+  swapData: SwapEventObject
 ) {
   const { liquidity, amount0, amount1, sqrtPriceX96, tick, sender, recipient } =
     swapData;
@@ -57,7 +57,7 @@ export async function logSwap(
   const thisHour = BigInt(ctx.timestamp.getTime()) / (60n * 60n * 1000n);
   const thisHourFeeState = await ctx.store.get(
     HourPoolFeeState,
-    thisHour.toString(),
+    thisHour.toString()
   );
   if (!thisHourFeeState) {
     const newHourVol = new HourPoolFeeState({

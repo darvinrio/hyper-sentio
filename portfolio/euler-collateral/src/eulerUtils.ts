@@ -29,11 +29,11 @@ export function findSubAccountId(owner: string, subAccount: string): bigint {
 
 export async function getOwner(
   ctx: EthContext,
-  address: string,
+  address: string
 ): Promise<string> {
   const owner = await getEVCContractOnContext(
     ctx,
-    "0x0C9a3dd6b8F28529d72d7f9cE918D493519EE383",
+    "0x0C9a3dd6b8F28529d72d7f9cE918D493519EE383"
   ).getAccountOwner(address);
 
   if (isNullAddress(owner)) {

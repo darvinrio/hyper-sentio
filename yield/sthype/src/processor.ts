@@ -23,13 +23,13 @@ OverseerProcessor.bind({
       await logApr(ctx, "TimeInterval");
     },
     4 * 60,
-    4 * 60,
+    4 * 60
   );
 
 async function updateApr(
   ctx: EthContext,
   newData: RebaseEventObject,
-  eventName: string,
+  eventName: string
 ) {
   const {
     currentSupply,
@@ -42,7 +42,7 @@ async function updateApr(
 
   const hypePrice = await getUsdExchangeRate(
     ctx,
-    HYPEREVM_TOKEN_ADDRESSES.WHYPE,
+    HYPEREVM_TOKEN_ADDRESSES.WHYPE
   );
   const supply = newSupply.scaleDown(config.decimals);
   const usdSupply = supply.times(hypePrice);
@@ -98,7 +98,7 @@ async function logApr(ctx: EthContext, eventName: string) {
   }
   const hypePrice = await getUsdExchangeRate(
     ctx,
-    HYPEREVM_TOKEN_ADDRESSES.WHYPE,
+    HYPEREVM_TOKEN_ADDRESSES.WHYPE
   );
   const supply = lastState.supply.scaleDown(config.decimals);
   const usdSupply = supply.times(hypePrice);

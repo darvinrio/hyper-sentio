@@ -35,7 +35,7 @@ const eulerEarnActivatedTemplate = new EulerEarnProcessorTemplate()
       await updateAllEarnSupply(ctx, protocolState, "TimeInterval");
     },
     4 * 60,
-    4 * 60,
+    4 * 60
   );
 // .onEventReallocateSupply(async (event, ctx) => {
 //   const protocolState = await getProtocolState(ctx, "ReallocateSupply");
@@ -75,14 +75,14 @@ EVCProcessor.bind({
       const protocolState = await updateOneBorrow(ctx, account, event.name);
       await updateAllAccountsSupply(ctx, protocolState, "AccountStatusCheck");
     },
-    EVCProcessor.filters.AccountStatusCheck(null, config.debtVaultAddress),
+    EVCProcessor.filters.AccountStatusCheck(null, config.debtVaultAddress)
   )
   .onTimeInterval(
     async (_, ctx) => {
       await updateAllAccountsBorrow(ctx, "TimeInterval");
     },
     4 * 60,
-    4 * 60,
+    4 * 60
   );
 
 // tracking supply updates via ERC20
@@ -109,7 +109,7 @@ ERC20Processor.bind({
       await updateAllAccountsSupply(ctx, protocolState, "TimeInterval");
     },
     4 * 60,
-    4 * 60,
+    4 * 60
   );
 
 EulerEarnFactoryProcessor.bind({
@@ -124,7 +124,7 @@ EulerEarnFactoryProcessor.bind({
         address: eulerEarn,
         startBlock: ctx.blockNumber,
       },
-      ctx,
+      ctx
     );
   }
 });

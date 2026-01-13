@@ -11,7 +11,7 @@ import { getAPR } from "@swell-network/swentio-utils/dist/apr/apr.js";
 export function createWithdrawalId(
   user: string,
   symbol: string,
-  id: string,
+  id: string
 ): string {
   return `${user}_${symbol.toLowerCase()}_${id}`;
 }
@@ -24,7 +24,7 @@ export function createWithdrawal(
   tokenAddress: string,
   amount: bigint,
   symbol: string,
-  underlyingTokenAddress: string = HYPEREVM_TOKEN_ADDRESSES.WHYPE,
+  underlyingTokenAddress: string = HYPEREVM_TOKEN_ADDRESSES.WHYPE
 ): Withdrawal {
   return new Withdrawal({
     id,
@@ -45,7 +45,7 @@ export function createZeroWithdrawal(
   tokenAddress: string,
   symbol: string,
   existingWithdrawal?: Withdrawal | null,
-  underlyingTokenAddress: string = HYPEREVM_TOKEN_ADDRESSES.WHYPE,
+  underlyingTokenAddress: string = HYPEREVM_TOKEN_ADDRESSES.WHYPE
 ): Withdrawal {
   return new Withdrawal({
     id,
@@ -67,7 +67,7 @@ export async function handleWithdrawalCompletion(
   user: string,
   tokenAddress: string,
   symbol: string,
-  eventName: string,
+  eventName: string
 ): Promise<void> {
   const existingWithdrawal = await ctx.store.get(Withdrawal, id);
   const newWithdrawal = createZeroWithdrawal(
@@ -76,7 +76,7 @@ export async function handleWithdrawalCompletion(
     user,
     tokenAddress,
     symbol,
-    existingWithdrawal,
+    existingWithdrawal
   );
   await logOne(ctx, newWithdrawal, eventName);
   await ctx.store.delete(Withdrawal, id);
@@ -89,7 +89,7 @@ export function createEventLogData(
   hypeUsdPrice: BigDecimal,
   timestamp: number,
   rate: BigDecimal,
-  apr: BigDecimal,
+  apr: BigDecimal
 ) {
   const balance = withdrawal.amountTarget;
   const balanceScaled = Number(balance) / 10 ** DECIMALS;
@@ -118,7 +118,7 @@ export function createEventLogData(
 export async function logOne(
   ctx: EthContext,
   withdrawal: Withdrawal,
-  triggerEvent: string,
+  triggerEvent: string
 ) {
   const hypeUsdPrice = await getHypeUsdPrice(ctx);
   const now = Number(BigInt(ctx.timestamp.getTime() / 1000));
@@ -136,7 +136,7 @@ export async function logOne(
     hypeUsdPrice,
     now,
     rate,
-    apr,
+    apr
   );
   ctx.eventLogger.emit("yieldBalance", eventData);
 }
@@ -184,7 +184,7 @@ export async function logAll(ctx: EthContext, triggerEvent: string) {
       hypeUsdPrice,
       now,
       rate,
-      apr,
+      apr
     );
     ctx.eventLogger.emit("yieldBalance", eventData);
   }

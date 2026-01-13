@@ -13,11 +13,11 @@ interface PointsData {
 
 async function fetchFelixPointsFromHyperfolio(
   ctx: EthContext,
-  address: string,
+  address: string
 ): Promise<PartnerPointsInfo> {
   const hyperfolioPoints = await fetchHyperfolioPoints(ctx, address);
   const hyperfolioFelixPoints = hyperfolioPoints.points.find(
-    (point) => point.name === "Felix",
+    (point) => point.name === "Felix"
   );
 
   const felixPoints = hyperfolioFelixPoints
@@ -32,7 +32,7 @@ async function fetchFelixPointsFromHyperfolio(
 
 export async function fetchFelixPoints(
   ctx: EthContext,
-  address: string,
+  address: string
 ): Promise<PartnerPointsInfo> {
   try {
     const response = await axios.get<PointsData[]>(
@@ -57,12 +57,12 @@ export async function fetchFelixPoints(
           "user-agent":
             "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36",
         },
-      },
+      }
     );
 
     const totalPoints = response.data.reduce(
       (acc, curr) => acc + curr.pointsEarned,
-      0,
+      0
     );
 
     return {

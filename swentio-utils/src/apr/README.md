@@ -99,7 +99,7 @@ interface TokenAPRStrategy {
   calculateAPR(
     ctx: EthContext,
     token: string,
-    decimals: number,
+    decimals: number
   ): Promise<BigDecimal>;
 }
 ```
@@ -256,7 +256,7 @@ export class YourTokenStrategy implements TokenAPRStrategy {
   async calculateAPR(
     ctx: EthContext,
     token: string,
-    decimals: number,
+    decimals: number
   ): Promise<BigDecimal> {
     // Your APR calculation logic
     // Example: rate-based calculation

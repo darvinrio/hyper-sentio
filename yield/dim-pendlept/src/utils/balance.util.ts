@@ -6,7 +6,7 @@ export function updateBalance(
   balances: PositionState[],
   address: string,
   token: `0x${string}`,
-  change: bigint,
+  change: bigint
 ): PositionState {
   const id = `${address}_${PositionType.PT}_${token}`;
   const currentBalance = balances.find((b) => b.id === id)?.balance || 0n;

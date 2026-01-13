@@ -20,7 +20,7 @@ export class PtPendleOracleStrategy implements TokenOracleStrategy {
       {
         config: config,
       },
-    ]),
+    ])
   );
 
   canHandle(token: string): boolean {
@@ -29,7 +29,7 @@ export class PtPendleOracleStrategy implements TokenOracleStrategy {
 
   async getEthExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     const { config } = this.ptToMarket.get(token)!;
     const [ptPrice, underlyingPrice] = await Promise.all([
@@ -41,7 +41,7 @@ export class PtPendleOracleStrategy implements TokenOracleStrategy {
 
   async getUsdExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     const { config } = this.ptToMarket.get(token)!;
     const [ptPrice, underlyingPrice] = await Promise.all([

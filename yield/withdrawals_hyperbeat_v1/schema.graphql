@@ -1,0 +1,10 @@
+type Withdrawal @entity {
+  id: ID!
+  requestId: String!
+  account: String!
+  vault: String!
+  symbol: String!
+  amountTarget: BigDecimal!
+  underlyingToken: String!
+  # timestampTarget: BigInt!
+}

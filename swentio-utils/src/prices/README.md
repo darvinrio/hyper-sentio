@@ -36,7 +36,7 @@ import { Token } from "@uniswap/sdk-core";
 // Using token address
 const ethRate1 = await getEthExchangeRate(
   ctx,
-  "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+  "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
 );
 
 // Using Uniswap Token
@@ -44,7 +44,7 @@ const usdcToken = new Token(
   1,
   "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
   6,
-  "USDC",
+  "USDC"
 );
 const ethRate2 = await getEthExchangeRate(ctx, usdcToken);
 
@@ -70,7 +70,7 @@ import { getUsdExchangeRate } from "@swentio/utils/prices";
 
 const usdRate = await getUsdExchangeRate(
   ctx,
-  "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+  "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
 );
 console.log(`USDC price: $${usdRate.toString()}`);
 ```
@@ -125,11 +125,11 @@ async function fetchPrices(ctx: EthContext) {
   // Get USDC price in ETH and USD
   const usdcEthRate = await getEthExchangeRate(
     ctx,
-    MAINNET_TOKEN_ADDRESSES.USDC,
+    MAINNET_TOKEN_ADDRESSES.USDC
   );
   const usdcUsdRate = await getUsdExchangeRate(
     ctx,
-    MAINNET_TOKEN_ADDRESSES.USDC,
+    MAINNET_TOKEN_ADDRESSES.USDC
   );
 
   console.log(`USDC/ETH: ${usdcEthRate.toString()}`);
@@ -147,7 +147,7 @@ const historicalPrice = await getChainlinkPrice(
   ctx,
   "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419", // ETH/USD oracle
   EthChainId.ETHEREUM,
-  new Date("2024-01-01T00:00:00Z"),
+  new Date("2024-01-01T00:00:00Z")
 );
 ```
 
@@ -157,7 +157,7 @@ const historicalPrice = await getChainlinkPrice(
 // Get price from different chain
 const veloPrice = await getUsdExchangeRate(
   ctx,
-  SWELLCHAIN_TOKEN_ADDRESSES.XVELO,
+  SWELLCHAIN_TOKEN_ADDRESSES.XVELO
 );
 // This automatically uses Optimism Chainlink oracle for VELO
 ```
@@ -252,7 +252,7 @@ export class YourOracleStrategy implements TokenOracleStrategy {
 
   async getEthExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     // Your ETH pricing logic
     return BigDecimal(0);
@@ -260,7 +260,7 @@ export class YourOracleStrategy implements TokenOracleStrategy {
 
   async getUsdExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     // Your USD pricing logic
     return BigDecimal(0);
@@ -368,7 +368,7 @@ const chainlinkPrice = await getChainlinkPrice(
   ctx,
   "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419", // ETH/USD oracle
   EthChainId.ETHEREUM,
-  new Date("2024-01-01"),
+  new Date("2024-01-01")
 );
 
 // Uniswap V3 spot price
@@ -376,7 +376,7 @@ const spotPrice = await getSlot0Price(
   "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640", // ETH/USDC pool
   wethToken,
   usdcToken,
-  ctx,
+  ctx
 );
 
 // Generic rate provider
@@ -458,7 +458,7 @@ const historicalPrice = await getChainlinkPrice(
   ctx,
   oracleAddress,
   chainId,
-  new Date("2024-01-01"),
+  new Date("2024-01-01")
 );
 ```
 

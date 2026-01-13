@@ -73,7 +73,7 @@ export class ERC4626OracleStrategy implements TokenOracleStrategy {
 
   async getEthExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     const {
       rateProvider = token,
@@ -103,7 +103,7 @@ export class ERC4626OracleStrategy implements TokenOracleStrategy {
 
   async getUsdExchangeRate(
     ctx: EthContext,
-    token: string,
+    token: string
   ): Promise<BigDecimal> {
     const {
       rateProvider = token,

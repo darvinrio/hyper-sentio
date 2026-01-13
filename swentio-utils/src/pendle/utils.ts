@@ -12,7 +12,7 @@ const oneHour = 60n * 60n * 1000n; // in milliseconds
 
 export async function getPTRate(
   ctx: EthContext,
-  market: string,
+  market: string
 ): Promise<BigDecimal> {
   const marketContract = getPendleMarketV3ContractOnContext(ctx, market);
 
@@ -46,7 +46,7 @@ export async function getPTRate(
 export async function getPendlePtApy(
   ctx: EthContext,
   market: string,
-  expiry?: bigint,
+  expiry?: bigint
 ): Promise<BigDecimal> {
   const marketContract = getPendleMarketV3ContractOnContext(ctx, market);
   const timestamp = BigInt(Math.floor(ctx.timestamp.getTime() / 1000));
@@ -67,7 +67,7 @@ export async function getPendlePtApy(
 
 export async function getYTPrice(
   ctx: EthContext,
-  pendleConfig: PendleConfig,
+  pendleConfig: PendleConfig
 ): Promise<BigDecimal> {
   //Not sure if I need to add expiry check (i think the yield goes to PT directly after expiry)
   const ptPrice = await getPTRate(ctx, pendleConfig.LP);
@@ -77,13 +77,13 @@ export async function getYTPrice(
 export async function getPendleApr(
   ctx: EthContext,
   pendleConfig: PendleConfig,
-  triggerEvent: string,
+  triggerEvent: string
 ): Promise<MarketDataPoint> {
   const [marketDataPoint, _] = await getPendleAprInternal(
     ctx,
     pendleConfig.LP,
     pendleConfig.minApiTimestamp,
-    triggerEvent,
+    triggerEvent
   );
   return marketDataPoint;
 }
@@ -93,7 +93,7 @@ export async function getPendleAprInternal(
   market: string,
   minApiTimestamp: bigint | undefined,
   // PendleConfig,
-  triggerEvent: string,
+  triggerEvent: string
 ): Promise<[MarketDataPoint, bigint]> {
   const currentTimestamp = BigInt(ctx.timestamp.getTime());
   // const market = pendleConfig.LP;
@@ -126,18 +126,18 @@ export async function getPendleAprInternal(
     ctx.chainId,
     market,
     (contextHour - 24n) * 3600n, // lets pull data from a day or two before
-    (currentHour + 24n) * 3600n,
+    (currentHour + 24n) * 3600n
   );
   const timestampStart = BigInt(timestamp_start);
   await ctx.store.upsert(historicalData);
   const contextData = historicalData.find(
-    (point) => point.hour === contextHour,
+    (point) => point.hour === contextHour
   );
   if (!contextData) {
     // Try to find data from exactly the previous hour (contextHour - 1)
     const previousHour = contextHour - 1n;
     const previousHourData = historicalData.find(
-      (point) => point.hour === previousHour,
+      (point) => point.hour === previousHour
     );
 
     if (previousHourData) {
@@ -223,7 +223,7 @@ async function getHistoricalMarketData(
   address: string,
   // time_frame: "hour" | "day" | "week",
   timestamp_start: bigint, //"2025-06-12 00:00:00",
-  timestamp_end: bigint, //"2025-07-17 00:00:00",
+  timestamp_end: bigint //"2025-07-17 00:00:00",
 ): Promise<[MarketDataPoint[], number]> {
   console.log("fetching pendle data from api");
   // Construct the base URL for the endpoint.
@@ -235,7 +235,7 @@ async function getHistoricalMarketData(
   const queryParams = {
     time_frame: "hour",
     timestamp_start: formatUnixTimestamp(
-      getStartOfHourTimestamp(timestamp_start),
+      getStartOfHourTimestamp(timestamp_start)
     ),
     timestamp_end: formatUnixTimestamp(getStartOfHourTimestamp(timestamp_end)),
   };
@@ -281,7 +281,7 @@ async function getHistoricalMarketData(
         impliedApy: parseFloat(historicalData.impliedApy[index]),
         tvl: parseFloat(historicalData.tvl[index]),
       });
-    },
+    }
   );
 
   return [mappedData, historicalData.timestamp_start];

@@ -38,7 +38,7 @@ async function initializeStore(ctx: EthContext) {
 
 async function loadAndProcessData(
   ctx: EthContext,
-  startTime?: number,
+  startTime?: number
 ): Promise<void> {
   const isInitialLoad = !startTime;
 
@@ -54,7 +54,7 @@ async function loadAndProcessData(
   } = await loadUserDataWithErrorHandling(
     ctx,
     address,
-    startTime ? { startTime } : undefined,
+    startTime ? { startTime } : undefined
   );
 
   const currentTime = Date.now();
@@ -89,11 +89,11 @@ async function loadAndProcessData(
     ctx,
     allUpdates,
     isInitialLoad,
-    4,
+    4
   );
 
   const updates = [...allUpdates, ...timeIntervals].filter(
-    (u) => !startTime || u.time > startTime,
+    (u) => !startTime || u.time > startTime
   );
 
   await handleUpdates(ctx, updates);

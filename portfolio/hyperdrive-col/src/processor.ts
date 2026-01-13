@@ -12,11 +12,11 @@ const config = configs[deploymentID];
 
 const supplyCollateralFilter = IMarketProcessor.filters.SupplyCollateral(
   null,
-  config.collateral.address,
+  config.collateral.address
 );
 const withdrawCollateralFilter = IMarketProcessor.filters.WithdrawCollateral(
   null,
-  config.collateral.address,
+  config.collateral.address
 );
 IMarketProcessor.bind({
   address: config.marketAddress,
@@ -49,7 +49,7 @@ IMarketProcessor.bind({
       await updateAllAccounts(ctx, "TimeInterval");
     },
     4 * 60,
-    4 * 60,
+    4 * 60
   );
 
 async function updateAllAccounts(ctx: EthContext, triggerEvent: string) {
@@ -68,7 +68,7 @@ async function updateAllAccounts(ctx: EthContext, triggerEvent: string) {
     });
     newAccounts.push(newAccount);
     accountUpdatePromises.push(
-      processAccount(ctx, account, newAccount, triggerEvent, protocolState),
+      processAccount(ctx, account, newAccount, triggerEvent, protocolState)
     );
   });
   await Promise.all([...accountUpdatePromises, ctx.store.upsert(newAccounts)]);
@@ -79,7 +79,7 @@ async function processTransfer(
   address: string,
   amountDelta: bigint,
   triggerEvent: string,
-  protocolState: ERC20State,
+  protocolState: ERC20State
 ) {
   if (isNullAddress(address)) {
     return;
@@ -113,7 +113,7 @@ async function processAccount(
   oldAccount: Account,
   newAccount: Account,
   triggerEvent: string,
-  protocolState: ERC20State,
+  protocolState: ERC20State
 ) {
   const prevUpdatedAt = oldAccount.updatedAt;
   const prevBalance = oldAccount.balance.scaleDown(config.collateral.decimals);

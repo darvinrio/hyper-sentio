@@ -106,7 +106,7 @@ export class HWHLPStrategy implements TokenAPRStrategy {
   async calculateAPR(
     ctx: EthContext,
     token: string,
-    decimals: number,
+    decimals: number
   ): Promise<BigDecimal> {
     const config = this.tokenToConfig.get(token);
     if (!config) {
@@ -114,7 +114,7 @@ export class HWHLPStrategy implements TokenAPRStrategy {
     }
     const accountant = getAccountantWithRateProvidersContractOnContext(
       ctx,
-      config.accountant,
+      config.accountant
     );
     const currentRate = (await accountant.getRate()).scaleDown(config.decimals);
 

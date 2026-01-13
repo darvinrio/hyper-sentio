@@ -54,7 +54,7 @@ ERC20Processor.bind({
       await updateAllAccounts(ctx, "TimeInterval");
     },
     4 * 60, // 4 hours
-    4 * 60, // 4 hours
+    4 * 60 // 4 hours
   );
 
 NucleusAccountantWithRateProvidersProcessor.bind({
@@ -100,7 +100,7 @@ if (config.atomicWithdrawal) {
 
 async function updateAllAccounts(
   ctx: NucleusAccountantWithRateProvidersContext | ERC20Context,
-  triggerEvent: string,
+  triggerEvent: string
 ) {
   const accounts = await ctx.store.list(Account);
   if (accounts.length === 0) {
@@ -116,7 +116,7 @@ async function updateAllAccounts(
     });
     newAccounts.push(newAccount);
     accountUpdatePromises.push(
-      processAccount(ctx, account, newAccount, triggerEvent),
+      processAccount(ctx, account, newAccount, triggerEvent)
     );
   });
   await Promise.all([...accountUpdatePromises, ctx.store.upsert(newAccounts)]);
@@ -126,12 +126,12 @@ async function processStateUpdate(
   ctx: NucleusAccountantWithRateProvidersContext | ERC20Context,
   supplyDelta: bigint,
   newRate: bigint,
-  triggerEvent: string,
+  triggerEvent: string
 ) {
   const prevState = await ctx.store.get(ProtocolState, "latest");
   const underlyingPrice = await getUsdExchangeRate(
     ctx,
-    config.underlyingAddress,
+    config.underlyingAddress
   );
   if (!prevState) {
     const initialState = new ProtocolState({
@@ -152,10 +152,10 @@ async function processStateUpdate(
     // APR calculation
     const startRate = config.annualizeApr?.initialRate ?? BigDecimal(1);
     const startBlock = await getProvider(ctx.chainId).getBlock(
-      config.startBlock,
+      config.startBlock
     );
     const startDate = new Date(
-      config.annualizeApr?.startDate ?? startBlock?.timestamp ?? 0,
+      config.annualizeApr?.startDate ?? startBlock?.timestamp ?? 0
     );
 
     const timeElapsedSeconds =
@@ -215,7 +215,7 @@ async function processTransfer(
   ctx: ERC20Context,
   address: string,
   amountDelta: bigint,
-  triggerEvent: string,
+  triggerEvent: string
 ) {
   if (isNullAddress(address)) {
     return;
@@ -248,7 +248,7 @@ async function processAccount(
   ctx: ERC20Context | NucleusAccountantWithRateProvidersContext,
   oldAccount: Account,
   newAccount: Account,
-  triggerEvent: string,
+  triggerEvent: string
 ) {
   const prevUpdatedAt = oldAccount.updatedAt;
   const prevBalance = oldAccount.balance.scaleDown(config.decimals);

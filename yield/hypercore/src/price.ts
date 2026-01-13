@@ -5,7 +5,7 @@ import { getPriceBySymbol, getPriceClient } from "@sentio/sdk/utils";
 export async function getPrice(
   ctx: EthContext,
   name: string,
-  date: Date,
+  date: Date
 ): Promise<number> {
   const config = GECKP_ID_MAP[name];
   if (name === "USDXL") {

@@ -44,7 +44,7 @@ export class ERC4626Strategy implements TokenAPRStrategy {
   async calculateAPR(
     ctx: EthContext,
     token: string,
-    decimals: number,
+    decimals: number
   ): Promise<BigDecimal> {
     const config = this.tokenConfig.get(token);
     if (!config) {
@@ -57,7 +57,7 @@ export class ERC4626Strategy implements TokenAPRStrategy {
     const block7dayAgo = await getChainBlockAtTimestamp(
       ctx,
       ctx.chainId,
-      time7DaysAgo,
+      time7DaysAgo
     );
 
     const [rateNowRaw, rate7DaysAgoRaw] = await Promise.all([
@@ -66,14 +66,14 @@ export class ERC4626Strategy implements TokenAPRStrategy {
         config.vault,
         config.chainId,
         ctx.timestamp,
-        config.decimals,
+        config.decimals
       ),
       getERC4626Price(
         ctx,
         config.vault,
         config.chainId,
         time7DaysAgo,
-        config.decimals,
+        config.decimals
       ).catch(() => BigDecimal(1)),
     ]);
 

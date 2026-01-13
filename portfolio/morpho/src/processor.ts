@@ -30,15 +30,15 @@ const morphoSupplyFilter = MorphoProcessor.filters.Supply(config.marketId);
 const morphoWithdrawFilter = MorphoProcessor.filters.Withdraw(config.marketId);
 const morphoRepayFilter = MorphoProcessor.filters.Repay(config.marketId);
 const morphoSupplyCollateralFilter = MorphoProcessor.filters.SupplyCollateral(
-  config.marketId,
+  config.marketId
 );
 const morphoWithdrawCollateralFilter =
   MorphoProcessor.filters.WithdrawCollateral(config.marketId);
 const morphoLiquidateFilter = MorphoProcessor.filters.Liquidate(
-  config.marketId,
+  config.marketId
 );
 const morphoAccrueInterestFilter = MorphoProcessor.filters.AccrueInterest(
-  config.marketId,
+  config.marketId
 );
 // const morphoBorrowFilter = MorphoProcessor.filters.Borrow(config.marketId)
 
@@ -56,7 +56,7 @@ MorphoProcessor.bind({
       onBehalf,
       PositionType.Borrow,
       shares,
-      event.name,
+      event.name
     );
   }, morphoBorrowFilter)
   .onEventSupply(async (event, ctx) => {
@@ -68,7 +68,7 @@ MorphoProcessor.bind({
       onBehalf,
       PositionType.Supply,
       shares,
-      event.name,
+      event.name
     );
   }, morphoSupplyFilter)
   .onEventWithdraw(async (event, ctx) => {
@@ -80,7 +80,7 @@ MorphoProcessor.bind({
       onBehalf,
       PositionType.Supply,
       -shares,
-      event.name,
+      event.name
     );
   }, morphoWithdrawFilter)
   .onEventRepay(async (event, ctx) => {
@@ -92,7 +92,7 @@ MorphoProcessor.bind({
       onBehalf,
       PositionType.Borrow,
       -shares,
-      event.name,
+      event.name
     );
   }, morphoRepayFilter)
   .onEventSupplyCollateral(async (event, ctx) => {
@@ -104,7 +104,7 @@ MorphoProcessor.bind({
       onBehalf,
       PositionType.Collateral,
       assets,
-      event.name,
+      event.name
     );
   }, morphoSupplyCollateralFilter)
   .onEventWithdrawCollateral(async (event, ctx) => {
@@ -116,7 +116,7 @@ MorphoProcessor.bind({
       onBehalf,
       PositionType.Collateral,
       -assets,
-      event.name,
+      event.name
     );
   }, morphoWithdrawCollateralFilter)
   .onEventLiquidate(async (event, ctx) => {
@@ -137,7 +137,7 @@ MorphoProcessor.bind({
       borrower,
       PositionType.Borrow,
       -repaidShares,
-      event.name,
+      event.name
     );
     await updateOne(
       ctx,
@@ -145,7 +145,7 @@ MorphoProcessor.bind({
       borrower,
       PositionType.Collateral,
       -seizedAssets,
-      event.name,
+      event.name
     );
   }, morphoLiquidateFilter)
   .onEventAccrueInterest(handleAccrueInterestEvent, morphoAccrueInterestFilter)
@@ -153,7 +153,7 @@ MorphoProcessor.bind({
 
 async function handleAccrueInterestEvent(
   event: AccrueInterestEvent,
-  ctx: MorphoContext,
+  ctx: MorphoContext
 ) {
   if (event.args.id === config.marketId) {
     await updateAll(ctx, event.name);
@@ -184,7 +184,7 @@ async function updateOne(
   address: string,
   positionType: PositionType,
   deltaAmount: bigint,
-  triggerEvent: string,
+  triggerEvent: string
 ) {
   const id = address + "_" + positionType;
   let position = await ctx.store.get(PositionState, id);
@@ -224,7 +224,7 @@ function processPosition(
   poolState: MorphoState,
   oldPosition: PositionState,
   newPosition: PositionState,
-  triggerEvent: string,
+  triggerEvent: string
 ) {
   const prevUpdatedAt = oldPosition.updatedAt;
   const newUpdatedAt = newPosition.updatedAt;
@@ -278,11 +278,11 @@ function processPosition(
           calcEndTimestamp,
         };
       });
-    },
+    }
   );
 
   const newBalanceUSD = newPosition.balance.times(
-    positionTypeToTokenRate(oldPosition.type, poolState),
+    positionTypeToTokenRate(oldPosition.type, poolState)
   );
   const balanceBreakdown: BalanceOutput[] = [];
 
@@ -306,7 +306,7 @@ function processPosition(
 
 function positionTypeToTokenRate(
   positionType: PositionType,
-  poolState: MorphoState,
+  poolState: MorphoState
 ): BigDecimal {
   switch (positionType) {
     case PositionType.Collateral:

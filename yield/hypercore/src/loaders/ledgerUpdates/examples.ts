@@ -25,7 +25,7 @@ import { EthContext } from "@sentio/sdk/eth";
  */
 export async function demonstrateLedgerUpdates(
   ctx: EthContext,
-  address: string,
+  address: string
 ) {
   console.log(`\n=== Ledger Updates Demo for ${address} ===`);
 
@@ -84,7 +84,7 @@ async function demonstrateBasicTransactions(allUpdates: Tx[]) {
   if (withdrawals.length > 0) {
     const withdrawTx = withdrawals[0].delta as WithdrawTx;
     console.log(
-      `  Sample withdrawal: ${withdrawTx.usdc} USDC, fee: ${withdrawTx.fee}, nonce: ${withdrawTx.nonce}`,
+      `  Sample withdrawal: ${withdrawTx.usdc} USDC, fee: ${withdrawTx.fee}, nonce: ${withdrawTx.nonce}`
     );
   }
 }
@@ -98,29 +98,29 @@ async function demonstrateVaultTransactions(allUpdates: Tx[]) {
   // Filter vault deposits
   const vaultDeposits = filterLedgerUpdatesByType<Tx>(
     allUpdates,
-    "vaultDeposit",
+    "vaultDeposit"
   );
   console.log(`Vault deposits: ${vaultDeposits.length}`);
   if (vaultDeposits.length > 0) {
     const vaultDepositTx = vaultDeposits[0].delta as VaultDepositTx;
     console.log(
-      `  Sample vault deposit: ${vaultDepositTx.usdc} USDC to ${vaultDepositTx.vault}`,
+      `  Sample vault deposit: ${vaultDepositTx.usdc} USDC to ${vaultDepositTx.vault}`
     );
   }
 
   // Filter vault withdrawals
   const vaultWithdrawals = filterLedgerUpdatesByType<Tx>(
     allUpdates,
-    "vaultWithdraw",
+    "vaultWithdraw"
   );
   console.log(`Vault withdrawals: ${vaultWithdrawals.length}`);
   if (vaultWithdrawals.length > 0) {
     const vaultWithdrawTx = vaultWithdrawals[0].delta as VaultWithdrawTx;
     console.log(
-      `  Sample vault withdrawal: ${vaultWithdrawTx.netWithdrawnUsd} USDC from ${vaultWithdrawTx.vault}`,
+      `  Sample vault withdrawal: ${vaultWithdrawTx.netWithdrawnUsd} USDC from ${vaultWithdrawTx.vault}`
     );
     console.log(
-      `    Requested: ${vaultWithdrawTx.requestedUsd}, Commission: ${vaultWithdrawTx.commission}`,
+      `    Requested: ${vaultWithdrawTx.requestedUsd}, Commission: ${vaultWithdrawTx.commission}`
     );
   }
 }
@@ -134,40 +134,40 @@ async function demonstrateTransferTransactions(allUpdates: Tx[]) {
   // Internal transfers
   const internalTransfers = filterLedgerUpdatesByType<Tx>(
     allUpdates,
-    "internalTransfer",
+    "internalTransfer"
   );
   console.log(`Internal transfers: ${internalTransfers.length}`);
   if (internalTransfers.length > 0) {
     const transferTx = internalTransfers[0].delta as InternalTransferTx;
     console.log(
-      `  Sample internal transfer: ${transferTx.usdc} USDC from ${transferTx.user} to ${transferTx.destination}`,
+      `  Sample internal transfer: ${transferTx.usdc} USDC from ${transferTx.user} to ${transferTx.destination}`
     );
   }
 
   // Account class transfers
   const accountTransfers = filterLedgerUpdatesByType<Tx>(
     allUpdates,
-    "accountClassTransfer",
+    "accountClassTransfer"
   );
   console.log(`Account class transfers: ${accountTransfers.length}`);
   if (accountTransfers.length > 0) {
     const accountTx = accountTransfers[0].delta as AccountClassTransferTx;
     const direction = accountTx.toPerp ? "to Perp" : "to Spot";
     console.log(
-      `  Sample account transfer: ${accountTx.usdc} USDC ${direction}`,
+      `  Sample account transfer: ${accountTx.usdc} USDC ${direction}`
     );
   }
 
   // Spot transfers
   const spotTransfers = filterLedgerUpdatesByType<Tx>(
     allUpdates,
-    "spotTransfer",
+    "spotTransfer"
   );
   console.log(`Spot transfers: ${spotTransfers.length}`);
   if (spotTransfers.length > 0) {
     const spotTx = spotTransfers[0].delta as SpotTransferTx;
     console.log(
-      `  Sample spot transfer: ${spotTx.amount} ${spotTx.token} (${spotTx.usdcValue} USDC value)`,
+      `  Sample spot transfer: ${spotTx.amount} ${spotTx.token} (${spotTx.usdcValue} USDC value)`
     );
   }
 }
@@ -181,21 +181,21 @@ async function demonstrateStakingGasTransactions(allUpdates: Tx[]) {
   // Staking transfers
   const stakingTransfers = filterLedgerUpdatesByType<Tx>(
     allUpdates,
-    "cStakingTransfer",
+    "cStakingTransfer"
   );
   console.log(`Staking transfers: ${stakingTransfers.length}`);
   if (stakingTransfers.length > 0) {
     const stakingTx = stakingTransfers[0].delta as CStakingTransferTx;
     const action = stakingTx.isDeposit ? "stake" : "unstake";
     console.log(
-      `  Sample staking: ${action} ${stakingTx.amount} ${stakingTx.token}`,
+      `  Sample staking: ${action} ${stakingTx.amount} ${stakingTx.token}`
     );
   }
 
   // Account activation gas
   const gasTransactions = filterLedgerUpdatesByType<Tx>(
     allUpdates,
-    "accountActivationGas",
+    "accountActivationGas"
   );
   console.log(`Account activation gas: ${gasTransactions.length}`);
   if (gasTransactions.length > 0) {
@@ -209,7 +209,7 @@ async function demonstrateStakingGasTransactions(allUpdates: Tx[]) {
  */
 export async function analyzeLedgerUpdatePatterns(
   ctx: EthContext,
-  address: string,
+  address: string
 ) {
   const updates = await getUserLedgerUpdates(ctx, address);
 
@@ -264,7 +264,7 @@ export async function analyzeLedgerUpdatePatterns(
   console.log(`  Earliest: ${new Date(timeRange.earliest).toISOString()}`);
   console.log(`  Latest: ${new Date(timeRange.latest).toISOString()}`);
   console.log(
-    `  Duration: ${Math.round((timeRange.latest - timeRange.earliest) / (1000 * 60 * 60 * 24))} days`,
+    `  Duration: ${Math.round((timeRange.latest - timeRange.earliest) / (1000 * 60 * 60 * 24))} days`
   );
 
   return {

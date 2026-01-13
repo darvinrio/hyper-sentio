@@ -33,22 +33,22 @@ BeHypeStakingCoreProcessor.bind({
       await logApr(ctx, "TimeInterval");
     },
     4 * 60,
-    4 * 60,
+    4 * 60
   );
 
 async function updateApr(
   ctx: EthContext,
   newData: ExchangeRatioUpdatedEventObject,
-  eventName: string,
+  eventName: string
 ) {
   const { newRatio, oldRatio, yearlyRateInBps } = newData;
   const newSupply = await getBeHypeContractOnContext(
     ctx,
-    config.vaultAddress,
+    config.vaultAddress
   ).totalSupply();
   const hypePrice = await getUsdExchangeRate(
     ctx,
-    HYPEREVM_TOKEN_ADDRESSES.WHYPE,
+    HYPEREVM_TOKEN_ADDRESSES.WHYPE
   );
   const supply = newSupply.scaleDown(config.decimals);
   const usdSupply = supply
@@ -106,11 +106,11 @@ async function logApr(ctx: EthContext, eventName: string) {
   }
   const hypePrice = await getUsdExchangeRate(
     ctx,
-    HYPEREVM_TOKEN_ADDRESSES.WHYPE,
+    HYPEREVM_TOKEN_ADDRESSES.WHYPE
   );
   const newSupply = await getBeHypeContractOnContext(
     ctx,
-    config.vaultAddress,
+    config.vaultAddress
   ).totalSupply();
   const supply = newSupply.scaleDown(config.decimals);
   const usdSupply = supply

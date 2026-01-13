@@ -21,7 +21,7 @@ export async function logOneAddressMarket(
   eventName: string,
   marketId: string,
   address: string,
-  marketState?: MorphoState,
+  marketState?: MorphoState
 ) {
   const morphoBlueContract = getMorphoContractOnContext(ctx, config.morphoBlue);
   const positions = await morphoBlueContract.position(marketId, address);
@@ -43,7 +43,7 @@ export async function logOneAddressMarket(
     .scaleDown(marketInfo.loanDecimals + 6n)
     .times(marketInfo.loanToSharesRatio);
   const collateralBalance = positions.collateral.scaleDown(
-    marketInfo.collateralDecimals,
+    marketInfo.collateralDecimals
   );
 
   const supplyUsd = supplyBalance.times(marketInfo.loanUsdPrice);
@@ -118,7 +118,7 @@ export async function logMarketRates(
   ctx: EthContext,
   eventName: string,
   marketId: string,
-  borrowRate: bigint,
+  borrowRate: bigint
 ) {
   const now = BigInt(ctx.timestamp.getTime() / 1000);
   const morphoBlueContract = getMorphoContractOnContext(ctx, config.morphoBlue);
@@ -166,11 +166,11 @@ export async function logMarketRates(
   const usdPrice = await getUsdExchangeRate(ctx, loanAsset);
   const collateralUsdPrice = await getUsdExchangeRate(
     ctx,
-    morphoState.collateralAsset,
+    morphoState.collateralAsset
   )
     .catch(
       async () =>
-        await morphoOracle(ctx, morphoState.collateralOracle, usdPrice),
+        await morphoOracle(ctx, morphoState.collateralOracle, usdPrice)
     )
     .catch(() => {
       ctx.eventLogger.emit("MorphoOracleError", {
@@ -183,7 +183,7 @@ export async function logMarketRates(
   const collateralApr = await getAPR(
     ctx,
     morphoState.collateralAsset,
-    Number(morphoState.collateralDecimals),
+    Number(morphoState.collateralDecimals)
   ).catch(() => BigDecimal(0));
 
   const supplyAprs: SingleAprOutput[] = [
@@ -277,16 +277,16 @@ export async function logAllMarketRates(ctx: EthContext, eventName: string) {
         ctx,
         eventName,
         state.id as string,
-        state.borrowRate,
+        state.borrowRate
       );
-    }),
+    })
   );
 }
 
 export async function logAllAddressMarkets(
   ctx: EthContext,
   eventName: string,
-  addresses: string[],
+  addresses: string[]
 ) {
   const states = await ctx.store.list(MorphoState);
 
@@ -325,7 +325,7 @@ export async function logSpecificMarketPositions(
   ctx: EthContext,
   eventName: string,
   marketInfo: MorphoState,
-  addresses: string[] = whitelistedAddresses,
+  addresses: string[] = whitelistedAddresses
 ) {
   if (addresses.length === 0) {
     return;
