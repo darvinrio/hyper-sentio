@@ -112,7 +112,7 @@ export async function getHyperliquidPrice(
   // For now, let's return the latest one if available.
   if (points.length > 0) {
     // Sort by hour desc
-    points.sort((a, b) => Number(b.hour - a.hour));
+    points.sort((a, b) => (b.hour > a.hour ? 1 : b.hour < a.hour ? -1 : 0));
     return BigDecimal(points[0].close);
   }
 
