@@ -12,13 +12,18 @@ hlp_data as (
         'hwusd_8453' as protocol_id
     from `swell_network_hwusd_8453.account_snapshot`
 ),
+kitten_data as (
+    select *,
+        'projectx_hwusd_usdt0_200_999' as protocol_id
+    from `swell_network_projectx_hwusd_usdt0_200_999.account_snapshot`
+),
 raw_data as (
     select 
         protocol_id,
         '' as sub_protocol_id,
         timestamp,
-        block_number,
-        log_index,
+        meta.block_number as block_number,
+        meta.log_index as log_index,
         account,
         points,
         newBalanceUSD,
@@ -26,6 +31,20 @@ raw_data as (
         toJSONString([]) as newBalanceBreakDown,
         arrayJoin(JSONExtractArrayRaw(points)) as points_flat
     from hlp_data
+    union all
+    select 
+        protocol_id,
+        id as sub_protocol_id,
+        timestamp,
+        meta.block_number as block_number,
+        meta.log_index as log_index,
+        account,
+        points,
+        newBalanceUSD,
+        newBalance,
+        newBalanceBreakDown,
+        arrayJoin(JSONExtractArrayRaw(points)) as points_flat
+    from kitten_data
 ),
 point_wise_aggr as (
     select
@@ -35,6 +54,7 @@ point_wise_aggr as (
         -- JSONExtractString(points_flat, 'pointId') as point_id,
         case when JSONExtractString(points_flat, 'pointId') = 'wave' then
             case 
+                when timestamp >= toDateTime('2025-11-21 00:15:00') then 'wave_s3'
                 when timestamp >= toDateTime('2025-08-29 00:15:00') then 'wave_s2' 
             else 'wave' end
         else JSONExtractString(points_flat, 'pointId') end as point_id,

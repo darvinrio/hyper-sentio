@@ -99,10 +99,10 @@ erc_data as (
     -- union all
 ),
 pendle_erc_data as (
-    -- select *,
-    --     'pendlesy_hwhlp_1' as protocol_id
-    -- from `swell_network_pendlesy_hwhlp_1.account_snapshot`
-    -- union all
+    select *,
+        'pendlesy_hwhlp_1' as protocol_id
+    from `swell_network_pendlesy_hwhlp_1.account_snapshot`
+    union all
     select *,
         'pendlept_hwhlp_20260925_1' as protocol_id
     from `swell_network_pendlept_hwhlp_20260925_1.account_snapshot`
@@ -128,10 +128,10 @@ pendle_erc_data as (
         'pendleyt_hwhlp_20260626_1' as protocol_id
     from `swell_network_pendleyt_hwhlp_20260626_1.account_snapshot`
     union all
-    -- select *,
-    --     'pendlesy_hwhlp_999' as protocol_id
-    -- from `swell_network_pendlesy_hwhlp_999.account_snapshot`
-    -- union all
+    select *,
+        'pendlesy_hwhlp_999' as protocol_id
+    from `swell_network_pendlesy_hwhlp_999.account_snapshot`
+    union all
     select *,
         'pendlept_hwhlp_20261218_999' as protocol_id
     from `swell_network_pendlept_hwhlp_20261218_999.account_snapshot`
@@ -208,8 +208,8 @@ raw_data as (
         protocol_id,
         '' as sub_protocol_id,
         timestamp,
-        block_number,
-        log_index,
+        meta.block_number as block_number,
+        meta.log_index as log_index,
         account,
         points,
         newBalanceUSD,
@@ -222,8 +222,8 @@ raw_data as (
         protocol_id,
         '' as sub_protocol_id,
         timestamp,
-        block_number,
-        log_index,
+        meta.block_number as block_number,
+        meta.log_index as log_index,
         account,
         points,
         newBalanceUSD,
@@ -242,8 +242,8 @@ raw_data as (
         protocol_id,
         '' as sub_protocol_id,
         timestamp,
-        toUInt64(meta.block_number) as block_number,
-        toInt32(meta.log_index) as log_index,
+        meta.block_number as block_number,
+        meta.log_index as log_index,
         account,
         points,
         newBalanceUSD,
@@ -262,8 +262,8 @@ raw_data as (
         protocol_id,
         sub_protocol_id,
         timestamp,
-        block_number,
-        log_index,
+        meta.block_number as block_number,
+        meta.log_index as log_index,
         account,
         points,
         newBalanceUSD,
@@ -276,8 +276,8 @@ raw_data as (
         protocol_id,
         '' as sub_protocol_id,
         timestamp,
-        block_number,
-        log_index,
+        meta.block_number as block_number,
+        meta.log_index as log_index,
         account,
         points,
         newBalanceUSD,
@@ -290,8 +290,8 @@ raw_data as (
         protocol_id,
         sub_protocol_id,
         timestamp,
-        block_number,
-        log_index,
+        meta.block_number as block_number,
+        meta.log_index as log_index,
         account,
         points,
         newBalanceUSD,
@@ -304,8 +304,8 @@ raw_data as (
         protocol_id,
         sub_protocol_id,
         timestamp,
-        block_number,
-        log_index,
+        meta.block_number as block_number,
+        meta.log_index as log_index,
         account,
         points,
         newBalanceUSD,
@@ -324,8 +324,8 @@ raw_data as (
         protocol_id,
         subAccountId as sub_protocol_id,
         timestamp,
-        block_number,
-        log_index,
+        meta.block_number as block_number,
+        meta.log_index as log_index,
         account,
         points,
         newBalanceUSD,
@@ -344,8 +344,8 @@ raw_data as (
         protocol_id,
         sub_protocol_id,
         timestamp,
-        block_number,
-        log_index,
+        meta.block_number as block_number,
+        meta.log_index as log_index,
         account,
         points,
         newBalanceUSD,
@@ -358,12 +358,12 @@ raw_data as (
         protocol_id,
         id as sub_protocol_id,
         timestamp,
-        block_number,
-        log_index,
+        meta.block_number as block_number,
+        meta.log_index as log_index,
         account,
         points,
         newBalanceUSD,
-        newBalance,
+        0 as newBalance,
         newBalanceBreakDown,
         arrayJoin(JSONExtractArrayRaw(points)) as points_flat
     from kitten_data
@@ -372,8 +372,8 @@ raw_data as (
         protocol_id,
         sub_protocol_id,
         timestamp,
-        block_number,
-        log_index,
+        meta.block_number as block_number,
+        meta.log_index as log_index,
         account,
         points,
         newBalanceUSD,
@@ -386,8 +386,8 @@ raw_data as (
         protocol_id,
         sub_protocol_id,
         timestamp,
-        toUInt64(meta.block_number) as block_number,
-        toInt32(meta.log_index) as log_index,
+        meta.block_number as block_number,
+        meta.log_index as log_index,
         account,
         points,
         newBalanceUSD,
@@ -395,20 +395,20 @@ raw_data as (
         newBalanceBreakDown,
         arrayJoin(JSONExtractArrayRaw(points)) as points_flat
     from pendle_lp
-    union all
-    select 
-        'bunni_hwhlp_usdt_1' as protocol_id,
-        sub_protocol_id,
-        timestamp,
-        block_number,
-        log_index,
-        account,
-        points,
-        newBalanceUSD,
-        newBalance,
-        newBalanceBreakDown,
-        arrayJoin(JSONExtractArrayRaw(points)) as points_flat
-    from `swell_network_bunni_hwhlp_usdt_1.account_snapshot`
+    -- union all
+    -- select 
+    --     'bunni_hwhlp_usdt_1' as protocol_id,
+    --     sub_protocol_id,
+    --     timestamp,
+    --     meta.block_number as block_number,
+    --     meta.log_index as log_index,
+    --     account,
+    --     points,
+    --     newBalanceUSD,
+    --     newBalance,
+    --     newBalanceBreakDown,
+    --     arrayJoin(JSONExtractArrayRaw(points)) as points_flat
+    -- from `swell_network_bunni_hwhlp_usdt_1.account_snapshot`
 ),
 point_wise_aggr as (
     select

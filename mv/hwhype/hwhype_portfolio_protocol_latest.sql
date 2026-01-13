@@ -5,13 +5,13 @@ hwhype_data as (
         'hwhype_999' as protocol_id,
         '' as sub_protocol_id,
         max(timestamp) as last_update_timestamp,
-        argMax(newTotalSupply, (block_number, log_index)) as last_updated_total_supply,
-        argMax(newExchangeRate, (block_number, log_index)) as last_updated_exchange_rate,
-        argMax(supplyUsd, (block_number, log_index)) as last_updated_supply_usd,
+        argMax(newTotalSupply, (meta.block_number, meta.log_index)) as last_updated_total_supply,
+        argMax(newExchangeRate, (meta.block_number, meta.log_index)) as last_updated_exchange_rate,
+        argMax(supplyUsd, (meta.block_number, meta.log_index)) as last_updated_supply_usd,
         toJSONString([]) as supply_breakdown,
-        argMax(fromUnixTimestamp(toUInt128(newUpdatedAt/1000)), (block_number, log_index)) as last_rate_update_timestamp,
-        toJSONString([map('aprId', 'supply', 'apr', toString(argMax(apr, (block_number, log_index))))]) as last_updated_apr,
-        argMax(totalApr, (block_number, log_index)) as apr_total,
+        argMax(fromUnixTimestamp(toUInt128(newUpdatedAt/1000)), (meta.block_number, meta.log_index)) as last_rate_update_timestamp,
+        toJSONString([map('aprId', 'supply', 'apr', toString(argMax(apr, (meta.block_number, meta.log_index))))]) as last_updated_apr,
+        argMax(totalApr, (meta.block_number, meta.log_index)) as apr_total,
         toJSONString([]) as apr_breakdown
     from `protocol_state`
     group by protocol_id, sub_protocol_id

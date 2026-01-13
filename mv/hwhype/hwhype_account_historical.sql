@@ -14,10 +14,10 @@ pendle_lp as (
     from `swell_network_pendlelp_hwhype_20260626_999.account_snapshot`
 ),
 erc_data as (
-    -- select *,
-    --     'pendlesy_hwhype_999' as protocol_id
-    -- from `swell_network_pendlesy_hwhype_999.account_snapshot`
-    -- union all
+    select *,
+        'pendlesy_hwhype_999' as protocol_id
+    from `swell_network_pendlesy_hwhype_999.account_snapshot`
+    union all
     select *,
         'pendlept_hwhype_20261218_999' as protocol_id
     from `swell_network_pendlept_hwhype_20261218_999.account_snapshot`
@@ -44,8 +44,8 @@ raw_data as (
         protocol_id,
         '' as sub_protocol_id,
         timestamp,
-        block_number,
-        log_index,
+        meta.block_number as block_number,
+        meta.log_index as log_index,
         account,
         points,
         newBalanceUSD,
@@ -58,8 +58,8 @@ raw_data as (
         protocol_id,
         '' as sub_protocol_id,
         timestamp,
-        toUInt64(meta.block_number) as block_number,
-        toInt32(meta.log_index) as log_index,
+        meta.block_number as block_number,
+        meta.log_index as log_index,
         account,
         points,
         newBalanceUSD,
@@ -78,8 +78,8 @@ raw_data as (
         protocol_id,
         sub_protocol_id,
         timestamp,
-        toUInt64(meta.block_number) as block_number,
-        toInt32(meta.log_index) as log_index,
+        meta.block_number as block_number,
+        meta.log_index as log_index,
         account,
         points,
         newBalanceUSD,
@@ -92,8 +92,8 @@ raw_data as (
         protocol_id,
         id as sub_protocol_id,
         timestamp,
-        toUInt64(meta.block_number) as block_number,
-        toInt32(meta.log_index) as log_index,
+        meta.block_number as block_number,
+        meta.log_index as log_index,
         account,
         points,
         newBalanceUSD,
