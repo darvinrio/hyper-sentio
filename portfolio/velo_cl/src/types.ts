@@ -20,6 +20,7 @@ export interface VeloConcentratedConfig {
   factory: string;
   tickSpacing: bigint;
   nftChecker?: "prjx";
+  isPancakeswap?: boolean;
   // work around for Fee -> TickSpacing hardcoding in Uniswap v3-sdk
   fee: FeeAmount;
   kittenFee: number;

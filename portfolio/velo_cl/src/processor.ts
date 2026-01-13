@@ -21,6 +21,7 @@ import {
 } from "@swell-network/swentio-utils/dist/shared/types.js";
 import { groupAndSumPoints } from "@swell-network/swentio-utils/dist/shared/utils.js";
 import { isPrjxNFT } from "./prjx.js";
+import { PancakePoolProcessor } from "./types/eth/pancakepool.js";
 
 const config = configs[deploymentID];
 
@@ -141,6 +142,36 @@ CLPoolProcessor.bind({
     4 * 60,
     4 * 60
   );
+
+if (config.isPancakeswap) {
+  // Pancake uses a different swap
+  PancakePoolProcessor.bind({
+    network: config.network,
+    address: config.poolAddress,
+    startBlock: config.startBlock,
+  }).onEventSwap(async (event, ctx) => {
+    const {
+      liquidity,
+      amount0,
+      amount1,
+      sqrtPriceX96,
+      tick,
+      protocolFeesToken0,
+      protocolFeesToken1,
+    } = event.args;
+    const [prevState, newState] = await updatePoolState(
+      ctx,
+      liquidity,
+      amount0,
+      amount1,
+      tick,
+      sqrtPriceX96,
+      "SwapWithFees"
+    );
+    await logSwap(ctx, newState, event.args);
+    await updateSome(ctx, "SwapWithFees", tick, prevState.activeTick);
+  });
+}
 
 NFTManagerProcessor.bind({
   network: config.network,
