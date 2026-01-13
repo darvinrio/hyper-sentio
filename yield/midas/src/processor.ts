@@ -1,8 +1,5 @@
-import { EthChainId, EthContext } from "@sentio/sdk/eth";
-import {
-  AnswerUpdatedEventObject,
-  FeedAggregatorProcessor,
-} from "./types/eth/feedaggregator.js";
+import { EthContext } from "@sentio/sdk/eth";
+import { FeedAggregatorProcessor } from "./types/eth/feedaggregator.js";
 import { BigDecimal } from "@sentio/sdk";
 import { AprState } from "./schema/schema.js";
 import { deploymentID } from "./deployment.js";
@@ -12,10 +9,11 @@ import {
   getERC20ContractOnContext,
 } from "@sentio/sdk/eth/builtin/erc20";
 import { getUsdExchangeRate } from "@swell-network/swentio-utils/dist/prices/price.js";
+import { VaultConfig } from "./types.js";
+import { HyperbeatPricerProcessor } from "./types/eth/hyperbeatpricer.js";
 
 const config = configs[deploymentID];
 const vaultType = "Midas";
-const protocolId = deploymentID;
 
 const transferFilters = config.whitelistedAddresses?.flatMap((address) => {
   return [
@@ -24,53 +22,75 @@ const transferFilters = config.whitelistedAddresses?.flatMap((address) => {
   ];
 });
 
-ERC20Processor.bind({
-  address: config.vaultAddress,
-  network: config.network,
-  startBlock: config.startBlock,
-}).onEventTransfer(async (event, ctx) => {
-  const affectedAddys = [];
-  if (
-    config.whitelistedAddresses &&
-    config.whitelistedAddresses.includes(event.args.from)
-  ) {
-    affectedAddys.push(event.args.from);
-  }
-  if (
-    config.whitelistedAddresses &&
-    config.whitelistedAddresses.includes(event.args.to)
-  ) {
-    affectedAddys.push(event.args.to);
-  }
-  await updateAddresses(ctx, affectedAddys, event.name);
-}, transferFilters);
-
-FeedAggregatorProcessor.bind({
-  network: EthChainId.HYPER_EVM,
-  startBlock: config.startBlock,
-  address: config.oracleAddress,
-})
-  .onEventAnswerUpdated(async (event, ctx) => {
-    await updateApr(ctx, event.args, event.name);
+for (const vault of config.vaults) {
+  ERC20Processor.bind({
+    address: vault.vaultAddress,
+    network: config.network,
+    startBlock: vault.startBlock,
   })
-  .onTimeInterval(
-    async (_, ctx) => {
-      await logApr(ctx, "TimeInterval");
-    },
-    4 * 60,
-    4 * 60
-  );
+    .onEventTransfer(async (event, ctx) => {
+      const affectedAddys = [];
+      if (
+        config.whitelistedAddresses &&
+        config.whitelistedAddresses.includes(event.args.from)
+      ) {
+        affectedAddys.push(event.args.from);
+      }
+      if (
+        config.whitelistedAddresses &&
+        config.whitelistedAddresses.includes(event.args.to)
+      ) {
+        affectedAddys.push(event.args.to);
+      }
+      await updateAddresses(ctx, vault, affectedAddys, event.name);
+    }, transferFilters)
+    .onTimeInterval(
+      async (_, ctx) => {
+        await logApr(ctx, vault, "TimeInterval");
+      },
+      4 * 60,
+      4 * 60
+    );
+
+  FeedAggregatorProcessor.bind({
+    network: config.network,
+    startBlock: vault.startBlock,
+    address: vault.midasOracleAddress,
+    endBlock: vault.hbStartBlock,
+  }).onEventAnswerUpdated(async (event, ctx) => {
+    const { data, roundId, timestamp } = event.args;
+    await updateApr(ctx, vault, data, roundId, timestamp, event.name);
+  });
+
+  if (vault.hbOracleAddress) {
+    HyperbeatPricerProcessor.bind({
+      network: config.network,
+      startBlock: vault.hbStartBlock,
+      address: vault.hbOracleAddress,
+    }).onEventExchangeRateUpdated(async (event, ctx) => {
+      const data = event.args.newExchangeRate;
+      const roundId = 0n;
+      const timestamp = BigInt(ctx.timestamp.getTime()) / 1000n;
+      await updateApr(ctx, vault, data, roundId, timestamp, event.name);
+    });
+  }
+}
 
 async function updateAddresses(
   ctx: EthContext,
+  vault: VaultConfig,
   addys: string[],
   eventName: string
 ) {
-  let lastState = await ctx.store.get(AprState, "lastUpdate");
-  const { supply, usdPrice, usdSupply } = await getSupply(ctx, eventName);
+  let lastState = await ctx.store.get(AprState, vault.vaultAddress);
+  const { supply, usdPrice, usdSupply } = await getSupply(
+    ctx,
+    vault,
+    eventName
+  );
   if (!lastState) {
     lastState = new AprState({
-      id: "lastUpdate",
+      id: vault.vaultAddress,
       roundId: -1n,
       data: 0n,
       timestamp: 0n,
@@ -79,13 +99,13 @@ async function updateAddresses(
     await ctx.store.upsert(lastState);
   }
 
-  const rate = lastState.data.scaleDown(config.oracleDecimals);
+  const rate = lastState.data.scaleDown(vault.oracleDecimals);
   ctx.eventLogger.emit("yieldAPR", {
-    protocol_id: protocolId,
+    protocol_id: vault.id,
     vaultType: vaultType,
-    vaultName: config.vaultName,
-    vaultAddress: config.vaultAddress,
-    oracleAddress: config.oracleAddress,
+    vaultName: vault.vaultName,
+    vaultAddress: vault.vaultAddress,
+    oracleAddress: getCurrentOracleAddress(ctx, vault),
     eventName: eventName,
     lastUpdatedAt: lastState.timestamp,
     lastApr: lastState.apr,
@@ -94,19 +114,35 @@ async function updateAddresses(
     usdSupply: usdSupply.times(rate),
   });
 
-  await logBalances(ctx, eventName, addys, usdPrice, rate, lastState.apr);
+  await logBalances(
+    ctx,
+    vault,
+    eventName,
+    addys,
+    usdPrice,
+    rate,
+    lastState.apr
+  );
 }
 
 async function updateApr(
   ctx: EthContext,
-  newData: AnswerUpdatedEventObject,
+  vault: VaultConfig,
+  // newData: AnswerUpdatedEventObject | ExchangeRateUpdatedEventObject,
+  data: bigint,
+  roundId: bigint,
+  timestamp: bigint,
   eventName: string
 ) {
-  let lastState = await ctx.store.get(AprState, "lastUpdate");
-  const { supply, usdPrice, usdSupply } = await getSupply(ctx, eventName);
+  let lastState = await ctx.store.get(AprState, vault.vaultAddress);
+  const { supply, usdPrice, usdSupply } = await getSupply(
+    ctx,
+    vault,
+    eventName
+  );
   if (!lastState) {
     lastState = new AprState({
-      id: "lastUpdate",
+      id: vault.vaultAddress,
       roundId: -1n,
       data: 0n,
       timestamp: 0n,
@@ -114,10 +150,11 @@ async function updateApr(
     });
     await ctx.store.upsert(lastState);
   }
-  const apr = newData.data - lastState.data;
-  const duration = newData.timestamp - lastState.timestamp;
+
+  const apr = BigInt(data) - lastState.data;
+  const duration = BigInt(timestamp) - lastState.timestamp;
   let annualizedApr = apr
-    .scaleDown(config.oracleDecimals)
+    .scaleDown(vault.oracleDecimals)
     .div(duration.asBigDecimal())
     .times(365 * 24 * 60 * 60)
     .times(100);
@@ -126,20 +163,19 @@ async function updateApr(
   }
 
   const newState = new AprState({
-    id: "lastUpdate",
-    roundId: newData.roundId,
-    data: newData.data,
-    timestamp: newData.timestamp,
+    id: vault.vaultAddress,
+    roundId: roundId,
+    data: data,
+    timestamp: timestamp,
     apr: annualizedApr,
   });
   await ctx.store.upsert(newState);
 
-  const { data, roundId, timestamp } = newData;
-  const rate = data.scaleDown(config.oracleDecimals);
+  const rate = data.scaleDown(vault.oracleDecimals);
   ctx.eventLogger.emit("midasAprDebug", {
-    vaultName: config.vaultName,
-    vaultAddress: config.vaultAddress,
-    oracleAddress: config.oracleAddress,
+    vaultName: vault.vaultName,
+    vaultAddress: vault.vaultAddress,
+    oracleAddress: getCurrentOracleAddress(ctx, vault),
     eventName: eventName,
     roundId: roundId,
     answer: rate,
@@ -148,11 +184,11 @@ async function updateApr(
   });
 
   ctx.eventLogger.emit("yieldAPR", {
-    protocol_id: protocolId,
+    protocol_id: vault.id,
     vaultType: vaultType,
-    vaultName: config.vaultName,
-    vaultAddress: config.vaultAddress,
-    oracleAddress: config.oracleAddress,
+    vaultName: vault.vaultName,
+    vaultAddress: vault.vaultAddress,
+    oracleAddress: getCurrentOracleAddress(ctx, vault),
     eventName: eventName,
     lastUpdatedAt: timestamp,
     lastApr: annualizedApr,
@@ -163,6 +199,7 @@ async function updateApr(
 
   await logBalances(
     ctx,
+    vault,
     eventName,
     config.whitelistedAddresses ?? [],
     usdPrice,
@@ -171,12 +208,16 @@ async function updateApr(
   );
 }
 
-async function logApr(ctx: EthContext, eventName: string) {
-  let lastState = await ctx.store.get(AprState, "lastUpdate");
-  const { supply, usdPrice, usdSupply } = await getSupply(ctx, eventName);
+async function logApr(ctx: EthContext, vault: VaultConfig, eventName: string) {
+  let lastState = await ctx.store.get(AprState, vault.vaultAddress);
+  const { supply, usdPrice, usdSupply } = await getSupply(
+    ctx,
+    vault,
+    eventName
+  );
   if (!lastState) {
     lastState = new AprState({
-      id: "lastUpdate",
+      id: vault.vaultAddress,
       roundId: -1n,
       data: 0n,
       timestamp: 0n,
@@ -185,13 +226,13 @@ async function logApr(ctx: EthContext, eventName: string) {
     await ctx.store.upsert(lastState);
   }
 
-  const rate = lastState.data.scaleDown(config.oracleDecimals);
+  const rate = lastState.data.scaleDown(vault.oracleDecimals);
   ctx.eventLogger.emit("yieldAPR", {
-    protocol_id: protocolId,
+    protocol_id: vault.id,
     vaultType: vaultType,
-    vaultName: config.vaultName,
-    vaultAddress: config.vaultAddress,
-    oracleAddress: config.oracleAddress,
+    vaultName: vault.vaultName,
+    vaultAddress: vault.vaultAddress,
+    oracleAddress: getCurrentOracleAddress(ctx, vault),
     eventName: eventName,
     lastUpdatedAt: lastState.timestamp,
     lastApr: lastState.apr,
@@ -202,6 +243,7 @@ async function logApr(ctx: EthContext, eventName: string) {
 
   await logBalances(
     ctx,
+    vault,
     eventName,
     config.whitelistedAddresses ?? [],
     usdPrice,
@@ -210,10 +252,16 @@ async function logApr(ctx: EthContext, eventName: string) {
   );
 }
 
-async function getSupply(ctx: EthContext, eventName: string) {
-  const vault = getERC20ContractOnContext(ctx, config.vaultAddress);
-  const supply = (await vault.totalSupply()).scaleDown(config.vaultDecimals);
-  const price = await getUsdExchangeRate(ctx, config.underlyingToken);
+async function getSupply(
+  ctx: EthContext,
+  vault: VaultConfig,
+  eventName: string
+) {
+  const vaultContract = getERC20ContractOnContext(ctx, vault.vaultAddress);
+  const supply = (await vaultContract.totalSupply()).scaleDown(
+    vault.vaultDecimals
+  );
+  const price = await getUsdExchangeRate(ctx, vault.underlyingToken);
 
   return {
     supply: supply,
@@ -224,6 +272,7 @@ async function getSupply(ctx: EthContext, eventName: string) {
 
 async function logBalances(
   ctx: EthContext,
+  vault: VaultConfig,
   eventName: string,
   addys: string[],
   usdPrice: BigDecimal,
@@ -231,7 +280,7 @@ async function logBalances(
   underlyingApr: BigDecimal
 ) {
   const now = BigInt(ctx.timestamp.getTime() / 1000);
-  const tokenContract = getERC20ContractOnContext(ctx, config.vaultAddress);
+  const tokenContract = getERC20ContractOnContext(ctx, vault.vaultAddress);
   const balancePromises = addys
     ? addys.map((address) => {
         return tokenContract.balanceOf(address);
@@ -243,13 +292,13 @@ async function logBalances(
     if (balance === 0n && eventName === "TimeInterval") {
       return;
     }
-    const balanceScaled = balance.scaleDown(config.vaultDecimals);
+    const balanceScaled = balance.scaleDown(vault.vaultDecimals);
     const usdBalance = balanceScaled.times(usdPrice).times(rate);
     ctx.eventLogger.emit("yieldBalance", {
-      protocol_id: protocolId,
+      protocol_id: vault.id,
       vaultType: vaultType,
-      vaultName: config.vaultName,
-      vaultAddress: config.vaultAddress,
+      vaultName: vault.vaultName,
+      vaultAddress: vault.vaultAddress,
       eventName: eventName,
       account: addys?.[index] || "unknown",
       balance: balanceScaled,
@@ -261,4 +310,14 @@ async function logBalances(
       // aprTotal: JSON.stringify(aprTotal),
     });
   });
+}
+
+function getCurrentOracleAddress(ctx: EthContext, vault: VaultConfig): string {
+  if (!vault.hbOracleAddress || !vault.hbStartBlock) {
+    return vault.midasOracleAddress;
+  }
+  if (ctx.blockNumber < vault.hbStartBlock) {
+    return vault.midasOracleAddress;
+  }
+  return vault.hbOracleAddress;
 }

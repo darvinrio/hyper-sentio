@@ -19,9 +19,9 @@ hyper_four_hour_data as (
         6 as entries_in_day,
         protocol_id,
 
-        argMax(newExchangeRate, (block_number, log_index)) as last_exchange_rate,
-        argMax(supplyUsd, (block_number, log_index)) as last_hyper_supply_usd,
-        argMax(annualized_apr, (block_number, log_index)) as last_annualized_apr,
+        argMax(newExchangeRate, (meta.block_number, meta.log_index)) as last_exchange_rate,
+        argMax(supplyUsd, (meta.block_number, meta.log_index)) as last_hyper_supply_usd,
+        argMax(annualized_apr, (meta.block_number, meta.log_index)) as last_annualized_apr,
 
         last_exchange_rate as rate_close,
         max(newExchangeRate) as rate_high,
@@ -32,15 +32,15 @@ hyper_four_hour_data as (
 mainnet_data as (
     select
         timestamp,
-        block_number,
-        log_index,
+        meta.block_number,
+        meta.log_index,
         supplyUsd
     from `swell_network_hwhlp_1.protocol_state`
 ),
 mainnet_four_hour_data as (
     select
         toStartOfInterval(timestamp, INTERVAL 4 HOUR) as date,
-        argMax(supplyUsd, (block_number, log_index)) as last_mainnet_supply_usd
+        argMax(supplyUsd, (meta.block_number, meta.log_index)) as last_mainnet_supply_usd
     from mainnet_data
     group by 1
 ),
@@ -173,5 +173,4 @@ level2_calc as (
 
 select * from level2_calc
 order by date desc
-
 

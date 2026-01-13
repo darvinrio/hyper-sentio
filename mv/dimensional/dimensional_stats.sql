@@ -35,7 +35,7 @@ competitors as (
     select 
         toStartOfInterval(timestamp, INTERVAL 4 HOUR) as date,
         6 as entries_in_day,
-        'hyperbeat_lsthype_999' as protocol_id,
+        protocol_id,
 
         argMax(lastRate, (meta.block_number, meta.log_index)) as last_exchange_rate,
         argMax(usdSupply, (meta.block_number, meta.log_index)) as last_hyper_supply_usd,
@@ -44,103 +44,7 @@ competitors as (
         last_exchange_rate as rate_close,
         max(lastRate) as rate_high,
         min(lastRate) as rate_low
-    from `swell_network_hyperbeat_lsthype_999.yieldAPR`
-    group by 1, 2, 3
-
-    union all
-    select 
-        toStartOfInterval(timestamp, INTERVAL 4 HOUR) as date,
-        6 as entries_in_day,
-        'hyperbeat_liqhype_999' as protocol_id,
-
-        argMax(lastRate, (meta.block_number, meta.log_index)) as last_exchange_rate,
-        argMax(usdSupply, (meta.block_number, meta.log_index)) as last_hyper_supply_usd,
-        -- argMax(lastApr, (block_number, log_index)) as last_annualized_apr,
-
-        last_exchange_rate as rate_close,
-        max(lastRate) as rate_high,
-        min(lastRate) as rate_low
-    from `swell_network_hyperbeat_liqhype_999.yieldAPR`
-    group by 1, 2, 3
-
-    union all
-    select 
-        toStartOfInterval(timestamp, INTERVAL 4 HOUR) as date,
-        6 as entries_in_day,
-        'hyperbeat_usdc_999' as protocol_id,
-
-        argMax(lastRate, (meta.block_number, meta.log_index)) as last_exchange_rate,
-        argMax(usdSupply, (meta.block_number, meta.log_index)) as last_hyper_supply_usd,
-        -- argMax(lastApr, (block_number, log_index)) as last_annualized_apr,
-
-        last_exchange_rate as rate_close,
-        max(lastRate) as rate_high,
-        min(lastRate) as rate_low
-    from `swell_network_hyperbeat_usdc_999.yieldAPR`
-    group by 1, 2, 3
-
-    union all
-    select 
-        toStartOfInterval(timestamp, INTERVAL 4 HOUR) as date,
-        6 as entries_in_day,
-        'hyperbeat_usdt_999' as protocol_id,
-
-        argMax(lastRate, (meta.block_number, meta.log_index)) as last_exchange_rate,
-        argMax(usdSupply, (meta.block_number, meta.log_index)) as last_hyper_supply_usd,
-        -- argMax(lastApr, (block_number, log_index)) as last_annualized_apr,
-
-        last_exchange_rate as rate_close,
-        max(lastRate) as rate_high,
-        min(lastRate) as rate_low
-    from `swell_network_hyperbeat_usdt_999.yieldAPR`
-    group by 1, 2, 3
-
-    union all
-    select 
-        toStartOfInterval(timestamp, INTERVAL 4 HOUR) as date,
-        6 as entries_in_day,
-        'hyperbeat_dnhype_999' as protocol_id,
-
-        argMax(lastRate, (meta.block_number, meta.log_index)) as last_exchange_rate,
-        argMax(usdSupply, (meta.block_number, meta.log_index)) as last_hyper_supply_usd,
-        -- argMax(lastApr, (block_number, log_index)) as last_annualized_apr,
-
-        last_exchange_rate as rate_close,
-        max(lastRate) as rate_high,
-        min(lastRate) as rate_low
-    from `swell_network_hyperbeat_dnhype_999.yieldAPR`
-    group by 1, 2, 3
-
-    union all
-    select 
-        toStartOfInterval(timestamp, INTERVAL 4 HOUR) as date,
-        6 as entries_in_day,
-        'hyperbeat_dnpump_999' as protocol_id,
-
-        argMax(lastRate, (meta.block_number, meta.log_index)) as last_exchange_rate,
-        argMax(usdSupply, (meta.block_number, meta.log_index)) as last_hyper_supply_usd,
-        -- argMax(lastApr, (block_number, log_index)) as last_annualized_apr,
-
-        last_exchange_rate as rate_close,
-        max(lastRate) as rate_high,
-        min(lastRate) as rate_low
-    from `swell_network_hyperbeat_dnpump_999.yieldAPR`
-    group by 1, 2, 3
-
-    union all
-    select 
-        toStartOfInterval(timestamp, INTERVAL 4 HOUR) as date,
-        6 as entries_in_day,
-        'hyperbeat_wvlp_999' as protocol_id,
-
-        argMax(lastRate, (meta.block_number, meta.log_index)) as last_exchange_rate,
-        argMax(usdSupply, (meta.block_number, meta.log_index)) as last_hyper_supply_usd,
-        -- argMax(lastApr, (block_number, log_index)) as last_annualized_apr,
-
-        last_exchange_rate as rate_close,
-        max(lastRate) as rate_high,
-        min(lastRate) as rate_low
-    from `swell_network_hyperbeat_wvlp_999.yieldAPR`
+    from `swell_network_hyperbeat_999.yieldAPR`
     group by 1, 2, 3
 
     union all
@@ -165,8 +69,8 @@ competitors as (
         6 as entries_in_day,
         'hwhype_999' as protocol_id,
 
-        argMax(newExchangeRate, (block_number, log_index)) as last_exchange_rate,
-        argMax(supplyUsd, (block_number, log_index)) as last_hyper_supply_usd,
+        argMax(newExchangeRate, (meta.block_number, meta.log_index)) as last_exchange_rate,
+        argMax(supplyUsd, (meta.block_number, meta.log_index)) as last_hyper_supply_usd,
         -- argMax(annualized_apr, (block_number, log_index)) as last_annualized_apr,
 
         last_exchange_rate as rate_close,
@@ -308,8 +212,8 @@ hyper_four_hour_data as (
         6 as entries_in_day,
         'hwhlp_999' as protocol_id,
 
-        argMax(newExchangeRate, (block_number, log_index)) as last_exchange_rate,
-        argMax(supplyUsd, (block_number, log_index)) as last_supply_usd, -- @TODO add mainnet tvl
+        argMax(newExchangeRate, (meta.block_number, meta.log_index)) as last_exchange_rate,
+        argMax(supplyUsd, (meta.block_number, meta.log_index)) as last_supply_usd, -- @TODO add mainnet tvl
         -- argMax(annualized_apr, (block_number, log_index)) as last_annualized_apr,
 
         last_exchange_rate as rate_close,

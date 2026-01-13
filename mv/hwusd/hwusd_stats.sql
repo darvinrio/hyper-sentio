@@ -4,7 +4,7 @@ hyper_data as (
         'hwusd_999' as protocol_id,
         -- annualized apr 
 
-        toDate('2025-09-24') as start_date,
+        toDate('2025-10-08') as start_date,
         1.00 as start_rate,
 
 
@@ -20,9 +20,9 @@ hyper_four_hour_data as (
         6 as entries_in_day,
         protocol_id,
 
-        argMax(newExchangeRate, (block_number, log_index)) as last_exchange_rate,
-        argMax(supplyUsd, (block_number, log_index)) as last_hyper_supply_usd,
-        argMax(annualized_apr, (block_number, log_index)) as last_annualized_apr,
+        argMax(newExchangeRate, (meta.block_number, meta.log_index)) as last_exchange_rate,
+        argMax(supplyUsd, (meta.block_number, meta.log_index)) as last_hyper_supply_usd,
+        argMax(annualized_apr, (meta.block_number, meta.log_index)) as last_annualized_apr,
 
         last_exchange_rate as rate_close,
         max(newExchangeRate) as rate_high,
@@ -33,8 +33,8 @@ hyper_four_hour_data as (
 mainnet_data as (
     select
         timestamp,
-        block_number,
-        log_index,
+        meta.block_number,
+        meta.log_index,
         supplyUsd
     from `swell_network_hwusd_1.protocol_state`
 ),
@@ -42,15 +42,15 @@ mainnet_four_hour_data as (
     select
         -- toStartOfInterval(timestamp, INTERVAL 4 HOUR) as date,
         toStartOfInterval(timestamp-interval '15' minute, INTERVAL 4 HOUR) as date,
-        argMax(supplyUsd, (block_number, log_index)) as last_mainnet_supply_usd
+        argMax(supplyUsd, (meta.block_number, meta.log_index)) as last_mainnet_supply_usd
     from mainnet_data
     group by 1
 ),
 base_data as (
     select
         timestamp,
-        block_number,
-        log_index,
+        meta.block_number,
+        meta.log_index,
         supplyUsd
     from `swell_network_hwusd_8453.protocol_state`
 ),
@@ -58,7 +58,7 @@ base_four_hour_data as (
     select
         -- toStartOfInterval(timestamp, INTERVAL 4 HOUR) as date,
         toStartOfInterval(timestamp-interval '15' minute, INTERVAL 4 HOUR) as date,
-        argMax(supplyUsd, (block_number, log_index)) as last_base_supply_usd
+        argMax(supplyUsd, (meta.block_number, meta.log_index)) as last_base_supply_usd
     from base_data
     group by 1
 ),
