@@ -4,6 +4,8 @@ import { HYPER_EVM_TOKENS } from "@swell-network/swentio-utils/dist/shared/token
 import {
   HWHLP_CAMPAIGN,
   HWHLP_INVARIANT,
+  HWHYPE_CAMPAIGN,
+  HWHYPE_INVARIANT,
 } from "@swell-network/swentio-utils/dist/shared/points.js";
 
 export const configs: Record<Id, CurveConfig> = {
@@ -89,6 +91,31 @@ export const configs: Record<Id, CurveConfig> = {
       {
         token: HYPER_EVM_TOKENS.HWHLP,
         points: [HWHLP_INVARIANT, HWHLP_CAMPAIGN()],
+      },
+    ],
+  },
+  curve_whype_hwype_999: {
+    network: EthChainId.HYPER_EVM,
+    poolAddress: "0x0FEE6f85d29d04717797dAe639ad8395B25756c3",
+    poolDecimals: 18,
+    startBlock: 25059686,
+    tokens: [
+      // WHYPE
+      {
+        token: HYPER_EVM_TOKENS.WHYPE,
+        points: [
+          HWHYPE_INVARIANT,
+          HWHYPE_CAMPAIGN(),
+          HWHYPE_CAMPAIGN({ campaignId: "lp_campaign" }),
+        ],
+      },
+      // hwHYPE
+      {
+        token: HYPER_EVM_TOKENS.HWHYPE,
+        points: [
+          HWHYPE_CAMPAIGN(),
+          HWHYPE_CAMPAIGN({ campaignId: "lp_campaign" }),
+        ],
       },
     ],
   },
