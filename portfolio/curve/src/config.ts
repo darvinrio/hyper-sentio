@@ -104,7 +104,6 @@ export const configs: Record<Id, CurveConfig> = {
       {
         token: HYPER_EVM_TOKENS.WHYPE,
         points: [
-          HWHYPE_INVARIANT,
           HWHYPE_CAMPAIGN(),
           HWHYPE_CAMPAIGN({ campaignId: "lp_campaign" }),
         ],
@@ -113,6 +112,7 @@ export const configs: Record<Id, CurveConfig> = {
       {
         token: HYPER_EVM_TOKENS.HWHYPE,
         points: [
+          HWHYPE_INVARIANT,
           HWHYPE_CAMPAIGN(),
           HWHYPE_CAMPAIGN({ campaignId: "lp_campaign" }),
         ],
