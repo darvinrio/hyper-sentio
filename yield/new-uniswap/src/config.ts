@@ -7,7 +7,7 @@ import { Id, VeloConcentratedConfig } from "./types.js";
 export const configs: Record<Id, VeloConcentratedConfig> = {
   projectx_whype_khype_100_999: {
     network: EthChainId.HYPER_EVM,
-    name: "ProjectX wHYPE-kHYPE 0.05% Pool",
+    name: "ProjectX wHYPE-kHYPE 0.01% Pool",
     poolAddress: "0xbe352daF66af94ccF2012a154a67DAEF95FAcB91",
     startBlock: 8411062,
     factory: "0xFf7B3e8C00e57ea31477c32A5B52a58Eea47b072",

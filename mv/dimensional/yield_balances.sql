@@ -51,12 +51,28 @@ vault_addys as (
         ('hyperliquid_hbhype_999', '0x20c56e5B70a44FbdCBacA6265F9c848e59bf7C39', 'hype', toDateTime('2027-01-01 00:00:00')), -- withdrawal
         ('hyperliquid_hbhype_999', '0x323b85a9e2032b84D32bC7c4aC1b8E332347B347', 'hype', toDateTime('2027-01-01 00:00:00')), -- stake
         ('hyperliquid_hbhype_999', '0xCCB7E6DaC3ee63e819Dc755b242D258171B3f8dc', 'hype', toDateTime('2027-01-01 00:00:00')), -- stake 2
+
+        -- liqhype vaults
+        ('hyperbeat_liqhype_999', '0xFC1286EeddF81d6955eDAd5C8D99B8Aa32F3D2AA', 'hype', toDateTime('2027-01-01 00:00:00')), -- deposits
+        ('hyperbeat_liqhype_999', '0x83A80e5b64086197c01cbB123dF2AEa79a149C1D', 'hype', toDateTime('2027-01-01 00:00:00')), -- onchain
+        ('hyperbeat_liqhype_999', '0xF47CB913cc80096F84a6Ced24e1ccd047c954cBE', 'hype', toDateTime('2027-01-01 00:00:00')), -- withdrawals
+
+        -- new liqHYPE
+        ('hyperbeat_liqhype_999', '0xA03e0e3B7E6204c9A8d237C4fbd30793555A84Fe', 'hype', toDateTime('2027-01-01 00:00:00')), -- withdrawals
+        ('hyperbeat_liqhype_999', '0xb3F15e41fc1536E47ee7dE20C7b44Fb1eEc70aEC', 'hype', toDateTime('2027-01-01 00:00:00')), -- deposit
+        ('hyperbeat_liqhype_999', '0x813D64AdfA12500F371c518739f2783e99D0Ead6', 'hype', toDateTime('2027-01-01 00:00:00')), -- onchain
+
         -- lsthype vaults
         ('hyperbeat_lsthype_999', '0xA66B5862FD471A1b1EeC8710071f3d085F79d5e4', 'hype', toDateTime('2027-01-01 00:00:00')), -- lsthype_short_999c + deposit
         ('hyperbeat_lsthype_999', '0xFbCE30C40D7AC30484c719FE3857C8eFb6D08659', 'hype', toDateTime('2027-01-01 00:00:00')), -- lsthype_spot_999c
         ('hyperbeat_lsthype_999', '0x1eff01e0784ae8d06a17AF29A2300D2A9cdA5440', 'hype', toDateTime('2027-01-01 00:00:00')), -- withdrawal
         ('hyperbeat_lsthype_999', '0x1f5635d4981F2E90c58C8E19582f22c0a46227bB', 'hype', toDateTime('2027-01-01 00:00:00')), -- deposit
         ('hyperbeat_lsthype_999', '0xdF7feAADA36cf687962B286661A8b68CCA17E0f7', 'hype', toDateTime('2027-01-01 00:00:00')), -- withdrawal
+        -- new lsthype
+        ('hyperbeat_lsthype_999', '0x22Cd597a77064133Ae286406eC7D9d241D905ada', 'hype', toDateTime('2027-01-01 00:00:00')), -- onchain
+        ('hyperbeat_lsthype_999', '0xA980D98dE0fFf436e1A3E7d9a06999b03c8aa59E', 'hype', toDateTime('2027-01-01 00:00:00')), -- deposit
+        ('hyperbeat_lsthype_999', '0x8B04Cd6561AbF2de78112DA30Ccb919fe8D09D98', 'hype', toDateTime('2027-01-01 00:00:00')), -- withdrawals
+
         -- others
         ('hwhype_999', '0x4DE03cA1F02591B717495cfA19913aD56a2f5858', 'hype', toDateTime('2027-01-01 00:00:00')), -- hwhype
         ('hwusd_999', '0xa2f8Da4a55898B6c947Fa392eF8d6BFd87A4Ff77', 'hwusd', toDateTime('2027-01-01 00:00:00')), -- hwusd
@@ -277,23 +293,6 @@ meta_morpho_data as (
     from `swell_network_fraxlend_999_v2.yieldBalance`
     group by 1,2,3,4,5
 ),
-midas_union_all as (
-    select * from `swell_network_hyperbeat_wvlp_999.yieldBalance`
-    union all
-    select * from `swell_network_hyperbeat_dnpump_999.yieldBalance`
-    union all
-    select * from `swell_network_hyperbeat_dnhype_999.yieldBalance`
-    union all
-    select * from `swell_network_hyperbeat_usdt_999.yieldBalance`
-    -- union all
-    -- select * from `swell_network_hyperliquid_hbhype_999.yieldBalance`
-    union all
-    select * from `swell_network_hyperbeat_lsthype_999.yieldBalance`
-    union all
-    select * from `swell_network_hyperbeat_usdc_999.yieldBalance`
-    union all
-    select * from `swell_network_hyperbeat_liqhype_999.yieldBalance`
-),
 midas_data as (
     select 
         toStartOfInterval(
@@ -309,11 +308,11 @@ midas_data as (
         argMax(balanceUsd, timestamp) as balance_usd,
         argMax(lastRate, timestamp) as last_rate,
         argMax(lastApr, timestamp) as last_apr
-    from midas_union_all
+    from `swell_network_hyperbeat_999.yieldBalance`
     group by 1,2,3,4,5
 ),
 uniswap_union_all as (
-    select * from `swell_network_projectx_whype_khype_500_999.yieldBalance`
+    select * from `swell_network_projectx_whype_khype_100_999.yieldBalance`
     union all
     select * from `swell_network_hyperswap_whype_behype_100_999.yieldBalance`
     union all
@@ -334,7 +333,8 @@ uniswap_data as (
         account,
         argMax(aprBreakdown, timestamp) as apr_breakdown,
         argMax(aprTotal, timestamp) as apr_total,
-        argMax(balance, timestamp) as balance, 
+        -- argMax(balance, timestamp) as balance,
+        0 as balance, 
         argMax(balanceUsd, timestamp) as balance_usd,
         argMax(lastRate, timestamp) as last_rate,
         argMax(lastApr, timestamp) as last_apr
