@@ -72,6 +72,21 @@ export const configs: Record<Id, VaultConfig> = {
         startBlock: 12781277,
       },
       {
+        // hyPT-kHYPE
+        aToken: "0xB55780B08b18A57590e7B2729CaeA5a6818Ba035",
+        underlying: HYPER_EVM_TOKENS.PT_KHYPE_19_MAR_2026_999,
+        debt: "0xE6F233E286852ee5599213Da8C7E9d418B74D9C9",
+        startBlock: 19112600,
+      },
+      {
+        // hybeHYPE
+        aToken: "0x3b967db41B6bE6A42B3F42077Ee707aF2F45713e",
+        underlying: HYPER_EVM_TOKENS.BEHYPE,
+        debt: "0x201153BCfAdFa658d81724Bc7b6688782506871a",
+        yieldAgainst: HYPER_EVM_TOKENS.WHYPE,
+        startBlock: 13411022,
+      },
+      {
         // hyUSDC
         aToken: "0x280535137Dd84080d97d0826c577B4019d8e1BEb",
         underlying: HYPER_EVM_TOKENS.USDC,
@@ -149,6 +164,14 @@ export const configs: Record<Id, VaultConfig> = {
         startBlock: 1506815,
       },
       {
+        // hbeHYPE
+        aToken: "0x48a278aA1eab4de5b74897230Ae57FB9e7B1497A",
+        underlying: HYPER_EVM_TOKENS.BEHYPE,
+        debt: "0x3f6f19E098e3c0C996d11cE4d4816aC470C40708",
+        yieldAgainst: HYPER_EVM_TOKENS.WHYPE,
+        startBlock: 13594510,
+      },
+      {
         // hUSDC
         aToken: "0x744E4f26ee30213989216E1632D9BE3547C4885b",
         underlying: HYPER_EVM_TOKENS.USDC,
@@ -161,6 +184,13 @@ export const configs: Record<Id, VaultConfig> = {
         underlying: HYPER_EVM_TOKENS.PT_KHYPE_13_NOV_2025_999,
         debt: "0x957fb7538cA456824314051A7fc6F0eAC5E7345c",
         startBlock: 9822010,
+      },
+      {
+        // hPT-kHYPE
+        aToken: "0x7686fEdD785663e437a409abB55a9BB36fA2DCf2",
+        underlying: HYPER_EVM_TOKENS.PT_KHYPE_19_MAR_2026_999,
+        debt: "0xffc3d92cFb1F160De9AdecF449a1b41c9e72453C",
+        startBlock: 19024516,
       },
     ],
     whitelistedAddresses: HYPEREVM_TRACK_VAULTS,
