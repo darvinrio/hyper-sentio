@@ -229,6 +229,30 @@ kitten_data as (
         argMax(aprBreakdown, (meta.block_number, meta.log_index)) as apr_breakdown
     from `swell_network_upheaval_hwhype_khype_500_999.protocol_state`
     group by 1,2
+),
+curve_data as (
+    select 
+        'curve_whype_hwype_999' as protocol_id,
+        sub_protocol_id,
+        max(timestamp) as last_update_timestamp,
+        argMax(supply, (meta.block_number, meta.log_index)) as last_updated_total_supply,
+        argMax(exchangeRate, (meta.block_number, meta.log_index)) as last_updated_exchange_rate,
+        argMax(supplyUsd, (meta.block_number, meta.log_index)) as last_updated_supply_usd,
+        argMax(supplyBreakdown, (meta.block_number, meta.log_index)) as supply_breakdown,
+        argMax(fromUnixTimestamp(toUInt128(rateLastUpdatedAt/1000)), (meta.block_number, meta.log_index)) as last_rate_update_timestamp,
+        toJSONString([map(
+            'apr', 
+            toString(
+                argMax(
+                    JSONExtractFloat(apr, 'apr'), 
+                    (meta.block_number, meta.log_index)
+                )
+            )
+        )]) as last_updated_apr,
+        argMax(apr, (meta.block_number, meta.log_index)) as apr_total,
+        argMax(aprBreakdown, (meta.block_number, meta.log_index)) as apr_breakdown
+    from `swell_network_curve_whype_hwype_999.protocol_state`
+    group by 1,2
 )
 
 select *
@@ -239,3 +263,5 @@ union all
 select * from pendle_lp_data
 union all
 select * from kitten_data
+union all
+select * from curve_data

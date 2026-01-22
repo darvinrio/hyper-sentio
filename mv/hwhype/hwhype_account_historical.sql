@@ -39,6 +39,11 @@ kitten_data as (
         'upheaval_hwhype_khype_500_999' as protocol_id
     from `swell_network_upheaval_hwhype_khype_500_999.account_snapshot`
 ),
+curve_data as (
+    select *,
+        'curve_whype_hwype_999' as protocol_id
+    from `swell_network_curve_whype_hwype_999.account_snapshot`
+),
 raw_data as (
     select 
         protocol_id,
@@ -101,6 +106,20 @@ raw_data as (
         newBalanceBreakDown,
         arrayJoin(JSONExtractArrayRaw(points)) as points_flat
     from kitten_data
+    union all
+    select 
+        protocol_id,
+        sub_protocol_id,
+        timestamp,
+        meta.block_number as block_number,
+        meta.log_index as log_index,
+        account,
+        points,
+        newBalanceUSD,
+        newBalance,
+        newBalanceBreakDown,
+        arrayJoin(JSONExtractArrayRaw(points)) as points_flat
+    from curve_data
 ),
 point_wise_aggr as (
     select
