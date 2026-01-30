@@ -1,0 +1,102 @@
+# MV and Endpoint Documentation
+
+This is the documentation for the MVs and Endpoints that are powering various data on Hyperwave and Dimensional Dashboards
+
+## MVs
+
+### Dimensional MVs
+
+The following MVs power the Dimensional Dashboard
+
+| MV Name | Processor | Description |
+| :--- | :--- | :--- |
+| `backing_v3` | `dimensional_dash_v2` | Breakdown of backing by each vault |
+| `dimensional_stats` | `dimensional_dash_v2` | KPIs of each vault. Utilized by Backing MV for vault's TVL and exchange rates to compare coverage |
+| `yield_balances_v3` | `dimensional_dash_v2` | Breakdown of defi positions on a wallet level for each of the vault |
+| `dimensional_stats` | `dimensional_dash` | Copy of dimensional_stats, powers the landing page of dimensional dashboard |
+| `dimensional_stats_2` | `dimensional_dash` | 2nd Copy of dimensional_stats, backup and acts as staging to update the dimensional dashboard |
+
+### Hyperwave MVs
+
+The following MVs power the Hyperwave Portfolio Page
+Each asset has its own set of MVs
+Only hwHLP will be covered, hwHYPE and hwUSD can be derived by simply replacing hwHLP in the respective processors
+
+| MV Name | Processor | Description |
+| :--- | :--- | :--- |
+| `endpoint_account_latest_mv` | `hwhlp_999` | Latest state of each wallet address |
+| `endpoint_account_latest_mv_2` | `hwhlp_999` | 2nd Copy of endpoint_account_latest_mv, backup and acts as staging to update the portfolio page |
+| `endpoint_protocol_latest_mv` | `hwhlp_999` | Latest state of the protocol integrations |
+| `endpoint_protocol_latest_mv_2` | `hwhlp_999` | 2nd Copy of endpoint_protocol_latest_mv, backup and acts as staging to update the portfolio page |
+| `account_historical_mv_staging` | `hwhlp_999_dash` | historical version of endpoint_account_latest_mv |
+
+### Swell MVs
+
+The following MVs power the miscellaneous metrics on the Swell
+
+| MV Name | Processor | Description |
+| :--- | :--- | :--- |
+| `swellchain_tx_fees` | `swell_supply` | Aggregates daily tx fees on Swellchain |
+
+## Endpoints
+
+### Dimensional Endpoints
+
+The following Endpoints power the Dimensional Dashboard
+
+| Endpoint Name | Processor | Description |
+| :--- | :--- | :--- |
+| `dim_vault_state` | `dimensional_dash_v2` | Historical State of each vault, consisting of KPIs |
+| `dim_vault_positions` | `dimensional_dash_v2` | Historical Underlying Positions of each vault |
+
+### Hyperwave Endpoints
+
+The following Endpoints power the Hyperwave Portfolio Page
+Similar to MVs, each asset has its own set of endpoints
+Only hwHLP will be covered, hwHYPE and hwUSD can be derived by simply replacing hwHLP in the respective processors
+
+| Endpoint Name | Processor | Description |
+| :--- | :--- | :--- |
+| `protocol_latest_endpoint_staging` | `hwhlp_999` | staging endpoint that returns protocol tvl and apr for portfolio integrations |
+| `account_latest_endpoint_staging` | `hwhlp_999` | staging endpoint that returns user balances and points for portfolio integrations |
+| `protocol_latest_endpoint` | `hwhlp_999` | production endpoint that returns protocol tvl and apr for portfolio integrations |
+| `account_latest_endpoint` | `hwhlp_999` | production endpoint that returns user balances and points for portfolio integrations |
+| `endpoint_account_historical_staging` | `hwhlp_999_dash` | historical version of endpoint_account_latest_mv |
+
+### Swell Endpoints
+
+The following Endpoints are utilized for miscellaneous purposes in Swell
+
+| Endpoint Name | Processor | Description |
+| :--- | :--- | :--- |
+| `swellchain_tx_fees` | `swell_supply` | Return daily tx fees on Swellchain for swEconomics dashboard on Dune |
+| `dune_swell_balances` | `swell_supply` | Returns internal balances of SWELL tokens for TRS dashboard on Dune |
+| `swell_supply` | `swell_supply` | Returns circulating supply of SWELL tokens routed to Coingecko via Backend |
+
+
+## Architecture
+
+### Dimensional
+
+```mermaid
+graph TD
+    dim1[MV:dimensional_stats] --> ba[MV:backing_v3]
+    yie[MV:yield_balances_v3] --> ba
+    ba --> end_state[ENDPOINT:dim_vault_state]
+    ba --> end_pos[ENDPOINT:dim_vault_positions]
+    end_state --> B[BACKEND]
+    dim2[MV:dimensional_stats_2] --> B
+    end_pos --> B
+    B --> F[FRONTEND]
+```
+
+### Hyperwave
+
+```mermaid
+graph TD
+   port[MV:portfolio_latest_mv] --> portEnd[ENDPOINT:account_latest_endpoint]
+   portEnd --> B[BACKEND]
+   acc[MV:account_latest_mv] --> accEnd[ENDPOINT:account_latest_endpoint]
+   accEnd --> B
+   B --> F[FRONTEND]
+```
