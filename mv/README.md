@@ -48,6 +48,8 @@ The following Endpoints power the Dimensional Dashboard
 | :--- | :--- | :--- |
 | `dim_vault_state` | `dimensional_dash_v2` | Historical State of each vault, consisting of KPIs |
 | `dim_vault_positions` | `dimensional_dash_v2` | Historical Underlying Positions of each vault |
+| `dim_stats` | `dimensional_dash` | Landing page version of Dimensional Dashboard |
+| `dim_stats_staging` | `dimensional_dash` | Staging endpoint that for staging deployment of Dimensional Dashboard | 
 
 ### Hyperwave Endpoints
 
@@ -85,7 +87,8 @@ graph TD
     ba --> end_state[ENDPOINT:dim_vault_state]
     ba --> end_pos[ENDPOINT:dim_vault_positions]
     end_state --> B[BACKEND]
-    dim2[MV:dimensional_stats_2] --> B
+    dim2[MV:dimensional_stats_2] --> dim2end[ENDPOINT:dim_stats]
+    dim2end --> B
     end_pos --> B
     B --> F[FRONTEND]
 ```
