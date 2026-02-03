@@ -34,6 +34,17 @@ const MAINNET_LOCKS = [
   { addy: "0xC6fDED6C12617AE00B57747F42014a2de04C2934", label: "Liquifi" },
 ];
 
+const MAINNET_BURNED = [
+  {
+    addy: "0x0000000000000000000000000000000000000000",
+    label: "Burned (Zero)",
+  },
+  {
+    addy: "0x000000000000000000000000000000000000dEaD",
+    label: "Burned (Dead)",
+  },
+];
+
 const MAINNET_LIQUID = [
   {
     addy: "0xBC4499e1C9a28b0aC6fc38D6245ddd8a8dE07eFE",
@@ -114,6 +125,7 @@ async function supplyUpdate(ctx: ERC20Context) {
   );
 
   let lockedSupply = 0n;
+  let burnedSupply = 0n;
   let balances: Balance[] = [];
   await Promise.all(
     MAINNET_LOCKS.map(async (addy) => {
@@ -153,6 +165,28 @@ async function supplyUpdate(ctx: ERC20Context) {
     })
   );
 
+  if (ctx.chainId === EthChainId.ETHEREUM && ctx.blockNumber >= 24374346) {
+    // only burn after the burn event
+    await Promise.all(
+      MAINNET_BURNED.map(async (addy) => {
+        const balance = await MAINNET_SWELL_CONTRACT.balanceOf(addy.addy, {
+          blockTag: ethBlock,
+        });
+        ctx.eventLogger.emit("balance", {
+          addy: addy.addy,
+          addy_label: addy.label,
+          balance: balance.scaleDown(DECIMALS),
+        });
+        balances.push({
+          addy: addy.addy,
+          addy_label: addy.label,
+          balance: balance.scaleDown(DECIMALS),
+        });
+        burnedSupply += balance;
+      })
+    );
+  }
+
   if (ctx.chainId === EthChainId.ETHEREUM && ctx.blockNumber <= 21371335) {
   } else {
     await Promise.all(
@@ -175,12 +209,13 @@ async function supplyUpdate(ctx: ERC20Context) {
     );
   }
 
-  const circulatingSupply = BigDecimal(TOTAL_SUPPLY).minus(
-    lockedSupply.scaleDown(DECIMALS)
-  );
+  const circulatingSupply = BigDecimal(TOTAL_SUPPLY)
+    .minus(lockedSupply.scaleDown(DECIMALS))
+    .minus(burnedSupply.scaleDown(DECIMALS));
   ctx.eventLogger.emit("supply", {
     supply: circulatingSupply,
     lockedSupply: lockedSupply.scaleDown(DECIMALS),
+    burnedSupply: burnedSupply.scaleDown(DECIMALS),
     lockedBalances: JSON.stringify(balances.map((b) => b.toString())),
   });
 }
