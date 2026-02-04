@@ -7,6 +7,7 @@ import { ERC4626OracleStrategy } from "../strategies/erc4626.js";
 import { EtherFiOracleStrategy } from "../strategies/etherfi.js";
 import { FeedAggregatorStrategy } from "../strategies/feed.js";
 import { FixedRateOracleStrategy } from "../strategies/fixed.js";
+import { HLStrategy } from "../strategies/hyperliquid.js";
 import { HyperpieRateStrategy } from "../strategies/hyperpie.js";
 import { KHypeRateStrategy } from "../strategies/khype.js";
 import { LidoOracleStrategy } from "../strategies/lido.js";
@@ -30,6 +31,7 @@ export class OracleRegistry {
     new SwellEthOracleStrategy(),
     new LidoOracleStrategy(),
     // new M0Strategy(),
+    new HLStrategy(),
     new HyperpieRateStrategy(),
     new ValantisOracleStrategy(),
     new KHypeRateStrategy(),

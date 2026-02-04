@@ -163,8 +163,8 @@ export async function logAll(ctx: EthContext, triggerEvent: string) {
       Promise.all([
         getHypeExchangeRate(ctx, token),
         getAPR(ctx, token, DECIMALS),
-      ])
-    )
+      ]),
+    ),
   );
   for (let i = 0; i < tokenList.length; i++) {
     rateCache.set(tokenList[i], rateAprResults[i][0]);

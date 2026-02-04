@@ -186,6 +186,10 @@ export const configs: Record<Id, VaultConfig> = {
       startDate: "2025-10-20 13:00:00",
       initialRate: BigDecimal(1),
     },
+    atomicWithdrawal: {
+      queue: "0xA74361c57707595962bf00aD52E5A6dC5641Fd67",
+      solver: "0xE6851768Fa13538F96107776c6e5C3D93ECb46Ac",
+    },
     points: [HWAVE_INVARIANT],
   },
 };

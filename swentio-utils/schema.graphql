@@ -8,3 +8,15 @@ type MarketDataPoint @entity {
   impliedApy: Float!
   tvl: Float!
 }
+
+type HLCandleDataPoint @entity {
+  id: ID! # Hour + Symbol
+  hour: BigInt!
+  timestamp: BigInt!
+  open: Float!
+  high: Float!
+  low: Float!
+  close: Float!
+  interval: String!
+  symbol: String!
+}
