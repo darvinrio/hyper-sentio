@@ -10,7 +10,8 @@ export type Id =
   | "pendle_hwhype_20251218_999"
   | "pendle_hwhype_20260626_999"
   | "pendle_khype_20251113_999"
-  | "pendle_vkhype_20251113_999";
+  | "pendle_vkhype_20251113_999"
+  | "pendle_khype_20260319_999";
 
 export const pendleConfigs: Record<Id, PendleConfig> = {
   pendle_hwhlp_20260925_1: {
@@ -230,5 +231,29 @@ export const pendleConfigs: Record<Id, PendleConfig> = {
       startBlock: 11440479,
     },
     minApiTimestamp: 1756033200n,
+  },
+  pendle_khype_20260319_999: {
+    network: EthChainId.HYPER_EVM,
+    SY: "0x57FC55dFF8CeCa86EE94a6bF255af2f0ED90eB9e",
+    PT: "0xea84ca9849D9e76a78B91F221F84e9Ca065FC9f5",
+    LP: "0x31104779B2A07A273D6C662419377773083d0b2E",
+    YT: "0x8e8df024CF6d3e916Be0821FF3177dB6981fcAd2",
+    UNDERLYING: "0xfD739d4e423301CE9385c1fb8850539D657C296D",
+    startBlock: 18807783,
+    expiry: 1773878400 * 1000,
+    symbol: "kHYPE 19 Mar 2026",
+    decimals: 18,
+    underlyingSymbol: "kHYPE",
+    penpie: {
+      proxy: "0xDAe38aE946F95206d9b687d7d53b2856379A21c0",
+      receiptToken: "0x741C43A2DfbdAb5DAd79d5fBD41723DcCf5112Db",
+      startBlock: 19174759,
+    },
+    equilibria: {
+      proxy: "0x18C61629E6CBAdB85c29ba7993f251b3EbE2B356",
+      rewardPool: "0x0AC7ebAfFD3142B65aEa1F415eaECB2d8a32adf0",
+      startBlock: 19084174,
+    },
+    minApiTimestamp: 1763888400n,
   },
 };

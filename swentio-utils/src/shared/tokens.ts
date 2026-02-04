@@ -59,6 +59,7 @@ export type HyperEvmTokens =
   | "KHYPE_AMM_LP"
   | "WSTHYPE_AMM_LP"
   | "PT_KHYPE_13_NOV_2025_999"
+  | "PT_KHYPE_19_MAR_2026_999"
   | "PT_VKHYPE_13_NOV_2025_999"
   | "HWAVE"
   | "GWAVE"
@@ -144,13 +145,19 @@ export const HYPER_EVM_TOKENS: Record<HyperEvmTokens, Token> = {
     999,
     PENDLE_PTS.KHYPE_13_NOV_2025_999,
     18,
-    "PT-kHYPE"
+    "PT-kHYPE-13NOV25"
   ),
   PT_VKHYPE_13_NOV_2025_999: new Token(
     999,
     PENDLE_PTS.VKHYPE_13_NOV_2025_999,
     18,
     "PT-vkHYPE"
+  ),
+  PT_KHYPE_19_MAR_2026_999: new Token(
+    999,
+    PENDLE_PTS.KHYPE_19_MAR_2026_999,
+    18,
+    "PT-kHYPE-19MAR26"
   ),
 };
 
