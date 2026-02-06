@@ -1,6 +1,10 @@
 import { EthContext, isNullAddress } from "@sentio/sdk/eth";
 import { getAddress, toBigInt } from "ethers";
 import { getEVCContractOnContext } from "./types/eth/evc.js";
+import { deploymentID } from "./deployment.js";
+import { configs } from "./config.js";
+
+const config = configs[deploymentID];
 
 /**
  * @notice Finds the sub-account ID given an owner address and a sub-account address.
@@ -31,10 +35,9 @@ export async function getOwner(
   ctx: EthContext,
   address: string
 ): Promise<string> {
-  const owner = await getEVCContractOnContext(
-    ctx,
-    "0x0C9a3dd6b8F28529d72d7f9cE918D493519EE383"
-  ).getAccountOwner(address);
+  const owner = await getEVCContractOnContext(ctx, config.evc).getAccountOwner(
+    address
+  );
 
   if (isNullAddress(owner)) {
     return address;

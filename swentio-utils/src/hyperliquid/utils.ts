@@ -11,7 +11,7 @@ const oneHour = 60n * 60n * 1000n; // in milliseconds
 
 export async function getHyperliquidPrice(
   ctx: EthContext,
-  symbol: string,
+  symbol: string
 ): Promise<BigDecimal> {
   const currentTimestamp = BigInt(ctx.timestamp.getTime());
   const contextHour = currentTimestamp / oneHour;
@@ -39,7 +39,7 @@ export async function getHyperliquidPrice(
       close: 0,
       interval: "1h",
       symbol: symbol,
-    }),
+    })
   );
 
   const candles = await hlInfoClient.candleSnapshot({
@@ -83,7 +83,7 @@ export async function getHyperliquidPrice(
         close: parseFloat(close),
         interval: "1h",
         symbol: symbol,
-      }),
+      })
     );
   }
 
