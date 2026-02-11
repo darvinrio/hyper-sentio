@@ -140,6 +140,13 @@ Documenting the Schema of the Materialized Views. Endpoints are generally `SELEC
 | `apr_total` | `APR_TOTAL` | JSON/structured total APR including all components |
 | `apr_breakdown` | `APR_BREAKDOWN` | JSON breakdown of APR by component |
 
+Note:
+
+Historical MVs follow the same schema as their `_latest` counterparts, with the addition of a `date` column for time-based aggregation. Within each date period:
+
+- **Points**: Aggregated (summed) across the period
+- **Other columns**: Last recorded values within the period
+
 ## Column Types
 
 ### `APR_BREAKDOWN`
