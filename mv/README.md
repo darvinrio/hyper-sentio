@@ -1,6 +1,6 @@
-# MV and Endpoint Documentation
+# Materialized View (MV) and Endpoint Documentation
 
-This is the documentation for the MVs and Endpoints that are powering various data on Hyperwave and Dimensional Dashboards.
+This is the documentation for the materialized views (MVs) and endpoints that are powering various data on Hyperwave and Dimensional dashboards, as well as Swell.
 The `Processor` is the processor where the respective MV or Endpoint is stored.
 
 ## MVs
@@ -13,7 +13,7 @@ The following MVs power the Dimensional Dashboard
 | :-------------------- | :-------------------- | :------------------------------------------------------------------------------------------------ |
 | `backing_v3`          | `dimensional_dash_v2` | Breakdown of backing by each vault                                                                |
 | `dimensional_stats`   | `dimensional_dash_v2` | KPIs of each vault. Utilized by Backing MV for vault's TVL and exchange rates to compare coverage |
-| `yield_balances_v3`   | `dimensional_dash_v2` | Breakdown of defi positions on a wallet level for each of the vault                               |
+| `yield_balances_v3`   | `dimensional_dash_v2` | Breakdown of DeFi positions on a wallet level for each of the vault                               |
 | `dimensional_stats`   | `dimensional_dash`    | Copy of dimensional_stats, powers the landing page of dimensional dashboard                       |
 | `dimensional_stats_2` | `dimensional_dash`    | 2nd Copy of dimensional_stats, backup and acts as staging to update the dimensional dashboard     |
 
@@ -64,7 +64,7 @@ Only hwHLP will be covered, hwHYPE and hwUSD can be derived by simply replacing 
 | `account_latest_endpoint_staging`     | `hwhlp_999`      | Staging endpoint that returns user balances and points for portfolio integrations    |
 | `protocol_latest_endpoint`            | `hwhlp_999`      | Production endpoint that returns protocol tvl and apr for portfolio integrations     |
 | `account_latest_endpoint`             | `hwhlp_999`      | Production endpoint that returns user balances and points for portfolio integrations |
-| `endpoint_account_historical_staging` | `hwhlp_999_dash` | Historical version of endpoint_account_latest_mv                                     |
+| `endpoint_account_historical_staging` | `hwhlp_999_dash` | Historical version of account_latest_endpoint                                        |
 
 ### Swell Endpoints
 
@@ -80,20 +80,34 @@ The following Endpoints are utilized for miscellaneous purposes in Swell
 
 ### Dimensional
 
+#### Dimensional Production
+
 ```mermaid
 graph TD
-    dim1[MV:dimensional_stats] --> ba[MV:backing_v3]
+    dim1[MV:dimensional_stats from dimensional_dash_v2] --> ba[MV:backing_v3]
     yie[MV:yield_balances_v3] --> ba
     ba --> end_state[ENDPOINT:dim_vault_state]
     ba --> end_pos[ENDPOINT:dim_vault_positions]
     end_state --> B[BACKEND]
-    dim2[MV:dimensional_stats_2] --> dim2end[ENDPOINT:dim_stats]
+    dim2[MV:dimensional_stats from dimensional_dash] --> dim2end[ENDPOINT:dim_stats]
     dim2end --> B
     end_pos --> B
     B --> F[FRONTEND]
 ```
 
+#### Dimensional Staging
+
+```mermaid
+graph TD
+    dim3[MV:dimensional_stats_2 from dimensional_dash] --> dim3end[ENDPOINT:dim_stats_staging]
+    Bs --> Fs[FRONTEND Staging]
+    dim3end --> Bs[BACKEND Staging]
+
+```
+
 ### Hyperwave
+
+#### Hyperwave Production
 
 ```mermaid
 graph TD
@@ -102,6 +116,17 @@ graph TD
    acc[MV:endpoint_account_latest_mv] --> accEnd[ENDPOINT:account_latest_endpoint]
    accEnd --> B
    B --> F[FRONTEND]
+```
+
+#### Hyperwave Staging
+
+```mermaid
+graph TD
+   port2[MV:endpoint_protocol_latest_mv_2] --> portEnd2[ENDPOINT:protocol_latest_endpoint_staging]
+   portEnd2 --> B2[BACKEND Staging]
+   acc2[MV:endpoint_account_latest_mv_2] --> accEnd2[ENDPOINT:account_latest_endpoint_staging]
+   accEnd2 --> B2
+   B2 --> F2[FRONTEND Staging]
 ```
 
 ### Swell
