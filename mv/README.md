@@ -71,7 +71,7 @@ The following Endpoints are utilized for miscellaneous purposes in Swell
 
 | Endpoint Name         | Processor      | Description                                                                |
 | :-------------------- | :------------- | :------------------------------------------------------------------------- |
-| `swellchain_tx_fees`  | `swell_supply` | Return daily tx fees on Swellchain for swEconomics dashboard on Dune       |
+| `swellchain_tx_fees`  | `swell_supply` | Returns daily tx fees on Swellchain for swEconomics dashboard on Dune      |
 | `dune_swell_balances` | `swell_supply` | Returns internal balances of SWELL tokens for TRS dashboard on Dune        |
 | `swell_supply`        | `swell_supply` | Returns circulating supply of SWELL tokens routed to Coingecko via Backend |
 
