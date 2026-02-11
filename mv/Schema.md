@@ -1,5 +1,7 @@
 # MV Schemas
 
+Documenting the Schema of the Materialized Views. Endpoints are generally `SELECT` statements from these MVs, so their schemas can be inferred from these MVs.
+
 ## Dimensional MVs
 
 ### `backing_v3`
@@ -7,7 +9,7 @@
 | Column Name | Type | Description |
 | :-------------------- | :--- | :---------- |
 | `timestamp` | datetime | Timestamp of the data snapshot (UTC-4 hours offset) |
-| `hype_rate` | number | HYPE token exchange rate from yieldAPR table |
+| `hype_rate` | number | HYPE token exchange rate |
 | `vault_identifier` | string | Unique identifier for the vault (protocol_id) |
 | `vault_exchange_rate` | number | Exchange rate of the vault's shares to underlying assets |
 | `vault_apr_30d` | number | 30-day APR for the vault |
@@ -16,9 +18,9 @@
 | `vault_last_supply_usd` | number | Last recorded supply value in USD |
 | `adjusted_vault_last_supply_usd` | number | Vault supply adjusted by exchange rate and HYPE rate (vault_last_supply × vault_exchange_rate × hype_rate) |
 | `pos_protocol_id` | string | Protocol identifier for the position (backing asset) |
-| `pos_exchange_rate` | number | Exchange rate for the position protocol (adjusted for Morpho vaults and native tokens) |
-| `pos_apr_7d` | number | 7-day APR for the position protocol |
-| `pos_apr_30d` | number | 30-day APR for the position protocol |
+| `pos_exchange_rate` | number | Exchange rate for the position asset (adjusted for Morpho vaults and native tokens, 1 for Uni v3 LP) |
+| `pos_apr_7d` | number | 7-day APR for the position |
+| `pos_apr_30d` | number | 30-day APR for the position |
 | `pos_weight` | number | Weight of position in vault (balance_usd / vault_last_supply_usd), aggregated sum |
 | `balance` | number | Aggregated balance of the position |
 | `balance_usd` | number | Aggregated balance value in USD |
@@ -28,7 +30,7 @@
 | `vault_total_backing_apr` | number | Sum of all weighted APRs for the vault's backing positions |
 | `vault_unbacked_tvl` | number | Unbacked TVL (vault_last_supply_usd - vault_total_indexed_tvl) |
 | `hype_backing` | number | HYPE-denominated backing (vault_total_indexed_tvl / hype_rate) |
-| `tvl_ratio` | number | Ratio of HYPE backing to vault supply (hype_backing / vault_last_supply) |
+| `tvl_ratio` | number | Ratio of underlying backing to vault supply (vault_total_indexed_tvl / vault_last_supply_usd) |
 | `prev_pos_exchange_rate` | number | Previous position exchange rate (lagged by 1 period) |
 | `pos_growth` | number | Position growth (pos_weight × (pos_exchange_rate - prev_pos_exchange_rate)) |
 | `total_pos_growth` | number | Sum of position growth across all positions for the vault at this timestamp |
@@ -98,8 +100,8 @@
 | `sub_protocol_id` | string | Sub-protocol or market identifier within the protocol |
 | `vault_name` | string | Name of the vault holding the position |
 | `account` | string | Account address holding the balance |
-| `apr_breakdown` | string | JSON/structured breakdown of APR components |
-| `apr_total` | number | Total APR for the position |
+| `apr_breakdown` | `APR_BREAKDOWN` | JSON/structured breakdown of APR components |
+| `apr_total` | `APR_TOTAL` | JSON/structured total APR for the position |
 | `balance` | number | Balance amount in native token units |
 | `balance_usd` | number | Balance value in USD |
 | `last_rate` | number | Last recorded exchange rate for the position |
@@ -118,7 +120,7 @@
 | `account` | string | Account address holding the portfolio |
 | `latest_usd_balance` | number | Most recent total USD balance across all positions |
 | `latest_balance` | number | Most recent balance in native token units |
-| `latest_balance_breakdown` | string | JSON breakdown of balances by position type |
+| `latest_balance_breakdown` | `SUPPLY_BREAKDOWN` | JSON breakdown of balances by position type |
 | `points` | number | Accumulated points for the account |
 | `last_update_timestamps` | datetime | Timestamp of the last balance update |
 
@@ -132,8 +134,84 @@
 | `last_updated_total_supply` | number | Most recent total supply of the protocol token |
 | `last_updated_exchange_rate` | number | Most recent exchange rate for the protocol |
 | `last_updated_supply_usd` | number | Most recent total supply value in USD |
-| `supply_breakdown` | string | JSON breakdown of supply by component |
+| `supply_breakdown` | `SUPPLY_BREAKDOWN` | JSON breakdown of supply by component |
 | `last_rate_update_timestamp` | datetime | Timestamp of the last exchange rate update |
 | `last_updated_apr` | number | Most recent APR value for the protocol |
-| `apr_total` | number | Total APR including all components |
-| `apr_breakdown` | string | JSON breakdown of APR by component |
+| `apr_total` | `APR_TOTAL` | JSON/structured total APR including all components |
+| `apr_breakdown` | `APR_BREAKDOWN` | JSON breakdown of APR by component |
+
+## Column Types
+
+### `APR_BREAKDOWN`
+
+```json
+[
+  {
+    "aprType": "SINGLE",
+    "apr": "number",
+    "aprMetadata": "string"
+  }
+]
+```
+
+sample:
+
+```json
+[
+  {
+    "aprType": "SINGLE",
+    "apr": 6.5288,
+    "aprMetadata": "0xb5b575e402c7c19def8661069c39464c8bf3297b638e64d841b09a4eb2807de5"
+  }
+]
+```
+
+### `APR_TOTAL`
+
+```json
+{
+  "apr": "number",
+  "aprType": "string"
+}
+```
+
+sample:
+
+```json
+{
+  "apr": 6.5288,
+  "aprType": "SINGLE"
+}
+```
+
+### `SUPPLY_BREAKDOWN`
+
+```json
+[
+  {
+    "token": "string",
+    "symbol": "string",
+    "native": "number",
+    "usd": "number"
+  }
+]
+```
+
+sample:
+
+```json
+[
+  {
+    "token": "0x2c910F67DbF81099e6f8e126E7265d7595DC20aD",
+    "symbol": "hyUSDT",
+    "native": "243.725072",
+    "usd": "258.511628393168"
+  },
+  {
+    "token": "0x9FD7466f987Fd4C45a5BBDe22ED8aba5BC8D72d1",
+    "symbol": "hwHLP",
+    "native": "528.809926",
+    "usd": "605.090229015574"
+  }
+]
+```
