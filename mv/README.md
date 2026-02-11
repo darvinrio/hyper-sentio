@@ -81,12 +81,12 @@ The following Endpoints are utilized for miscellaneous purposes in Swell
 
 ```mermaid
 graph TD
-    dim1[MV:dimensional_stats] --> ba[MV:backing_v3]
+    dim1[MV:dimensional_stats from dimensional_dash_v2] --> ba[MV:backing_v3]
     yie[MV:yield_balances_v3] --> ba
     ba --> end_state[ENDPOINT:dim_vault_state]
     ba --> end_pos[ENDPOINT:dim_vault_positions]
     end_state --> B[BACKEND]
-    dim2[MV:dimensional_stats_2] --> dim2end[ENDPOINT:dim_stats]
+    dim2[MV:dimensional_stats_2 from dimensional_dash] --> dim2end[ENDPOINT:dim_stats]
     dim2end --> B
     end_pos --> B
     B --> F[FRONTEND]
