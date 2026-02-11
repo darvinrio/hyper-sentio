@@ -28,7 +28,7 @@ Only hwHLP will be covered, hwHYPE and hwUSD can be derived by simply replacing 
 | `endpoint_account_latest_mv_2`  | `hwhlp_999`      | 2nd Copy of endpoint_account_latest_mv, backup and acts as staging to update the portfolio page  |
 | `endpoint_protocol_latest_mv`   | `hwhlp_999`      | Latest state of the protocol integrations                                                        |
 | `endpoint_protocol_latest_mv_2` | `hwhlp_999`      | 2nd Copy of endpoint_protocol_latest_mv, backup and acts as staging to update the portfolio page |
-| `account_historical_mv_staging` | `hwhlp_999_dash` | historical version of endpoint_account_latest_mv                                                 |
+| `account_historical_mv_staging` | `hwhlp_999_dash` | Historical version of endpoint_account_latest_mv                                                 |
 
 ### Swell MVs
 
