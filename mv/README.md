@@ -1,6 +1,7 @@
 # MV and Endpoint Documentation
 
-This is the documentation for the MVs and Endpoints that are powering various data on Hyperwave and Dimensional Dashboards
+This is the documentation for the MVs and Endpoints that are powering various data on Hyperwave and Dimensional Dashboards.
+The `Processor` is the processor where the respective MV or Endpoint is stored.
 
 ## MVs
 
@@ -102,3 +103,13 @@ graph TD
    accEnd --> B
    B --> F[FRONTEND]
 ```
+
+### Swell
+
+```mermaid
+graph TD
+    fees_mv[MV:swellchain_tx_fees] --> fee_end[ENDPOINT:swellchain_tx_fees]
+    fee_end --> dune_sweco[DUNE:swEconomics Dashboard]
+    dune_swell_balances[ENDPOINT:dune_swell_balances] --> dune_trs[DUNE:Swell TRS Dashboard]
+    swell_supply[ENDPOINT:swell_supply] --> B[BACKEND]
+    B --> Coingecko
