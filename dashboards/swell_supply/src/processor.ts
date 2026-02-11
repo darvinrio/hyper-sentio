@@ -188,6 +188,7 @@ async function supplyUpdate(ctx: ERC20Context) {
   }
 
   if (ctx.chainId === EthChainId.ETHEREUM && ctx.blockNumber <= 21371335) {
+    // before swellchain deployment
   } else {
     await Promise.all(
       SWELLCHAIN_LOCKS.map(async (addy) => {
