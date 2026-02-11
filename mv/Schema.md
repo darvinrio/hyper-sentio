@@ -121,8 +121,8 @@ Documenting the Schema of the Materialized Views. Endpoints are generally `SELEC
 | `latest_usd_balance` | number | Most recent total USD balance across all positions |
 | `latest_balance` | number | Most recent balance in native token units |
 | `latest_balance_breakdown` | `SUPPLY_BREAKDOWN` | JSON breakdown of balances by position type |
-| `points` | number | Accumulated points for the account |
-| `last_update_timestamps` | datetime | Timestamp of the last balance update |
+| `points` | `POINTS_BREAKDOWN` | JSON breakdown of points by point type |
+| `last_update_timestamps` | datetime | Timestamps of the last balance update |
 
 ### `<asset>_portfolio_protocol_latest`
 
@@ -213,5 +213,25 @@ sample:
     "native": "528.809926",
     "usd": "605.090229015574"
   }
+]
+```
+
+### `POINTS_BREAKDOWN`
+
+```json
+[
+  {
+    "point_id": "string",
+    "points": "number"
+  }
+]
+```
+
+sample:
+
+```json
+[
+  {"point_id":"wave_s2","points":"261.094124320416666666"},
+  {"point_id":"wave_s3","points":"0"}
 ]
 ```
