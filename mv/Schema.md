@@ -38,7 +38,7 @@
 
 | Column Name | Type | Description |
 | :-------------------- | :--- | :---------- |
-| `date` | datetime | Date of the data snapshot (hourly granularity) |
+| `date` | datetime | Start of the 4-hour interval for the data snapshot (data bucketed into 4-hour intervals) |
 | `protocol_id` | string | Unique identifier for the protocol/vault |
 | `last_exchange_rate` | number | Most recent exchange rate for the protocol |
 | `last_supply` | number | Most recent supply of protocol shares |
