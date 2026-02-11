@@ -63,7 +63,7 @@ Only hwHLP will be covered, hwHYPE and hwUSD can be derived by simply replacing 
 | `account_latest_endpoint_staging`     | `hwhlp_999`      | staging endpoint that returns user balances and points for portfolio integrations    |
 | `protocol_latest_endpoint`            | `hwhlp_999`      | production endpoint that returns protocol tvl and apr for portfolio integrations     |
 | `account_latest_endpoint`             | `hwhlp_999`      | production endpoint that returns user balances and points for portfolio integrations |
-| `endpoint_account_historical_staging` | `hwhlp_999_dash` | historical version of endpoint_account_latest_mv                                     |
+| `endpoint_account_historical_staging` | `hwhlp_999_dash` | Historical version of endpoint_account_latest_mv                                     |
 
 ### Swell Endpoints
 
