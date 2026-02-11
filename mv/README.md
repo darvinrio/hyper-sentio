@@ -1,6 +1,6 @@
-# MV and Endpoint Documentation
+# Materialized View (MV) and Endpoint Documentation
 
-This is the documentation for the MVs and Endpoints that are powering various data on Hyperwave and Dimensional Dashboards
+This is the documentation for the materialized views (MVs) and endpoints that are powering various data on Hyperwave and Dimensional dashboards, as well as Swell.
 
 ## MVs
 
@@ -12,7 +12,7 @@ The following MVs power the Dimensional Dashboard
 | :-------------------- | :-------------------- | :------------------------------------------------------------------------------------------------ |
 | `backing_v3`          | `dimensional_dash_v2` | Breakdown of backing by each vault                                                                |
 | `dimensional_stats`   | `dimensional_dash_v2` | KPIs of each vault. Utilized by Backing MV for vault's TVL and exchange rates to compare coverage |
-| `yield_balances_v3`   | `dimensional_dash_v2` | Breakdown of defi positions on a wallet level for each of the vault                               |
+| `yield_balances_v3`   | `dimensional_dash_v2` | Breakdown of DeFi positions on a wallet level for each of the vault                               |
 | `dimensional_stats`   | `dimensional_dash`    | Copy of dimensional_stats, powers the landing page of dimensional dashboard                       |
 | `dimensional_stats_2` | `dimensional_dash`    | 2nd Copy of dimensional_stats, backup and acts as staging to update the dimensional dashboard     |
 
@@ -63,7 +63,7 @@ Only hwHLP will be covered, hwHYPE and hwUSD can be derived by simply replacing 
 | `account_latest_endpoint_staging`     | `hwhlp_999`      | Staging endpoint that returns user balances and points for portfolio integrations    |
 | `protocol_latest_endpoint`            | `hwhlp_999`      | Production endpoint that returns protocol tvl and apr for portfolio integrations     |
 | `account_latest_endpoint`             | `hwhlp_999`      | Production endpoint that returns user balances and points for portfolio integrations |
-| `endpoint_account_historical_staging` | `hwhlp_999_dash` | Historical version of endpoint_account_latest_mv                                     |
+| `endpoint_account_historical_staging` | `hwhlp_999_dash` | Historical version of account_latest_endpoint                                        |
 
 ### Swell Endpoints
 
