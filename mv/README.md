@@ -49,7 +49,7 @@ The following Endpoints power the Dimensional Dashboard
 | `dim_vault_state`     | `dimensional_dash_v2` | Historical State of each vault, consisting of KPIs                    |
 | `dim_vault_positions` | `dimensional_dash_v2` | Historical Underlying Positions of each vault                         |
 | `dim_stats`           | `dimensional_dash`    | Landing page version of Dimensional Dashboard                         |
-| `dim_stats_staging`   | `dimensional_dash`    | Staging endpoint that for staging deployment of Dimensional Dashboard |
+| `dim_stats_staging`   | `dimensional_dash`    | Staging endpoint for staging deployment of Dimensional Dashboard      |
 
 ### Hyperwave Endpoints
 
