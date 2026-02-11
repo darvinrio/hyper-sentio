@@ -1,6 +1,7 @@
 # Materialized View (MV) and Endpoint Documentation
 
 This is the documentation for the materialized views (MVs) and endpoints that are powering various data on Hyperwave and Dimensional dashboards, as well as Swell.
+The `Processor` is the processor where the respective MV or Endpoint is stored.
 
 ## MVs
 
@@ -127,3 +128,13 @@ graph TD
    accEnd2 --> B2
    B2 --> F2[FRONTEND Staging]
 ```
+
+### Swell
+
+```mermaid
+graph TD
+    fees_mv[MV:swellchain_tx_fees] --> fee_end[ENDPOINT:swellchain_tx_fees]
+    fee_end --> dune_sweco[DUNE:swEconomics Dashboard]
+    dune_swell_balances[ENDPOINT:dune_swell_balances] --> dune_trs[DUNE:Swell TRS Dashboard]
+    swell_supply[ENDPOINT:swell_supply] --> B[BACKEND]
+    B --> Coingecko
