@@ -96,9 +96,9 @@ graph TD
 
 ```mermaid
 graph TD
-   port[MV:portfolio_latest_mv] --> portEnd[ENDPOINT:account_latest_endpoint]
+   port[MV:endpoint_protocol_latest_mv] --> portEnd[ENDPOINT:protocol_latest_endpoint]
    portEnd --> B[BACKEND]
-   acc[MV:account_latest_mv] --> accEnd[ENDPOINT:account_latest_endpoint]
+   acc[MV:endpoint_account_latest_mv] --> accEnd[ENDPOINT:account_latest_endpoint]
    accEnd --> B
    B --> F[FRONTEND]
 ```
