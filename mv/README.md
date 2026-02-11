@@ -79,6 +79,8 @@ The following Endpoints are utilized for miscellaneous purposes in Swell
 
 ### Dimensional
 
+#### Dimensional Production
+
 ```mermaid
 graph TD
     dim1[MV:dimensional_stats from dimensional_dash_v2] --> ba[MV:backing_v3]
@@ -86,13 +88,25 @@ graph TD
     ba --> end_state[ENDPOINT:dim_vault_state]
     ba --> end_pos[ENDPOINT:dim_vault_positions]
     end_state --> B[BACKEND]
-    dim2[MV:dimensional_stats_2 from dimensional_dash] --> dim2end[ENDPOINT:dim_stats]
+    dim2[MV:dimensional_stats from dimensional_dash] --> dim2end[ENDPOINT:dim_stats]
     dim2end --> B
     end_pos --> B
     B --> F[FRONTEND]
 ```
 
+#### Dimensional Staging
+
+```mermaid
+graph TD
+    dim3[MV:dimensional_stats_2 from dimensional_dash] --> dim3end[ENDPOINT:dim_stats_staging]
+    Bs --> Fs[FRONTEND Staging]
+    dim3end --> Bs[BACKEND Staging]
+
+```
+
 ### Hyperwave
+
+#### Hyperwave Production
 
 ```mermaid
 graph TD
@@ -101,4 +115,15 @@ graph TD
    acc[MV:endpoint_account_latest_mv] --> accEnd[ENDPOINT:account_latest_endpoint]
    accEnd --> B
    B --> F[FRONTEND]
+```
+
+#### Hyperwave Staging
+
+```mermaid
+graph TD
+   port2[MV:endpoint_protocol_latest_mv_2] --> portEnd2[ENDPOINT:protocol_latest_endpoint_staging]
+   portEnd2 --> B2[BACKEND Staging]
+   acc2[MV:endpoint_account_latest_mv_2] --> accEnd2[ENDPOINT:account_latest_endpoint_staging]
+   accEnd2 --> B2
+   B2 --> F2[FRONTEND Staging]
 ```
