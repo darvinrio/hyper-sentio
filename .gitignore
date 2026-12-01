@@ -11,3 +11,5 @@ swentio-utils/src/schema/
 dashboards/*/dist/
 dashboards/*/src/types/
 dashboards/*/src/schema/
+
+*.DS_Store
